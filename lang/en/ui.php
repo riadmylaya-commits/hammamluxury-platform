@@ -132,6 +132,7 @@ return [
     'submit' => 'Send my booking request',
     'submitting' => 'Final check…',
     'accept_terms' => 'I accept the <a href=":url" target="_blank" rel="noopener">terms of use</a> and the venue’s <a href="#policy">cancellation policy</a>, shown above.',
+    'accept_terms_to_confirm' => 'I accept the <a href=":url" target="_blank" rel="noopener">terms of use</a> and I have read the <a href="#policy">cancellation information</a> shown above.',
     'recap' => 'Summary',
     'recap_spa' => 'Venue',
     'recap_treatment' => 'Treatment',
@@ -273,7 +274,7 @@ return [
     ],
     'policy' => [
         'to_confirm_label' => 'to be confirmed',
-        'standard_desc_to_confirm' => 'Cancellation terms will be communicated when your request is confirmed; HammamLuxury applies no cancellation fee.',
+        'standard_desc_to_confirm' => 'This venue’s cancellation terms are not yet listed on HammamLuxury; they are available on request. HammamLuxury applies no cancellation fee: you can cancel at any time from your tracking link.',
         'summary_to_confirm' => 'Cancellation terms to be confirmed',
         'hours' => [8 => '8 h — last minute', 24 => '24 h', 48 => '48 h', 72 => '72 h', 168 => '7 days', 360 => '15 days', 504 => '21 days'],
         'title' => 'Cancellation conditions',
