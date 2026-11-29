@@ -72,6 +72,10 @@
         tr.fi-ta-row:has(.hl-pending-card) > td { width: 100%; }
         tr.fi-ta-row:has(.hl-pending-card) .fi-ta-actions { justify-content: flex-start; padding-bottom: .75rem; }
     }
+    /* En-tête de page : la rangée d'actions passe à la ligne au lieu de sortir de l'écran (détail d'une réservation en attente : cinq actions). */
+    .fi-header > div:last-child { flex-shrink: 1; min-width: 0; }
+    .fi-header > div:last-child .fi-ac { flex-wrap: wrap; justify-content: flex-end; }
+    .fi-header > div:first-child { min-width: 0; }
 </style>
 
 {{-- Zone visible du navigateur (clavier du téléphone déduit) pour dimensionner les fenêtres : voir le style ci-dessus. --}}
