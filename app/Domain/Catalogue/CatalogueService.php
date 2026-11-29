@@ -102,7 +102,7 @@ class CatalogueService
             'name' => $t->tr('name'),
             'short_name' => Presentation::nameWithoutDuration($t->tr('name'), $t->computedDuration()),
             'category' => $t->category,
-            'description' => $t->tr('description'),
+            'description' => Presentation::keepUnits($t->tr('description')),
             'duration_min' => $t->computedDuration(),
             'duration_label' => Presentation::duration($t->computedDuration()),
             'is_package' => $steps->count() > 1,
@@ -123,7 +123,7 @@ class CatalogueService
             'nr_price_from' => $t->hasNonRefundable() ? CancellationPolicy::discounted((float) QuoteBuilder::treatmentPrice($t, 1)['unit'], (int) $t->nr_discount_pct) : null,
             'nr_price_couple' => $t->hasNonRefundable() && $t->price_couple !== null ? CancellationPolicy::discounted((float) $t->price_couple, (int) $t->nr_discount_pct) : null,
             'extras' => $t->extras->map(fn ($e) => [
-                'id' => $e->id, 'name' => $e->tr('name'), 'description' => $e->tr('description'),
+                'id' => $e->id, 'name' => $e->tr('name'), 'description' => Presentation::keepUnits($e->tr('description')),
                 'price' => (float) $e->price, 'extra_min' => $e->extra_min, 'per_person' => (bool) $e->per_person, 'max_qty' => $e->max_qty,
             ])->values()->all(),
         ];
@@ -136,7 +136,7 @@ class CatalogueService
             'id' => $spa->id,
             'slug' => $spa->slug,
             'name' => $spa->name,
-            'description' => $spa->tr('description'),
+            'description' => Presentation::keepUnits($spa->tr('description')),
             'city' => $spa->city,
             'area' => $spa->area,
             'lat' => $spa->lat,
