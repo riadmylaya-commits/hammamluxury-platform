@@ -36,7 +36,9 @@ check() { # check <clé> <condition_ok:0|1> <sujet> <corps>
 
 # 1. Services
 down=(); for s in nginx php8.3-fpm mariadb redis-server supervisor fail2ban cron; do systemctl is-active --quiet "$s" || down+=("$s"); done
-supervisorctl status hl-queue 2>/dev/null | grep -q RUNNING || down+=("hl-queue")
+# hl-queue se relance seul toutes les heures (--max-time) : un état transitoire (STARTING) n'est pas une panne. Second contrôle après 20 s avant d'alerter.
+queue_ok() { supervisorctl status hl-queue 2>/dev/null | grep -q RUNNING; }
+queue_ok || { sleep 20; queue_ok; } || down+=("hl-queue")
 check services $([ ${#down[@]} -eq 0 ] && echo 0 || echo 1) "service(s) arrêté(s) : ${down[*]:-}" "Services non actifs : ${down[*]:-}"
 
 # 2. Site et base joignables
