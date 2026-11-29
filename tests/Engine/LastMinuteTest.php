@@ -127,6 +127,11 @@ class LastMinuteTest extends BookingFlowTestCase
         $client = (new BookingMail($b, 'created', 'client'))->render();
         $this->assertStringContainsString('10h30', $client, 'E-mail client : heure limite');
         $this->assertStringContainsString('dernière minute', $client);
+        $this->assertStringNotContainsString('en dehors des horaires de service', $client);
+        $b->created_at = $b->created_at->setTime(23, 0);
+        $this->assertStringContainsString('vous répond à partir de 8 h', (new BookingMail($b, 'created', 'client'))->render(), 'Demande de nuit : reprise à 8 h annoncée');
+        $this->assertStringContainsString('répondre dès 8 h', (new BookingMail($b, 'created', 'partner'))->render());
+        $b->refresh();
 
         $this->travelTo($this->t('10:29'));
         $this->assertSame([], $this->bookings->expireWaiting(), 'Pas d’expiration avant l’échéance');

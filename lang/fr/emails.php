@@ -4,6 +4,8 @@ return [
     'deadline_format' => 'l j F Y \\à H\\hi',
     'created' => [
         'client_deadline' => 'Vous recevrez une réponse au plus tard le :until (heure du Maroc). Passé ce délai, la demande expire automatiquement, sans aucun frais, et nous vous en informons par e-mail.',
+        'client_last_minute_night' => 'Demande de dernière minute envoyée en dehors des horaires de service : l’établissement vous répond à partir de :open h, dans les :minutes premières minutes. Votre réservation n’est valable qu’après sa confirmation.',
+        'partner_last_minute_night' => 'DERNIÈRE MINUTE — demande reçue en dehors des horaires de service : merci de répondre dès :open h, dans les :minutes premières minutes. Sans réponse, la demande expire et le créneau est libéré ; rien n’est confirmé automatiquement.',
         'client_last_minute' => 'Demande de dernière minute : l’établissement doit vous répondre sous :minutes minutes. Votre réservation n’est valable qu’après sa confirmation.',
         'partner_last_minute' => 'DERNIÈRE MINUTE — le soin commence bientôt : merci de répondre sous :minutes minutes. Sans réponse, la demande expire et le créneau est libéré ; rien n’est confirmé automatiquement.',
         'partner_last_minute_deadline' => 'Sans réponse avant le :until (délai de :minutes minutes, compté entre :open h et :close h, heure du Maroc), la demande expirera automatiquement et le créneau sera libéré.',

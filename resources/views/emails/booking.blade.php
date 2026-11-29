@@ -21,7 +21,7 @@
 @endif
 @if($audience === 'client' && $event === 'created' && $booking->status === 'waiting' && $booking->expires_at)
 @if($booking->last_minute)
-{{ __('emails.created.client_last_minute', ['minutes' => config('hl.last_minute.response_minutes')]) }}
+{{ __('emails.created.client_last_minute'.(\App\Domain\Booking\BookingService::outsideServiceHours($booking->created_at->toImmutable()) ? '_night' : ''), ['minutes' => config('hl.last_minute.response_minutes'), 'open' => config('hl.admin_hours')[0]]) }}
 
 @endif
 {{ __('emails.created.client_deadline', ['until' => $booking->expires_at->locale($booking->locale)->translatedFormat(__('emails.deadline_format'))]) }}
@@ -33,7 +33,7 @@
 @endif
 @if($audience === 'partner' && $event === 'created')
 @if($booking->last_minute)
-**{{ __('emails.created.partner_last_minute', ['minutes' => config('hl.last_minute.response_minutes')]) }}**
+**{{ __('emails.created.partner_last_minute'.(\App\Domain\Booking\BookingService::outsideServiceHours($booking->created_at->toImmutable()) ? '_night' : ''), ['minutes' => config('hl.last_minute.response_minutes'), 'open' => config('hl.admin_hours')[0]]) }}**
 
 @endif
 @if($booking->last_minute)
