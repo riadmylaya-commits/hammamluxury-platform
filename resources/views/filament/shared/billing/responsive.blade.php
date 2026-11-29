@@ -14,7 +14,7 @@
         .hl-rt td:empty { display: none; }
     }
     /* Tableaux larges (relevé de commission) : cartes aussi sur tablette, quatre colonnes. */
-    @media (min-width: 768px) and (max-width: 1023px) {
+    @media (min-width: 768px) and (max-width: 1279px) {
         .hl-rt.hl-rt-lg thead { display: none; }
         .hl-rt.hl-rt-lg, .hl-rt.hl-rt-lg tbody { display: block; width: 100%; }
         .hl-rt.hl-rt-lg tr { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); column-gap: 1rem; row-gap: .5rem; padding: .85rem 0; }
