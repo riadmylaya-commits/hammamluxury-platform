@@ -1,4 +1,4 @@
-<div>
+<div class="home">
 <x-slot:dark>1</x-slot:dark>
 <x-slot:hero>
     <h1>{{ __('ui.hero_title') }}</h1>
@@ -29,7 +29,7 @@
 @endif
 
 <section class="sec"><h2>{{ __('ui.browse_cat') }}</h2>
-    <div class="hscroll">
+    <div class="catgrid">
         @foreach (['hammam' => 'H', 'massage' => 'M', 'face' => 'V', 'ritual' => 'R'] as $k => $letter)
             <a class="cat" href="{{ route('search', ['category' => $k]) }}"><i>{{ $letter }}</i><b>{{ __('ui.cat.'.$k) }}</b></a>
         @endforeach
