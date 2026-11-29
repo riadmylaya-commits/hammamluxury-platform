@@ -133,6 +133,7 @@ return [
     'submit' => 'Envoyer ma demande de réservation',
     'submitting' => 'Vérification finale…',
     'accept_terms' => 'J’accepte les <a href=":url" target="_blank" rel="noopener">conditions générales</a> et la <a href="#policy">politique d’annulation</a> de l’établissement, rappelée ci-dessus.',
+    'accept_terms_to_confirm' => 'J’accepte les <a href=":url" target="_blank" rel="noopener">conditions générales</a> et j’ai pris connaissance des <a href="#policy">informations d’annulation</a> rappelées ci-dessus.',
     'recap' => 'Récapitulatif',
     'recap_spa' => 'Établissement',
     'recap_treatment' => 'Soin',
@@ -276,7 +277,7 @@ return [
     // Politique d'annulation & tarifs
     'policy' => [
         'to_confirm_label' => 'à confirmer',
-        'standard_desc_to_confirm' => 'Conditions d’annulation communiquées lors de la confirmation de votre demande ; aucun frais d’annulation n’est appliqué par HammamLuxury.',
+        'standard_desc_to_confirm' => 'Les conditions d’annulation de cet établissement ne sont pas encore renseignées sur HammamLuxury ; elles vous sont précisées sur demande. HammamLuxury n’applique aucuns frais d’annulation : vous pouvez annuler à tout moment depuis votre lien de suivi.',
         'summary_to_confirm' => 'Conditions d’annulation à confirmer',
         'hours' => [8 => '8 h — dernière minute', 24 => '24 h', 48 => '48 h', 72 => '72 h', 168 => '7 jours', 360 => '15 jours', 504 => '21 jours'],
         'title' => 'Conditions d’annulation',
