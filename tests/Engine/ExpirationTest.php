@@ -25,6 +25,7 @@ class ExpirationTest extends BookingFlowTestCase
 
         $client = (new BookingMail($b, 'created', 'client'))->render();
         $this->assertStringContainsString('11h00', $client, 'E-mail client : heure limite indiquée');
+        $this->assertStringContainsString('href="'.rtrim(config('app.url'), '/').'/'.$b->locale.'"', $client, 'E-mail : le logo ouvre l’accueil dans la langue de la demande');
         $partner = (new BookingMail($b, 'created', 'partner'))->render();
         $this->assertStringContainsString('11h00', $partner, 'E-mail établissement : heure limite indiquée');
 
