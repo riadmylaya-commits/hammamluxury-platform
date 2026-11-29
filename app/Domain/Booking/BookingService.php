@@ -649,6 +649,15 @@ class BookingService
         return $t;
     }
 
+    /** Vrai en dehors des heures de service (config hl.admin_hours) : le délai de réponse ne court pas. */
+    public static function outsideServiceHours(?CarbonImmutable $at = null): bool
+    {
+        $at ??= CarbonImmutable::now();
+        [$open, $close] = config('hl.admin_hours');
+
+        return $at->hour < $open || $at->hour >= $close;
+    }
+
     /** Échéance « dernière minute » d'une demande reçue à $now, ou null si l'établissement n'y a pas droit à cet instant. */
     public function lastMinuteDeadline(Spa $spa, ?CarbonImmutable $now = null): ?CarbonImmutable
     {

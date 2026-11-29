@@ -17,7 +17,7 @@
 <div>
     <div class="card" style="padding:16px">
         <div class="row"><span class="chip {{ $tone }}">{{ $b->spa->isReferenced() && in_array($b->status, ['waiting', 'declined'], true) ? __('ui.status_referenced.'.$b->status) : __('ui.status.'.$b->status) }}</span><span class="sp"></span><span class="muted small">{{ $b->reference }}</span></div>
-        <p class="small" style="margin:10px 0 0">{{ __(($b->spa->isReferenced() && in_array($b->status, ['waiting', 'declined'], true) ? 'ui.status_hint_referenced.' : 'ui.status_hint.').$b->status, ['deadline' => $b->expires_at?->locale(app()->getLocale())->isoFormat('LLL')]) }}</p>
+        <p class="small" style="margin:10px 0 0">{{ __(($b->spa->isReferenced() && in_array($b->status, ['waiting', 'declined'], true) ? 'ui.status_hint_referenced.' : 'ui.status_hint.').$b->status, ['deadline' => $b->expires_at?->locale(app()->getLocale())->isoFormat('LLL')]) }}@if ($b->isWaiting() && \App\Domain\Booking\BookingService::outsideServiceHours($b->created_at->toImmutable())) {{ __('ui.night_hint', ['open' => config('hl.admin_hours')[0], 'close' => config('hl.admin_hours')[1]]) }}@endif</p>
         @if ($b->isWaiting() || $b->isConfirmed())
         <ul class="tl">
             <li data-on><i></i>{{ $b->instantConfirmed() ? __('ui.timeline_instant.sent') : __('ui.timeline.sent') }} · {{ $b->created_at->locale(app()->getLocale())->isoFormat('LLL') }}</li>
