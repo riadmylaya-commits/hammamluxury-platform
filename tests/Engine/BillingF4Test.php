@@ -461,6 +461,8 @@ class BillingF4Test extends BookingFlowTestCase
         }
 
         // Le reste est remboursé de façon déclarative ; le crédit et le trop-perçu d'origine se ferment.
+        $this->expectError('out_of_sequence', fn () => $credits->refund($credit, $this->admin, ['amount' => 15, 'refund_on' => CarbonImmutable::now()->subDays(2)->toDateString(), 'method' => 'bank_transfer', 'reference' => 'V'], 'rf-seq', CarbonImmutable::now()->subDay()));
+        $this->assertSame(1, $credit->applications()->count(), 'une opération antidatée ne laisse aucune trace');
         $this->expectError('reference_required', fn () => $credits->refund($credit, $this->admin, ['amount' => 15, 'refund_on' => CarbonImmutable::now()->toDateString(), 'method' => 'bank_transfer', 'reference' => ''], 'rf-0'));
         $this->expectError('refund_on_invalid', fn () => $credits->refund($credit, $this->admin, ['amount' => 15, 'refund_on' => CarbonImmutable::now()->addDay()->toDateString(), 'method' => 'bank_transfer', 'reference' => 'V'], 'rf-0'));
         $this->expectError('method_invalid', fn () => $credits->refund($credit, $this->admin, ['amount' => 15, 'refund_on' => CarbonImmutable::now()->toDateString(), 'method' => 'paypal', 'reference' => 'V'], 'rf-0'));

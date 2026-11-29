@@ -421,6 +421,7 @@ return [
     'no_credits' => 'No partner credit.',
     'pdf' => 'PDF',
     'credit_note_error' => [
+        'out_of_sequence' => 'Operation refused: its date is earlier than the last operation recorded on this credit.',
         'forbidden' => 'Administrators only.',
         'reason_required' => 'A reason is required.',
         'no_entries' => 'Select at least one pending correction.',
