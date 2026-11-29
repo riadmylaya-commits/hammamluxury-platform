@@ -198,6 +198,11 @@ class PartnerCreditService
     /** @param  array<string, mixed>  $extra */
     private function record(PartnerCredit $locked, string $kind, float $amount, string $key, User $admin, CarbonImmutable $now, array $extra): PartnerCreditApplication
     {
+        // Historique chronologique : une opération ne peut pas être datée avant la précédente sur le même crédit.
+        $last = PartnerCreditApplication::where('partner_credit_id', $locked->id)->max('decided_at');
+        if ($last !== null && $now->lt(CarbonImmutable::parse($last, config('app.timezone')))) {
+            throw new CreditNoteException('out_of_sequence');
+        }
         $column = $kind === PartnerCreditApplication::KIND_APPLY ? 'applied_amount' : 'refunded_amount';
         $locked->update([$column => round((float) $locked->{$column} + $amount, 2)]);
 

@@ -421,6 +421,7 @@ return [
     'no_credits' => 'Aucun crédit partenaire.',
     'pdf' => 'PDF',
     'credit_note_error' => [
+        'out_of_sequence' => 'Opération refusée : sa date est antérieure à la dernière opération enregistrée sur ce crédit.',
         'forbidden' => 'Action réservée à l’administrateur.',
         'reason_required' => 'Le motif est obligatoire.',
         'no_entries' => 'Sélectionnez au moins une correction en attente.',
