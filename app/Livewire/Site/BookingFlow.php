@@ -447,7 +447,12 @@ class BookingFlow extends Component
         $bookings = app(BookingService::class);
         [$until, $lastMinute] = $bookings->requestDeadline($this->spa, $bookings->parseStart($this->date, $this->time));
 
-        return $lastMinute ? $until->format('H\hi') : null;
+        if (! $lastMinute) {
+            return null;
+        }
+
+        // De nuit, l'échéance tombe le lendemain : la date est indiquée avec l'heure.
+        return BookingService::outsideServiceHours() ? $until->locale(app()->getLocale())->isoFormat('LLL') : $until->format('H\hi');
     }
 
     public function render(): View
@@ -457,6 +462,8 @@ class BookingFlow extends Component
             'quote' => $this->quote(),
             'calendar' => $this->step === 2 ? $this->calendar() : [],
             'lastMinuteUntil' => $this->lastMinuteUntil(),
+            'offHours' => BookingService::outsideServiceHours(),
+            'nightDeadline' => $this->step === 3 && BookingService::outsideServiceHours() ? app(BookingService::class)->waitingDeadline(null, $this->spa)->locale(app()->getLocale())->isoFormat('LLL') : null,
         ])->title(__('ui.book').' · '.$this->spa->name);
     }
 }
