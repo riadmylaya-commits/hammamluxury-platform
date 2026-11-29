@@ -200,7 +200,7 @@ class PartnerCreditService
     {
         // Historique chronologique : une opération ne peut pas être datée avant la précédente sur le même crédit.
         $last = PartnerCreditApplication::where('partner_credit_id', $locked->id)->max('decided_at');
-        if ($last !== null && $now->lt(CarbonImmutable::parse($last, config('app.timezone')))) {
+        if ($last !== null && $now->format('Y-m-d H:i:s') < (string) $last) { // même représentation que la valeur enregistrée
             throw new CreditNoteException('out_of_sequence');
         }
         $column = $kind === PartnerCreditApplication::KIND_APPLY ? 'applied_amount' : 'refunded_amount';
