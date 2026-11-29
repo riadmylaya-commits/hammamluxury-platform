@@ -5,6 +5,7 @@ namespace App\Livewire\Site;
 use App\Domain\Catalogue\CatalogueService;
 use App\Models\Spa;
 use Illuminate\Contracts\View\View;
+use Illuminate\Support\Str;
 use Livewire\Attributes\Layout;
 use Livewire\Component;
 
@@ -22,9 +23,14 @@ class Home extends Component
         $cities = Spa::query()->fromSub($catalogue->bookableSpas()->select('city'), 'b')
             ->selectRaw('city, COUNT(*) AS n')->groupBy('city')->orderByDesc('n')->limit(4)->get();
 
-        // Photo de la destination : couverture du premier établissement publié de la ville qui en a une.
-        $cities->each(fn ($c) => $c->photo = $catalogue->bookableSpas()->where('city', $c->city)->with('photos')->orderBy('id')->get()
-            ->map(fn (Spa $s) => $s->coverPhoto()?->url())->filter()->first());
+        // Photo de la destination : vue de la ville (public/img/cities/<ville>.jpg, sources dans docs/photos-destinations.md) ; à défaut, couverture d'un établissement publié.
+        $cities->each(function ($c) use ($catalogue) {
+            $file = 'img/cities/'.Str::slug($c->city).'.jpg';
+            $c->photo = is_file(public_path($file))
+                ? asset($file).'?v='.filemtime(public_path($file))
+                : $catalogue->bookableSpas()->where('city', $c->city)->with('photos')->orderBy('id')->get()
+                    ->map(fn (Spa $s) => $s->coverPhoto()?->url())->filter()->first();
+        });
 
         return view('livewire.site.home', [
             'cities' => $cities,
