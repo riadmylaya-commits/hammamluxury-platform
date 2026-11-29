@@ -121,6 +121,12 @@ class Presentation
         return $stripped !== '' ? $stripped : $name;
     }
 
+    /** Texte libre : « 45 min », « 1 h », « 250 MAD » ne sont jamais coupés entre le nombre et l'unité. */
+    public static function keepUnits(?string $text): ?string
+    {
+        return $text === null ? null : preg_replace('/(\d) (?=(?:min|minutes?|h|heures?|hours?|MAD|DH|%|pers)\b)/u', "$1\u{00A0}", $text);
+    }
+
     public static function duration(int $minutes): string
     {
         if ($minutes < 60) {
