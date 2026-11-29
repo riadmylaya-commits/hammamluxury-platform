@@ -218,7 +218,7 @@
             <div class="notice info"><b>{{ __('ui.instant_title') }}</b> {{ __('ui.instant_help') }} {{ __('ui.no_account') }}</div>
         @else
             @if ($lastMinuteUntil)
-            <div class="notice warn"><b>{{ __('ui.last_minute_title') }}</b> {{ __('ui.last_minute_notice', ['minutes' => config('hl.last_minute.response_minutes'), 'until' => $lastMinuteUntil]) }} {{ __('ui.no_account') }}</div>
+            <div class="notice warn" wire:poll.60s><b>{{ __('ui.last_minute_title') }}</b> {{ __('ui.last_minute_notice', ['minutes' => config('hl.last_minute.response_minutes'), 'until' => $lastMinuteUntil]) }} {{ __('ui.no_account') }}</div>
             @else
             <div class="notice info">{{ $spa->isReferenced() ? __('ui.no_payment_referenced', ['hours' => $spa->waitingTtlHours(), 'open' => config('hl.admin_hours')[0], 'close' => config('hl.admin_hours')[1]]) : __('ui.no_payment', ['hours' => $spa->waitingTtlHours(), 'open' => config('hl.admin_hours')[0], 'close' => config('hl.admin_hours')[1]]) }} {{ __('ui.no_account') }}</div>
             @endif
