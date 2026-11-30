@@ -233,4 +233,20 @@ class LastMinuteTest extends BookingFlowTestCase
             ->call('pickTime', '12:00')->assertSee('Dernière minute')->assertSee('sous 30 minutes')
             ->call('next')->assertSet('step', 3)->assertSee('au plus tard à 10h30');
     }
+
+    public function test_deadline_shown_on_an_open_form_moves_forward_at_each_refresh(): void
+    {
+        URL::defaults(['locale' => 'fr']);
+        app()->setLocale('fr');
+        $this->spa->update(['last_minute_enabled' => true]);
+        $this->reload();
+        $this->travelTo($this->t('10:00'));
+        $form = Livewire::test(BookingFlow::class, ['spa' => $this->spa])
+            ->call('selectTreatment', $this->h->id)->call('next')->call('pickDate', $this->day)
+            ->call('pickTime', '12:00')->call('next')->set('first_name', 'Sara')
+            ->assertSee('au plus tard à 10h30');
+        $this->travelTo($this->t('10:07'));
+        $form->call('$refresh')->assertSee('au plus tard à 10h37')->assertDontSee('10h30')
+            ->assertSet('step', 3)->assertSet('first_name', 'Sara');
+    }
 }
