@@ -231,7 +231,7 @@ body.lb-open{overflow:hidden}
 .telgrid{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,2fr);gap:8px}
 /* Téléphone : le pays sur sa propre ligne, sinon son nom est coupé (« +212 Ma »). */
 @media (max-width:479px){.telgrid{grid-template-columns:1fr}}
-.pol-t,.pol-p{display:block}.pol-t{margin-bottom:4px}.pol-p{margin-top:6px}#policy,#policy~.notice{line-height:1.5}#policy~.notice{margin-top:10px}
+.pol-t,.pol-p{display:block}.pol-t{margin-bottom:4px}.pol-p{margin-top:6px}#policy,#policy~.notice{line-height:1.55;font-size:14px;padding:12px 14px}.stickytot.inflow{padding:14px 16px}.stickytot.inflow summary b{font-size:18px}.stickytot.inflow .recap-in,.stickytot.inflow dl{line-height:1.5}#policy~.notice{margin-top:10px}
 
 .datewrap.dp input{color:transparent;caret-color:transparent}
 .datewrap .dp-btn{position:absolute;inset:0;width:100%;background:none;border:0;padding:0;cursor:pointer;border-radius:inherit}
