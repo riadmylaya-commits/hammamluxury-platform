@@ -35,3 +35,10 @@ Installation d'un script : téléchargement, **vérification SHA-256 bloquante**
 - Répétition du 24/11 : `essais` A1–A10 (arrêts préalables), B1–B2 (contenu modifié détecté, retour arrière), C1–C3 (déploiement), D1–D5 (retour arrière et ses arrêts).
 - Répétition du 23/11 hors production (copie des six fiches de production, commandes système simulées : sudo, supervisor, fail2ban, sauvegarde externe) : arrêts préalables constatés, déploiement réussi, puis retour arrière avec une réservation et un compte créés entre-temps, tous deux conservés.
 - `diagnostic-root-complet.sh` n'affiche plus la valeur de `HL_DEMO_PASSWORD` (seulement « défini » ou « absent »).
+
+## Déploiement unique de l'étape 3 (scripts préparés, non installés)
+
+- `deploiement-etape3.sh CONFIRMER` puis `ROUVRIR` : même déroulé et mêmes arrêts que `deploiement-d155c5a.sh`, de `1afc6f6` à la branche `main` de GitHub **si son contenu a l'empreinte `81f5fe172d8445820b6d859f19458bb7eef7c54e`** (PR #68 et #69 fusionnées, sans autre changement) ; 3 migrations d'ajout exactement (`support_requests`, `last_minute_requests`, `partner_commission_periods`). Toute modification du code après le 01/12/2026 change l'empreinte : le script et son installateur doivent alors être régénérés.
+- `installation-etape3.sh [SURVEILLANCE]` (mode de secours de l'hébergeur) : dépose le script, remplace `deploiement-d155c5a.sh` dans les droits de `hl-devin`, archive l'ancien ; `SURVEILLANCE` installe aussi `deploy/monitor/hl-monitor.sh` (copie `.bak`). `ANNULER <archive>` remet l'état d'origine. N'exécute aucun déploiement.
+- Retour arrière inchangé : `retour-arriere-code.sh <dossier> CONFIRMER` (code `1afc6f6`, base conservée, les trois migrations restent en place).
+- Répétition du 01/12 hors production (`essais3.sh`) : arrêt si la fusion n'est pas faite, déploiement + réouverture, retour arrière après réouverture (compte créé entre-temps conservé), retour arrière depuis l'attente, pages de l'ancien code en 200 sur la base migrée.
