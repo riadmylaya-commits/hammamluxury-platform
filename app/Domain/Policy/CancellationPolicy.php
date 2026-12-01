@@ -98,4 +98,14 @@ class CancellationPolicy
             ? __('ui.policy.free_until', ['date' => $formattedDate])
             : __('ui.policy.late_now', ['amount' => $amount]);
     }
+
+    /** Même texte, échappé, avec la date limite et le montant en gras (formulaire de réservation). */
+    public static function deadlineNoticeHtml(CarbonInterface $until, string $formattedDate, string $amount, ?CarbonInterface $now = null, bool $pending = false): string
+    {
+        return str_replace(
+            [e($formattedDate), e($amount)],
+            ['<b>'.e($formattedDate).'</b>', '<b>'.e($amount).'</b>'],
+            e(self::deadlineNotice($until, $formattedDate, $amount, $now, $pending)),
+        );
+    }
 }
