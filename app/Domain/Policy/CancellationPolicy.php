@@ -102,10 +102,25 @@ class CancellationPolicy
     /** Même texte, échappé, avec la date limite et le montant en gras (formulaire de réservation). */
     public static function deadlineNoticeHtml(CarbonInterface $until, string $formattedDate, string $amount, ?CarbonInterface $now = null, bool $pending = false): string
     {
-        return str_replace(
-            [e($formattedDate), e($amount)],
-            ['<b>'.e($formattedDate).'</b>', '<b>'.e($amount).'</b>'],
-            e(self::deadlineNotice($until, $formattedDate, $amount, $now, $pending)),
-        );
+        return self::emph(self::deadlineNotice($until, $formattedDate, $amount, $now, $pending), $formattedDate, $amount);
+    }
+
+    /** Texte échappé ; les éléments donnés et la mention « 100 % » passent en gras (encadrés du formulaire de réservation). */
+    public static function emph(string $text, string ...$strong): string
+    {
+        $html = e($text);
+        foreach (array_unique(array_filter($strong)) as $part) {
+            $html = str_replace(e($part), '<b>'.e($part).'</b>', $html);
+        }
+
+        return preg_replace('/100[\s\x{A0}\x{202F}]?%/u', '<b>$0</b>', $html);
+    }
+
+    /** Idem, la première phrase formant le titre de l'encadré. */
+    public static function emphLead(string $text, string ...$strong): string
+    {
+        [$lead, $rest] = array_pad(explode('. ', $text, 2), 2, '');
+
+        return $rest === '' ? self::emph($text, ...$strong) : '<b class="pol-t">'.e($lead).'.</b>'.self::emph($rest, ...$strong);
     }
 }
