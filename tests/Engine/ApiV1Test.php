@@ -51,17 +51,22 @@ class ApiV1Test extends BookingFlowTestCase
 
         $this->postJson("/api/v1/spas/{$this->spa->slug}/bookings", ['intent' => $intent['intent']['token']])->assertStatus(422)->assertJsonValidationErrors(['first_name', 'email']);
 
-        $res = $this->postJson("/api/v1/spas/{$this->spa->slug}/bookings", ['intent' => $intent['intent']['token']] + $this->customer)->assertCreated()->json('data');
+        $this->postJson("/api/v1/spas/{$this->spa->slug}/bookings", ['intent' => $intent['intent']['token']] + ['terms' => false] + $this->customer)->assertStatus(422)->assertJsonValidationErrors(['terms']);
+        $this->assertSame(0, Booking::count(), 'API : aucune demande sans acceptation des conditions générales');
+        $res = $this->postJson("/api/v1/spas/{$this->spa->slug}/bookings", ['intent' => $intent['intent']['token']] + $this->customer + ['terms' => true])->assertCreated()->json('data');
         $this->assertSame('waiting', $res['status']);
+        $created = Booking::first()->events()->where('type', 'created')->first();
+        $this->assertSame(config('hl.legal_updated_at'), $created->payload['terms_version'] ?? null, 'Version des conditions acceptées conservée avec la demande');
+        $this->assertNotNull($created->created_at, 'Date et heure d’acceptation conservées');
         $this->assertSame(2, $res['party']);
         $this->assertCount(1, $res['participants']);
         $this->assertArrayNotHasKey('phone', $res['spa'], 'coordonnées masquées tant que non confirmé');
         $this->assertNotNull($res['expires_at']);
 
-        $replay = $this->postJson("/api/v1/spas/{$this->spa->slug}/bookings", ['intent' => $intent['intent']['token']] + $this->customer)->assertCreated()->json('data');
+        $replay = $this->postJson("/api/v1/spas/{$this->spa->slug}/bookings", ['intent' => $intent['intent']['token']] + $this->customer + ['terms' => true])->assertCreated()->json('data');
         $this->assertSame($res['reference'], $replay['reference'], 'même client + même jeton : réservation idempotente, aucun doublon');
-        $this->postJson("/api/v1/spas/{$this->spa->slug}/bookings", ['intent' => $intent['intent']['token']] + ['email' => 'autre@example.com'] + $this->customer)->assertStatus(409)->assertJsonPath('reason', 'intent_replayed');
-        $this->postJson("/api/v1/spas/{$this->spa->slug}/bookings", ['intent' => 'x.'.str_repeat('a', 64)] + $this->customer)->assertStatus(410);
+        $this->postJson("/api/v1/spas/{$this->spa->slug}/bookings", ['intent' => $intent['intent']['token']] + ['email' => 'autre@example.com'] + $this->customer + ['terms' => true])->assertStatus(409)->assertJsonPath('reason', 'intent_replayed');
+        $this->postJson("/api/v1/spas/{$this->spa->slug}/bookings", ['intent' => 'x.'.str_repeat('a', 64)] + $this->customer + ['terms' => true])->assertStatus(410);
 
         $booking = Booking::where('reference', $res['reference'])->firstOrFail();
         $this->getJson('/api/v1/bookings/'.$res['manage_token'])->assertOk()->assertJsonPath('data.reference', $res['reference']);

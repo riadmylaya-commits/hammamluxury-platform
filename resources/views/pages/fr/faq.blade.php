@@ -10,7 +10,7 @@
 <details><summary>Le prix peut-il changer après confirmation ?</summary><p>Non. Le prix figé dans votre confirmation est celui à régler (hors éventuels extras ajoutés sur place à votre demande).</p></details>
 
 <h2>Annulation et modification</h2>
-<details><summary>Comment annuler ?</summary><p>Depuis votre lien de suivi, bouton « Annuler ma réservation ». L’annulation est gratuite jusqu’au délai indiqué sur la fiche de l’établissement.</p></details>
+<details><summary>Comment annuler ?</summary><p>Depuis votre lien de suivi, bouton « Annuler ma réservation ». L’annulation est gratuite jusqu’au délai indiqué sur la fiche de l’établissement ; passé ce délai, 100 % du montant reste dû directement à l’établissement.</p></details>
 <details><summary>Comment changer la date ou l’heure ?</summary><p>Écrivez à l’établissement via la messagerie de votre page de suivi, ou annulez puis réservez un nouveau créneau si le délai le permet.</p></details>
 <details><summary>L’établissement peut-il annuler ma réservation ?</summary><p>Pas seul. Il doit en faire une demande motivée ; vous en êtes informé et pouvez donner votre avis, puis HammamLuxury tranche. Aucun frais ne vous est demandé dans ce cas.</p></details>
 

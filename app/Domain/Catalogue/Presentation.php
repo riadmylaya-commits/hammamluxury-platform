@@ -2,6 +2,8 @@
 
 namespace App\Domain\Catalogue;
 
+use Carbon\CarbonInterface;
+
 /**
  * Vocabulaire fermé utilisé pour la présentation des formules et des infos pratiques :
  * services inclus, badge mis en avant, infos pratiques de l'établissement. Les libellés vivent dans lang/{fr,en}/ui.php.
@@ -134,7 +136,7 @@ class Presentation
     }
 
     /** Date et heure dans une phrase : « 9 décembre 2026 à 08h30 » / « December 9, 2026 at 08:30 ». */
-    public static function dateTime(?\Carbon\CarbonInterface $at, bool $weekday = false): string
+    public static function dateTime(?CarbonInterface $at, bool $weekday = false): string
     {
         if (! $at) {
             return '';

@@ -22,7 +22,9 @@
 
 <h2>5. Annulation et absence</h2>
 <ul>
-    <li>Vous pouvez annuler gratuitement depuis votre lien de suivi jusqu’au délai indiqué sur la fiche de l’Établissement (exprimé en heures avant le rendez-vous). Passé ce délai, l’annulation reste possible mais l’Établissement peut appliquer ses propres conditions.</li>
+    <li>Vous pouvez annuler gratuitement depuis votre lien de suivi jusqu’au délai indiqué sur la fiche de l’Établissement (exprimé en heures avant le rendez-vous). Passé ce délai, l’annulation reste possible mais <b>100 % du montant de la réservation reste dû à l’Établissement</b>. Avec le tarif « Non remboursable », 100 % du montant reste dû à l’Établissement quelle que soit la date d’annulation.</li>
+    <li>Tant que l’Établissement n’a pas confirmé votre demande, vous pouvez l’annuler sans frais.</li>
+    <li>Les frais d’annulation sont dus <b>directement à l’Établissement</b>, qui en assure seul le recouvrement et peut y renoncer. HammamLuxury n’encaisse aucun montant auprès du client. Les conditions affichées et acceptées au moment de votre demande (délai, tarif, montant) restent attachées à votre réservation.</li>
     <li>Lorsque la fiche indique « Conditions d’annulation à confirmer », l’Établissement n’a pas encore renseigné son délai sur HammamLuxury : ses conditions vous sont précisées sur demande, HammamLuxury n’applique aucuns frais d’annulation et vous pouvez annuler à tout moment depuis votre lien de suivi.</li>
     <li>Un Établissement ne peut pas annuler seul une réservation confirmée : il doit en faire la demande motivée, vous en êtes informé et pouvez donner votre avis, puis HammamLuxury tranche. En cas d’annulation à l’initiative de l’Établissement, aucun frais ne vous est demandé.</li>
     <li>En cas d’absence sans annulation (« no-show »), l’Établissement peut le signaler ; des absences répétées peuvent entraîner la limitation de vos futures demandes.</li>

@@ -48,7 +48,7 @@ return [
     // Alertes techniques (sauvegardes, surveillance).
     'alert_email' => env('HL_ALERT_EMAIL', env('HL_CONTACT_EMAIL', 'admin@hammamluxury.com')),
     // Date de dernière mise à jour affichée sur CGU / confidentialité / FAQ.
-    'legal_updated_at' => env('HL_LEGAL_UPDATED_AT', '2026-09-24'),
+    'legal_updated_at' => env('HL_LEGAL_UPDATED_AT', '2026-12-02'),
 
     // Fonctionnalités mises en attente (code et données conservés).
     'features' => [

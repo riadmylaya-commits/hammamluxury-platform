@@ -141,7 +141,7 @@ class CancellationPolicyTest extends BookingFlowTestCase
             ->assertSet('rate', 'non_refundable')->assertSee('Non remboursable')->assertSee('−10 %')->assertSee('360 MAD')
             ->call('next')->assertSet('step', 2)
             ->call('pickDate', $this->day)->call('pickTime', '10:00')->call('next')->assertSet('step', 3)
-            ->assertSee('Conditions d’annulation')->assertSee('100 % du montant (360 MAD)')
+            ->assertSee('Conditions d’annulation')->assertSeeHtml('<b>100 %</b> du montant (<b>360 MAD</b>) reste dû à l’établissement')
             ->set('first_name', 'Test')->set('last_name', 'Client')->set('email', 'client@example.test')->set('phone', '0600000000')->set('terms', true)
             ->call('submit')->assertHasNoErrors();
         $b = Booking::latest('id')->first();

@@ -248,7 +248,8 @@ class BookingService
                     'status' => 'active',
                 ]);
             }
-            $booking->log('created', $actor, array_filter(['status' => $status, 'channel' => $meta['channel'] ?? null]));
+            // Version des conditions générales acceptées par le client ; l'horodatage de l'événement vaut date d'acceptation.
+            $booking->log('created', $actor, array_filter(['status' => $status, 'channel' => $meta['channel'] ?? null, 'terms_version' => $actor === 'client' ? config('hl.legal_updated_at') : null]));
 
             return $booking;
         });
