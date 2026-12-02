@@ -8,7 +8,7 @@
 set -euo pipefail
 M=/mnt; OPS=$M/opt/hl-ops; SUD=$M/etc/sudoers.d/hl-devin; MON=$M/usr/local/sbin/hl-monitor.sh
 U=https://raw.githubusercontent.com/riadmylaya-commits/hammamluxury-platform/devin/ops-phases-production/deploy
-H_DEP=69db3e15f3558c5a2c17219cf04fc42cacdcf3b1b5fe7a48c6a70473cffd9f91
+H_DEP=9daf1d152633d247b278c76e7fe2ed4b622fc1a4f06613818efbea212de9af66
 H_MON=12319bfeb920e22bea8909597d9425b3924593c97a877ac72814089d8f74aee8
 DROITS='Defaults:hl-devin !requiretty, log_output\nhl-devin ALL=(root) NOPASSWD: /opt/hl-ops/diagnostic-root-minimal.sh, /opt/hl-ops/diagnostic-root-complet.sh, /opt/hl-ops/sommes-de-controle.sh, /opt/hl-ops/prep-sauvegarde.sh, /opt/hl-ops/prep-test-restauration.sh, /opt/hl-ops/recette.sh, /opt/hl-ops/deploiement-etape3.sh, /opt/hl-ops/retour-arriere-code.sh\n'
 mountpoint -q $M || mount /dev/sda1 $M
