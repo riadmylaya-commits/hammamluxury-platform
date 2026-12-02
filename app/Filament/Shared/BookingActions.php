@@ -125,7 +125,7 @@ class BookingActions
                         'apply' => __('partner.no_show_fee_apply', ['amount' => number_format((float) $b->total, 0, ',', ' ').' '.config('hl.currency')]),
                         'waive' => __('partner.no_show_fee_waive'),
                     ])->descriptions([
-                        'apply' => __('partner.no_show_fee_apply_help', ['commission' => number_format((float) $b->commission_amount, 2, ',', ' ').' '.config('hl.currency')]),
+                        'apply' => __('partner.no_show_fee_apply_help'),
                         'waive' => __('partner.no_show_fee_waive_help'),
                     ])->default('apply'),
                     Textarea::make('note')->label(__('partner.no_show_note'))->rows(2)->maxLength(500),

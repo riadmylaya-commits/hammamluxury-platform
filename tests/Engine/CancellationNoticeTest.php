@@ -87,12 +87,16 @@ class CancellationNoticeTest extends BookingFlowTestCase
         $this->assertTrue($cancelled->nothingDue());
         $this->assertSame(0.0, $cancelled->commissionDue(), 'Aucune commission sur une demande annulée avant confirmation');
 
-        // Même situation après confirmation : la règle de l'établissement (100 % passé le délai) et la commission restent celles d'avant.
+        // Même situation après confirmation : 100 % dû à l'établissement passé le délai, sans commission HammamLuxury sur ces frais.
         $c = $this->submit($this->intent('17:00', ['treatment' => $this->m->id, 'party' => 1]))['booking'];
         $this->bookings->accept($c->fresh());
         $late = $this->bookings->cancel($c->fresh(), 'client');
         $this->assertSame((float) $late->total, (float) $late->cancel_fee);
         $this->assertTrue($late->events()->where('type', 'cancel:late_fee')->exists());
+        $this->assertSame(0.0, $late->commissionDue(), 'Aucune commission sur les frais d’annulation tardive');
+        $this->assertSame((float) $late->total, $late->amountDue(), 'Les frais restent dus à l’établissement');
+        // Règle réglable sans migration (désactivée au lancement).
+        config(['hl.commission_on_fees' => true]);
         $this->assertGreaterThan(0.0, $late->commissionDue());
     }
 }

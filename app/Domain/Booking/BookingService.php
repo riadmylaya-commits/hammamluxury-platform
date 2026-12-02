@@ -249,7 +249,18 @@ class BookingService
                 ]);
             }
             // Version des conditions générales acceptées par le client ; l'horodatage de l'événement vaut date d'acceptation.
-            $booking->log('created', $actor, array_filter(['status' => $status, 'channel' => $meta['channel'] ?? null, 'terms_version' => $actor === 'client' ? config('hl.legal_updated_at') : null]));
+            $booking->log('created', $actor, array_filter(['status' => $status, 'channel' => $meta['channel'] ?? null, 'terms_version' => $actor === 'client' ? config('hl.legal_updated_at') : null,
+                // Conditions d'annulation exactes acceptées par le client, figées dans l'historique.
+                'conditions' => $actor === 'client' ? [
+                    'rate' => $booking->rate_type,
+                    'cancellation_hours' => $booking->cancellation_hours,
+                    'free_until' => $booking->freeCancellationUntil()?->toDateTimeString(),
+                    'fee_pct' => 100,
+                    'fee_amount' => (float) $booking->total,
+                    'nr_discount_pct' => $booking->nr_discount_pct,
+                    'fee_payee' => 'venue',
+                    'locale' => app()->getLocale(),
+                ] : null]));
 
             return $booking;
         });
@@ -414,7 +425,7 @@ class BookingService
                 'no_show_fee_waived' => ! $applyFee,
                 'no_show_at' => now(),
             ]);
-            $booking->log($applyFee ? 'no_show:fee_applied' : 'no_show:fee_waived', $actor, array_filter(['fee' => $fee, 'commission' => $applyFee ? $booking->commission_amount : 0, 'note' => $note]));
+            $booking->log($applyFee ? 'no_show:fee_applied' : 'no_show:fee_waived', $actor, array_filter(['fee' => $fee, 'commission' => $applyFee ? $booking->commissionDue() : 0, 'note' => $note]));
             ActivityLog::record($applyFee ? 'booking.no_show_fee_applied' : 'booking.no_show_fee_waived', $booking, array_filter(['ref' => $booking->reference, 'fee' => $fee, 'note' => $note]), $actor);
 
             return $booking;

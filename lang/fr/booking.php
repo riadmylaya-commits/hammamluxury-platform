@@ -104,7 +104,7 @@ return [
     'finance_commission_forecast' => 'Commission prévisionnelle',
     'finance_commission_forecast_help' => 'Sur les réservations confirmées : non acquise tant que la prestation n’est pas effectuée.',
     'finance_commission_accrued' => 'Commission acquise',
-    'finance_commission_accrued_help' => 'Prestations effectuées et frais d’absence ou d’annulation appliqués. Acquise ne veut pas dire payée.',
+    'finance_commission_accrued_help' => 'Prestations effectuées uniquement : aucune commission sur les frais d’absence ou d’annulation. Acquise ne veut pas dire payée.',
     'finance_commission_invoiced' => 'Commission facturée',
     'finance_commission_invoiced_help' => 'Factures de commission émises sur la période (montant total). Facturée ne veut pas dire payée.',
     'finance_commission_invoiced_off' => 'Facturation non activée : aucune facture de commission n’est émise.',

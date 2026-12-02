@@ -51,6 +51,9 @@ return [
     'legal_updated_at' => env('HL_LEGAL_UPDATED_AT', '2026-12-02'),
 
     // Fonctionnalités mises en attente (code et données conservés).
+    // Commission sur les frais d'annulation tardive ou d'absence : aucune au lancement (les frais sont dus à l'établissement seul).
+    'commission_on_fees' => (bool) env('HL_COMMISSION_ON_FEES', false),
+
     'features' => [
         'promotions' => (bool) env('HL_FEATURE_PROMOTIONS', false),
         // Tarif Non remboursable (réduction ≥ 10 % sur le tarif standard) : désactivé, seul le tarif Standard est proposé.

@@ -135,7 +135,8 @@ class IntegrityCircuitTest extends BookingFlowTestCase
         $this->assertSame(400.0, $paid->no_show_fee);
         $this->assertFalse($paid->no_show_fee_waived);
         $this->assertNotNull($paid->no_show_at);
-        $this->assertSame(60.0, (float) LedgerEntry::where('booking_id', $paid->id)->where('type', 'commission')->value('amount'), 'Commission 15 % conservée');
+        $this->assertSame(400.0, $paid->amountDue(), 'Frais dus à l’établissement');
+        $this->assertSame(0, LedgerEntry::where('booking_id', $paid->id)->count(), 'Aucune commission sur les frais d’absence');
         $this->assertSame(0, $paid->allocations()->where('status', 'active')->count(), 'Créneau libéré');
         $this->assertSame(1, $paid->events()->where('type', 'no_show:fee_applied')->count());
         $this->assertSame(1, ActivityLog::where('action', 'booking.no_show_fee_applied')->count());
@@ -155,7 +156,7 @@ class IntegrityCircuitTest extends BookingFlowTestCase
         } catch (BookingException $e) {
             $this->assertSame(__('booking.no_show_not_allowed'), $e->getMessage());
         }
-        $this->assertSame(1, LedgerEntry::where('booking_id', $paid->id)->count());
+        $this->assertSame(0, LedgerEntry::where('booking_id', $paid->id)->count());
     }
 
     public function test_partner_no_show_is_admin_only_and_recorded_as_serious_incident(): void
