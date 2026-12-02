@@ -280,9 +280,9 @@ class CommissionPeriodsTest extends BookingFlowTestCase
         $absent = $absent->fresh();
         $cancelled = $cancelled->fresh();
         $this->assertSame(['completed', 10.0, 40.0, 40.0], [$done->status, (float) $done->commission_pct, (float) $done->commission_amount, $done->commissionDue()], 'prestation réalisée après le changement : taux d’origine');
-        $this->assertSame(['no_show', 10.0, 40.0], [$absent->status, (float) $absent->commission_pct, $absent->commissionDue()], 'client absent, frais appliqués : taux d’origine');
+        $this->assertSame(['no_show', 10.0, 400.0, 0.0], [$absent->status, (float) $absent->commission_pct, $absent->amountDue(), $absent->commissionDue()], 'client absent, frais appliqués : dus à l’établissement, aucune commission');
         $this->assertSame(['cancelled', 10.0, 0.0], [$cancelled->status, (float) $cancelled->commission_pct, $cancelled->commissionDue()], 'annulation sans frais : aucune commission');
-        $this->assertEqualsCanonicalizing([40.0, 40.0], LedgerEntry::where('type', 'commission')->pluck('amount')->map(fn ($a) => (float) $a)->all(), 'écritures de commission au taux d’origine');
+        $this->assertEqualsCanonicalizing([40.0], LedgerEntry::where('type', 'commission')->pluck('amount')->map(fn ($a) => (float) $a)->all(), 'écritures de commission au taux d’origine');
 
         $waived = $this->book('absent sans frais', '10:00', [['massage', 1]], true, 'confirmed', CarbonImmutable::parse($this->day)->addWeek()->format('Y-m-d'));
         $this->assertSame(30.0, (float) $waived->commission_pct, 'nouvelle réservation : taux du jour');
