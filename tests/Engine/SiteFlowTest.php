@@ -48,7 +48,9 @@ class SiteFlowTest extends BookingFlowTestCase
         $this->assertNotSame('', $c->get('intentToken'), 'Intent signé créé côté serveur à l’entrée de l’étape 3');
         $c->set('first_name', 'Test')->set('last_name', 'Client')->set('email', 'bad')->set('phone', '0600000000')->set('terms', true)
             ->call('submit')->assertHasErrors(['email'])
-            ->set('email', 'client@example.test')->set('hotel', 'Riad Test')->set('note', 'Mon WhatsApp +212 6 11 22 33 44 merci')
+            ->set('email', 'client@example.test')->set('terms', false)->call('submit')->assertHasErrors(['terms'])->assertSeeHtml('x-bind:disabled="sending || ! $wire.terms"');
+        $this->assertSame(0, Booking::count(), 'Sans acceptation des conditions générales, le serveur ne crée aucune demande');
+        $c->set('terms', true)->set('hotel', 'Riad Test')->set('note', 'Mon WhatsApp +212 6 11 22 33 44 merci')
             ->call('submit')->assertHasNoErrors();
         $b = Booking::latest('id')->first();
         $this->assertNotNull($b, 'Réservation créée depuis le parcours Livewire');

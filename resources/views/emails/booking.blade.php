@@ -8,7 +8,7 @@
 **{{ __('booking.date') }} :** {{ $booking->start_at->translatedFormat('l j F Y') }} · {{ $booking->start_at->format('H:i') }} → {{ $booking->end_at->format('H:i') }}
 **{{ __('booking.people') }} :** {{ $booking->party }}
 **{{ __('booking.total') }} :** {{ number_format($booking->total, 0, ',', ' ') }} {{ $booking->currency }}
-**{{ __('booking.conditions') }} :** @if($booking->isNonRefundable()){{ __('ui.policy.nr_booking', ['pct' => $booking->nr_discount_pct, 'amount' => number_format($booking->total, 0, ',', ' ').' '.$booking->currency]) }}@if($booking->status === 'waiting') {{ __('ui.policy.pending_free') }}@endif @elseif($booking->cancellationToConfirm()){{ __('ui.policy.standard_desc_to_confirm') }}@else{{ __('ui.policy.standard_desc', ['label' => \App\Domain\Policy\CancellationPolicy::label($booking->cancellationHours())]) }}@if($booking->isActive()) {{ \App\Domain\Policy\CancellationPolicy::deadlineNotice($booking->freeCancellationUntil(), $booking->freeCancellationUntil()->translatedFormat('l j F Y H\hi'), number_format($booking->total, 0, ',', ' ').' '.$booking->currency, null, $booking->status === 'waiting') }}@endif @endif
+**{{ __('booking.conditions') }} :** @if($booking->isNonRefundable()){{ __('ui.policy.nr_booking', ['pct' => $booking->nr_discount_pct, 'amount' => number_format($booking->total, 0, ',', ' ').' '.$booking->currency]) }}@if($booking->status === 'waiting') {{ __('ui.policy.pending_free') }}@endif @elseif($booking->cancellationToConfirm()){{ __('ui.policy.standard_desc_to_confirm') }}@else{{ __('ui.policy.standard_desc', ['label' => \App\Domain\Policy\CancellationPolicy::label($booking->cancellationHours())]) }}@if($booking->isActive()) {{ \App\Domain\Policy\CancellationPolicy::deadlineNotice($booking->freeCancellationUntil(), \App\Domain\Catalogue\Presentation::dateTime($booking->freeCancellationUntil(), true), number_format($booking->total, 0, ',', ' ').' '.$booking->currency, null, $booking->status === 'waiting') }}@endif @endif
 
 @foreach($booking->quote['lines'] as $line)
 - {{ $line['party'] }} × {{ $line['treatment_name'] }}@if($line['extras']) (+ {{ implode(', ', array_map(fn($e) => $e['name'], $line['extras'])) }})@endif
@@ -37,9 +37,9 @@
 
 @endif
 @if($booking->last_minute)
-{{ __('emails.created.partner_last_minute_deadline', ['minutes' => config('hl.last_minute.response_minutes'), 'open' => config('hl.admin_hours')[0], 'close' => config('hl.admin_hours')[1], 'until' => $booking->expires_at?->translatedFormat('l j F Y H\hi')]) }}
+{{ __('emails.created.partner_last_minute_deadline', ['minutes' => config('hl.last_minute.response_minutes'), 'open' => config('hl.admin_hours')[0], 'close' => config('hl.admin_hours')[1], 'until' => \App\Domain\Catalogue\Presentation::dateTime($booking->expires_at, true)]) }}
 @else
-{{ __('emails.created.'.$textAudience.'.deadline', ['hours' => $booking->spa->waitingTtlHours(), 'open' => config('hl.admin_hours')[0], 'close' => config('hl.admin_hours')[1], 'until' => $booking->expires_at?->translatedFormat('l j F Y H\hi')]) }}
+{{ __('emails.created.'.$textAudience.'.deadline', ['hours' => $booking->spa->waitingTtlHours(), 'open' => config('hl.admin_hours')[0], 'close' => config('hl.admin_hours')[1], 'until' => \App\Domain\Catalogue\Presentation::dateTime($booking->expires_at, true)]) }}
 @endif
 @endif
 

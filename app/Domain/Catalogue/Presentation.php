@@ -127,6 +127,24 @@ class Presentation
         return $text === null ? null : preg_replace('/(\d) (?=(?:min|minutes?|h|heures?|hours?|MAD|DH|%|pers)\b)/u', "$1\u{00A0}", $text);
     }
 
+    /** Heure dans une phrase : « 10h30 » en français, « 10:30 » en anglais (24 h dans les deux langues). */
+    public static function clock(\DateTimeInterface $at): string
+    {
+        return $at->format(app()->getLocale() === 'fr' ? 'H\\hi' : 'H:i');
+    }
+
+    /** Date et heure dans une phrase : « 9 décembre 2026 à 08h30 » / « December 9, 2026 at 08:30 ». */
+    public static function dateTime(?\Carbon\CarbonInterface $at, bool $weekday = false): string
+    {
+        if (! $at) {
+            return '';
+        }
+        $fr = app()->getLocale() === 'fr';
+        $date = $at->locale(app()->getLocale())->isoFormat($fr ? ($weekday ? 'dddd D MMMM YYYY' : 'D MMMM YYYY') : ($weekday ? 'dddd, MMMM D, YYYY' : 'MMMM D, YYYY'));
+
+        return $date.($fr ? ' à ' : ' at ').self::clock($at);
+    }
+
     public static function duration(int $minutes): string
     {
         if ($minutes < 60) {

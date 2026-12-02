@@ -17,12 +17,12 @@
 <div>
     <div class="card" style="padding:16px">
         <div class="row"><span class="chip {{ $tone }}">{{ $b->spa->isReferenced() && in_array($b->status, ['waiting', 'declined'], true) ? __('ui.status_referenced.'.$b->status) : __('ui.status.'.$b->status) }}</span><span class="sp"></span><span class="muted small">{{ $b->reference }}</span></div>
-        <p class="small" style="margin:10px 0 0">{{ __(($b->spa->isReferenced() && in_array($b->status, ['waiting', 'declined'], true) ? 'ui.status_hint_referenced.' : 'ui.status_hint.').$b->status, ['deadline' => $b->expires_at?->locale(app()->getLocale())->isoFormat('LLL')]) }}@if ($b->isWaiting() && \App\Domain\Booking\BookingService::outsideServiceHours($b->created_at->toImmutable())) {{ __('ui.night_hint', ['open' => config('hl.admin_hours')[0], 'close' => config('hl.admin_hours')[1]]) }}@endif</p>
+        <p class="small" style="margin:10px 0 0">{{ __(($b->spa->isReferenced() && in_array($b->status, ['waiting', 'declined'], true) ? 'ui.status_hint_referenced.' : 'ui.status_hint.').$b->status, ['deadline' => \App\Domain\Catalogue\Presentation::dateTime($b->expires_at)]) }}@if ($b->isWaiting() && \App\Domain\Booking\BookingService::outsideServiceHours($b->created_at->toImmutable())) {{ __('ui.night_hint', ['open' => config('hl.admin_hours')[0], 'close' => config('hl.admin_hours')[1]]) }}@endif</p>
         @if ($b->isWaiting() || $b->isConfirmed())
         <ul class="tl">
-            <li data-on><i></i>{{ $b->instantConfirmed() ? __('ui.timeline_instant.sent') : __('ui.timeline.sent') }} · {{ $b->created_at->locale(app()->getLocale())->isoFormat('LLL') }}</li>
-            <li @if ($b->isConfirmed()) data-on @endif><i></i>{{ $b->instantConfirmed() ? __('ui.timeline_instant.confirm') : ($b->spa->isReferenced() ? __('ui.timeline_referenced.confirm') : __('ui.timeline.confirm')) }}@if ($b->confirmed_at) · {{ $b->confirmed_at->locale(app()->getLocale())->isoFormat('LLL') }}@endif</li>
-            <li><i></i>{{ __('ui.timeline.visit') }} · {{ $b->start_at->locale(app()->getLocale())->isoFormat('LLLL') }}</li>
+            <li data-on><i></i>{{ $b->instantConfirmed() ? __('ui.timeline_instant.sent') : __('ui.timeline.sent') }} · {{ \App\Domain\Catalogue\Presentation::dateTime($b->created_at) }}</li>
+            <li @if ($b->isConfirmed()) data-on @endif><i></i>{{ $b->instantConfirmed() ? __('ui.timeline_instant.confirm') : ($b->spa->isReferenced() ? __('ui.timeline_referenced.confirm') : __('ui.timeline.confirm')) }}@if ($b->confirmed_at) · {{ \App\Domain\Catalogue\Presentation::dateTime($b->confirmed_at) }}@endif</li>
+            <li><i></i>{{ __('ui.timeline.visit') }} · {{ \App\Domain\Catalogue\Presentation::dateTime($b->start_at, true) }}</li>
         </ul>
         @endif
     </div>
@@ -71,11 +71,11 @@
     @if ($cr && ($cr->isPending() || $cr->decided_at?->gt(now()->subDays(30))))
         <div class="card" style="padding:16px;margin-top:14px;border-left:4px solid {{ $cr->isPending() ? '#d98e04' : ($cr->status === 'accepted' ? '#b42318' : '#1a7f4b') }}" id="cancellation">
             <b class="small">{{ __('ui.cancel_request_title') }}</b>
-            <p class="small" style="margin:6px 0">{{ __('ui.cancel_request_intro', ['spa' => $b->spa->name, 'date' => $cr->created_at->locale(app()->getLocale())->isoFormat('LLL')]) }}@if ($cr->isPending()) {{ __('ui.cancel_request_stays_confirmed') }}@endif</p>
+            <p class="small" style="margin:6px 0">{{ __('ui.cancel_request_intro', ['spa' => $b->spa->name, 'date' => \App\Domain\Catalogue\Presentation::dateTime($cr->created_at)]) }}@if ($cr->isPending()) {{ __('ui.cancel_request_stays_confirmed') }}@endif</p>
             <blockquote class="small" style="margin:6px 0;padding:8px 12px;background:#f6f1ea;border-radius:8px">{{ $cr->reason }}</blockquote>
             @if ($cr->isPending() && $cr->hasOpenProposal())
                 <div style="margin:8px 0;padding:10px 12px;background:#eef6f0;border-radius:8px">
-                    <p class="small" style="margin:0"><b>{{ __('ui.proposal_title') }}</b> {{ __('ui.proposal_intro', ['date' => $cr->proposed_start_at->locale(app()->getLocale())->isoFormat('LLLL')]) }}</p>
+                    <p class="small" style="margin:0"><b>{{ __('ui.proposal_title') }}</b> {{ __('ui.proposal_intro', ['date' => \App\Domain\Catalogue\Presentation::dateTime($cr->proposed_start_at, true)]) }}</p>
                     @if ($cr->proposal_note)<blockquote class="small" style="margin:6px 0;padding:6px 10px;background:#fff;border-radius:6px">{{ $cr->proposal_note }}</blockquote>@endif
                     <p class="small" style="margin:6px 0">{{ __('ui.proposal_ask') }}</p>
                     <div class="row" style="gap:8px;flex-wrap:wrap">
@@ -110,7 +110,7 @@
             <div class="hl-thread">
                 @forelse ($b->messages as $m)
                     <div class="hl-msg {{ $m->sender === 'client' ? 'hl-msg-me' : '' }}" wire:key="msg-{{ $m->id }}">
-                        <div class="xs muted">{{ $m->sender === 'client' ? __('ui.you') : $b->spa->name }} · {{ $m->created_at->locale(app()->getLocale())->isoFormat('lll') }}</div>
+                        <div class="xs muted">{{ $m->sender === 'client' ? __('ui.you') : $b->spa->name }} · {{ \App\Domain\Catalogue\Presentation::dateTime($m->created_at) }}</div>
                         <p style="margin:2px 0 0;white-space:pre-line">{{ $m->body }}</p>
                     </div>
                 @empty

@@ -452,7 +452,7 @@ class BookingFlow extends Component
         }
 
         // De nuit, l'échéance tombe le lendemain : la date est indiquée avec l'heure.
-        return BookingService::outsideServiceHours() ? $until->locale(app()->getLocale())->isoFormat('LLL') : $until->format('H\hi');
+        return BookingService::outsideServiceHours() ? \App\Domain\Catalogue\Presentation::dateTime($until) : \App\Domain\Catalogue\Presentation::clock($until);
     }
 
     public function render(): View
@@ -463,7 +463,7 @@ class BookingFlow extends Component
             'calendar' => $this->step === 2 ? $this->calendar() : [],
             'lastMinuteUntil' => $this->lastMinuteUntil(),
             'offHours' => BookingService::outsideServiceHours(),
-            'nightDeadline' => $this->step === 3 && BookingService::outsideServiceHours() ? app(BookingService::class)->waitingDeadline(null, $this->spa)->locale(app()->getLocale())->isoFormat('LLL') : null,
+            'nightDeadline' => $this->step === 3 && BookingService::outsideServiceHours() ? \App\Domain\Catalogue\Presentation::dateTime(app(BookingService::class)->waitingDeadline(null, $this->spa)) : null,
         ])->title(__('ui.book').' · '.$this->spa->name);
     }
 }
