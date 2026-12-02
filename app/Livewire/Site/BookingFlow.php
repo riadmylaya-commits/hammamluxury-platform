@@ -7,6 +7,7 @@ use App\Domain\Booking\BookingService;
 use App\Domain\Booking\CapacityEngine;
 use App\Domain\Booking\QuoteBuilder;
 use App\Domain\Catalogue\CatalogueService;
+use App\Domain\Catalogue\Presentation;
 use App\Domain\Phone\PhoneNumber;
 use App\Domain\Phone\PhoneRule;
 use App\Models\Spa;
@@ -452,7 +453,7 @@ class BookingFlow extends Component
         }
 
         // De nuit, l'échéance tombe le lendemain : la date est indiquée avec l'heure.
-        return BookingService::outsideServiceHours() ? \App\Domain\Catalogue\Presentation::dateTime($until) : \App\Domain\Catalogue\Presentation::clock($until);
+        return BookingService::outsideServiceHours() ? Presentation::dateTime($until) : Presentation::clock($until);
     }
 
     public function render(): View
@@ -463,7 +464,7 @@ class BookingFlow extends Component
             'calendar' => $this->step === 2 ? $this->calendar() : [],
             'lastMinuteUntil' => $this->lastMinuteUntil(),
             'offHours' => BookingService::outsideServiceHours(),
-            'nightDeadline' => $this->step === 3 && BookingService::outsideServiceHours() ? \App\Domain\Catalogue\Presentation::dateTime(app(BookingService::class)->waitingDeadline(null, $this->spa)) : null,
+            'nightDeadline' => $this->step === 3 && BookingService::outsideServiceHours() ? Presentation::dateTime(app(BookingService::class)->waitingDeadline(null, $this->spa)) : null,
         ])->title(__('ui.book').' · '.$this->spa->name);
     }
 }
