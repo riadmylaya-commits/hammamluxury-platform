@@ -4,8 +4,8 @@ return [
     'deadline_format' => 'l j F Y \\a\\t H:i',
     'created' => [
         'client_deadline' => 'You will receive a reply by :until (Morocco time) at the latest. After that, the request expires automatically, at no cost, and we will let you know by e-mail.',
-        'client_last_minute_night' => 'Last-minute request sent outside service hours: the venue replies from :open am, within the first :minutes minutes. Your booking is only valid once confirmed.',
-        'partner_last_minute_night' => 'LAST MINUTE — request received outside service hours: please reply from :open am, within the first :minutes minutes. Without a reply, the request expires and the slot is released; nothing is confirmed automatically.',
+        'client_last_minute_night' => 'Last-minute request sent outside service hours: the venue replies from :open:00, within the first :minutes minutes. Your booking is only valid once confirmed.',
+        'partner_last_minute_night' => 'LAST MINUTE — request received outside service hours: please reply from :open:00, within the first :minutes minutes. Without a reply, the request expires and the slot is released; nothing is confirmed automatically.',
         'client_last_minute' => 'Last-minute request: the venue must reply within :minutes minutes. Your booking is only valid once confirmed.',
         'partner_last_minute' => 'LAST MINUTE — the treatment starts soon: please reply within :minutes minutes. Without a reply, the request expires and the slot is released; nothing is confirmed automatically.',
         'partner_last_minute_deadline' => 'Without a reply before :until (:minutes minutes, counted between :open:00 and :close:00, Morocco time), the request will expire automatically and the slot will be released.',

@@ -9,7 +9,7 @@ Publique, sans authentification, limitée à 120 req/min par IP (`RateLimiter 'a
 | POST | `/spas/{slug}/quote` | devis : `treatment`, `party`, `extras{id:qty}` ou `participants[]` → `total`, `duration_min`, `items` |
 | POST | `/spas/{slug}/availability` | idem + `date=YYYY-MM-DD` → `times[]` réellement réservables |
 | POST | `/spas/{slug}/booking-intent` | idem + `time=HH:MM` → intent signé (`expires_at`), 20 req/min |
-| POST | `/spas/{slug}/bookings` | `intent`, `first_name`, `last_name`, `email`, `phone`, `hotel?`, `note?` → réservation `waiting`, 10 req/min |
+| POST | `/spas/{slug}/bookings` | `intent`, `first_name`, `last_name`, `email`, `phone`, `hotel?`, `note?`, `terms=true` (acceptation des conditions générales, obligatoire ; sinon 422) → réservation `waiting`, 10 req/min |
 | GET | `/bookings/{manage_token}` | suivi ; coordonnées du spa visibles uniquement si `confirmed` |
 | POST | `/bookings/{manage_token}/cancel` | annulation client, libère les allocations |
 
