@@ -10,7 +10,7 @@
 <details><summary>Can the price change after confirmation?</summary><p>No. The price locked in your confirmation is the one to pay (excluding any extras you add on site).</p></details>
 
 <h2>Cancellation and changes</h2>
-<details><summary>How do I cancel?</summary><p>From your tracking link, “Cancel my booking”. Cancellation is free up to the deadline shown on the venue’s listing.</p></details>
+<details><summary>How do I cancel?</summary><p>From your tracking link, “Cancel my booking”. Cancellation is free up to the deadline shown on the venue’s listing; after that, 100% of the amount remains due directly to the venue.</p></details>
 <details><summary>How do I change the date or time?</summary><p>Message the venue from your tracking page, or cancel and book a new slot if the deadline allows.</p></details>
 <details><summary>Can the venue cancel my booking?</summary><p>Not on its own. It must submit a justified request; you are informed and may respond, then HammamLuxury decides. No fee is charged to you in that case.</p></details>
 

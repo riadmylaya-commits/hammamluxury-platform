@@ -30,7 +30,7 @@ class CancellationNoticeTest extends BookingFlowTestCase
         $this->travelTo($this->on('20:00', -1));
         Livewire::test(BookingFlow::class, ['spa' => $this->spa])
             ->call('selectTreatment', $this->h->id)->call('next')->call('pickDate', $this->day)->call('pickTime', '17:00')->call('next')
-            ->assertSet('step', 3)->assertSee('vous pouvez l’annuler sans frais', false)->assertSee('délai d’annulation gratuite est déjà dépassé', false)->assertDontSee('Annulation gratuite jusqu’au', false);
+            ->assertSet('step', 3)->assertSee('vous pouvez l’annuler sans frais', false)->assertSee('Délai d’annulation gratuite dépassé', false)->assertSee('reste dû à l’établissement', false)->assertDontSee('Annulation gratuite jusqu’au', false);
 
         $b = $this->submit($this->intent('17:00', ['treatment' => $this->h->id, 'party' => 1]))['booking'];
         foreach (['client', 'partner'] as $audience) {
