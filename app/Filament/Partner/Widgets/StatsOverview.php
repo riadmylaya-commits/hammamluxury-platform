@@ -23,7 +23,7 @@ class StatsOverview extends BaseWidget
 
         return [
             Stat::make(__('partner.stat_waiting'), $q()->where('status', 'waiting')->count())->color('warning')->description(($urgent = $q()->where('status', 'waiting')->where('last_minute', true)->min('expires_at'))
-                ? __('partner.stat_waiting_last_minute', ['until' => CarbonImmutable::parse($urgent)->format('H\hi')])
+                ? __('partner.stat_waiting_last_minute', ['until' => \App\Domain\Catalogue\Presentation::clock(CarbonImmutable::parse($urgent))])
                 : __('partner.stat_waiting_help', ['delay' => $spa->waitingTtlLabel()]))
                 ->url($bookings(['status' => ['values' => ['waiting']]]))->extraAttributes($clickable),
             Stat::make(__('partner.stat_upcoming'), $q()->where('status', 'confirmed')->where('start_at', '>=', now())->count())->color('success')

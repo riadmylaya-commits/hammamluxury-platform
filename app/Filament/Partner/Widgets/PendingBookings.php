@@ -33,7 +33,7 @@ class PendingBookings extends TableWidget
                 Tables\Columns\TextColumn::make('total')->label(__('partner.total'))->money(config('hl.currency'), locale: 'fr')->visibleFrom('xl'),
                 Tables\Columns\TextColumn::make('expires_at')->label(__('partner.expires_at'))->color(fn ($record) => $record->last_minute ? 'danger' : 'warning')->visibleFrom('xl')
                     // Dernière minute : heure limite exacte plutôt qu'une durée approximative.
-                    ->formatStateUsing(fn ($state, Booking $b) => $b->last_minute ? $state->format('H\hi') : $state->diffForHumans()),
+                    ->formatStateUsing(fn ($state, Booking $b) => $b->last_minute ? \App\Domain\Catalogue\Presentation::clock($state) : $state->diffForHumans()),
             ])
             ->actions([
                 Tables\Actions\Action::make('view_m')->label(__('partner.view'))->url(fn (Booking $b) => BookingResource::getUrl('view', ['record' => $b]))->extraAttributes(['class' => 'hl-pending-card']),
@@ -50,7 +50,7 @@ class PendingBookings extends TableWidget
     {
         $muted = 'style="color:#6b7280;font-size:.8rem"';
         $urgent = $b->last_minute
-            ? '<div><span style="display:inline-block;border-radius:.375rem;padding:.1rem .5rem;font-size:.75rem;font-weight:600;background:#fee2e2;color:#991b1b">'.e(__('partner.last_minute_badge', ['until' => $b->expires_at?->format('H\hi')])).'</span></div>'
+            ? '<div><span style="display:inline-block;border-radius:.375rem;padding:.1rem .5rem;font-size:.75rem;font-weight:600;background:#fee2e2;color:#991b1b">'.e(__('partner.last_minute_badge', ['until' => ($b->expires_at ? \App\Domain\Catalogue\Presentation::clock($b->expires_at) : null)])).'</span></div>'
             : '';
 
         return new HtmlString(implode('', [
@@ -59,7 +59,7 @@ class PendingBookings extends TableWidget
             '<div style="white-space:normal">'.e($b->customerName()).' <span '.$muted.'>· '.$b->party.' '.e(__('partner.pers')).'</span></div>',
             '<div style="white-space:normal" '.$muted.'>'.e($b->participants->pluck('treatment_name')->unique()->implode(', ')).'</div>',
             '<div><strong>'.e(number_format((float) $b->total, 0, ',', ' ')).' '.e(config('hl.currency')).'</strong>'
-                .($b->expires_at ? ' <span '.$muted.'>· '.e(__('partner.expires_at')).' '.e($b->expires_at->format('d/m H\hi')).'</span>' : '').'</div>',
+                .($b->expires_at ? ' <span '.$muted.'>· '.e(__('partner.expires_at')).' '.e($b->expires_at->format('d/m').' '.\App\Domain\Catalogue\Presentation::clock($b->expires_at)).'</span>' : '').'</div>',
         ]));
     }
 }

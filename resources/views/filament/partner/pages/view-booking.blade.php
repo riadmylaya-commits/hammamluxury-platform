@@ -154,8 +154,8 @@
         {{-- Rendez-vous --}}
         <div class="hl-card">
             <h3>{{ __('partner.appointment') }}</h3>
-            <div class="hl-big">{{ $b->start_at->translatedFormat('j F Y') }} — {{ $b->start_at->format('H\hi') }}</div>
-            <div class="hl-row"><span class="hl-k">{{ __('partner.duration') }}</span><span class="hl-v">{{ $s['duration'] }} <span class="hl-muted">(→ {{ $b->end_at->format('H\hi') }})</span></span></div>
+            <div class="hl-big">{{ $b->start_at->translatedFormat('j F Y') }} — {{ \App\Domain\Catalogue\Presentation::clock($b->start_at) }}</div>
+            <div class="hl-row"><span class="hl-k">{{ __('partner.duration') }}</span><span class="hl-v">{{ $s['duration'] }} <span class="hl-muted">(→ {{ \App\Domain\Catalogue\Presentation::clock($b->end_at) }})</span></span></div>
             <div class="hl-row"><span class="hl-k">{{ __('partner.party') }}</span><span class="hl-v">{{ $b->party }} {{ __('partner.pers') }}</span></div>
             <div class="hl-row"><span class="hl-k">{{ __('partner.establishment') }}</span><span class="hl-v">{{ $b->spa->name }}</span></div>
             @if ($b->isWaiting() && $b->expires_at)
@@ -271,7 +271,7 @@
                         @if ($r->reason_code)<p><b>{{ __('partner.cancellation_reason_codes.'.$r->reason_code) }}</b></p>@endif
                         <p>{{ $r->reason }}</p>
                         @if ($r->proposed_start_at)
-                            <p class="hl-muted">{{ __('partner.proposed_start_at') }} : {{ $r->proposed_start_at->translatedFormat('j F Y') }} {{ $r->proposed_start_at->format('H\hi') }}@if($r->proposal_response) — {{ __('partner.proposal_responses.'.$r->proposal_response) }}@endif</p>
+                            <p class="hl-muted">{{ __('partner.proposed_start_at') }} : {{ $r->proposed_start_at->translatedFormat('j F Y') }} {{ \App\Domain\Catalogue\Presentation::clock($r->proposed_start_at) }}@if($r->proposal_response) — {{ __('partner.proposal_responses.'.$r->proposal_response) }}@endif</p>
                         @endif
                         @if ($r->client_response)
                             <p class="hl-muted">{{ __('partner.client_response') }} : {{ __('partner.client_responses.'.$r->client_response) }} ({{ $r->client_responded_at?->format('d/m/Y H:i') }})</p>
