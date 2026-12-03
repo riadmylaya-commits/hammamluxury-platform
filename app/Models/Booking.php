@@ -317,11 +317,16 @@ class Booking extends Model
         return $this->amountDue() > 0;
     }
 
-    /** Commission acquise, au taux figé du devis ; un remboursement intégral l'annule. */
+    /** Commission acquise sur la prestation réalisée, au taux figé du devis ; un remboursement intégral l'annule. */
     public function commissionDue(): float
     {
         $due = $this->amountDue();
         if ($due <= 0 || (float) $this->total <= 0 || $this->source === 'partner') {
+            return 0.0;
+        }
+
+        // Frais d'annulation tardive ou d'absence : dus à l'établissement seul, sauf règle contraire figée sur la réservation à sa création (jamais relue du réglage courant).
+        if ($this->status !== 'completed' && ! ($this->quote['fee_commission'] ?? false)) {
             return 0.0;
         }
 

@@ -71,7 +71,9 @@ class BookingController extends Controller
             'phone' => ['required', 'string', 'max:25', new PhoneRule($request->input('phone_country'))],
             'hotel' => 'nullable|string|max:190',
             'note' => 'nullable|string|max:1000',
+            'terms' => 'accepted',
         ]);
+        unset($data['terms']);
 
         return $this->guard(function () use ($spa, $data) {
             $booking = $this->bookings->confirmIntent($spa, $data['intent'], collect($data)->except(['intent', 'phone_country'])->put('phone', PhoneNumber::normalize($data['phone'], $data['phone_country'] ?? null))->all());

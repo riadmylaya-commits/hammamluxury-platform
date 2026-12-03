@@ -157,15 +157,16 @@ class FinanceIntegrityTest extends BookingFlowTestCase
         $this->bookings->noShow($charged, 'partner', true);
         $this->bookings->noShow($free, 'partner', false);
         $this->assertSame(400.0, $charged->fresh()->amountDue());
-        $this->assertSame(60.0, $this->balance($charged));
-        $this->assertSame(340.0, $charged->fresh()->netDue());
+        $this->assertSame(0.0, $charged->fresh()->commissionDue(), 'Frais d’absence : aucune commission');
+        $this->assertSame(0.0, $this->balance($charged));
+        $this->assertSame(400.0, $charged->fresh()->netDue());
         $this->assertSame(0.0, $free->fresh()->amountDue());
         $this->assertSame(0.0, $this->balance($free));
         $this->assertSame(0, LedgerEntry::where('booking_id', $free->id)->count());
 
         $this->bookings->setPaymentStatus($charged, 'admin', 'refunded');
         $this->assertSame(0.0, $this->balance($charged));
-        $this->assertSame(2, LedgerEntry::where('booking_id', $charged->id)->count());
+        $this->assertSame(0, LedgerEntry::where('booking_id', $charged->id)->count());
     }
 
     public function test_original_ledger_entries_cannot_be_edited_or_deleted_through_model(): void

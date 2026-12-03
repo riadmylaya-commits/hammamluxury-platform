@@ -154,21 +154,21 @@
         {{-- Rendez-vous --}}
         <div class="hl-card">
             <h3>{{ __('partner.appointment') }}</h3>
-            <div class="hl-big">{{ $b->start_at->translatedFormat('j F Y') }} — {{ $b->start_at->format('H\hi') }}</div>
-            <div class="hl-row"><span class="hl-k">{{ __('partner.duration') }}</span><span class="hl-v">{{ $s['duration'] }} <span class="hl-muted">(→ {{ $b->end_at->format('H\hi') }})</span></span></div>
+            <div class="hl-big">{{ $b->start_at->translatedFormat('j F Y') }} — {{ \App\Domain\Catalogue\Presentation::clock($b->start_at) }}</div>
+            <div class="hl-row"><span class="hl-k">{{ __('partner.duration') }}</span><span class="hl-v">{{ $s['duration'] }} <span class="hl-muted">(→ {{ \App\Domain\Catalogue\Presentation::clock($b->end_at) }})</span></span></div>
             <div class="hl-row"><span class="hl-k">{{ __('partner.party') }}</span><span class="hl-v">{{ $b->party }} {{ __('partner.pers') }}</span></div>
             <div class="hl-row"><span class="hl-k">{{ __('partner.establishment') }}</span><span class="hl-v">{{ $b->spa->name }}</span></div>
             @if ($b->isWaiting() && $b->expires_at)
                 <div class="hl-row"><span class="hl-k">{{ __('partner.expires_at') }}</span><span class="hl-v">{{ $b->expires_at->diffForHumans() }}</span></div>
             @endif
             @if (in_array($b->status, ['confirmed', 'completed'], true) && $b->partnerWindowClosed())
-                <p class="hl-muted" style="margin-top:.5rem">{{ __('partner.no_show_window_closed', ['until' => $s['no_show_until']->translatedFormat('j F') .' '. $s['no_show_until']->format('H\hi')]) }}</p>
+                <p class="hl-muted" style="margin-top:.5rem">{{ __('partner.no_show_window_closed', ['until' => $s['no_show_until']->translatedFormat('j F') .' '. \App\Domain\Catalogue\Presentation::clock($s['no_show_until'])]) }}</p>
             @elseif ($b->isConfirmed())
-                <p class="hl-muted" style="margin-top:.5rem">{{ __('partner.no_show_window_hint', ['until' => $s['no_show_until']->translatedFormat('j F') .' '. $s['no_show_until']->format('H\hi')]) }}</p>
+                <p class="hl-muted" style="margin-top:.5rem">{{ __('partner.no_show_window_hint', ['until' => $s['no_show_until']->translatedFormat('j F') .' '. \App\Domain\Catalogue\Presentation::clock($s['no_show_until'])]) }}</p>
             @endif
             @if ($b->isNonRefundable() || \App\Domain\Policy\CancellationPolicy::nrEnabled())<div class="hl-row"><span class="hl-k">{{ __('partner.rate_type') }}</span><span class="hl-v">{{ __('partner.rate_types.'.$b->rate_type) }}@if ($b->isNonRefundable()) · −{{ $b->nr_discount_pct }} %@endif</span></div>@endif
             @if ($b->cancellationToConfirm())<div class="hl-row"><span class="hl-k">{{ __('partner.free_until') }}</span><span class="hl-v">{{ __('ui.policy.summary_to_confirm') }}</span></div>
-            @elseif (! $b->isNonRefundable())<div class="hl-row"><span class="hl-k">{{ __('partner.free_until') }}</span><span class="hl-v">{{ $b->freeCancellationUntil()->translatedFormat('j F Y') }} {{ $b->freeCancellationUntil()->format('H\hi') }} ({{ \App\Domain\Policy\CancellationPolicy::label($b->cancellationHours()) }})</span></div>
+            @elseif (! $b->isNonRefundable())<div class="hl-row"><span class="hl-k">{{ __('partner.free_until') }}</span><span class="hl-v">{{ \App\Domain\Catalogue\Presentation::dateTime($b->freeCancellationUntil()) }} ({{ \App\Domain\Policy\CancellationPolicy::label($b->cancellationHours()) }})</span></div>
             @else<p class="hl-muted" style="margin-top:.4rem">{{ __('partner.nr_booking_note') }}</p>@endif
             @if ($b->status === 'cancelled')
                 <div class="hl-row"><span class="hl-k">{{ __('partner.cancel_fee') }}</span><span class="hl-v">{{ $b->cancel_fee ? $money($b->cancel_fee) : ($b->cancelled_by === 'client' ? __('partner.cancel_free') : __('partner.cancel_by_partner')) }}</span></div>
@@ -271,7 +271,7 @@
                         @if ($r->reason_code)<p><b>{{ __('partner.cancellation_reason_codes.'.$r->reason_code) }}</b></p>@endif
                         <p>{{ $r->reason }}</p>
                         @if ($r->proposed_start_at)
-                            <p class="hl-muted">{{ __('partner.proposed_start_at') }} : {{ $r->proposed_start_at->translatedFormat('j F Y') }} {{ $r->proposed_start_at->format('H\hi') }}@if($r->proposal_response) — {{ __('partner.proposal_responses.'.$r->proposal_response) }}@endif</p>
+                            <p class="hl-muted">{{ __('partner.proposed_start_at') }} : {{ $r->proposed_start_at->translatedFormat('j F Y') }} {{ \App\Domain\Catalogue\Presentation::clock($r->proposed_start_at) }}@if($r->proposal_response) — {{ __('partner.proposal_responses.'.$r->proposal_response) }}@endif</p>
                         @endif
                         @if ($r->client_response)
                             <p class="hl-muted">{{ __('partner.client_response') }} : {{ __('partner.client_responses.'.$r->client_response) }} ({{ $r->client_responded_at?->format('d/m/Y H:i') }})</p>

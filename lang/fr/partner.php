@@ -91,6 +91,7 @@ return [
     'no_extras' => 'Aucun extra',
 
     // Ressources
+    'resource_types_nav' => 'Ressources',
     'resource_types' => 'Ressources (cabines, thérapeutes…)',
     'resource_type' => 'Type de ressource',
     'add_resource_type' => 'Ajouter un type',
@@ -419,7 +420,7 @@ return [
     'events' => [
         'created' => 'Réservation créée', 'confirmed' => 'Confirmée', 'declined' => 'Refusée', 'declined:reason' => 'Motif du refus enregistré', 'cancelled' => 'Annulée', 'expired' => 'Expirée',
         'completed' => 'Prestation terminée', 'no_show' => 'Client absent', 'partner_no_show' => 'Réservation non honorée par l’établissement',
-        'no_show:fee_applied' => 'Frais de no-show appliqués (commission conservée)', 'no_show:fee_waived' => 'Frais de no-show abandonnés (geste commercial)',
+        'no_show:fee_applied' => 'Frais de no-show appliqués (dus à l’établissement, sans commission)', 'no_show:fee_waived' => 'Frais de no-show abandonnés (geste commercial)',
         'contact:revealed' => 'Téléphone / WhatsApp du client rendus accessibles à l’établissement',
         'guest:reported' => 'Comportement du client signalé à HammamLuxury', 'guest:report_reviewed' => 'Signalement examiné par HammamLuxury', 'guest:report_dismissed' => 'Signalement classé sans suite',
         'rescheduled' => 'Réservation déplacée à une nouvelle date', 'cancellation:proposed' => 'Nouvelle date proposée au client par HammamLuxury', 'cancellation:proposal_refused' => 'Nouvelle date refusée par le client', 'cancellation:rescheduled' => 'Nouvelle date acceptée par le client — demande close',
@@ -461,7 +462,7 @@ return [
     'no_show_help' => 'Le client ne s’est pas présenté. Déclarable jusqu’au :until. Le no-show reste enregistré dans l’historique et les statistiques quel que soit votre choix.',
     'no_show_fee_question' => 'Que souhaitez-vous faire ?',
     'no_show_fee_apply' => 'Appliquer les frais de no-show (:amount)',
-    'no_show_fee_apply_help' => 'Le montant de la réservation reste dû par le client ; la commission HammamLuxury (:commission) est conservée.',
+    'no_show_fee_apply_help' => 'Le montant de la réservation vous reste dû par le client ; vous en assurez vous-même le recouvrement. HammamLuxury ne prélève aucune commission sur ces frais.',
     'no_show_fee_waive' => 'Renoncer aux frais (geste commercial)',
     'no_show_fee_waive_help' => 'Exceptionnel : rien n’est facturé au client, aucune commission. Le choix est historisé.',
     'no_show_note' => 'Commentaire (facultatif)',
@@ -530,7 +531,7 @@ return [
     'review_averages' => 'Moyennes de vos :n avis publiés',
     'review_avg_rating' => 'Note globale :avg/5',
     'review_reply_status' => ['pending' => 'En attente de vérification', 'published' => 'Publiée', 'rejected' => 'Refusée'],
-    'cancellation_policy_help' => 'HammamLuxury propose ces délais ; vous choisissez celui qui s’applique à votre établissement. Avant la limite, le client annule gratuitement ; après, 100 % du montant reste dû.',
+    'cancellation_policy_help' => 'HammamLuxury propose ces délais ; vous choisissez celui qui s’applique à votre établissement. Avant la limite, le client annule gratuitement ; après, 100 % du montant vous reste dû par le client ; HammamLuxury n’encaisse rien.',
     'treatment_cancellation_hours' => 'Délai d’annulation pour cette prestation',
     'treatment_cancellation_help' => 'Laissez vide pour appliquer le délai de l’établissement.',
     'spa_default' => 'Délai de l’établissement',
@@ -545,7 +546,7 @@ return [
     'cancel_fee' => 'Frais d’annulation',
     'cancel_free' => 'Annulation gratuite (dans le délai)',
     'cancel_by_partner' => 'Annulation exceptionnelle acceptée : rien n’est dû par le client',
-    'nr_booking_note' => 'Réservation Non remboursable : en cas d’annulation par le client, 100 % du montant reste dû et la commission est conservée.',
+    'nr_booking_note' => 'Réservation Non remboursable : en cas d’annulation par le client, 100 % du montant vous reste dû par le client ; vous en assurez vous-même le recouvrement. HammamLuxury ne prélève aucune commission sur ces frais.',
     'calendar_view' => 'Vue Calendrier',
     'list_view' => 'Vue Liste',
     'cal_legend_blue' => 'Confirmée / à venir',
@@ -590,4 +591,6 @@ return [
     'rotate_link_mode' => 'Que souhaitez-vous faire ?',
     'rotate_link_rotate' => 'Générer un nouveau lien (l’ancien est invalidé)',
     'rotate_link_revoke' => 'Révoquer l’accès sans nouveau lien',
+    'sort_by' => 'Trier par',
+    'sort_options' => ['date_asc' => 'Date : la plus ancienne d’abord', 'total_desc' => 'Total : le plus élevé d’abord', 'total_asc' => 'Total : le plus bas d’abord'],
 ];

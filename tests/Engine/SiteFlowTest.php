@@ -28,7 +28,7 @@ class SiteFlowTest extends BookingFlowTestCase
         $this->get('/en/recherche?q=nulle-part')->assertOk()->assertSee('No venue matches');
         $this->get('/fr/recherche?category=massage')->assertOk()->assertSee($this->spa->name);
         $this->get('/fr/recherche?category=face')->assertOk()->assertSee('Aucun établissement');
-        $this->get('/fr/spa/'.$this->spa->slug)->assertOk()->assertSee('Hammam + Massage')->assertSee('Massage crânien')->assertSee('+15 min')->assertSee('Fermé')->assertDontSee($this->spa->phone);
+        $this->get('/fr/spa/'.$this->spa->slug)->assertOk()->assertSee('Hammam + Massage')->assertSee('Massage crânien')->assertSee('+15&nbsp;min', false)->assertSee('Fermé')->assertDontSee($this->spa->phone);
         $this->get('/en/spa/'.$this->spa->slug)->assertOk()->assertSee('Treatments &amp; prices', false)->assertSee('Package');
         $this->get('/de/spa/'.$this->spa->slug)->assertNotFound();
         $this->spa->update(['status' => 'pending']);
@@ -40,7 +40,7 @@ class SiteFlowTest extends BookingFlowTestCase
         $c = Livewire::withQueryParams(['soin' => $this->hm->id])->test(BookingFlow::class, ['spa' => $this->spa])
             ->assertSet('treatment', $this->hm->id)->assertSee('1 pers.')
             ->call('changeParty', 1)->assertSet('party', 2)
-            ->call('toggleExtra', $this->cr->id)->assertSee('1 350 MAD')->assertSee('135 min')
+            ->call('toggleExtra', $this->cr->id)->assertSee('1 350 MAD')->assertSee('135&nbsp;min', false)
             ->call('next')->assertSet('step', 2)->assertSet('error', '')
             ->call('pickDate', $this->day)->assertSee('10:00')->assertSee('11:30')->assertDontSee('>12:00<', false)
             ->call('pickTime', '10:00')->assertSee('12:15')
@@ -48,7 +48,9 @@ class SiteFlowTest extends BookingFlowTestCase
         $this->assertNotSame('', $c->get('intentToken'), 'Intent signé créé côté serveur à l’entrée de l’étape 3');
         $c->set('first_name', 'Test')->set('last_name', 'Client')->set('email', 'bad')->set('phone', '0600000000')->set('terms', true)
             ->call('submit')->assertHasErrors(['email'])
-            ->set('email', 'client@example.test')->set('hotel', 'Riad Test')->set('note', 'Mon WhatsApp +212 6 11 22 33 44 merci')
+            ->set('email', 'client@example.test')->set('terms', false)->call('submit')->assertHasErrors(['terms'])->assertSeeHtml('x-bind:disabled="sending || ! $wire.terms"');
+        $this->assertSame(0, Booking::count(), 'Sans acceptation des conditions générales, le serveur ne crée aucune demande');
+        $c->set('terms', true)->set('hotel', 'Riad Test')->set('note', 'Mon WhatsApp +212 6 11 22 33 44 merci')
             ->call('submit')->assertHasNoErrors();
         $b = Booking::latest('id')->first();
         $this->assertNotNull($b, 'Réservation créée depuis le parcours Livewire');

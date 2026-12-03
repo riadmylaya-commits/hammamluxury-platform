@@ -216,7 +216,8 @@ class BookingService
                 'hotel' => $customer['hotel'] ?? null,
                 'note' => isset($customer['note']) && $customer['note'] !== '' ? ContactMasker::redact($customer['note']) : null,
                 'locale' => $locale ?? app()->getLocale(),
-                'quote' => $quote,
+                // Règle de commission sur les frais d'annulation ou d'absence, figée sur la réservation : un changement ultérieur du réglage ne la modifie pas.
+                'quote' => $quote + ['fee_commission' => (bool) config('hl.commission_on_fees')],
                 'intent_id' => $intentId,
                 'expires_at' => $status === 'waiting' ? $deadline[0] : null,
                 'last_minute' => $status === 'waiting' && $deadline[1],
@@ -248,7 +249,20 @@ class BookingService
                     'status' => 'active',
                 ]);
             }
-            $booking->log('created', $actor, array_filter(['status' => $status, 'channel' => $meta['channel'] ?? null]));
+            // Version des conditions générales acceptées par le client ; l'horodatage de l'événement vaut date d'acceptation.
+            $booking->log('created', $actor, array_filter(['status' => $status, 'channel' => $meta['channel'] ?? null, 'terms_version' => $actor === 'client' ? config('hl.legal_updated_at') : null,
+                // Conditions d'annulation exactes acceptées par le client, figées dans l'historique.
+                'conditions' => $actor === 'client' ? [
+                    'rate' => $booking->rate_type,
+                    'cancellation_hours' => $booking->cancellation_hours,
+                    'free_until' => $booking->freeCancellationUntil()?->toDateTimeString(),
+                    'fee_pct' => $booking->isNonRefundable() || $booking->cancellation_hours !== null ? 100 : null,
+                    'fee_amount' => $booking->isNonRefundable() || $booking->cancellation_hours !== null ? (float) $booking->total : null,
+                    'nr_discount_pct' => $booking->nr_discount_pct,
+                    'fee_payee' => 'venue',
+                    'fee_commission' => (bool) config('hl.commission_on_fees'),
+                    'locale' => app()->getLocale(),
+                ] : null]));
 
             return $booking;
         });
@@ -413,7 +427,7 @@ class BookingService
                 'no_show_fee_waived' => ! $applyFee,
                 'no_show_at' => now(),
             ]);
-            $booking->log($applyFee ? 'no_show:fee_applied' : 'no_show:fee_waived', $actor, array_filter(['fee' => $fee, 'commission' => $applyFee ? $booking->commission_amount : 0, 'note' => $note]));
+            $booking->log($applyFee ? 'no_show:fee_applied' : 'no_show:fee_waived', $actor, array_filter(['fee' => $fee, 'commission' => $applyFee ? $booking->commissionDue() : 0, 'note' => $note]));
             ActivityLog::record($applyFee ? 'booking.no_show_fee_applied' : 'booking.no_show_fee_waived', $booking, array_filter(['ref' => $booking->reference, 'fee' => $fee, 'note' => $note]), $actor);
 
             return $booking;
@@ -647,6 +661,15 @@ class BookingService
         }
 
         return $t;
+    }
+
+    /** Vrai en dehors des heures de service (config hl.admin_hours) : le délai de réponse ne court pas. */
+    public static function outsideServiceHours(?CarbonImmutable $at = null): bool
+    {
+        $at ??= CarbonImmutable::now();
+        [$open, $close] = config('hl.admin_hours');
+
+        return $at->hour < $open || $at->hour >= $close;
     }
 
     /** Échéance « dernière minute » d'une demande reçue à $now, ou null si l'établissement n'y a pas droit à cet instant. */

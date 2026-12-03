@@ -76,8 +76,8 @@ class CancellationPolicyTest extends BookingFlowTestCase
         $this->assertTrue(! $late->freeCancellationOpen() && $late->cancelFeeNow() === 1350.0, 'À −3 h : délai dépassé, 100 % dû');
         $this->bookings->cancel($late, 'client');
         $late->refresh();
-        $this->assertTrue($late->status === 'cancelled' && (float) $late->cancel_fee === 1350.0 && ! $late->nothingDue() && $late->commissionDue() === 202.5 && $this->activeAllocations($late) === [], 'Tardive : 1 350 dus, commission 202,50 conservée, créneau libéré');
-        $this->assertSame(1, LedgerEntry::where('booking_id', $late->id)->where('type', 'commission')->count(), 'Écriture de commission créée');
+        $this->assertTrue($late->status === 'cancelled' && (float) $late->cancel_fee === 1350.0 && ! $late->nothingDue() && $late->amountDue() === 1350.0 && $late->commissionDue() === 0.0 && $this->activeAllocations($late) === [], 'Tardive : 1 350 dus à l’établissement, aucune commission, créneau libéré');
+        $this->assertSame(0, LedgerEntry::where('booking_id', $late->id)->count(), 'Aucune écriture de commission sur des frais d’annulation');
         $this->assertTrue($late->events()->where('type', 'cancel:late_fee')->exists(), 'Historique cancel:late_fee');
         CarbonImmutable::setTestNow();
     }
@@ -106,8 +106,8 @@ class CancellationPolicyTest extends BookingFlowTestCase
 
         $this->bookings->cancel($b->fresh(), 'client');
         $b->refresh();
-        $this->assertTrue($b->status === 'cancelled' && (float) $b->cancel_fee === 1185.0 && ! $b->nothingDue() && $b->commissionDue() === round(1185.0 * 0.15, 2) && $this->activeAllocations($b) === [], 'Annulation NR : créneau libéré, 100 % dus, commission conservée');
-        $this->assertTrue($b->events()->where('type', 'cancel:non_refundable')->exists() && LedgerEntry::where('booking_id', $b->id)->where('type', 'commission')->exists(), 'Historique + écriture de commission');
+        $this->assertTrue($b->status === 'cancelled' && (float) $b->cancel_fee === 1185.0 && ! $b->nothingDue() && $b->amountDue() === 1185.0 && $b->commissionDue() === 0.0 && $this->activeAllocations($b) === [], 'Annulation NR : créneau libéré, 100 % dus à l’établissement, aucune commission');
+        $this->assertTrue($b->events()->where('type', 'cancel:non_refundable')->exists() && ! LedgerEntry::where('booking_id', $b->id)->exists(), 'Historique sans écriture de commission');
     }
 
     public function test_partner_or_admin_cancellation_never_charges_client(): void
@@ -141,7 +141,7 @@ class CancellationPolicyTest extends BookingFlowTestCase
             ->assertSet('rate', 'non_refundable')->assertSee('Non remboursable')->assertSee('−10 %')->assertSee('360 MAD')
             ->call('next')->assertSet('step', 2)
             ->call('pickDate', $this->day)->call('pickTime', '10:00')->call('next')->assertSet('step', 3)
-            ->assertSee('Conditions d’annulation')->assertSee('100 % du montant (360 MAD)')
+            ->assertSee('Conditions d’annulation')->assertSeeHtml('<b>100 %</b> du montant (<b>360 MAD</b>) reste dû à l’établissement')
             ->set('first_name', 'Test')->set('last_name', 'Client')->set('email', 'client@example.test')->set('phone', '0600000000')->set('terms', true)
             ->call('submit')->assertHasNoErrors();
         $b = Booking::latest('id')->first();
