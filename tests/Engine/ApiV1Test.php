@@ -59,7 +59,7 @@ class ApiV1Test extends BookingFlowTestCase
         $this->assertSame(config('hl.legal_updated_at'), $created->payload['terms_version'] ?? null, 'Version des conditions acceptées conservée avec la demande');
         $this->assertNotNull($created->created_at, 'Date et heure d’acceptation conservées');
         $booking = Booking::first();
-        $this->assertEquals(['rate' => $booking->rate_type, 'cancellation_hours' => $booking->cancellation_hours, 'free_until' => $booking->freeCancellationUntil()?->toDateTimeString(), 'fee_pct' => 100, 'fee_amount' => (float) $booking->total, 'fee_payee' => 'venue'], array_intersect_key($created->payload['conditions'], array_flip(['rate', 'cancellation_hours', 'free_until', 'fee_pct', 'fee_amount', 'fee_payee'])), 'Conditions d’annulation exactes acceptées conservées dans l’historique');
+        $this->assertEquals(['rate' => $booking->rate_type, 'cancellation_hours' => $booking->cancellation_hours, 'free_until' => $booking->freeCancellationUntil()?->toDateTimeString(), 'fee_pct' => 100, 'fee_amount' => (float) $booking->total, 'fee_payee' => 'venue', 'fee_commission' => false], array_intersect_key($created->payload['conditions'], array_flip(['rate', 'cancellation_hours', 'free_until', 'fee_pct', 'fee_amount', 'fee_payee', 'fee_commission'])), 'Conditions d’annulation exactes acceptées conservées dans l’historique');
         $this->spa->update(['cancellation_hours' => 72]);
         $this->assertSame($created->payload['conditions'], $created->fresh()->payload['conditions'], 'Historique insensible à un changement ultérieur de la fiche');
         $this->assertSame(2, $res['party']);

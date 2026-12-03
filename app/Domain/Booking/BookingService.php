@@ -216,7 +216,8 @@ class BookingService
                 'hotel' => $customer['hotel'] ?? null,
                 'note' => isset($customer['note']) && $customer['note'] !== '' ? ContactMasker::redact($customer['note']) : null,
                 'locale' => $locale ?? app()->getLocale(),
-                'quote' => $quote,
+                // Règle de commission sur les frais d'annulation ou d'absence, figée sur la réservation : un changement ultérieur du réglage ne la modifie pas.
+                'quote' => $quote + ['fee_commission' => (bool) config('hl.commission_on_fees')],
                 'intent_id' => $intentId,
                 'expires_at' => $status === 'waiting' ? $deadline[0] : null,
                 'last_minute' => $status === 'waiting' && $deadline[1],
@@ -259,6 +260,7 @@ class BookingService
                     'fee_amount' => $booking->isNonRefundable() || $booking->cancellation_hours !== null ? (float) $booking->total : null,
                     'nr_discount_pct' => $booking->nr_discount_pct,
                     'fee_payee' => 'venue',
+                    'fee_commission' => (bool) config('hl.commission_on_fees'),
                     'locale' => app()->getLocale(),
                 ] : null]));
 

@@ -52,6 +52,7 @@ return [
 
     // Fonctionnalités mises en attente (code et données conservés).
     // Commission sur les frais d'annulation tardive ou d'absence : aucune au lancement (les frais sont dus à l'établissement seul).
+    // Le réglage ne vaut que pour les réservations créées ensuite : chaque réservation garde la règle en vigueur à sa création.
     'commission_on_fees' => (bool) env('HL_COMMISSION_ON_FEES', false),
 
     'features' => [
