@@ -95,8 +95,17 @@ class CancellationNoticeTest extends BookingFlowTestCase
         $this->assertTrue($late->events()->where('type', 'cancel:late_fee')->exists());
         $this->assertSame(0.0, $late->commissionDue(), 'Aucune commission sur les frais d’annulation tardive');
         $this->assertSame((float) $late->total, $late->amountDue(), 'Les frais restent dus à l’établissement');
-        // Règle réglable sans migration (désactivée au lancement).
+        // Non-rétroactivité : changer le réglage ne recalcule pas une réservation existante.
         config(['hl.commission_on_fees' => true]);
-        $this->assertGreaterThan(0.0, $late->commissionDue());
+        $this->assertFalse($late->fresh()->quote['fee_commission']);
+        $this->assertSame(0.0, $late->fresh()->commissionDue());
+        // Seules les réservations créées sous la nouvelle règle la suivent, et la gardent si le réglage revient en arrière.
+        $n = $this->submit($this->intent('17:00', ['treatment' => $this->h->id, 'party' => 1]))['booking'];
+        $this->bookings->accept($n->fresh());
+        config(['hl.commission_on_fees' => false]);
+        $n = $this->bookings->cancel($n->fresh(), 'client');
+        $this->assertGreaterThan(0.0, (float) $n->cancel_fee);
+        $this->assertGreaterThan(0.0, $n->commissionDue());
+        $this->assertTrue($n->events()->where('type', 'created')->first()->payload['conditions']['fee_commission']);
     }
 }

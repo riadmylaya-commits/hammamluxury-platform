@@ -325,8 +325,8 @@ class Booking extends Model
             return 0.0;
         }
 
-        // Frais d'annulation tardive ou d'absence : dus directement à l'établissement, sans commission (règle de lancement, réglable).
-        if ($this->status !== 'completed' && ! config('hl.commission_on_fees')) {
+        // Frais d'annulation tardive ou d'absence : dus à l'établissement seul, sauf règle contraire figée sur la réservation à sa création (jamais relue du réglage courant).
+        if ($this->status !== 'completed' && ! ($this->quote['fee_commission'] ?? false)) {
             return 0.0;
         }
 

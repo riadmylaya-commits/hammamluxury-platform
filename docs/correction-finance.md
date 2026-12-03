@@ -17,6 +17,8 @@ Ce document accompagne le patch. Aucun paiement ni remboursement réel n'est ex�
 
 La commission est acquise à la réalisation uniquement, indépendamment de l'encaissement déclaré. Cette règle et l'annulation intégrale de commission en cas de remboursement doivent correspondre au contrat partenaire avant déploiement. `partial` signifie paiement partiel, jamais remboursement partiel : aucun montant de remboursement partiel n'est inventé à partir d'un simple statut.
 
+La règle de commission sur les frais d'annulation tardive ou d'absence (`hl.commission_on_fees`, désactivée au lancement) est enregistrée sur chaque réservation à sa création (`quote.fee_commission`, reprise dans les conditions de l'événement `created`). Le calcul lit cette valeur figée, jamais le réglage courant : un changement de règle ne s'applique qu'aux réservations créées ensuite.
+
 Une réservation en attente ou confirmée peut être annulée par son client ou l'administration strictement avant son début. Le partenaire passe par une demande motivée ; l'administration décide. Aucun délai tarifaire nouveau (par exemple 24 heures), frais d'annulation ou remboursement automatique n'est ajouté ici. Une prestation terminée ne peut pas être annulée. Les corrections après clôture passent par les opérations administratives d'absence et le statut de remboursement, avec un journal.
 
 ## Grand livre
