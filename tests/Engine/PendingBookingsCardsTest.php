@@ -71,7 +71,8 @@ class PendingBookingsCardsTest extends BookingFlowTestCase
         $list = Livewire::test(PendingBookings::class)
             ->assertSee('Répondre')->assertSee('Détails')
             ->assertTableActionVisible('accept', $a)->assertTableActionVisible('decline', $d)
-            ->callTableAction('accept', $a)->assertHasNoTableActionErrors();
+            ->callTableAction('accept', $a)->assertHasNoTableActionErrors()
+            ->assertNotified('Réservation confirmée avec succès.');
         $this->assertSame('confirmed', $a->fresh()->status);
         Mail::assertQueuedCount(0);
         Mail::assertSent(BookingMail::class, fn ($m) => $m->event === 'confirmed' && $m->booking->is($a) && $m->audience === 'client');
@@ -88,7 +89,7 @@ class PendingBookingsCardsTest extends BookingFlowTestCase
         $this->assertSame(1, $a->events()->where('type', 'confirmed')->count(), 'Une seule confirmation enregistrée');
         $this->assertSame(1, $a->events()->where('type', 'notified:confirmed')->count(), 'Une seule notification de confirmation');
 
-        $list->callTableAction('decline', $d, data: ['reason' => 'full'])->assertHasNoTableActionErrors();
+        $list->callTableAction('decline', $d, data: ['reason' => 'full'])->assertHasNoTableActionErrors()->assertNotified('Demande refusée avec succès.');
         $this->assertSame('declined', $d->fresh()->status);
         $list->assertTableActionHidden('decline', $d->fresh())->assertTableActionHidden('accept', $d->fresh());
         try {
@@ -97,5 +98,29 @@ class PendingBookingsCardsTest extends BookingFlowTestCase
         } catch (BookingException) {
             $this->assertSame('declined', $d->fresh()->status);
         }
+    }
+
+    public function test_expired_request_on_a_stale_list_says_it_can_no_longer_be_confirmed(): void
+    {
+        $a = $this->submit($this->intent('10:00', ['treatment' => $this->h->id, 'party' => 1]))['booking'];
+        $this->asOwner();
+        $list = Livewire::test(PendingBookings::class)->assertTableActionVisible('accept', $a);
+
+        $a->forceFill(['expires_at' => now()->subMinute()])->save();
+        $this->artisan('hl:expire-waiting');
+        $this->assertSame('expired', $a->fresh()->status);
+
+        $list->call('mountTableAction', 'accept', (string) $a->id);
+        $this->assertSame('Cette demande a expiré. Vous ne pouvez plus la confirmer.', collect(session('filament.notifications'))->last()['body'] ?? null);
+        $this->assertSame('expired', $a->fresh()->status);
+        try {
+            $this->bookings->accept($a->fresh());
+            $this->fail('Une demande expirée ne peut plus être confirmée');
+        } catch (BookingException $e) {
+            $this->assertSame('Cette demande a expiré. Vous ne pouvez plus la confirmer.', $e->getMessage());
+        }
+        app()->setLocale('en');
+        $this->assertSame('This request has expired. You can no longer confirm it.', __('booking.waiting_expired'));
+        $this->assertSame('Booking confirmed successfully.', __('partner.done_accept'));
     }
 }

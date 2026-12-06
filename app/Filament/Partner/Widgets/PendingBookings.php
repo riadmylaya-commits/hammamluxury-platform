@@ -7,6 +7,7 @@ use App\Filament\Partner\Resources\BookingResource;
 use App\Filament\Shared\BookingActions;
 use App\Models\Booking;
 use Filament\Facades\Filament;
+use Filament\Notifications\Notification;
 use Filament\Tables;
 use Filament\Tables\Table;
 use Filament\Widgets\TableWidget;
@@ -44,6 +45,20 @@ class PendingBookings extends TableWidget
             ])
             ->paginated(false)
             ->emptyStateHeading(__('partner.no_pending'));
+    }
+
+    /** Liste restée ouverte : une demande expirée entre-temps n'est plus dans la liste, on le dit au lieu de ne rien faire. */
+    public function mountTableAction(string $name, ?string $record = null, array $arguments = []): mixed
+    {
+        if (in_array($name, ['accept', 'decline'], true) && filled($record)
+            && Booking::where('spa_id', Filament::getTenant()->id)->whereKey($record)->value('status') === 'expired') {
+            Notification::make()->title(__('partner.action_failed'))->body(__('booking.waiting_expired'))->danger()->send();
+            $this->resetTable();
+
+            return null;
+        }
+
+        return parent::mountTableAction($name, $record, $arguments);
     }
 
     /** Carte d'une demande en attente sur téléphone : date, repère « dernière minute », client, soins, total et heure limite. */

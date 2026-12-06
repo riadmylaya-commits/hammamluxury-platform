@@ -72,8 +72,14 @@ class BookingActions
     {
         $run = function (Booking $booking, string $method, array $args = []) use ($actor): void {
             try {
+                $done = match ($method) {
+                    'accept' => 'partner.done_accept',
+                    'decline' => 'partner.done_decline',
+                    'cancel' => $booking->isWaiting() ? 'partner.done_cancel_request' : 'partner.done_cancel_booking',
+                    default => 'partner.action_done',
+                };
                 app(BookingService::class)->{$method}($booking, $actor, ...$args);
-                Notification::make()->title(__('partner.action_done'))->success()->send();
+                Notification::make()->title(__($done))->success()->send();
             } catch (BookingException $e) {
                 Notification::make()->title(__('partner.action_failed'))->body($e->getMessage())->danger()->send();
             }

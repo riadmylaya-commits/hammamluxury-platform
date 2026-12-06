@@ -293,6 +293,9 @@ class BookingService
         $spaCheck = trim((string) $spaCheck) !== '' ? trim($spaCheck) : null;
 
         return $this->mutations->forBooking($booking, function (Booking $current) use ($actor, $note, $spaCheck): Booking {
+            if ($current->status === 'expired') {
+                throw BookingException::make('waiting_expired', 'waiting_expired', [], 409);
+            }
             if (! $current->isWaiting()) {
                 throw BookingException::make('status', 'not_waiting', [], 409);
             }
