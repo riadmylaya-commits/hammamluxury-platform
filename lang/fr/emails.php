@@ -1,6 +1,7 @@
 <?php
 
 return [
+    'colon' => ' :',
     'deadline_format' => 'l j F Y \\à H\\hi',
     'created' => [
         'client_deadline' => 'Vous recevrez une réponse au plus tard le :until (heure du Maroc). Passé ce délai, la demande expire automatiquement, sans aucun frais, et nous vous en informons par e-mail.',

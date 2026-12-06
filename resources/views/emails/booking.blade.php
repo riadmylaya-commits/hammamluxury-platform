@@ -3,12 +3,12 @@
 
 {{ __('emails.'.$event.'.'.$textAudience.'.intro', ['spa' => $booking->spa->name, 'name' => $booking->customerName(), 'phone' => $booking->spa->phone, 'whatsapp' => $booking->spa->whatsapp ?: $booking->spa->phone]) }}
 
-**{{ __('booking.reference') }} :** {{ $booking->reference }}
-**{{ __('booking.spa') }} :** {{ $booking->spa->name }}
-**{{ __('booking.date') }} :** {{ $booking->start_at->translatedFormat('l j F Y') }} · {{ $booking->start_at->format('H:i') }} → {{ $booking->end_at->format('H:i') }}
-**{{ __('booking.people') }} :** {{ $booking->party }}
-**{{ __('booking.total') }} :** {{ number_format($booking->total, 0, ',', ' ') }} {{ $booking->currency }}
-**{{ __('booking.conditions') }} :** @if($booking->isNonRefundable()){{ __('ui.policy.nr_booking', ['pct' => $booking->nr_discount_pct, 'amount' => number_format($booking->total, 0, ',', ' ').' '.$booking->currency]) }}@if($booking->status === 'waiting') {{ __('ui.policy.pending_free') }}@endif @elseif($booking->cancellationToConfirm()){{ __('ui.policy.standard_desc_to_confirm') }}@else{{ __('ui.policy.standard_desc', ['label' => \App\Domain\Policy\CancellationPolicy::label($booking->cancellationHours())]) }}@if($booking->isActive()) {{ \App\Domain\Policy\CancellationPolicy::deadlineNotice($booking->freeCancellationUntil(), \App\Domain\Catalogue\Presentation::dateTime($booking->freeCancellationUntil(), true), number_format($booking->total, 0, ',', ' ').' '.$booking->currency, null, $booking->status === 'waiting') }}@endif @endif
+**{{ __('booking.reference') }}{{ __('emails.colon') }}** {{ $booking->reference }}
+**{{ __('booking.spa') }}{{ __('emails.colon') }}** {{ $booking->spa->name }}
+**{{ __('booking.date') }}{{ __('emails.colon') }}** {{ \App\Domain\Catalogue\Presentation::date($booking->start_at) }} · {{ $booking->start_at->format('H:i') }} → {{ $booking->end_at->format('H:i') }}
+**{{ __('booking.people') }}{{ __('emails.colon') }}** {{ $booking->party }}
+**{{ __('booking.total') }}{{ __('emails.colon') }}** {{ number_format($booking->total, 0, ',', ' ') }} {{ $booking->currency }}
+**{{ __('booking.conditions') }}{{ __('emails.colon') }}** @if($booking->isNonRefundable()){{ __('ui.policy.nr_booking', ['pct' => $booking->nr_discount_pct, 'amount' => number_format($booking->total, 0, ',', ' ').' '.$booking->currency]) }}@if($booking->status === 'waiting') {{ __('ui.policy.pending_free') }}@endif @elseif($booking->cancellationToConfirm()){{ __('ui.policy.standard_desc_to_confirm') }}@else{{ __('ui.policy.standard_desc', ['label' => \App\Domain\Policy\CancellationPolicy::label($booking->cancellationHours())]) }}@if($booking->isActive()) {{ \App\Domain\Policy\CancellationPolicy::deadlineNotice($booking->freeCancellationUntil(), \App\Domain\Catalogue\Presentation::dateTime($booking->freeCancellationUntil(), true), number_format($booking->total, 0, ',', ' ').' '.$booking->currency, null, $booking->status === 'waiting') }}@endif @endif
 
 @foreach($booking->quote['lines'] as $line)
 - {{ $line['party'] }} × {{ $line['treatment_name'] }}@if($line['extras']) (+ {{ implode(', ', array_map(fn($e) => $e['name'], $line['extras'])) }})@endif

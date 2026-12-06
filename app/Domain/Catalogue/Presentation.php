@@ -142,9 +142,24 @@ class Presentation
             return '';
         }
         $fr = app()->getLocale() === 'fr';
-        $date = $at->locale(app()->getLocale())->isoFormat($fr ? ($weekday ? 'dddd D MMMM YYYY' : 'D MMMM YYYY') : ($weekday ? 'dddd, MMMM D, YYYY' : 'MMMM D, YYYY'));
+        $date = self::date($at, $weekday);
 
         return $date.($fr ? ' à ' : ' at ').self::clock($at);
+    }
+
+    /** Date seule : « dimanche 6 décembre 2026 » / « Sunday, December 6, 2026 » ; abrégée : « dim. 6 déc. 2026 » / « Sun, Dec 6, 2026 ». */
+    public static function date(?CarbonInterface $at, bool $weekday = true, bool $short = false, bool $year = true): string
+    {
+        if (! $at) {
+            return '';
+        }
+        $fr = app()->getLocale() === 'fr';
+        [$d, $m] = $short ? ['ddd', 'MMM'] : ['dddd', 'MMMM'];
+        $format = $fr
+            ? ($weekday ? $d.' ' : '').'D '.$m.($year ? ' YYYY' : '')
+            : ($weekday ? $d.', ' : '').$m.' D'.($year ? ', YYYY' : '');
+
+        return $at->locale(app()->getLocale())->isoFormat($format);
     }
 
     public static function duration(int $minutes): string

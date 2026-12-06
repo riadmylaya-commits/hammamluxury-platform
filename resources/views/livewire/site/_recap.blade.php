@@ -7,7 +7,7 @@
         <dd>{{ $l['treatment_name'] }}@if ($l['party'] > 1) <span class="xs muted">{{ $fx ? __('ui.for_party', ['n' => $l['party']]) : '×'.$l['party'] }}</span>@endif<br><span class="xs muted">{{ __('ui.formula.'.$l['formula']) }} · {{ $fmt($l['base_price']) }}</span>
             @foreach ($l['extras'] as $e)<br><span class="xs muted">+ {{ $e['name'] }}@if ($e['qty'] > 1) ×{{ $e['qty'] }}@endif · {{ $fmt($e['price']) }}</span>@endforeach</dd>
     @endforeach
-    @if ($date)<dt>{{ __('ui.recap_date') }}</dt><dd>{{ \Carbon\CarbonImmutable::parse($date)->locale(app()->getLocale())->isoFormat('ddd D MMM YYYY') }}</dd>@endif
+    @if ($date)<dt>{{ __('ui.recap_date') }}</dt><dd>{{ \App\Domain\Catalogue\Presentation::date(\Carbon\CarbonImmutable::parse($date), true, true) }}</dd>@endif
     @if ($time)<dt>{{ __('ui.recap_time') }}</dt><dd>{{ $time }} → {{ \Carbon\CarbonImmutable::parse("$date $time")->addMinutes($quote['duration_min'])->format('H:i') }}</dd>@endif
     <dt>{{ __('ui.recap_party') }}</dt><dd>{{ $quote['party'] }}</dd>
     <dt>{{ __('ui.recap_duration') }}</dt><dd>{{ $quote['duration_min'] }}&nbsp;{{ __('ui.min') }}</dd>

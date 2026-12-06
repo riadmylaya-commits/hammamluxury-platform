@@ -5,8 +5,8 @@
 
 > {{ \Illuminate\Support\Str::limit($message->body, 300) }}
 
-**{{ __('booking.reference') }} :** {{ $booking->reference }}
-**{{ __('booking.date') }} :** {{ $booking->start_at->translatedFormat('l j F Y') }} · {{ $booking->start_at->format('H:i') }}
+**{{ __('booking.reference') }}{{ __('emails.colon') }}** {{ $booking->reference }}
+**{{ __('booking.date') }}{{ __('emails.colon') }}** {{ \App\Domain\Catalogue\Presentation::date($booking->start_at) }} · {{ $booking->start_at->format('H:i') }}
 
 <x-mail::button :url="$url">
 {{ __('emails.message.button') }}

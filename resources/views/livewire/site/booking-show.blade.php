@@ -8,7 +8,7 @@
     <h1 style="text-align:center;font-size:26px">{{ $b->instantConfirmed() ? __('ui.done_title_instant') : __('ui.done_title') }}</h1>
     <p class="muted" style="text-align:center">{{ __('ui.done_sub', ['email' => $b->email]) }}</p>
 @else
-    <h1 style="font-size:24px;margin-top:14px">{{ __('ui.booking_ref', ['ref' => $b->reference]) }}</h1>
+    <h1 style="font-size:24px;margin-top:14px">{{ __($b->confirmed_at ? 'ui.booking_ref' : 'ui.request_ref', ['ref' => $b->reference]) }}</h1>
 @endif
 @if ($flash)<div class="notice ok" style="margin:10px 0">{{ $flash }}</div>@endif
 @if ($error)<div class="notice bad" style="margin:10px 0">{{ $error }}</div>@endif
@@ -129,8 +129,8 @@
 
     @if ($b->canCancel('client'))
         <div style="margin-top:14px" x-data="{ ask: false }">
-            <button class="btn bad sm" type="button" x-show="!ask" x-on:click="ask = true">{{ __('ui.cancel_booking') }}</button>
-            <div class="row" x-show="ask" x-cloak><span class="small">{{ $b->cancelFeeNow() <= 0 ? __('ui.policy.cancel_free_confirm') : __('ui.policy.cancel_fee_confirm', ['amount' => $fmt($b->total)]) }}</span><button class="btn bad sm" type="button" wire:click="cancel" wire:loading.attr="disabled">{{ __('ui.cancel_booking') }}</button><button class="btn ghost sm" type="button" x-on:click="ask = false">{{ __('ui.back') }}</button></div>
+            <button class="btn bad sm" type="button" x-show="!ask" x-on:click="ask = true">{{ __($b->isWaiting() ? 'ui.cancel_request' : 'ui.cancel_booking') }}</button>
+            <div class="row" x-show="ask" x-cloak><span class="small">{{ $b->cancelFeeNow() <= 0 ? __('ui.policy.cancel_free_confirm') : __('ui.policy.cancel_fee_confirm', ['amount' => $fmt($b->total)]) }}</span><button class="btn bad sm" type="button" wire:click="cancel" wire:loading.attr="disabled">{{ __($b->isWaiting() ? 'ui.cancel_request' : 'ui.cancel_booking') }}</button><button class="btn ghost sm" type="button" x-on:click="ask = false">{{ __('ui.back') }}</button></div>
         </div>
     @else
         <a class="btn sec sm" style="margin-top:14px" href="{{ route('spa.show', ['spa' => $b->spa->slug]) }}">{{ __('ui.book_again') }}</a>
@@ -143,14 +143,19 @@
             <dt>{{ count($b->quote['lines']) > 1 ? __('ui.person_n', ['n' => $l['participant_no']]) : __('ui.recap_treatment') }}</dt>
             <dd>{{ $l['treatment_name'] }}@if ($l['party'] > 1) ×{{ $l['party'] }}@endif @foreach ($l['extras'] as $e)<br><span class="xs muted">+ {{ $e['name'] }}@if ($e['qty'] > 1) ×{{ $e['qty'] }}@endif</span>@endforeach</dd>
         @endforeach
-        <dt>{{ __('ui.recap_date') }}</dt><dd>{{ $b->start_at->locale(app()->getLocale())->isoFormat('ddd D MMM YYYY') }}</dd>
+        <dt>{{ __('ui.recap_date') }}</dt><dd>{{ \App\Domain\Catalogue\Presentation::date($b->start_at, true, true) }}</dd>
         <dt>{{ __('ui.recap_time') }}</dt><dd>{{ $b->start_at->format('H:i') }} → {{ $b->end_at->format('H:i') }}</dd>
         <dt>{{ __('ui.recap_party') }}</dt><dd>{{ $b->party }}</dd>
         <dt>{{ __('ui.recap_duration') }}</dt><dd>{{ $b->duration_min }}&nbsp;{{ __('ui.min') }}</dd>
         <dt>{{ __('ui.first_name') }}</dt><dd>{{ $b->first_name }} {{ $b->last_name }}</dd>
         @if ($b->hotel)<dt>{{ __('ui.hotel') }}</dt><dd>{{ $b->hotel }}</dd>@endif
     </dl>
+    @if (in_array($b->status, ['declined', 'expired'], true) || ($b->status === 'cancelled' && ! $b->cancel_fee))
+    <dl><dt>{{ __('ui.initial_price') }}</dt><dd>{{ $fmt($b->total) }}</dd></dl>
+    <div class="tot"><span>{{ __('ui.amount_due') }}</span><span>{{ $fmt(0) }}</span></div>
+    @else
     <div class="tot"><span>{{ __('ui.recap_total') }}</span><span>{{ $fmt($b->total) }}</span></div>
+    @endif
     @if ($b->nrSaving() > 0)<div class="xs muted" style="text-align:right">{{ __('ui.policy.non_refundable') }} · {{ __('ui.policy.nr_saving', ['amount' => $fmt($b->nrSaving())]) }}</div>@endif
     <div class="xs muted" style="text-align:right">{{ $b->nothingDue() ? __('ui.nothing_due') : ($b->payment_status === 'on_site' ? __('ui.pay_on_site') : __('partner.payment_statuses.'.$b->payment_status)) }}</div>
 </aside>

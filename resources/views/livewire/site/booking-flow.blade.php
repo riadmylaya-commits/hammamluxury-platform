@@ -174,7 +174,7 @@
         <div class="notice" style="margin-top:12px"><b>{{ __('ui.no_slots_month') }}</b><br><span class="muted">{{ __('ui.try_other_month') }}</span></div>
     @endif
     @if ($date)
-        <h3 style="font-size:17px;margin:18px 0 8px">{{ __('ui.pick_time') }} — {{ \Carbon\CarbonImmutable::parse($date)->locale(app()->getLocale())->isoFormat('dddd D MMMM') }}</h3>
+        <h3 style="font-size:17px;margin:18px 0 8px">{{ __('ui.pick_time') }} — {{ \App\Domain\Catalogue\Presentation::date(\Carbon\CarbonImmutable::parse($date), true, false, false) }}</h3>
         <div wire:loading wire:target="pickDate" class="muted small">{{ __('ui.loading_slots') }}</div>
         <div wire:loading.remove wire:target="pickDate">
         @if ($slots)

@@ -1,7 +1,8 @@
 <?php
 
 return [
-    'deadline_format' => 'l j F Y \\a\\t H:i',
+    'colon' => ':',
+    'deadline_format' => 'l, F j, Y \\a\\t H:i',
     'created' => [
         'client_deadline' => 'You will receive a reply by :until (Morocco time) at the latest. After that, the request expires automatically, at no cost, and we will let you know by e-mail.',
         'client_last_minute_night' => 'Last-minute request sent outside service hours: the venue replies from :open:00, within the first :minutes minutes. Your booking is only valid once confirmed.',

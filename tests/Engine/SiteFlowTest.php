@@ -2,9 +2,12 @@
 
 namespace Tests\Engine;
 
+use App\Domain\Booking\BookingService;
+use App\Domain\Catalogue\Presentation;
 use App\Livewire\Site\BookingFlow;
 use App\Livewire\Site\BookingShow;
 use App\Models\Booking;
+use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\URL;
 use Livewire\Livewire;
 
@@ -82,9 +85,34 @@ class SiteFlowTest extends BookingFlowTestCase
     public function test_client_cancel_from_tracking_page(): void
     {
         $b = $this->submit($this->intent('10:00', ['treatment' => $this->m->id, 'party' => 1]))['booking'];
-        Livewire::test(BookingShow::class, ['token' => $b->manage_token])->assertSee('Annuler ma réservation')
+        // Tant que l'établissement n'a pas confirmé, la page parle d'une demande ; après confirmation, d'une réservation.
+        Livewire::test(BookingShow::class, ['token' => $b->manage_token])->assertSee('Demande '.$b->reference)->assertSee('Annuler ma demande')->assertDontSee('Annuler ma réservation');
+        app(BookingService::class)->accept($b->fresh());
+        Livewire::test(BookingShow::class, ['token' => $b->manage_token])->assertSee('Réservation '.$b->reference)->assertSee('Annuler ma réservation')
             ->call('cancel')->assertSee('Votre réservation a été annulée')->assertDontSee('Annuler ma réservation');
         $this->assertSame('cancelled', $b->fresh()->status);
         $this->assertContains('10:00', $this->availability(['treatment' => $this->m->id, 'party' => 2])['times'], 'Cabine libérée après annulation client');
+    }
+
+    public function test_request_cancelled_before_confirmation_shows_initial_price_and_zero_due(): void
+    {
+        $b = $this->submit($this->intent('10:00', ['treatment' => $this->m->id, 'party' => 1]))['booking'];
+        Livewire::test(BookingShow::class, ['token' => $b->manage_token])->call('cancel')
+            ->assertSee('Votre demande a été annulée')->assertSee('Demande '.$b->reference)
+            ->assertSee('Prix initial du soin')->assertSee('Montant à régler')->assertSee('0 MAD');
+        $this->assertSame(0.0, $b->fresh()->amountDue());
+        $this->assertSame(0.0, $b->fresh()->commissionDue());
+    }
+
+    public function test_english_dates_use_one_format(): void
+    {
+        app()->setLocale('en');
+        $at = CarbonImmutable::parse('2026-12-06 21:00');
+        $this->assertSame('Sunday, December 6, 2026', Presentation::date($at));
+        $this->assertSame('Sun, Dec 6, 2026', Presentation::date($at, true, true));
+        $this->assertSame('Sunday, December 6, 2026 at 21:00', Presentation::dateTime($at, true));
+        app()->setLocale('fr');
+        $this->assertSame('dimanche 6 décembre 2026', Presentation::date($at));
+        $this->assertSame('dim. 6 déc. 2026', Presentation::date($at, true, true));
     }
 }
