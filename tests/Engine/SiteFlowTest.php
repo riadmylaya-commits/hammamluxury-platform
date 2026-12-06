@@ -98,7 +98,7 @@ class SiteFlowTest extends BookingFlowTestCase
     {
         $b = $this->submit($this->intent('10:00', ['treatment' => $this->m->id, 'party' => 1]))['booking'];
         Livewire::test(BookingShow::class, ['token' => $b->manage_token])->call('cancel')
-            ->assertSee('Votre demande a été annulée')->assertSee('Demande '.$b->reference)
+            ->assertSee('Votre demande a été annulée')->assertSee('Cette demande a été annulée')->assertSee('Demande annulée sans frais')->assertDontSee('Réservation annulée')->assertSee('Demande '.$b->reference)
             ->assertSee('Prix initial du soin')->assertSee('Montant à régler')->assertSee('0 MAD');
         $this->assertSame(0.0, $b->fresh()->amountDue());
         $this->assertSame(0.0, $b->fresh()->commissionDue());

@@ -17,7 +17,7 @@
 <div>
     <div class="card" style="padding:16px">
         <div class="row"><span class="chip {{ $tone }}">{{ $b->spa->isReferenced() && in_array($b->status, ['waiting', 'declined'], true) ? __('ui.status_referenced.'.$b->status) : __('ui.status.'.$b->status) }}</span><span class="sp"></span><span class="muted small">{{ $b->reference }}</span></div>
-        <p class="small" style="margin:10px 0 0">{{ __(($b->spa->isReferenced() && in_array($b->status, ['waiting', 'declined'], true) ? 'ui.status_hint_referenced.' : 'ui.status_hint.').$b->status, ['deadline' => \App\Domain\Catalogue\Presentation::dateTime($b->expires_at)]) }}@if ($b->isWaiting() && \App\Domain\Booking\BookingService::outsideServiceHours($b->created_at->toImmutable())) {{ __('ui.night_hint', ['open' => config('hl.admin_hours')[0], 'close' => config('hl.admin_hours')[1]]) }}@endif</p>
+        <p class="small" style="margin:10px 0 0">{{ __($b->status === 'cancelled' && ! $b->confirmed_at ? 'ui.request_cancelled_hint' : ($b->spa->isReferenced() && in_array($b->status, ['waiting', 'declined'], true) ? 'ui.status_hint_referenced.' : 'ui.status_hint.').$b->status, ['deadline' => \App\Domain\Catalogue\Presentation::dateTime($b->expires_at)]) }}@if ($b->isWaiting() && \App\Domain\Booking\BookingService::outsideServiceHours($b->created_at->toImmutable())) {{ __('ui.night_hint', ['open' => config('hl.admin_hours')[0], 'close' => config('hl.admin_hours')[1]]) }}@endif</p>
         @if ($b->isWaiting() || $b->isConfirmed())
         <ul class="tl">
             <li data-on><i></i>{{ $b->instantConfirmed() ? __('ui.timeline_instant.sent') : __('ui.timeline.sent') }} · {{ \App\Domain\Catalogue\Presentation::dateTime($b->created_at) }}</li>
@@ -62,7 +62,7 @@
                 @else{{ __('ui.policy.standard_desc', ['label' => \App\Domain\Policy\CancellationPolicy::label($b->cancellationHours())]) }} @if ($b->isActive()){{ \App\Domain\Policy\CancellationPolicy::deadlineNotice($b->freeCancellationUntil(), \App\Domain\Catalogue\Presentation::dateTime($b->freeCancellationUntil()), $fmt($b->total), null, $b->isWaiting()) }}@endif
                 @endif
             </p>
-            @if ($b->status === 'cancelled')<p class="small" style="margin:6px 0;color:{{ $b->cancel_fee ? '#b42318' : '#1b7f4b' }}"><b>{{ $b->cancel_fee ? __('ui.policy.fee_due', ['amount' => $fmt($b->cancel_fee)]) : __('ui.policy.cancelled_free') }}</b></p>@endif
+            @if ($b->status === 'cancelled')<p class="small" style="margin:6px 0;color:{{ $b->cancel_fee ? '#b42318' : '#1b7f4b' }}"><b>{{ $b->cancel_fee ? __('ui.policy.fee_due', ['amount' => $fmt($b->cancel_fee)]) : __($b->confirmed_at ? 'ui.policy.cancelled_free' : 'ui.policy.request_cancelled_free') }}</b></p>@endif
             <p class="xs muted" style="margin:0">{{ __('ui.policy.frozen') }}</p>
         </div>
     @endif
