@@ -155,7 +155,7 @@
     <div class="tot"><span>{{ __('ui.amount_due') }}</span><span>{{ $fmt(0) }}</span></div>
     @elseif ($b->status === 'cancelled')
     <dl><dt>{{ __('ui.initial_price') }}</dt><dd>{{ $fmt($b->total) }}</dd></dl>
-    <div class="tot"><span>{{ __('ui.fee_due_venue') }}</span><span>{{ $fmt($b->cancel_fee) }}</span></div>
+    <div class="tot"><span>{{ __('ui.fee_due_venue') }}</span><span style="white-space:nowrap">{{ $fmt($b->cancel_fee) }}</span></div>
     @else
     <div class="tot"><span>{{ __('ui.recap_total') }}</span><span>{{ $fmt($b->total) }}</span></div>
     @endif
