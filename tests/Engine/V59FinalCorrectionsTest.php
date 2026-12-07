@@ -3,6 +3,7 @@
 namespace Tests\Engine;
 
 use App\Domain\Catalogue\Presentation;
+use App\Domain\Messaging\MessageService;
 use App\Mail\BookingMail;
 use App\Mail\BookingMessageMail;
 use App\Models\Booking;
@@ -104,7 +105,7 @@ class V59FinalCorrectionsTest extends BookingFlowTestCase
         foreach (['fr', 'en'] as $locale) {
             $b->forceFill(['locale' => $locale])->saveQuietly();
             foreach (['client' => 'partner', 'partner' => 'client'] as $sender => $audience) {
-                $message = app(\App\Domain\Messaging\MessageService::class)->send($b->fresh(), $sender, 'Bonjour '.$locale.$sender, $sender === 'partner' ? $b->spa->decisionUser() : null);
+                $message = app(MessageService::class)->send($b->fresh(), $sender, 'Bonjour '.$locale.$sender, $sender === 'partner' ? $b->spa->decisionUser() : null);
                 $html = (new BookingMessageMail($message, $audience))->locale($locale)->render();
                 $this->assertDoesNotMatchRegularExpression('/:(name|ref|spa)\b/', $html);
                 $this->assertStringContainsString($b->reference, $html);
