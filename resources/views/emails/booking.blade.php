@@ -10,7 +10,7 @@
 **{{ __('booking.total') }}{{ __('emails.colon') }}** {{ number_format($booking->total, 0, ',', ' ') }} {{ $booking->currency }}
 **{{ __('booking.conditions') }}{{ __('emails.colon') }}** @if($booking->isNonRefundable()){{ __('ui.policy.nr_booking', ['pct' => $booking->nr_discount_pct, 'amount' => number_format($booking->total, 0, ',', ' ').' '.$booking->currency]) }}@if($booking->status === 'waiting') {{ __('ui.policy.pending_free') }}@endif @elseif($booking->cancellationToConfirm()){{ __('ui.policy.standard_desc_to_confirm') }}@else{{ __('ui.policy.standard_desc', ['label' => \App\Domain\Policy\CancellationPolicy::label($booking->cancellationHours())]) }}@if($booking->isActive()) {{ \App\Domain\Policy\CancellationPolicy::deadlineNotice($booking->freeCancellationUntil(), \App\Domain\Catalogue\Presentation::dateTime($booking->freeCancellationUntil(), true), number_format($booking->total, 0, ',', ' ').' '.$booking->currency, null, $booking->status === 'waiting') }}@endif @endif
 @if($event === 'cancelled')
-**{{ __('ui.policy.title') }}{{ __('emails.colon') }}** {{ (float) $booking->cancel_fee > 0 ? __($booking->payment_status === 'paid' ? 'emails.fee.settled' : 'emails.fee.due', ['amount' => number_format($booking->cancel_fee, 0, ',', "\u{A0}")."\u{A0}".$booking->currency]) : __('emails.fee.free') }}
+**{{ __('ui.policy.title') }}{{ __('emails.colon') }}** {{ (float) $booking->cancel_fee > 0 && $booking->payment_status !== 'refunded' ? __($booking->payment_status === 'paid' ? 'emails.fee.settled' : 'emails.fee.due', ['amount' => number_format($booking->cancel_fee, fmod((float) $booking->cancel_fee, 1) ? 2 : 0, ',', "\u{A0}")."\u{A0}".$booking->currency]) : __('emails.fee.free') }}
 @endif
 
 @foreach($booking->quote['lines'] as $line)

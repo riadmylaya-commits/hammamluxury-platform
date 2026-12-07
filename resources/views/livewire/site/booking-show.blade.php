@@ -66,7 +66,7 @@
                 @else{{ __('ui.policy.standard_desc', ['label' => \App\Domain\Policy\CancellationPolicy::label($b->cancellationHours())]) }} @if ($b->isActive()){{ \App\Domain\Policy\CancellationPolicy::deadlineNotice($b->freeCancellationUntil(), \App\Domain\Catalogue\Presentation::dateTime($b->freeCancellationUntil()), $fmt($b->total), null, $b->isWaiting()) }}@endif
                 @endif
             </p>
-            @if ($b->status === 'cancelled')<p class="small" style="margin:6px 0;color:{{ $b->cancel_fee && ! $feePaid ? '#b42318' : '#1b7f4b' }}"><b>{{ $b->cancel_fee ? __($feePaid ? 'ui.policy.fee_settled' : 'ui.policy.fee_due', ['amount' => $fmt($b->cancel_fee)]) : __($b->confirmed_at ? 'ui.policy.cancelled_free' : 'ui.policy.request_cancelled_free') }}</b></p>@endif
+            @if ($b->status === 'cancelled')<p class="small" style="margin:6px 0;color:{{ $b->cancel_fee && ! $b->nothingDue() && ! $feePaid ? '#b42318' : '#1b7f4b' }}"><b>{{ $b->cancel_fee && ! $b->nothingDue() ? __($feePaid ? 'ui.policy.fee_settled' : 'ui.policy.fee_due', ['amount' => $fmt($b->cancel_fee)]) : __($b->confirmed_at ? 'ui.policy.cancelled_free' : 'ui.policy.request_cancelled_free') }}</b></p>@endif
             <p class="xs muted" style="margin:0">{{ __($b->confirmed_at ? 'ui.policy.frozen' : 'ui.policy.frozen_request') }}</p>
         </div>
     @endif

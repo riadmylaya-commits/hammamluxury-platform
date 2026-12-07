@@ -130,6 +130,14 @@ class RequestBookingWordingAndContactTest extends BookingFlowTestCase
         $this->assertSame('Réservation annulée', $c->statusLabel());
         $this->assertSame('Réservation annulée', $c->events()->where('type', 'cancelled')->first()->label());
         $this->assertStringContainsString('Frais d’annulation dus directement à l’établissement', (new BookingMail($c, 'cancelled', 'client'))->render());
+        $c->update(['cancel_fee' => 450.50]);
+        $this->assertStringContainsString("450,50\u{A0}MAD", (new BookingMail($c, 'cancelled', 'client'))->render());
+        $c->update(['payment_status' => 'refunded']);
+        $refunded = (new BookingMail($c, 'cancelled', 'client'))->render();
+        $this->assertStringNotContainsString('Frais d’annulation dus', $refunded);
+        $this->assertStringContainsString('aucun montant à régler', $refunded);
+        $this->get('/fr/reservation/'.$c->manage_token)->assertOk()->assertDontSee('Frais d’annulation dus');
+        $c->update(['payment_status' => 'on_site']);
         app()->setLocale('en');
         $this->assertSame('Booking cancelled', $c->statusLabel());
         $this->assertStringContainsString('Morocco local time', (new BookingMail($c, 'cancelled', 'client'))->render());
