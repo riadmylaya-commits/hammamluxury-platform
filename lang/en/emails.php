@@ -24,8 +24,8 @@ return [
     'declined' => [
         'admin' => ['subject' => 'Request :ref not confirmed', 'title' => 'Request :ref not confirmed', 'intro' => 'You declined this request for :spa. The customer has been notified.'],
         'client_referenced' => ['subject' => 'Request :ref not confirmed — :spa', 'title' => 'Your request :ref could not be confirmed', 'intro' => 'We are sorry :name, :spa could not confirm this request. Nothing is due; you can choose another time or another venue on HammamLuxury.'],
-        'client' => ['subject' => 'Booking :ref declined — :spa', 'title' => 'Your request :ref could not be accepted', 'intro' => 'We are sorry :name, :spa cannot honour this request. You can pick another time or another venue.'],
-        'partner' => ['subject' => 'Booking :ref declined', 'title' => 'Booking :ref declined', 'intro' => 'You declined this request for :spa. The slot has been released.'],
+        'client' => ['subject' => 'Request :ref declined — :spa', 'title' => 'Your request :ref could not be accepted', 'intro' => 'We are sorry :name, :spa cannot honour this request. You can pick another time or another venue.'],
+        'partner' => ['subject' => 'Request :ref declined', 'title' => 'Request :ref declined', 'intro' => 'You declined this request for :spa. The slot has been released.'],
     ],
     'cancelled' => [
         'admin' => ['subject' => 'Booking :ref cancelled', 'title' => 'Booking :ref cancelled', 'intro' => 'Booking :ref for :spa has been cancelled. Remember to inform the venue if you had confirmed it by phone.'],

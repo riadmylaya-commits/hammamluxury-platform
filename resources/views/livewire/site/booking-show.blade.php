@@ -1,7 +1,9 @@
 <div>
 @php($b = $booking)
 @php($cur = config('hl.currency'))
-@php($fmt = fn ($n) => number_format($n, fmod((float) $n, 1) ? 2 : 0, ',', ' ').' '.$cur)
+@php($fmt = fn ($n) => number_format($n, fmod((float) $n, 1) ? 2 : 0, ',', "\u{A0}")."\u{A0}".$cur)
+@php($feePaid = $b->status === 'cancelled' && (float) $b->cancel_fee > 0 && $b->payment_status === 'paid')
+@php($feeOpen = $b->status === 'cancelled' && $b->confirmed_at && (float) $b->cancel_fee > 0 && in_array($b->payment_status, ['on_site', 'partial'], true))
 @php($tone = ['waiting' => 'warn', 'confirmed' => 'ok', 'completed' => 'ok', 'declined' => 'bad', 'cancelled' => 'grey', 'expired' => 'grey', 'no_show' => 'grey', 'partner_no_show' => 'bad'][$b->status])
 @if ($new && ($b->isWaiting() || $b->instantConfirmed()))
     <div class="check">✓</div>
@@ -30,7 +32,7 @@
     <div class="card" style="padding:16px;margin-top:14px">
         <h3 style="font-size:17px">{{ $b->spa->name }}</h3>
         <div class="muted small">{{ $b->spa->area ? $b->spa->area.' · ' : '' }}{{ $b->spa->city }}</div>
-        @if ($b->isConfirmed() || $b->status === 'completed')
+        @if ($b->isConfirmed() || $b->status === 'completed' || $feeOpen)
             <div class="divider"></div>
             <b class="small">{{ __('ui.spa_contact') }}</b>
             <div class="small">{{ $b->spa->address }}</div>
@@ -62,7 +64,7 @@
                 @else{{ __('ui.policy.standard_desc', ['label' => \App\Domain\Policy\CancellationPolicy::label($b->cancellationHours())]) }} @if ($b->isActive()){{ \App\Domain\Policy\CancellationPolicy::deadlineNotice($b->freeCancellationUntil(), \App\Domain\Catalogue\Presentation::dateTime($b->freeCancellationUntil()), $fmt($b->total), null, $b->isWaiting()) }}@endif
                 @endif
             </p>
-            @if ($b->status === 'cancelled')<p class="small" style="margin:6px 0;color:{{ $b->cancel_fee ? '#b42318' : '#1b7f4b' }}"><b>{{ $b->cancel_fee ? __('ui.policy.fee_due', ['amount' => $fmt($b->cancel_fee)]) : __($b->confirmed_at ? 'ui.policy.cancelled_free' : 'ui.policy.request_cancelled_free') }}</b></p>@endif
+            @if ($b->status === 'cancelled')<p class="small" style="margin:6px 0;color:{{ $b->cancel_fee && ! $feePaid ? '#b42318' : '#1b7f4b' }}"><b>{{ $b->cancel_fee ? __($feePaid ? 'ui.policy.fee_settled' : 'ui.policy.fee_due', ['amount' => $fmt($b->cancel_fee)]) : __($b->confirmed_at ? 'ui.policy.cancelled_free' : 'ui.policy.request_cancelled_free') }}</b></p>@endif
             <p class="xs muted" style="margin:0">{{ __('ui.policy.frozen') }}</p>
         </div>
     @endif
@@ -153,14 +155,17 @@
     @if (in_array($b->status, ['declined', 'expired'], true) || ($b->status === 'cancelled' && $b->nothingDue()))
     <dl><dt>{{ __('ui.initial_price') }}</dt><dd>{{ $fmt($b->total) }}</dd></dl>
     <div class="tot"><span>{{ __('ui.amount_due') }}</span><span>{{ $fmt(0) }}</span></div>
+    @elseif ($feePaid)
+    <dl><dt>{{ __('ui.initial_price') }}</dt><dd>{{ $fmt($b->total) }}</dd><dt>{{ __('ui.fee_settled') }}</dt><dd>{{ $fmt($b->cancel_fee) }}</dd></dl>
+    <div class="tot"><span>{{ __('ui.amount_remaining') }}</span><span>{{ $fmt(0) }}</span></div>
     @elseif ($b->status === 'cancelled')
     <dl><dt>{{ __('ui.initial_price') }}</dt><dd>{{ $fmt($b->total) }}</dd></dl>
-    <div class="tot"><span>{{ __('ui.fee_due_venue') }}</span><span style="white-space:nowrap">{{ $fmt($b->cancel_fee) }}</span></div>
+    <div class="tot"><span>{{ __('ui.fee_due_venue') }}</span><span>{{ $fmt($b->cancel_fee) }}</span></div>
     @else
     <div class="tot"><span>{{ __('ui.recap_total') }}</span><span>{{ $fmt($b->total) }}</span></div>
     @endif
     @if ($b->nrSaving() > 0)<div class="xs muted" style="text-align:right">{{ __('ui.policy.non_refundable') }} · {{ __('ui.policy.nr_saving', ['amount' => $fmt($b->nrSaving())]) }}</div>@endif
-    <div class="xs muted" style="text-align:right">{{ $b->nothingDue() ? __('ui.nothing_due') : ($b->status === 'cancelled' && $b->payment_status === 'on_site' ? __('ui.fee_pay_venue') : ($b->payment_status === 'on_site' ? __('ui.pay_on_site') : __('partner.payment_statuses.'.$b->payment_status))) }}</div>
+    <div class="xs muted" style="text-align:right">{{ $b->nothingDue() || $feePaid ? __('ui.nothing_due') : ($b->status === 'cancelled' && $b->payment_status === 'on_site' ? __('ui.fee_pay_venue') : ($b->payment_status === 'on_site' ? __('ui.pay_on_site') : __('partner.payment_statuses.'.$b->payment_status))) }}</div>
 </aside>
 </div>
 </div>

@@ -145,7 +145,7 @@ return [
         'billing.scope_marked' => 'Scope marked (billing)',
         'billing.setting_changed' => 'Setting changed (billing)',
         'billing.statement_notified' => 'Statement notified (billing)',
-        'booking.declined' => 'Declined (booking)',
+        'booking.declined' => 'Request declined',
         'review.published' => 'Published (review)',
         'review.rejected' => 'Rejected (review)',
         'review.reply_submitted' => 'Reply submitted (review)',

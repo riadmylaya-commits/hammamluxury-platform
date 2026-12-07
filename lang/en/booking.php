@@ -29,7 +29,7 @@ return [
     'allocations_missing' => 'The reserved resources are incomplete or unavailable. Contact HammamLuxury to reschedule.',
     'reason_required' => 'Please choose the reason for declining.',
     'note_required_other' => 'Please describe the “Other” reason in a few words.',
-    'not_waiting' => 'This booking is no longer pending.',
+    'not_waiting' => 'This request is no longer pending.',
     'invalid_payment_status' => 'Invalid payment status.',
     'not_confirmed' => 'This booking is not confirmed.',
     'already_inactive' => 'This booking is already cancelled or closed.',

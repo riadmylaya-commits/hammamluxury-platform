@@ -145,7 +145,7 @@ return [
         'billing.scope_marked' => 'Périmètre de facturation défini',
         'billing.setting_changed' => 'Réglage de facturation modifié',
         'billing.statement_notified' => 'Relevé envoyé au partenaire',
-        'booking.declined' => 'Réservation refusée',
+        'booking.declined' => 'Demande refusée',
         'review.published' => 'Avis publié',
         'review.rejected' => 'Avis refusé',
         'review.reply_submitted' => 'Réponse à un avis soumise',

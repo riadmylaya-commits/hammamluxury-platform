@@ -97,6 +97,53 @@ class CancellationAndMessagingTest extends BookingFlowTestCase
         $this->assertSame(['Request cancelled successfully.', 'Booking cancelled successfully.'], [__('partner.done_cancel_request'), __('partner.done_cancel_booking')]);
     }
 
+    public function test_confirmation_is_possible_until_the_last_second_before_the_deadline_and_refused_from_the_deadline(): void
+    {
+        $mk = fn (string $at) => $this->submit($this->intent($at, ['treatment' => $this->h->id, 'party' => 1]))['booking'];
+        [$before, $exact, $after] = [$mk('10:00'), $mk('11:00'), $mk('12:00')];
+        $deadline = $before->expires_at->copy();
+        Booking::whereKey([$exact->id, $after->id])->update(['expires_at' => $deadline]);
+
+        $this->travelTo($deadline->copy()->subSecond());
+        $this->assertSame('confirmed', $this->bookings->accept($before->fresh(), 'partner')->status);
+        foreach ([[$exact, $deadline->copy()], [$after, $deadline->copy()->addSecond()]] as [$b, $at]) {
+            $this->travelTo($at);
+            try {
+                $this->bookings->accept($b->fresh(), 'partner');
+                $this->fail('Confirmation acceptée à '.$at->toTimeString());
+            } catch (BookingException $e) {
+                $this->assertSame('waiting_expired', $e->reason);
+            }
+            $this->assertSame('waiting', $b->fresh()->status);
+        }
+        $this->artisan('hl:expire-waiting')->assertSuccessful();
+        $this->assertSame(['confirmed', 'expired', 'expired'], [$before->fresh()->status, $exact->fresh()->status, $after->fresh()->status]);
+        $this->travelBack();
+    }
+
+    public function test_emails_name_requests_and_bookings_distinctly_in_both_languages(): void
+    {
+        $b = $this->submit($this->intent('10:00', ['treatment' => $this->h->id, 'party' => 1]))['booking'];
+        $subject = fn (string $event, string $aud) => (new BookingMail($b->fresh(), $event, $aud))->envelope()->subject;
+        foreach (['fr' => ['Demande', 'Réservation'], 'en' => ['Request', 'Booking']] as $locale => [$request, $booking]) {
+            app()->setLocale($locale);
+            foreach (['client', 'partner'] as $aud) {
+                foreach (['declined', 'expired', 'cancelled'] as $event) {
+                    $this->assertStringContainsString($request, $subject($event, $aud), "$locale $event $aud");
+                    $this->assertStringNotContainsString($booking.' '.$b->reference, $subject($event, $aud), "$locale $event $aud");
+                }
+            }
+            $this->assertMatchesRegularExpression('/demande|request/i', $subject('created', 'client'));
+        }
+        $this->bookings->accept($b->fresh(), 'partner');
+        foreach (['fr' => 'Réservation', 'en' => 'Booking'] as $locale => $booking) {
+            app()->setLocale($locale);
+            $this->assertStringStartsWith($booking, $subject('confirmed', 'client'));
+            $this->assertStringStartsWith($booking.' '.$b->reference, $subject('cancelled', 'client'));
+        }
+        app()->setLocale('fr');
+    }
+
     public function test_client_answers_from_secure_link_then_admin_refuses_and_booking_stays(): void
     {
         $b = $this->confirmed();

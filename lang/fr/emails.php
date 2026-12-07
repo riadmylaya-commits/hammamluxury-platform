@@ -24,8 +24,8 @@ return [
     'declined' => [
         'admin' => ['subject' => 'Demande :ref non confirmée', 'title' => 'Demande :ref non confirmée', 'intro' => 'Vous avez refusé cette demande pour :spa. Le client a été informé.'],
         'client_referenced' => ['subject' => 'Demande :ref non confirmée — :spa', 'title' => 'Votre demande :ref n’a pas pu être confirmée', 'intro' => 'Nous sommes désolés :name, :spa n’a pas pu confirmer cette demande. Aucun montant n’est dû ; vous pouvez choisir un autre créneau ou un autre établissement sur HammamLuxury.'],
-        'client' => ['subject' => 'Réservation :ref refusée — :spa', 'title' => 'Votre demande :ref n’a pas pu être acceptée', 'intro' => 'Nous sommes désolés :name, :spa ne peut pas honorer cette demande. Vous pouvez choisir un autre créneau ou un autre établissement.'],
-        'partner' => ['subject' => 'Réservation :ref refusée', 'title' => 'Réservation :ref refusée', 'intro' => 'Vous avez refusé cette demande pour :spa. Le créneau est libéré.'],
+        'client' => ['subject' => 'Demande :ref refusée — :spa', 'title' => 'Votre demande :ref n’a pas pu être acceptée', 'intro' => 'Nous sommes désolés :name, :spa ne peut pas honorer cette demande. Vous pouvez choisir un autre créneau ou un autre établissement.'],
+        'partner' => ['subject' => 'Demande :ref refusée', 'title' => 'Demande :ref refusée', 'intro' => 'Vous avez refusé cette demande pour :spa. Le créneau est libéré.'],
     ],
     'cancelled' => [
         'admin' => ['subject' => 'Réservation :ref annulée', 'title' => 'Réservation :ref annulée', 'intro' => 'La réservation :ref pour :spa a été annulée. Pensez à prévenir l’établissement si vous l’aviez confirmée par téléphone.'],

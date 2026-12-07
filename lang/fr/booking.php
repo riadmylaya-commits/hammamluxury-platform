@@ -27,7 +27,7 @@ return [
     'not_finished' => 'Cette prestation ne peut pas être clôturée avant son heure de fin.',
     'invalid_transition' => 'Le statut actuel ne permet plus cette opération. Rechargez la réservation.',
     'allocations_missing' => 'Les ressources réservées sont incomplètes ou indisponibles. Contactez HammamLuxury pour une replanification.',
-    'not_waiting' => 'Cette réservation n’est plus en attente.',
+    'not_waiting' => 'Cette demande n’est plus en attente.',
     'reason_required' => 'Merci de choisir le motif du refus.',
     'note_required_other' => 'Merci de préciser le motif « Autre » en quelques mots.',
     'invalid_payment_status' => 'Statut de paiement invalide.',

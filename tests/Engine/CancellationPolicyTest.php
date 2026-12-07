@@ -138,10 +138,10 @@ class CancellationPolicyTest extends BookingFlowTestCase
 
         $this->m->update(['nr_discount_pct' => 10]);
         $c = Livewire::withQueryParams(['soin' => $this->m->id, 'tarif' => 'non_refundable'])->test(BookingFlow::class, ['spa' => $this->spa])
-            ->assertSet('rate', 'non_refundable')->assertSee('Non remboursable')->assertSee('−10 %')->assertSee('360 MAD')
+            ->assertSet('rate', 'non_refundable')->assertSee('Non remboursable')->assertSee('−10 %')->assertSee('360 MAD')
             ->call('next')->assertSet('step', 2)
             ->call('pickDate', $this->day)->call('pickTime', '10:00')->call('next')->assertSet('step', 3)
-            ->assertSee('Conditions d’annulation')->assertSeeHtml('<b>100 %</b> du montant (<b>360 MAD</b>) reste dû à l’établissement')
+            ->assertSee('Conditions d’annulation')->assertSeeHtml('<b>100 %</b> du montant (<b>360 MAD</b>) reste dû à l’établissement')
             ->set('first_name', 'Test')->set('last_name', 'Client')->set('email', 'client@example.test')->set('phone', '0600000000')->set('terms', true)
             ->call('submit')->assertHasNoErrors();
         $b = Booking::latest('id')->first();
@@ -152,14 +152,18 @@ class CancellationPolicyTest extends BookingFlowTestCase
         $this->assertSame(0.0, $b->cancelFeeNow());
         Livewire::test(BookingShow::class, ['token' => $b->manage_token])->assertSee('vous pouvez l’annuler sans frais', false)->assertSee('Annulation gratuite — confirmer ?');
         $this->bookings->accept($b->fresh());
-        Livewire::test(BookingShow::class, ['token' => $b->manage_token])->assertSee('100 % du montant (360 MAD) restera dû')->call('cancel');
+        Livewire::test(BookingShow::class, ['token' => $b->manage_token])->assertSee('100 % du montant (360 MAD) restera dû')->call('cancel');
         $b->refresh();
         $this->assertTrue($b->status === 'cancelled' && (float) $b->cancel_fee === 360.0, 'Annulation depuis le suivi : 360 dus');
-        $this->get('/fr/reservation/'.$b->manage_token)->assertOk()->assertSee('Frais d’annulation dus à l’établissement : 360 MAD')->assertSee('à régler directement à l’établissement')->assertDontSee('à régler sur place');
+        $this->get('/fr/reservation/'.$b->manage_token)->assertOk()->assertSee('Frais d’annulation dus à l’établissement : 360 MAD')->assertSee('à régler directement à l’établissement')->assertDontSee('à régler sur place');
+        $this->get('/fr/reservation/'.$b->manage_token)->assertSee('Adresse & contact')->assertSee($this->spa->address);
         $b->update(['payment_status' => 'paid']);
-        $this->get('/fr/reservation/'.$b->manage_token)->assertOk()->assertSee('Payé')->assertDontSee('à régler directement à l’établissement');
+        $this->get('/fr/reservation/'.$b->manage_token)->assertOk()->assertSee('déclarés réglés par l’établissement')->assertSee('Montant restant à régler')->assertSee('aucun montant à régler')
+            ->assertDontSee('à régler directement à l’établissement')->assertDontSee('Frais d’annulation dus à l’établissement')->assertDontSee('Adresse & contact');
+        $this->get('/en/reservation/'.$b->manage_token)->assertOk()->assertSee('reported as paid by the venue')->assertSee('Amount remaining to pay')->assertDontSee('to be paid directly to the venue');
         $b->update(['payment_status' => 'refunded']);
-        $this->get('/fr/reservation/'.$b->manage_token)->assertOk()->assertSee('Montant à régler')->assertDontSee('à régler directement à l’établissement');
+        $this->get('/fr/reservation/'.$b->manage_token)->assertOk()->assertSee('Montant à régler')->assertDontSee('à régler directement à l’établissement')->assertDontSee('Adresse & contact');
+        $this->assertSame(0, LedgerEntry::where('booking_id', $b->id)->count(), 'Aucune écriture de commission sur des frais d’annulation');
 
         $this->postJson('/api/v1/spas/'.$this->spa->slug.'/quote', ['treatment' => $this->m->id, 'party' => 1, 'rate' => 'nr'])->assertOk()->assertJsonPath('data.total', 360)->assertJsonPath('data.rate', 'non_refundable');
         $this->getJson('/api/v1/bookings/'.$b->manage_token)->assertOk()->assertJsonPath('data.conditions.rate', 'non_refundable')->assertJsonPath('data.conditions.cancel_fee', 360)->assertJsonPath('data.conditions.cancellation_hours', 72);

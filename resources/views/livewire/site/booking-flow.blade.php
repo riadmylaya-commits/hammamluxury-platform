@@ -1,6 +1,6 @@
 <div x-data x-init="$wire.$watch('step', () => window.scrollTo({ top: 0 }))">
 @php($cur = config('hl.currency'))
-@php($fmt = fn ($n) => number_format($n, fmod((float) $n, 1) ? 2 : 0, ',', ' ').' '.$cur)
+@php($fmt = fn ($n) => number_format($n, fmod((float) $n, 1) ? 2 : 0, ',', "\u{A0}")."\u{A0}".$cur)
 <div class="row" style="margin-top:6px"><a class="lnk small" href="{{ route('spa.show', $spa->slug) }}">← {{ $spa->name }}</a></div>
 <div wire:offline class="offline-note" role="alert">{{ __('ui.offline_notice') }}</div>
 <div class="steps">
