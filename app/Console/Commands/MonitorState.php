@@ -32,7 +32,7 @@ class MonitorState extends Command
             'notifications_unsent' => $unsent(BookingNotification::class) + ($billing->enabled() ? $unsent(BillingNotification::class) : 0),
             'billing_enabled' => (int) $billing->enabled(),
             'commission_on_fees' => (int) config('hl.commission_on_fees'),
-            'commission_bookings_24h' => Booking::where('created_at', '>=', now()->subDay())->where('commission_amount', '>', 0)->count(),
+            'commission_bookings_24h' => Booking::whereBetween('created_at', [now()->subDay(), now()])->where('commission_amount', '>', 0)->count(),
         ] as $key => $value) {
             $this->line("{$key}={$value}");
         }
