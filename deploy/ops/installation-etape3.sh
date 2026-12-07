@@ -10,8 +10,8 @@
 # Relançable : chaque étape constate l'état réel avant d'agir. Retour : installation-etape3.sh ANNULER <dossier d'archive>.
 set -euo pipefail
 M=/mnt; OPS=$M/opt/hl-ops; SUD=$M/etc/sudoers.d/hl-devin; MON=$M/usr/local/sbin/hl-monitor.sh
-U=https://raw.githubusercontent.com/riadmylaya-commits/hammamluxury-platform/613e3a56f129ee8a7d7d30bd2f90e9755b2efc79/deploy
-H_DEP=cb000ba4b7de98d0ad2495d5e32238f887390e4727e814cf91aa6c9a73b61959
+U=https://raw.githubusercontent.com/riadmylaya-commits/hammamluxury-platform/93399a12c437b4ea2a1e95cfacbc6a89f3b501f9/deploy
+H_DEP=b8cc86c6979a7ef65610b42e58f16137fccc636efa52a8b341eef96765ae3f35
 H_MON=12319bfeb920e22bea8909597d9425b3924593c97a877ac72814089d8f74aee8
 DROITS='Defaults:hl-devin !requiretty, log_output\nhl-devin ALL=(root) NOPASSWD: /opt/hl-ops/diagnostic-root-minimal.sh, /opt/hl-ops/diagnostic-root-complet.sh, /opt/hl-ops/sommes-de-controle.sh, /opt/hl-ops/prep-sauvegarde.sh, /opt/hl-ops/prep-test-restauration.sh, /opt/hl-ops/recette.sh, /opt/hl-ops/deploiement-etape3.sh, /opt/hl-ops/retour-arriere-code.sh\n'
 mountpoint -q $M || mount /dev/sda1 $M
