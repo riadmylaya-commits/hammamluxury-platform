@@ -85,6 +85,7 @@ class BookingController extends Controller
     public function show(string $token): JsonResponse
     {
         $booking = Booking::where('manage_token', $token)->with(['spa', 'participants'])->firstOrFail();
+        abort_unless($booking->manageLinkIsValid(), 410);
 
         return response()->json(['data' => $this->serialize($booking)]);
     }
@@ -92,6 +93,7 @@ class BookingController extends Controller
     public function cancel(string $token): JsonResponse
     {
         $booking = Booking::where('manage_token', $token)->firstOrFail();
+        abort_unless($booking->manageLinkIsValid(), 410);
 
         return $this->guard(fn () => response()->json(['data' => $this->serialize($this->bookings->cancel($booking, 'client')->fresh(['spa', 'participants']))]));
     }

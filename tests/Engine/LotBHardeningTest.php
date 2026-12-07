@@ -120,13 +120,17 @@ class LotBHardeningTest extends BookingFlowTestCase
         $b->revokeManageToken('admin');
         $this->get(route('booking.show', ['locale' => 'fr', 'token' => $new]))->assertStatus(410);
         $this->assertFalse($b->fresh()->manageLinkIsValid());
+        $this->getJson('/api/v1/bookings/'.$new)->assertStatus(410);
+        $this->postJson('/api/v1/bookings/'.$new.'/cancel')->assertStatus(410);
 
         $b->update(['manage_token_revoked_at' => null]);
         CarbonImmutable::setTestNow($b->end_at->addDays(31));
         $this->assertFalse($b->fresh()->manageLinkIsValid());
         $this->get(route('booking.show', ['locale' => 'fr', 'token' => $new]))->assertStatus(410);
+        $this->getJson('/api/v1/bookings/'.$new)->assertStatus(410);
         CarbonImmutable::setTestNow($b->end_at->addDays(29));
         $this->get(route('booking.show', ['locale' => 'fr', 'token' => $new]))->assertOk();
+        $this->getJson('/api/v1/bookings/'.$new)->assertOk();
     }
 
     public function test_tracking_page_actions_are_rate_limited_per_link_and_ip(): void
