@@ -3,12 +3,15 @@
 # Télécharge deploiement-etape3.sh, vérifie son empreinte, le dépose dans /opt/hl-ops (root, exécution seule, non modifiable), remplace dans
 # les droits du compte hl-devin l'ancien deploiement-d155c5a.sh par deploiement-etape3.sh et archive l'ancien script.
 # Avec l'argument SURVEILLANCE : installe aussi le correctif de la fausse alerte « file d'envoi » (copie .bak de l'ancien fichier conservée).
-# N'EXÉCUTE AUCUN DÉPLOIEMENT. Ne touche ni au site, ni à la base, ni à .env, ni au compte root, ni au démarrage du serveur.
+# Avec l'argument VERIFIER : relit en lecture seule ce qui est installé (empreintes, droits, protections), sans rien modifier.
+# N'EXÉCUTE AUCUN DÉPLOIEMENT ET NE REDÉMARRE PAS LE SERVEUR : le redémarrage est une commande séparée, saisie après autorisation écrite.
+# Les fichiers sont téléchargés depuis un commit Git précis (adresse immuable), jamais depuis une branche.
+# Ne touche ni au site, ni à la base, ni à .env, ni au compte root, ni au démarrage du serveur.
 # Relançable : chaque étape constate l'état réel avant d'agir. Retour : installation-etape3.sh ANNULER <dossier d'archive>.
 set -euo pipefail
 M=/mnt; OPS=$M/opt/hl-ops; SUD=$M/etc/sudoers.d/hl-devin; MON=$M/usr/local/sbin/hl-monitor.sh
-U=https://raw.githubusercontent.com/riadmylaya-commits/hammamluxury-platform/devin/ops-phases-production/deploy
-H_DEP=c67a8ada7e3d734a94f43bfb0f2cabcab9103a09ccc4e57efd3bf0b888fac65a
+U=https://raw.githubusercontent.com/riadmylaya-commits/hammamluxury-platform/337043b2dd686d88d95fa65187b5fd9113738887/deploy
+H_DEP=8bbc1d1916ca8275521cd0f76e184b1ef19125b37eab6b5f8b261959643daafb
 H_MON=12319bfeb920e22bea8909597d9425b3924593c97a877ac72814089d8f74aee8
 DROITS='Defaults:hl-devin !requiretty, log_output\nhl-devin ALL=(root) NOPASSWD: /opt/hl-ops/diagnostic-root-minimal.sh, /opt/hl-ops/diagnostic-root-complet.sh, /opt/hl-ops/sommes-de-controle.sh, /opt/hl-ops/prep-sauvegarde.sh, /opt/hl-ops/prep-test-restauration.sh, /opt/hl-ops/recette.sh, /opt/hl-ops/deploiement-etape3.sh, /opt/hl-ops/retour-arriere-code.sh\n'
 mountpoint -q $M || mount /dev/sda1 $M
@@ -24,6 +27,25 @@ if [ "${1:-}" = ANNULER ]; then
     if [ -e "$OPS/deploiement-etape3.sh" ]; then chattr -i "$OPS/deploiement-etape3.sh"; rm -f "$OPS/deploiement-etape3.sh"; fi
     if [ -s "$A/hl-monitor.sh.avant" ]; then install -m 700 -o 0 -g 0 "$A/hl-monitor.sh.avant" "$MON"; fi
     sync; umount $M; echo "ÉTAT D'ORIGINE REMIS"; exit 0
+fi
+constat() {
+    echo "== C. constat sur les fichiers réellement installés"
+    [ "$(sha256sum < "$OPS/deploiement-etape3.sh" | cut -d' ' -f1)" = "$H_DEP" ] || { echo "empreinte du script installé différente de celle attendue — arrêt"; exit 1; }
+    [ "$(stat -c '%U:%G %a' "$OPS/deploiement-etape3.sh")" = "root:root 500" ] && lsattr "$OPS/deploiement-etape3.sh" | cut -d' ' -f1 | grep -q i || { echo "script mal protégé — arrêt"; exit 1; }
+    [ ! -e "$OPS/deploiement-d155c5a.sh" ] || { echo "ancien script encore présent — arrêt"; exit 1; }
+    if grep -q 'deploiement-d155c5a' "$SUD"; then echo "ancien script encore dans les droits — arrêt"; exit 1; fi
+    [ "$(stat -c '%U:%G %a' "$SUD")" = "root:root 440" ] && lsattr "$SUD" | cut -d' ' -f1 | grep -q i || { echo "fichier de droits mal protégé — arrêt"; exit 1; }
+    if [ $AVEC_MON = 1 ]; then [ "$(sha256sum < "$MON" | cut -d' ' -f1)" = "$H_MON" ] && [ "$(stat -c '%U:%G %a' "$MON")" = "root:root 700" ] || { echo "correctif de surveillance mal installé — arrêt"; exit 1; }; echo "correctif de surveillance installé (ancien fichier : hl-monitor.sh.bak)"; fi
+    grep -v '^Defaults' "$SUD"
+}
+
+if [ "${1:-}" = VERIFIER ]; then
+    # Lecture seule : constate l'installation avant tout redémarrage. Ne modifie rien.
+    AVEC_MON=0; [ "$(sha256sum < "$MON" | cut -d' ' -f1)" = "$H_MON" ] && AVEC_MON=1
+    constat
+    ls -d $M/root/installation-etape3-*/termine >/dev/null 2>&1 || { echo "installation non terminée — arrêt"; exit 1; }
+    sync; umount $M
+    echo "VÉRIFICATION OK — le redémarrage reste une commande séparée, à saisir seulement après autorisation écrite"; exit 0
 fi
 AVEC_MON=0; [ "${1:-}" = SURVEILLANCE ] && AVEC_MON=1
 
@@ -60,13 +82,6 @@ if [ $AVEC_MON = 1 ] && [ "$(sha256sum < "$MON" | cut -d' ' -f1)" != "$H_MON" ];
     install -m 700 -o 0 -g 0 "$T/hl-monitor.sh" "$MON"
 fi
 
-echo "== C. constat sur les fichiers réellement installés"
-[ "$(sha256sum < "$OPS/deploiement-etape3.sh" | cut -d' ' -f1)" = "$H_DEP" ] || { echo "empreinte différente après installation — arrêt"; exit 1; }
-[ "$(stat -c '%U:%G %a' "$OPS/deploiement-etape3.sh")" = "root:root 500" ] && lsattr "$OPS/deploiement-etape3.sh" | cut -d' ' -f1 | grep -q i || { echo "script mal protégé — arrêt"; exit 1; }
-[ ! -e "$OPS/deploiement-d155c5a.sh" ] || { echo "ancien script encore présent — arrêt"; exit 1; }
-if grep -q 'deploiement-d155c5a' "$SUD"; then echo "ancien script encore dans les droits — arrêt"; exit 1; fi
-[ "$(stat -c '%U:%G %a' "$SUD")" = "root:root 440" ] && lsattr "$SUD" | cut -d' ' -f1 | grep -q i || { echo "fichier de droits mal protégé — arrêt"; exit 1; }
-if [ $AVEC_MON = 1 ]; then [ "$(sha256sum < "$MON" | cut -d' ' -f1)" = "$H_MON" ] && [ "$(stat -c '%U:%G %a' "$MON")" = "root:root 700" ] || { echo "correctif de surveillance mal installé — arrêt"; exit 1; }; echo "correctif de surveillance installé (ancien fichier : hl-monitor.sh.bak)"; fi
-grep -v '^Defaults' "$SUD"
+constat
 touch "$ARCH/termine"; sync; umount $M
-echo "INSTALLATION ÉTAPE 3 OK — archive : ${ARCH#$M} — aucun déploiement n'a été lancé"
+echo "INSTALLATION ÉTAPE 3 OK — archive : ${ARCH#$M} — aucun déploiement n'a été lancé, serveur non redémarré"
