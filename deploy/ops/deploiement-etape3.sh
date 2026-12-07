@@ -14,7 +14,7 @@
 set -euo pipefail
 case "${1:-}" in CONFIRMER|ROUVRIR) ETAPE=$1 ;; *) echo "usage : CONFIRMER (étape 1) ou ROUVRIR (étape 2, après confirmation de réception de l'e-mail)"; exit 2 ;; esac
 ATTENTE=/root/deploiement-en-attente
-TREE=81e0688ac79c101a98f972a25b2631da95a4f8e9
+TREE=140c331a22abc78a96b33c6fe83d395489e7610b
 FROM=1afc6f6bfe99e0940ee5fe4352b2d4cef7c86fcc
 FICHES="31,34,35,36,37,38"
 REPO=https://github.com/riadmylaya-commits/hammamluxury-platform.git
