@@ -68,8 +68,36 @@ check logins $([ "${fails:-0}" -lt "$LOGIN_MAX" ] && echo 0 || echo 1) "$fails c
 errs=$(find "$APP/storage/logs" -name 'laravel*.log' -mmin -15 -exec grep -hE "^\[[^]]+\] \w+\.(ERROR|CRITICAL|ALERT|EMERGENCY)" {} + 2>/dev/null | awk -v s="$(date -u -d '-15 min' '+%Y-%m-%d %H:%M')" '{ if (substr($1,2,16) >= s) n++ } END{print n+0}')
 check apperrors $([ "${errs:-0}" -lt "$ERR_MAX" ] && echo 0 || echo 1) "$errs erreurs applicatives en 15 min" "Voir $APP/storage/logs/laravel-$(date +%F).log"
 
+# 6 bis. Application : tâche d'expiration, demandes en retard, file d'envoi, notifications, facturation / commissions / paiement.
+# hl:monitor-state (lecture seule) fournit les indicateurs ; chaque incident n'est signalé qu'une fois, puis son retour à la normale.
+SCHED_MAX="${HL_SCHED_MAX_SEC:-300}"      # la tâche d'expiration passe chaque minute : au-delà de 5 min elle est bloquée
+QUEUE_MAX="${HL_QUEUE_MAX:-50}"           # envois en file d'attente
+BILLING_EXPECTED="${HL_BILLING_EXPECTED:-0}"  # 0 : facturation, commissions et paiement en ligne doivent rester désactivés
+state=$(sudo -u deploy -H php "$APP/artisan" hl:monitor-state 2>/dev/null)
+st() { echo "$state" | awk -F= -v k="$1" '$1==k{print $2}'; }
+if [ -z "$(st scheduler_age_sec)" ]; then
+  check appstate 1 "indicateurs de l'application illisibles" "php artisan hl:monitor-state n'a rien renvoyé."
+else
+  resolve appstate
+  age=$(st scheduler_age_sec)
+  check scheduler $([ "$age" -ge 0 ] && [ "$age" -le "$SCHED_MAX" ] && echo 0 || echo 1) "tâche programmée bloquée" "La tâche d'expiration des demandes (chaque minute) n'a pas abouti depuis ${age} s (seuil ${SCHED_MAX} s ; -1 : jamais). Vérifier cron, « php artisan schedule:list » et les verrous."
+  n=$(st waiting_overdue)
+  check overdue $([ "$n" -eq 0 ] && echo 0 || echo 1) "$n demande(s) en attente après leur échéance" "Des demandes restent « en attente » plus de 5 min après leur heure limite : l'expiration automatique ne fonctionne pas."
+  n=$(st queue_size)
+  check queuelen $([ "$n" -le "$QUEUE_MAX" ] && echo 0 || echo 1) "file d'attente anormalement longue ($n)" "$n envois en attente (seuil ${QUEUE_MAX}). Vérifier hl-queue."
+  n=$(st notifications_unsent)
+  check unsent $([ "$n" -eq 0 ] && echo 0 || echo 1) "$n notification(s) non envoyée(s)" "Notifications restées en file plus de 15 min ou en échec. Voir booking_notifications (status planned / queued / failed)."
+  if [ "$BILLING_EXPECTED" = 0 ]; then
+    check billing $([ "$(st billing_enabled)" = 0 ] && echo 0 || echo 1) "facturation ACTIVÉE alors qu'elle doit rester désactivée" "billing_settings.enabled = 1. Aucune activation n'est autorisée sans accord écrit."
+    c=$(st commission_bookings_24h); f=$(st commission_on_fees)
+    check commissions $([ "$c" -eq 0 ] && [ "$f" = 0 ] && echo 0 || echo 1) "commissions actives ($c demande(s) en 24 h, frais : $f)" "Des demandes récentes portent une commission non nulle, ou la commission sur frais d'annulation est activée."
+    pay=$(grep -ciE '^(STRIPE|PAYPAL|CMI|PAYZONE|PAYMENT|CHECKOUT|HL_ONLINE_PAYMENT)[A-Z_]*=.+' "$APP/.env" 2>/dev/null)
+    check payments $([ "${pay:-0}" -eq 0 ] && echo 0 || echo 1) "paiement en ligne : $pay réglage(s) présent(s)" "Le fichier .env contient des réglages de prestataire de paiement. HammamLuxury n'encaisse aucun paiement."
+  fi
+fi
+
 # 7. Redémarrage requis (mises à jour noyau) — information, une fois
 [ -f /var/run/reboot-required ] && check reboot 1 "redémarrage requis (mise à jour noyau)" "Appliqué automatiquement à 04:30 UTC." || resolve reboot
 
 # 8. Bannissements fail2ban (information dans le log uniquement)
-log "ok services=${#down[@]} http=$code disk=${use}% cert=${days}j logins15=$fails errs15=$errs f2b=$(fail2ban-client status sshd 2>/dev/null | grep -oP 'Currently banned:\s*\K\d+')"
+log "ok services=${#down[@]} http=$code disk=${use}% cert=${days}j logins15=$fails errs15=$errs sched=${age:-?}s retard=$(st waiting_overdue) file=$(st queue_size) notif=$(st notifications_unsent) fact=$(st billing_enabled) f2b=$(fail2ban-client status sshd 2>/dev/null | grep -oP 'Currently banned:\s*\K\d+')"
