@@ -7,6 +7,7 @@ use App\Domain\Billing\BillingSettings;
 use App\Domain\Catalogue\Presentation;
 use App\Filament\Admin\Resources\BookingResource as AdminBookings;
 use App\Filament\Partner\Resources\BookingResource as PartnerBookings;
+use App\Filament\Partner\Resources\BookingResource\Pages\ViewBooking;
 use App\Jobs\SendBillingNotification;
 use App\Mail\BookingMail;
 use App\Models\BillingNotification;
@@ -15,10 +16,12 @@ use App\Models\Booking;
 use App\Models\BookingDecline;
 use App\Models\BookingNotification;
 use Carbon\CarbonImmutable;
+use Filament\Facades\Filament;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Facades\URL;
+use Livewire\Livewire;
 
 /** Lot de corrections : libellés demande / réservation, e-mails (frais, lien de suivi, décimales), facturation désactivée muette. */
 class V58CorrectionsTest extends BookingFlowTestCase
@@ -186,5 +189,26 @@ class V58CorrectionsTest extends BookingFlowTestCase
         $this->assertSame('1', $s['notifications_unsent']);
         $this->assertSame('1', $s['billing_enabled']);
         $this->assertSame('0', $s['commission_on_fees']);
+    }
+
+    public function test_partner_sheet_words_a_request_and_never_shows_a_stale_free_cancellation_date(): void
+    {
+        $this->actingAs($this->spa->partner->user);
+        Filament::setCurrentPanel(Filament::getPanel('partner'));
+        Filament::setTenant($this->spa, true);
+        $sheet = fn (Booking $b) => Livewire::test(ViewBooking::class, ['record' => $b->getRouteKey()]);
+
+        $b = $this->request('19:00');
+        $sheet($b)->assertSee('Prix de la demande')->assertSee('Formule demandée')->assertSee('Sans frais tant que la demande n’est pas confirmée')
+            ->assertDontSee('Prix de la réservation')->assertDontSee('Formule réservée')->assertDontSee('partner.venue')->assertDontSee('Annulation gratuite jusqu’au');
+
+        $this->bookings->accept($b);
+        $sheet($b)->assertSee('Prix de la réservation')->assertSee('Formule réservée')->assertSee('Annulation gratuite jusqu’au')->assertSee(__('ui.morocco_time'));
+
+        CarbonImmutable::setTestNow($b->start_at->subHours(3));
+        $sheet($b)->assertDontSee('Annulation gratuite jusqu’au')->assertSee('dépassé : 100 % dû à l’établissement');
+
+        CarbonImmutable::setTestNow($b->start_at->addMinutes(5));
+        $sheet($b)->assertDontSee('Annulation gratuite jusqu’au')->assertDontSee('dépassé : 100 % dû');
     }
 }
