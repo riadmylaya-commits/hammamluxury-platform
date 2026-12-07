@@ -382,6 +382,14 @@ class Booking extends Model
             : null;
     }
 
+    /** Fiche du dossier dans l'espace de son gestionnaire (connexion exigée : aucun jeton dans le lien). */
+    public function partnerUrl(): string
+    {
+        return $this->spa->managedByAdmin()
+            ? url('/admin/bookings/'.$this->id)
+            : url('/partenaire/'.$this->spa->slug.'/bookings/'.$this->id);
+    }
+
     /** Demande tant que l'établissement n'a pas confirmé ; réservation ensuite, même annulée. */
     public function isRequest(): bool
     {

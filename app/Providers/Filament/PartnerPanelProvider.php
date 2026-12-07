@@ -8,6 +8,7 @@ use App\Filament\Partner\Pages\RegisterSpa;
 use App\Filament\Shared\Pages\TwoFactorChallenge;
 use App\Filament\Shared\Pages\TwoFactorSetup;
 use App\Filament\Support\InitialsAvatarProvider;
+use App\Http\Middleware\PanelLocale;
 use App\Http\Middleware\RequireTwoFactor;
 use App\Http\Responses\PartnerRegistrationResponse;
 use App\Models\Spa;
@@ -78,13 +79,18 @@ class PartnerPanelProvider extends PanelProvider
                 DisableBladeIconComponents::class,
                 DispatchServingFilamentEvent::class,
             ])
+            ->middleware([PanelLocale::class], isPersistent: true)
             ->authenticatedRoutes(function () {
                 Route::get('/securite', TwoFactorSetup::class)->name('two-factor.setup');
                 Route::get('/securite/verification', TwoFactorChallenge::class)->name('two-factor.challenge');
+                Route::post('/langue/{locale}', [PanelLocale::class, 'switch'])->name('locale');
             })
             ->userMenuItems([
                 MenuItem::make()->label(fn () => __('security.menu'))->icon('heroicon-o-shield-check')
                     ->url(fn () => route('filament.'.filament()->getId().'.two-factor.setup')),
+                ...array_map(fn (string $l) => MenuItem::make()->label(['fr' => 'Français', 'en' => 'English'][$l])->icon('heroicon-o-language')
+                    ->visible(fn () => app()->getLocale() !== $l)
+                    ->postAction(fn () => route('filament.'.filament()->getId().'.locale', ['locale' => $l])), config('hl.locales')),
             ])
             ->livewireComponents([TwoFactorSetup::class, TwoFactorChallenge::class])
             ->authMiddleware([Authenticate::class, RequireTwoFactor::class]);

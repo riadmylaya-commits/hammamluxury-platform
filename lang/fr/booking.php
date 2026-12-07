@@ -42,6 +42,7 @@ return [
     'people' => 'Personnes',
     'total' => 'Total',
     'follow' => 'Suivre ma réservation',
+    'follow_request' => 'Suivre ma demande',
 
     'status' => [
         'waiting' => 'Demande en attente de confirmation',

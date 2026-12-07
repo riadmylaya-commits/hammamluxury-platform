@@ -385,6 +385,7 @@ return [
     'dial_code' => 'Phone dialling code',
     'appointment' => 'Appointment',
     'venue' => 'Venue',
+    'establishment' => 'Venue',
     'booked_formula' => 'Booked treatment',
     'total_duration' => 'Total duration',
     'included' => 'Included',

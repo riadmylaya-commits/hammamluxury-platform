@@ -42,6 +42,7 @@ return [
     'people' => 'People',
     'total' => 'Total',
     'follow' => 'Track my booking',
+    'follow_request' => 'Track my request',
 
     'status' => [
         'waiting' => 'Request awaiting confirmation',

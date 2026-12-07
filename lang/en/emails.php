@@ -27,6 +27,7 @@ return [
         'client' => ['subject' => 'Request :ref declined — :spa', 'title' => 'Your request :ref could not be accepted', 'intro' => 'We are sorry :name, :spa cannot honour this request. You can pick another time or another venue.'],
         'partner' => ['subject' => 'Request :ref declined', 'title' => 'Request :ref declined', 'intro' => 'You declined this request for :spa. The slot has been released.'],
     ],
+    'partner_button' => 'Open in my dashboard',
     'fee' => [
         'free' => 'Cancelled free of charge: nothing to pay.',
         'none_due' => 'No fee is due for this request.',

@@ -27,6 +27,7 @@ return [
         'client' => ['subject' => 'Demande :ref refusée — :spa', 'title' => 'Votre demande :ref n’a pas pu être acceptée', 'intro' => 'Nous sommes désolés :name, :spa ne peut pas honorer cette demande. Vous pouvez choisir un autre créneau ou un autre établissement.'],
         'partner' => ['subject' => 'Demande :ref refusée', 'title' => 'Demande :ref refusée', 'intro' => 'Vous avez refusé cette demande pour :spa. Le créneau est libéré.'],
     ],
+    'partner_button' => 'Ouvrir dans mon espace',
     'fee' => [
         'free' => 'Annulation sans frais : aucun montant à régler.',
         'none_due' => 'Aucun frais n’est dû pour cette demande.',

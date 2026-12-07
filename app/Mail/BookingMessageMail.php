@@ -32,7 +32,7 @@ class BookingMessageMail extends Mailable implements ShouldQueue
     {
         $b = $this->message->booking;
         $url = $this->audience === 'partner'
-            ? url('/partenaire/'.$b->spa->slug.'/bookings/'.$b->id)
+            ? $b->partnerUrl()
             : route('booking.show', ['locale' => $b->locale ?: 'fr', 'token' => $b->manage_token]).'#messages';
 
         return new Content(markdown: 'emails.message', with: ['message' => $this->message, 'booking' => $b, 'textAudience' => $this->textAudience(), 'url' => $url]);
