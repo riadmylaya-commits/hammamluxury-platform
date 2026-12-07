@@ -18,6 +18,6 @@ Schedule::command('hl:billing-receipt-retry')->hourly()->withoutOverlapping()->w
 Schedule::command('hl:billing-credit-note-retry')->hourly()->withoutOverlapping()->when($billing);
 Schedule::command('hl:billing-reminders')->dailyAt('08:00')->timezone('Africa/Casablanca')->withoutOverlapping()->when($billing);
 Schedule::command('hl:billing-correction-reminders')->dailyAt('08:00')->timezone('Africa/Casablanca')->withoutOverlapping()->when($billing);
-Schedule::command('hl:commission-alerts')->dailyAt('08:00')->timezone('Africa/Casablanca')->withoutOverlapping();
+Schedule::command('hl:commission-alerts')->dailyAt('08:00')->timezone('Africa/Casablanca')->withoutOverlapping()->when($billing);
 Schedule::command('hl:notifications-retry --alert')->everyThirtyMinutes()->withoutOverlapping();
 Schedule::command('hl:demo-guard --alert')->dailyAt('06:00')->environments(['production']);

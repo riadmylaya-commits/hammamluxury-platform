@@ -172,7 +172,7 @@ class BookingActions
                     ($data['mode'] ?? 'rotate') === 'revoke' ? $b->revokeManageToken('admin') : $b->rotateManageToken('admin');
                     Notification::make()->title(__('partner.action_done'))->success()->send();
                 }),
-            $class::make('cancel')->label(__('partner.cancel'))->icon('heroicon-o-trash')->color('danger')
+            $class::make('cancel')->label(fn (Booking $b) => __($b->isRequest() ? 'partner.cancel_request' : 'partner.cancel'))->icon('heroicon-o-trash')->color('danger')
                 ->visible(fn (Booking $b) => $actor === 'admin' && $b->canCancel('admin'))
                 ->requiresConfirmation()->modalDescription(__('partner.cancel_help'))
                 ->action(fn (Booking $b) => $run($b, 'cancel')),
@@ -245,7 +245,7 @@ class BookingActions
         $money = fn ($state) => number_format((float) $state, fmod((float) $state, 1) ? 2 : 0, ',', ' ').' '.config('hl.currency');
 
         return [
-            Section::make(__('partner.booking'))->schema([
+            Section::make(fn (Booking $record) => __($record->isRequest() ? 'partner.request' : 'partner.booking'))->schema([
                 TextEntry::make('reference')->label(__('partner.reference'))->weight('bold')->copyable(),
                 TextEntry::make('status')->label(__('partner.status'))->badge()
                     ->formatStateUsing(fn ($state, Booking $record) => $record->statusLabel())->color(fn ($state) => self::statusColor($state)),

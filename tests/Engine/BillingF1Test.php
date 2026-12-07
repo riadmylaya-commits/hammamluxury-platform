@@ -252,6 +252,8 @@ class BillingF1Test extends BookingFlowTestCase
     public function test_dispute_excludes_only_its_booking_never_touches_ledger_and_cannot_be_opened_twice(): void
     {
         Queue::fake();
+        BillingSetting::updateOrCreate(['key' => 'enabled'], ['value' => '1']);
+        $this->app->forgetInstance(BillingSettings::class);
         $a = $this->completed('10:00');
         $b = $this->completed('12:00');
         $this->qualify();
@@ -398,6 +400,8 @@ class BillingF1Test extends BookingFlowTestCase
     public function test_notification_job_records_real_delivery_and_failure_then_retries_without_duplicate(): void
     {
         Mail::fake();
+        BillingSetting::updateOrCreate(['key' => 'enabled'], ['value' => '1']);
+        $this->app->forgetInstance(BillingSettings::class);
         $a = $this->completed('10:00');
         $other = $this->completed('12:00');
         $this->qualify();

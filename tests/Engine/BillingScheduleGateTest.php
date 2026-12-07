@@ -10,8 +10,8 @@ class BillingScheduleGateTest extends EngineTestCase
 {
     public function test_billing_tasks_and_reminders_run_only_while_billing_is_enabled(): void
     {
-        $events = collect(app(Schedule::class)->events())->filter(fn ($e) => str_contains((string) $e->command, 'hl:billing-'));
-        $this->assertCount(7, $events);
+        $events = collect(app(Schedule::class)->events())->filter(fn ($e) => str_contains((string) $e->command, 'hl:billing-') || str_contains((string) $e->command, 'hl:commission-alerts'));
+        $this->assertCount(8, $events);
 
         BillingSetting::updateOrCreate(['key' => 'enabled'], ['value' => '0']);
         $this->app->forgetInstance(BillingSettings::class);

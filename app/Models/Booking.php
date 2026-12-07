@@ -378,6 +378,12 @@ class Booking extends Model
             : null;
     }
 
+    /** Demande tant que l'établissement n'a pas confirmé ; réservation ensuite, même annulée. */
+    public function isRequest(): bool
+    {
+        return $this->confirmed_at === null;
+    }
+
     public function isActive(): bool
     {
         return ! in_array($this->status, self::INACTIVE_STATUSES, true);

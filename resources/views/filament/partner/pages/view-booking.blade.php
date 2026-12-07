@@ -39,7 +39,7 @@
         .hl-extra{display:flex;justify-content:space-between;gap:.5rem;padding:.3rem 0;font-size:.95rem;border-top:1px dashed #e5e7eb}
         .hl-total{display:flex;justify-content:space-between;font-weight:700;font-size:1.1rem;padding-top:.5rem;border-top:2px solid #111827;margin-top:.4rem}
         .dark .hl-total{border-color:#f9fafb}
-        .hl-net{color:#166534}.hl-minus{color:#991b1b}
+        .hl-net{color:#166534}.hl-minus{color:#991b1b;white-space:nowrap}
         .hl-note{border-left:3px solid #d1d5db;padding:.4rem .75rem;margin-bottom:.6rem}
         .hl-note .hl-meta{font-size:.75rem;color:#6b7280;display:flex;justify-content:space-between;gap:.5rem}
         .hl-note p{margin:.15rem 0 0;white-space:pre-line}
@@ -167,7 +167,9 @@
             @endif
             @if ($b->isNonRefundable() || \App\Domain\Policy\CancellationPolicy::nrEnabled())<div class="hl-row"><span class="hl-k">{{ __('partner.rate_type') }}</span><span class="hl-v">{{ __('partner.rate_types.'.$b->rate_type) }}@if ($b->isNonRefundable()) · −{{ $b->nr_discount_pct }} %@endif</span></div>@endif
             @if ($b->cancellationToConfirm())<div class="hl-row"><span class="hl-k">{{ __('partner.free_until') }}</span><span class="hl-v">{{ __('ui.policy.summary_to_confirm') }}</span></div>
-            @elseif (! $b->isNonRefundable())<div class="hl-row"><span class="hl-k">{{ __('partner.free_until') }}</span><span class="hl-v">{{ \App\Domain\Catalogue\Presentation::dateTime($b->freeCancellationUntil()) }} ({{ \App\Domain\Policy\CancellationPolicy::label($b->cancellationHours()) }})</span></div>
+            @elseif ($b->isWaiting())<div class="hl-row"><span class="hl-k">{{ __('partner.cancellation') }}</span><span class="hl-v">{{ __('partner.free_while_pending') }}</span></div>
+            @elseif (! $b->isNonRefundable() && $b->isActive() && ! $b->freeCancellationOpen())<div class="hl-row"><span class="hl-k">{{ __('partner.cancellation') }}</span><span class="hl-v">{{ __('partner.free_deadline_passed', ['label' => \App\Domain\Policy\CancellationPolicy::label($b->cancellationHours())]) }}</span></div>
+            @elseif (! $b->isNonRefundable())<div class="hl-row"><span class="hl-k">{{ __('partner.free_until') }}</span><span class="hl-v">{{ \App\Domain\Catalogue\Presentation::dateTime($b->freeCancellationUntil()) }} ({{ \App\Domain\Policy\CancellationPolicy::label($b->cancellationHours()) }}, {{ __('ui.morocco_time') }})</span></div>
             @else<p class="hl-muted" style="margin-top:.4rem">{{ __('partner.nr_booking_note') }}</p>@endif
             @if ($b->status === 'cancelled')
                 <div class="hl-row"><span class="hl-k">{{ __('partner.cancel_fee') }}</span><span class="hl-v">{{ $b->cancel_fee ? $money($b->cancel_fee) : ($b->cancelled_by === 'client' ? __('partner.cancel_free') : __('partner.cancel_by_partner')) }}</span></div>
@@ -188,7 +190,7 @@
                 @elseif ($financeState === 'accrued')<span class="hl-badge hl-badge-success">{{ __('partner.finance_accrued') }}</span>
                 @elseif ($financeState === 'none')<span class="hl-badge hl-badge-muted">{{ __('partner.finance_none') }}</span>@endif
             </h3>
-            <div class="hl-row"><span class="hl-k">{{ __('partner.customer_total') }}</span><span class="hl-v">{{ $money($b->total) }}</span></div>
+            <div class="hl-row"><span class="hl-k">{{ __($b->isRequest() ? 'partner.customer_total_request' : 'partner.customer_total') }}</span><span class="hl-v">{{ $money($b->total) }}</span></div>
             @if ($financeState === 'offline')
                 <p class="hl-muted" style="margin-top:.4rem">{{ __('partner.offline_no_commission') }}</p>
             @elseif ($financeState === 'none')
@@ -219,7 +221,7 @@
 
         {{-- Formule(s) réservée(s) --}}
         <div class="hl-card hl-span">
-            <h3>{{ __('partner.booked_formula') }}</h3>
+            <h3>{{ __($b->isRequest() ? 'partner.requested_formula' : 'partner.booked_formula') }}</h3>
             @forelse ($s['lines'] as $l)
                 <div @if(! $loop->first) style="margin-top:1rem;padding-top:1rem;border-top:1px solid #e5e7eb" @endif>
                     <div class="hl-formula">{{ $l['treatment_name'] }}

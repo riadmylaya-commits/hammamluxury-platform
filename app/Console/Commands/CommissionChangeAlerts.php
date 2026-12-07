@@ -2,6 +2,7 @@
 
 namespace App\Console\Commands;
 
+use App\Domain\Billing\BillingSettings;
 use App\Models\ActivityLog;
 use App\Models\Partner;
 use Illuminate\Console\Command;
@@ -17,6 +18,11 @@ class CommissionChangeAlerts extends Command
 
     public function handle(): int
     {
+        if (! app(BillingSettings::class)->enabled()) {
+            $this->info('Facturation désactivée : aucune alerte de commission.');
+
+            return self::SUCCESS;
+        }
         $to = (string) config('hl.alert_email');
         if ($to === '') {
             $this->warn('hl.alert_email non configuré : aucune alerte.');

@@ -597,4 +597,12 @@ return [
     'rotate_link_revoke' => 'Révoquer l’accès sans nouveau lien',
     'sort_by' => 'Trier par',
     'sort_options' => ['date_asc' => 'Date : la plus ancienne d’abord', 'total_desc' => 'Total : le plus élevé d’abord', 'total_asc' => 'Total : le plus bas d’abord'],
+    'request' => 'Demande',
+    'cancel_request' => 'Annuler la demande',
+    'customer_total_request' => 'Prix de la demande',
+    'requested_formula' => 'Formule demandée',
+    'venue' => 'Établissement',
+    'cancellation' => 'Annulation',
+    'free_while_pending' => 'Sans frais tant que la demande n’est pas confirmée',
+    'free_deadline_passed' => 'Délai d’annulation gratuite (:label) dépassé : 100 % dû à l’établissement',
 ];

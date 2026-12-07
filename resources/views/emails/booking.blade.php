@@ -1,4 +1,5 @@
 <x-mail::message>
+@php($money = fn ($v) => \App\Domain\Catalogue\Presentation::money($v, $booking->currency))
 # {{ __('emails.'.$textEvent.'.'.$textAudience.'.title', ['ref' => $booking->reference, 'spa' => $booking->spa->name]) }}
 
 {{ __('emails.'.$textEvent.'.'.$textAudience.'.intro', ['spa' => $booking->spa->name, 'name' => $booking->customerName(), 'phone' => $booking->spa->phone, 'whatsapp' => $booking->spa->whatsapp ?: $booking->spa->phone]) }}
@@ -7,20 +8,28 @@
 **{{ __('booking.spa') }}{{ __('emails.colon') }}** {{ $booking->spa->name }}
 **{{ __('booking.date') }}{{ __('emails.colon') }}** {{ \App\Domain\Catalogue\Presentation::date($booking->start_at) }} · {{ $booking->start_at->format('H:i') }} → {{ $booking->end_at->format('H:i') }} ({{ __('ui.morocco_time') }})
 **{{ __('booking.people') }}{{ __('emails.colon') }}** {{ $booking->party }}
-**{{ __('booking.total') }}{{ __('emails.colon') }}** {{ number_format($booking->total, 0, ',', ' ') }} {{ $booking->currency }}
-**{{ __('booking.conditions') }}{{ __('emails.colon') }}** @if($booking->isNonRefundable()){{ __('ui.policy.nr_booking', ['pct' => $booking->nr_discount_pct, 'amount' => number_format($booking->total, 0, ',', ' ').' '.$booking->currency]) }}@if($booking->status === 'waiting') {{ __('ui.policy.pending_free') }}@endif @elseif($booking->cancellationToConfirm()){{ __('ui.policy.standard_desc_to_confirm') }}@else{{ __('ui.policy.standard_desc', ['label' => \App\Domain\Policy\CancellationPolicy::label($booking->cancellationHours())]) }}@if($booking->isActive()) {{ \App\Domain\Policy\CancellationPolicy::deadlineNotice($booking->freeCancellationUntil(), \App\Domain\Catalogue\Presentation::dateTime($booking->freeCancellationUntil(), true), number_format($booking->total, 0, ',', ' ').' '.$booking->currency, null, $booking->status === 'waiting') }}@endif @endif
+**{{ __('booking.total') }}{{ __('emails.colon') }}** {{ $money($booking->total) }}
+@if(in_array($event, ['declined', 'expired'], true))
+**{{ __('ui.policy.title') }}{{ __('emails.colon') }}** {{ __('emails.fee.none_due') }}
+@elseif(! ($event === 'cancelled' && $booking->isRequest()))
+**{{ __('booking.conditions') }}{{ __('emails.colon') }}** @if($booking->isNonRefundable()){{ __('ui.policy.nr_booking', ['pct' => $booking->nr_discount_pct, 'amount' => $money($booking->total)]) }}@if($booking->status === 'waiting') {{ __('ui.policy.pending_free') }}@endif @elseif($booking->cancellationToConfirm()){{ __('ui.policy.standard_desc_to_confirm') }}@else{{ __('ui.policy.standard_desc', ['label' => \App\Domain\Policy\CancellationPolicy::label($booking->cancellationHours())]) }}@if($booking->isActive()) {{ \App\Domain\Policy\CancellationPolicy::deadlineNotice($booking->freeCancellationUntil(), \App\Domain\Catalogue\Presentation::dateTime($booking->freeCancellationUntil(), true), $money($booking->total), null, $booking->status === 'waiting') }}@endif @endif
+@endif
 @if($event === 'cancelled')
-**{{ __('ui.policy.title') }}{{ __('emails.colon') }}** {{ (float) $booking->cancel_fee > 0 && $booking->payment_status !== 'refunded' ? __($booking->payment_status === 'paid' ? 'emails.fee.settled' : 'emails.fee.due', ['amount' => number_format($booking->cancel_fee, fmod((float) $booking->cancel_fee, 1) ? 2 : 0, ',', "\u{A0}")."\u{A0}".$booking->currency]) : __('emails.fee.free') }}
+**{{ __('ui.policy.title') }}{{ __('emails.colon') }}** {{ (float) $booking->cancel_fee > 0 && $booking->payment_status !== 'refunded' ? __($booking->payment_status === 'paid' ? 'emails.fee.settled' : 'emails.fee.due', ['amount' => $money($booking->cancel_fee)]) : __('emails.fee.free') }}
 @endif
 
 @foreach($booking->quote['lines'] as $line)
 - {{ $line['party'] }} × {{ $line['treatment_name'] }}@if($line['extras']) (+ {{ implode(', ', array_map(fn($e) => $e['name'], $line['extras'])) }})@endif
 @endforeach
 
-@if($audience === 'client' && in_array($event, ['created', 'confirmed']))
+@if($audience === 'client' && (in_array($event, ['created', 'confirmed']) || ($event === 'cancelled' && $booking->contactVisible())))
 <x-mail::button :url="route('booking.show', ['locale' => $booking->locale, 'token' => $booking->manage_token])">
 {{ __('booking.follow') }}
 </x-mail::button>
+@if($event === 'cancelled')
+{{ __('emails.fee.contact_on_tracking') }}
+
+@endif
 @endif
 @if($audience === 'client' && $event === 'created' && $booking->status === 'waiting' && $booking->expires_at)
 @if($booking->last_minute)

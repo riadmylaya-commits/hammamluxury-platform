@@ -162,6 +162,14 @@ class Presentation
         return $at->locale(app()->getLocale())->isoFormat($format);
     }
 
+    /** Montant au centime près quand il a des décimales, sans décimales sinon ; insécable avec sa devise. */
+    public static function money(float|string|null $amount, ?string $currency = null): string
+    {
+        $amount = round((float) $amount, 2);
+
+        return number_format($amount, fmod($amount, 1) ? 2 : 0, ',', "\u{A0}")."\u{A0}".($currency ?? config('hl.currency'));
+    }
+
     public static function duration(int $minutes): string
     {
         if ($minutes < 60) {

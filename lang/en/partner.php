@@ -590,4 +590,11 @@ return [
     'rotate_link_revoke' => 'Revoke access without a new link',
     'sort_by' => 'Sort by',
     'sort_options' => ['date_asc' => 'Date: earliest first', 'total_desc' => 'Total: highest first', 'total_asc' => 'Total: lowest first'],
+    'request' => 'Request',
+    'cancel_request' => 'Cancel request',
+    'customer_total_request' => 'Request price',
+    'requested_formula' => 'Requested treatment',
+    'cancellation' => 'Cancellation',
+    'free_while_pending' => 'Free of charge until the request is confirmed',
+    'free_deadline_passed' => 'Free cancellation period (:label) has passed: 100% due to the venue',
 ];

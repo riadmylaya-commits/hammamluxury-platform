@@ -21,6 +21,8 @@ class BookingResource extends Resource
 
     protected static ?int $navigationSort = 10;
 
+    protected static bool $hasTitleCaseModelLabel = false;
+
     public static function getModelLabel(): string
     {
         return __('partner.booking');

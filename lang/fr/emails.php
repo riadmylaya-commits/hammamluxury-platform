@@ -29,6 +29,8 @@ return [
     ],
     'fee' => [
         'free' => 'Annulation sans frais : aucun montant à régler.',
+        'none_due' => 'Aucun frais n’est dû pour cette demande.',
+        'contact_on_tracking' => 'Les coordonnées de l’établissement figurent sur votre page de suivi.',
         'due' => 'Frais d’annulation dus directement à l’établissement : :amount. HammamLuxury n’encaisse aucun paiement.',
         'settled' => 'Frais d’annulation déclarés réglés par l’établissement : :amount. Aucun montant restant à régler.',
     ],

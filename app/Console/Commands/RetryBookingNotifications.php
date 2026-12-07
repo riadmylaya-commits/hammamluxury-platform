@@ -3,6 +3,7 @@
 namespace App\Console\Commands;
 
 use App\Domain\Billing\BillingNotifier;
+use App\Domain\Billing\BillingSettings;
 use App\Listeners\SendBookingNotifications;
 use App\Models\BillingNotification;
 use App\Models\BookingNotification;
@@ -19,7 +20,10 @@ class RetryBookingNotifications extends Command
         $max = (int) $this->option('max');
         $retried = SendBookingNotifications::retry($max) + app(BillingNotifier::class)->retry($max);
 
-        $exhausted = fn (string $model) => $model::where('status', 'failed')->where('attempts', '>=', $max);
+        // Facturation désactivée : ses anciennes notifications ne sont ni relancées, ni comptées, ni signalées.
+        $billing = app(BillingSettings::class)->enabled();
+        $exhausted = fn (string $model) => $model::where('status', 'failed')->where('attempts', '>=', $max)
+            ->when($model === BillingNotification::class && ! $billing, fn ($q) => $q->whereRaw('1 = 0'));
         $total = $exhausted(BookingNotification::class)->count() + $exhausted(BillingNotification::class)->count();
         $new = $exhausted(BookingNotification::class)->whereNull('alerted_at')->get()
             ->concat($exhausted(BillingNotification::class)->whereNull('alerted_at')->get());

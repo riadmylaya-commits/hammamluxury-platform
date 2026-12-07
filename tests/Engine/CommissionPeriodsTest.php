@@ -2,12 +2,14 @@
 
 namespace Tests\Engine;
 
+use App\Domain\Billing\BillingSettings;
 use App\Filament\Admin\Resources\ActivityLogResource;
 use App\Filament\Admin\Resources\ActivityLogResource\Pages\ListActivityLogs;
 use App\Filament\Admin\Resources\PartnerResource;
 use App\Filament\Admin\Resources\PartnerResource\Pages\EditPartner;
 use App\Filament\Admin\Resources\PartnerResource\RelationManagers\CommissionPeriodsRelationManager as Manager;
 use App\Models\ActivityLog;
+use App\Models\BillingSetting;
 use App\Models\Booking;
 use App\Models\LedgerEntry;
 use App\Models\Partner;
@@ -141,6 +143,8 @@ class CommissionPeriodsTest extends BookingFlowTestCase
     public function test_alert_is_sent_once_before_each_automatic_change(): void
     {
         Mail::fake();
+        BillingSetting::updateOrCreate(['key' => 'enabled'], ['value' => '1']);
+        $this->app->forgetInstance(BillingSettings::class);
         Manager::applyLaunchOffer($this->partner, '2026-12-01', 1, 6, 10);
 
         $this->spa->update(['listing_type' => 'referenced']);
