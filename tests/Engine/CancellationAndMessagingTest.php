@@ -10,6 +10,7 @@ use App\Filament\Admin\Resources\CancellationRequestResource\Pages\ListCancellat
 use App\Filament\Partner\Resources\BookingResource as PartnerBookingResource;
 use App\Filament\Partner\Resources\BookingResource\Pages\ViewBooking;
 use App\Livewire\Site\BookingShow;
+use App\Mail\BookingMail;
 use App\Mail\BookingMessageMail;
 use App\Mail\CancellationRequestMail;
 use App\Models\Booking;
@@ -75,6 +76,25 @@ class CancellationAndMessagingTest extends BookingFlowTestCase
         Mail::assertQueued(CancellationRequestMail::class, fn ($m) => $m->hasTo('admin@example.test') && $m->audience === 'admin');
         $page->assertSee('Client informé')->assertActionHidden('requestCancellation');
         $this->assertFalse($b->fresh()->canRequestCancellation());
+    }
+
+    public function test_admin_cancel_message_distinguishes_a_request_from_a_confirmed_booking(): void
+    {
+        $waiting = $this->submit($this->intent('10:00', ['treatment' => $this->h->id, 'party' => 1]))['booking'];
+        $confirmed = $this->confirmed();
+        $this->actingAs($this->admin);
+        Filament::setCurrentPanel(Filament::getPanel('admin'));
+
+        Livewire::test(AdminViewBooking::class, ['record' => $waiting->getRouteKey()])->callAction('cancel')->assertNotified('Demande annulée avec succès.');
+        Livewire::test(AdminViewBooking::class, ['record' => $confirmed->getRouteKey()])->callAction('cancel')->assertNotified('Réservation annulée avec succès.');
+        $this->assertSame(['cancelled', 'cancelled'], [$waiting->fresh()->status, $confirmed->fresh()->status]);
+        $this->assertSame(0.0, (float) $waiting->fresh()->cancel_fee);
+        app()->setLocale('fr');
+        $this->assertStringStartsWith('Demande '.$waiting->reference.' annulée', (new BookingMail($waiting->fresh(), 'cancelled', 'client'))->envelope()->subject);
+        $this->assertStringStartsWith('Réservation '.$confirmed->reference.' annulée', (new BookingMail($confirmed->fresh(), 'cancelled', 'client'))->envelope()->subject);
+        $this->assertStringContainsString('Votre demande chez', (new BookingMail($waiting->fresh(), 'cancelled', 'client'))->render());
+        app()->setLocale('en');
+        $this->assertSame(['Request cancelled successfully.', 'Booking cancelled successfully.'], [__('partner.done_cancel_request'), __('partner.done_cancel_booking')]);
     }
 
     public function test_client_answers_from_secure_link_then_admin_refuses_and_booking_stays(): void

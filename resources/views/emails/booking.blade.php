@@ -1,7 +1,7 @@
 <x-mail::message>
-# {{ __('emails.'.$event.'.'.$textAudience.'.title', ['ref' => $booking->reference, 'spa' => $booking->spa->name]) }}
+# {{ __('emails.'.$textEvent.'.'.$textAudience.'.title', ['ref' => $booking->reference, 'spa' => $booking->spa->name]) }}
 
-{{ __('emails.'.$event.'.'.$textAudience.'.intro', ['spa' => $booking->spa->name, 'name' => $booking->customerName(), 'phone' => $booking->spa->phone, 'whatsapp' => $booking->spa->whatsapp ?: $booking->spa->phone]) }}
+{{ __('emails.'.$textEvent.'.'.$textAudience.'.intro', ['spa' => $booking->spa->name, 'name' => $booking->customerName(), 'phone' => $booking->spa->phone, 'whatsapp' => $booking->spa->whatsapp ?: $booking->spa->phone]) }}
 
 **{{ __('booking.reference') }}{{ __('emails.colon') }}** {{ $booking->reference }}
 **{{ __('booking.spa') }}{{ __('emails.colon') }}** {{ $booking->spa->name }}

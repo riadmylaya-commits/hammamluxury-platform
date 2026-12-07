@@ -32,6 +32,11 @@ return [
         'client' => ['subject' => 'Réservation :ref annulée — :spa', 'title' => 'Réservation :ref annulée', 'intro' => 'Votre réservation chez :spa est annulée.'],
         'partner' => ['subject' => 'Réservation :ref annulée', 'title' => 'Réservation :ref annulée', 'intro' => 'La réservation de :name chez :spa est annulée. Le créneau est libéré.'],
     ],
+    'cancelled_request' => [
+        'admin' => ['subject' => 'Demande :ref annulée', 'title' => 'Demande :ref annulée', 'intro' => 'La demande :ref pour :spa a été annulée avant confirmation.'],
+        'client' => ['subject' => 'Demande :ref annulée — :spa', 'title' => 'Demande :ref annulée', 'intro' => 'Votre demande chez :spa est annulée, sans frais.'],
+        'partner' => ['subject' => 'Demande :ref annulée', 'title' => 'Demande :ref annulée', 'intro' => 'La demande de :name chez :spa est annulée avant confirmation. Le créneau est libéré.'],
+    ],
     'expired' => [
         'search_other' => 'Rechercher un autre spa',
         'admin' => ['subject' => 'Demande :ref expirée', 'title' => 'Demande :ref expirée sans décision', 'intro' => 'La demande de :name pour :spa a expiré sans décision dans l’administration. Le client a été informé.'],

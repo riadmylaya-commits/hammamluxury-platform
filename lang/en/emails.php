@@ -32,6 +32,11 @@ return [
         'client' => ['subject' => 'Booking :ref cancelled — :spa', 'title' => 'Booking :ref cancelled', 'intro' => 'Your booking at :spa is cancelled.'],
         'partner' => ['subject' => 'Booking :ref cancelled', 'title' => 'Booking :ref cancelled', 'intro' => ':name’s booking at :spa is cancelled. The slot has been released.'],
     ],
+    'cancelled_request' => [
+        'admin' => ['subject' => 'Request :ref cancelled', 'title' => 'Request :ref cancelled', 'intro' => 'Request :ref for :spa was cancelled before confirmation.'],
+        'client' => ['subject' => 'Request :ref cancelled — :spa', 'title' => 'Request :ref cancelled', 'intro' => 'Your request at :spa is cancelled, free of charge.'],
+        'partner' => ['subject' => 'Request :ref cancelled', 'title' => 'Request :ref cancelled', 'intro' => ':name’s request at :spa was cancelled before confirmation. The slot has been released.'],
+    ],
     'expired' => [
         'search_other' => 'Find another spa',
         'admin' => ['subject' => 'Request :ref expired', 'title' => 'Request :ref expired without a decision', 'intro' => 'The request from :name for :spa expired without a decision in the admin panel. The customer has been notified.'],

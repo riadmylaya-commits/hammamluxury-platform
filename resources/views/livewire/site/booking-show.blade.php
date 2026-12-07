@@ -147,17 +147,20 @@
         <dt>{{ __('ui.recap_time') }}</dt><dd>{{ $b->start_at->format('H:i') }} → {{ $b->end_at->format('H:i') }}</dd>
         <dt>{{ __('ui.recap_party') }}</dt><dd>{{ $b->party }}</dd>
         <dt>{{ __('ui.recap_duration') }}</dt><dd>{{ $b->duration_min }}&nbsp;{{ __('ui.min') }}</dd>
-        <dt>{{ __('ui.first_name') }}</dt><dd>{{ $b->first_name }} {{ $b->last_name }}</dd>
+        <dt>{{ __('ui.recap_customer') }}</dt><dd>{{ $b->first_name }} {{ $b->last_name }}</dd>
         @if ($b->hotel)<dt>{{ __('ui.hotel') }}</dt><dd>{{ $b->hotel }}</dd>@endif
     </dl>
     @if (in_array($b->status, ['declined', 'expired'], true) || ($b->status === 'cancelled' && ! $b->cancel_fee))
     <dl><dt>{{ __('ui.initial_price') }}</dt><dd>{{ $fmt($b->total) }}</dd></dl>
     <div class="tot"><span>{{ __('ui.amount_due') }}</span><span>{{ $fmt(0) }}</span></div>
+    @elseif ($b->status === 'cancelled')
+    <dl><dt>{{ __('ui.initial_price') }}</dt><dd>{{ $fmt($b->total) }}</dd></dl>
+    <div class="tot"><span>{{ __('ui.fee_due_venue') }}</span><span>{{ $fmt($b->cancel_fee) }}</span></div>
     @else
     <div class="tot"><span>{{ __('ui.recap_total') }}</span><span>{{ $fmt($b->total) }}</span></div>
     @endif
     @if ($b->nrSaving() > 0)<div class="xs muted" style="text-align:right">{{ __('ui.policy.non_refundable') }} · {{ __('ui.policy.nr_saving', ['amount' => $fmt($b->nrSaving())]) }}</div>@endif
-    <div class="xs muted" style="text-align:right">{{ $b->nothingDue() ? __('ui.nothing_due') : ($b->payment_status === 'on_site' ? __('ui.pay_on_site') : __('partner.payment_statuses.'.$b->payment_status)) }}</div>
+    <div class="xs muted" style="text-align:right">{{ $b->nothingDue() ? __('ui.nothing_due') : ($b->status === 'cancelled' ? __('ui.fee_pay_venue') : ($b->payment_status === 'on_site' ? __('ui.pay_on_site') : __('partner.payment_statuses.'.$b->payment_status))) }}</div>
 </aside>
 </div>
 </div>

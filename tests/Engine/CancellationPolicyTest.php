@@ -155,7 +155,7 @@ class CancellationPolicyTest extends BookingFlowTestCase
         Livewire::test(BookingShow::class, ['token' => $b->manage_token])->assertSee('100 % du montant (360 MAD) restera dû')->call('cancel');
         $b->refresh();
         $this->assertTrue($b->status === 'cancelled' && (float) $b->cancel_fee === 360.0, 'Annulation depuis le suivi : 360 dus');
-        $this->get('/fr/reservation/'.$b->manage_token)->assertOk()->assertSee('Frais d’annulation : 360 MAD');
+        $this->get('/fr/reservation/'.$b->manage_token)->assertOk()->assertSee('Frais d’annulation dus à l’établissement : 360 MAD')->assertSee('à régler directement à l’établissement')->assertDontSee('à régler sur place');
 
         $this->postJson('/api/v1/spas/'.$this->spa->slug.'/quote', ['treatment' => $this->m->id, 'party' => 1, 'rate' => 'nr'])->assertOk()->assertJsonPath('data.total', 360)->assertJsonPath('data.rate', 'non_refundable');
         $this->getJson('/api/v1/bookings/'.$b->manage_token)->assertOk()->assertJsonPath('data.conditions.rate', 'non_refundable')->assertJsonPath('data.conditions.cancel_fee', 360)->assertJsonPath('data.conditions.cancellation_hours', 72);
