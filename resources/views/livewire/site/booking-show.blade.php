@@ -38,7 +38,7 @@
             <div class="divider"></div>
             <b class="small">{{ __('ui.spa_contact') }}</b>
             <div class="small">{{ $contact['address'] }}</div>
-            @if ($contact['phone'])<div class="small"><a href="tel:{{ $contact['phone'] }}">{{ \App\Domain\Phone\PhoneNumber::format($contact['phone']) }}</a>@if ($wa = \App\Domain\Phone\PhoneNumber::whatsappUrl($contact['whatsapp'] ?: $contact['phone'])) · <a href="{{ $wa }}" target="_blank" rel="noopener">WhatsApp</a>@endif</div>@endif
+            @if ($contact['phone'] || $contact['whatsapp'])<div class="small">@if ($contact['phone'])<a href="tel:{{ $contact['phone'] }}">{{ \App\Domain\Phone\PhoneNumber::format($contact['phone']) }}</a>@endif @if ($wa = \App\Domain\Phone\PhoneNumber::whatsappUrl($contact['whatsapp'] ?: $contact['phone']))@if ($contact['phone'])· @endif<a href="{{ $wa }}" target="_blank" rel="noopener">WhatsApp</a>@endif</div>@endif
             @if ($contact['email'])<div class="small"><a href="mailto:{{ $contact['email'] }}">{{ $contact['email'] }}</a></div>@endif
             @if ($contact['maps_url'])<div class="small"><a href="{{ $contact['maps_url'] }}" target="_blank" rel="noopener">{{ __('ui.directions') }}</a></div>@endif
         @elseif ($b->isWaiting())

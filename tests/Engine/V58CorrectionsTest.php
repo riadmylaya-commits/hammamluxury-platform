@@ -228,6 +228,13 @@ class V58CorrectionsTest extends BookingFlowTestCase
         $this->assertSame('accueil@spa-fictif.example.test', $api['email']);
         $this->assertStringContainsString('google.com/maps', $api['maps_url']);
 
+        $this->spa->update(['phone' => null, 'google_place_id' => null, 'lat' => null, 'lng' => null, 'google_maps_url' => 'https://exemple-malveillant.test/maps']);
+        $this->get('/fr/reservation/'.$b->manage_token)->assertSee('wa.me/212661000222', false)->assertDontSee('exemple-malveillant.test')->assertDontSee('tel:', false);
+        $this->assertNull($b->fresh()->venueContact()['maps_url']);
+        $this->spa->update(['google_maps_url' => 'https://maps.app.goo.gl/abc123']);
+        $this->assertSame('https://maps.app.goo.gl/abc123', $b->fresh()->venueContact()['maps_url']);
+        $this->spa->update(['phone' => '+212524000111']);
+
         $withdrawn = $this->request('17:00');
         $this->bookings->cancel($withdrawn, 'client');
         $this->get('/fr/reservation/'.$withdrawn->manage_token)->assertDontSee('Conditions d’annulation')->assertDontSee('accueil@spa-fictif.example.test');
