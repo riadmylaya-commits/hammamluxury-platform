@@ -1,5 +1,6 @@
 <?php
 
+use App\Console\Commands\MonitorState;
 use App\Domain\Billing\BillingSettings;
 use Illuminate\Support\Facades\Schedule;
 
@@ -7,7 +8,9 @@ use Illuminate\Support\Facades\Schedule;
 $billing = fn (): bool => app(BillingSettings::class)->enabled();
 
 // Chaque minute : l'expiration suit l'heure limite annoncée au client. Verrou anti-chevauchement, expiré au plus tard après 5 min.
-Schedule::command('hl:expire-waiting')->everyMinute()->withoutOverlapping(5);
+// Témoin lu par la surveillance : daté à chaque exécution réussie, il révèle une tâche bloquée même si le service tourne.
+Schedule::command('hl:expire-waiting')->everyMinute()->withoutOverlapping(5)
+    ->onSuccess(fn () => touch(storage_path(MonitorState::HEARTBEAT)));
 Schedule::command('hl:complete-past')->everyFifteenMinutes()->withoutOverlapping();
 Schedule::command('hl:cancellation-reminders')->hourly()->withoutOverlapping();
 Schedule::command('hl:review-invitations')->dailyAt('10:00')->withoutOverlapping();

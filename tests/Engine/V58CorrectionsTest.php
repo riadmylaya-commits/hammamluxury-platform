@@ -13,7 +13,9 @@ use App\Models\BillingNotification;
 use App\Models\BillingSetting;
 use App\Models\Booking;
 use App\Models\BookingDecline;
+use App\Models\BookingNotification;
 use Carbon\CarbonImmutable;
+use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Facades\URL;
@@ -161,5 +163,28 @@ class V58CorrectionsTest extends BookingFlowTestCase
 
         $this->billing(true);
         $this->assertSame(2, app(BillingNotifier::class)->retry(), 'échouée et restée en file ; l’échec définitif et la ligne récente ne sont pas relancés');
+    }
+
+    public function test_monitor_state_reports_overdue_requests_unsent_notifications_and_billing(): void
+    {
+        $this->billing(false);
+        $b = $this->request('10:00');
+        $state = function (): array {
+            Artisan::call('hl:monitor-state');
+            parse_str(str_replace("\n", '&', trim(Artisan::output())), $out);
+
+            return $out;
+        };
+        $this->assertSame('0', $state()['waiting_overdue']);
+        $this->assertSame('0', $state()['billing_enabled']);
+
+        $b->update(['expires_at' => now()->subMinutes(6)]);
+        BookingNotification::where('booking_id', $b->id)->take(1)->get()->each->update(['status' => 'failed', 'attempts' => 6]);
+        $this->billing(true);
+        $s = $state();
+        $this->assertSame('1', $s['waiting_overdue']);
+        $this->assertSame('1', $s['notifications_unsent']);
+        $this->assertSame('1', $s['billing_enabled']);
+        $this->assertSame('0', $s['commission_on_fees']);
     }
 }
