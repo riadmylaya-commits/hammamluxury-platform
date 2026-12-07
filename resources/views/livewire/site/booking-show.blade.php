@@ -150,7 +150,7 @@
         <dt>{{ __('ui.recap_customer') }}</dt><dd>{{ $b->first_name }} {{ $b->last_name }}</dd>
         @if ($b->hotel)<dt>{{ __('ui.hotel') }}</dt><dd>{{ $b->hotel }}</dd>@endif
     </dl>
-    @if (in_array($b->status, ['declined', 'expired'], true) || ($b->status === 'cancelled' && ! $b->cancel_fee))
+    @if (in_array($b->status, ['declined', 'expired'], true) || ($b->status === 'cancelled' && $b->nothingDue()))
     <dl><dt>{{ __('ui.initial_price') }}</dt><dd>{{ $fmt($b->total) }}</dd></dl>
     <div class="tot"><span>{{ __('ui.amount_due') }}</span><span>{{ $fmt(0) }}</span></div>
     @elseif ($b->status === 'cancelled')
@@ -160,7 +160,7 @@
     <div class="tot"><span>{{ __('ui.recap_total') }}</span><span>{{ $fmt($b->total) }}</span></div>
     @endif
     @if ($b->nrSaving() > 0)<div class="xs muted" style="text-align:right">{{ __('ui.policy.non_refundable') }} · {{ __('ui.policy.nr_saving', ['amount' => $fmt($b->nrSaving())]) }}</div>@endif
-    <div class="xs muted" style="text-align:right">{{ $b->nothingDue() ? __('ui.nothing_due') : ($b->status === 'cancelled' ? __('ui.fee_pay_venue') : ($b->payment_status === 'on_site' ? __('ui.pay_on_site') : __('partner.payment_statuses.'.$b->payment_status))) }}</div>
+    <div class="xs muted" style="text-align:right">{{ $b->nothingDue() ? __('ui.nothing_due') : ($b->status === 'cancelled' && $b->payment_status === 'on_site' ? __('ui.fee_pay_venue') : ($b->payment_status === 'on_site' ? __('ui.pay_on_site') : __('partner.payment_statuses.'.$b->payment_status))) }}</div>
 </aside>
 </div>
 </div>
