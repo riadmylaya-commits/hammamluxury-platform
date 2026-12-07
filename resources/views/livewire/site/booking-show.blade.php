@@ -38,7 +38,9 @@
             <div class="divider"></div>
             <b class="small">{{ __('ui.spa_contact') }}</b>
             <div class="small">{{ $contact['address'] }}</div>
-            @if ($contact['phone'])<div class="small"><a href="tel:{{ $contact['phone'] }}">{{ \App\Domain\Phone\PhoneNumber::format($contact['phone']) }}</a>@if ($wa = \App\Domain\Phone\PhoneNumber::whatsappUrl($contact['phone'])) · <a href="{{ $wa }}" target="_blank" rel="noopener">WhatsApp</a>@endif</div>@endif
+            @if ($contact['phone'])<div class="small"><a href="tel:{{ $contact['phone'] }}">{{ \App\Domain\Phone\PhoneNumber::format($contact['phone']) }}</a>@if ($wa = \App\Domain\Phone\PhoneNumber::whatsappUrl($contact['whatsapp'] ?: $contact['phone'])) · <a href="{{ $wa }}" target="_blank" rel="noopener">WhatsApp</a>@endif</div>@endif
+            @if ($contact['email'])<div class="small"><a href="mailto:{{ $contact['email'] }}">{{ $contact['email'] }}</a></div>@endif
+            @if ($contact['maps_url'])<div class="small"><a href="{{ $contact['maps_url'] }}" target="_blank" rel="noopener">{{ __('ui.directions') }}</a></div>@endif
         @elseif ($b->isWaiting())
             <div class="muted xs" style="margin-top:6px">{{ __('ui.contact_after') }}</div>
         @endif
@@ -59,7 +61,7 @@
 
     @if ($b->isActive() || $b->status === 'cancelled')
         <div class="card" style="padding:16px;margin-top:14px" id="conditions">
-            <b class="small">{{ __('ui.policy.title') }}</b>
+            <b class="small">{{ __($b->status === 'cancelled' && $b->isRequest() ? 'partner.cancellation' : 'ui.policy.title') }}</b>
             @if (! ($b->status === 'cancelled' && $b->isRequest()))
             <p class="small" style="margin:6px 0">
                 @if ($b->isNonRefundable())<span class="chip acc xs">{{ __('ui.policy.summary_nr', ['pct' => $b->nr_discount_pct]) }}</span> {{ $b->status === 'cancelled' && ! $b->cancel_fee ? __('ui.policy.nr_booking_waived') : __('ui.policy.nr_booking', ['pct' => $b->nr_discount_pct, 'amount' => $fmt($b->total)]) }}@if ($b->isWaiting()) {{ __('ui.policy.pending_free') }}@endif

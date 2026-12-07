@@ -370,11 +370,15 @@ class Booking extends Model
                 && in_array($this->payment_status, ['on_site', 'partial'], true));
     }
 
-    /** @return array{address: ?string, phone: ?string, lat: ?float, lng: ?float}|null */
+    /** @return array{address: ?string, phone: ?string, whatsapp: ?string, email: ?string, website: ?string, lat: ?float, lng: ?float, maps_url: ?string}|null */
     public function venueContact(): ?array
     {
         return $this->contactVisible()
-            ? ['address' => $this->spa->address, 'phone' => $this->spa->phone, 'lat' => $this->spa->lat, 'lng' => $this->spa->lng]
+            ? [
+                'address' => $this->spa->address, 'phone' => $this->spa->phone, 'whatsapp' => $this->spa->whatsapp, 'email' => $this->spa->email,
+                'website' => $this->spa->website, 'lat' => $this->spa->lat, 'lng' => $this->spa->lng,
+                'maps_url' => $this->spa->directionsUrl() ?? $this->spa->mapsUrl(),
+            ]
             : null;
     }
 

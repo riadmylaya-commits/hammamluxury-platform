@@ -211,4 +211,26 @@ class V58CorrectionsTest extends BookingFlowTestCase
         CarbonImmutable::setTestNow($b->start_at->addMinutes(5));
         $sheet($b)->assertDontSee('Annulation gratuite jusqu’au')->assertDontSee('dépassé : 100 % dû');
     }
+
+    public function test_confirmed_booking_exposes_the_full_venue_contact_and_a_withdrawn_request_shows_no_conditions_heading(): void
+    {
+        $this->spa->update(['address' => '7 derb du Test', 'phone' => '+212524000111', 'whatsapp' => '+212661000222', 'email' => 'accueil@spa-fictif.example.test', 'lat' => 31.6295, 'lng' => -7.9811]);
+
+        $b = $this->request('19:00');
+        $this->get('/fr/reservation/'.$b->manage_token)->assertDontSee('accueil@spa-fictif.example.test')->assertDontSee('google.com/maps');
+        $this->assertArrayNotHasKey('email', $this->getJson('/api/v1/bookings/'.$b->manage_token)->json('data.spa'));
+
+        $this->bookings->accept($b);
+        $this->get('/fr/reservation/'.$b->manage_token)->assertSee('7 derb du Test')->assertSee('tel:+212524000111', false)
+            ->assertSee('wa.me/212661000222', false)->assertSee('mailto:accueil@spa-fictif.example.test', false)
+            ->assertSee('google.com/maps', false)->assertSee('Itinéraire Google Maps');
+        $api = $this->getJson('/api/v1/bookings/'.$b->manage_token)->json('data.spa');
+        $this->assertSame('accueil@spa-fictif.example.test', $api['email']);
+        $this->assertStringContainsString('google.com/maps', $api['maps_url']);
+
+        $withdrawn = $this->request('17:00');
+        $this->bookings->cancel($withdrawn, 'client');
+        $this->get('/fr/reservation/'.$withdrawn->manage_token)->assertDontSee('Conditions d’annulation')->assertDontSee('accueil@spa-fictif.example.test');
+        $this->get('/en/reservation/'.$withdrawn->manage_token)->assertDontSee('Cancellation conditions')->assertDontSee('Cancellation policy');
+    }
 }
