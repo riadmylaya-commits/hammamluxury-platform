@@ -5,13 +5,13 @@
 
 **{{ __('booking.reference') }}{{ __('emails.colon') }}** {{ $booking->reference }}
 **{{ __('booking.spa') }}{{ __('emails.colon') }}** {{ $booking->spa->name }}
-**{{ __('booking.date') }}{{ __('emails.colon') }}** {{ \App\Domain\Catalogue\Presentation::date($booking->start_at) }} · {{ $booking->start_at->format('H:i') }} → {{ $booking->end_at->format('H:i') }}
+**{{ __('booking.date') }}{{ __('emails.colon') }}** {{ \App\Domain\Catalogue\Presentation::date($booking->start_at) }} · {{ $booking->start_at->format('H:i') }} → {{ $booking->end_at->format('H:i') }} ({{ __('ui.morocco_time') }})
 
 @if($event === 'requested')
 **{{ __('emails.cancellation.reason') }}{{ __('emails.colon') }}** {{ $request->reason }}
 @endif
 @if($event === 'proposed' && $request->proposed_start_at)
-**{{ __('emails.cancellation.proposed_date') }}{{ __('emails.colon') }}** {{ \App\Domain\Catalogue\Presentation::date($request->proposed_start_at) }} · {{ $request->proposed_start_at->format('H:i') }}
+**{{ __('emails.cancellation.proposed_date') }}{{ __('emails.colon') }}** {{ \App\Domain\Catalogue\Presentation::date($request->proposed_start_at) }} · {{ $request->proposed_start_at->format('H:i') }} ({{ __('ui.morocco_time') }})
 @if($request->proposal_note)
 **{{ __('emails.cancellation.proposal_note') }}{{ __('emails.colon') }}** {{ $request->proposal_note }}
 @endif

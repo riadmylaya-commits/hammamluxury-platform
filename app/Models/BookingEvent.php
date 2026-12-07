@@ -13,6 +13,19 @@ class BookingEvent extends Model
 
     protected $casts = ['payload' => 'array', 'created_at' => 'datetime'];
 
+    /** Libellé d'historique : « demande » tant que l'établissement n'a pas confirmé, « réservation » ensuite. */
+    public function label(): string
+    {
+        $key = $this->type;
+        if ($this->type === 'created' && ($this->payload['status'] ?? 'waiting') !== 'waiting') {
+            $key = 'created:booking';
+        } elseif ($this->type === 'cancelled' && ! $this->booking?->confirmed_at) {
+            $key = 'cancelled:request';
+        }
+
+        return __('partner.events')[$key] ?? $this->type;
+    }
+
     public function booking(): BelongsTo
     {
         return $this->belongsTo(Booking::class);

@@ -100,9 +100,7 @@ class BookingController extends Controller
     private function serialize(Booking $b): array
     {
         $spa = ['name' => $b->spa->name, 'city' => $b->spa->city, 'area' => $b->spa->area, 'slug' => $b->spa->slug];
-        if ($b->isConfirmed()) {
-            $spa += ['address' => $b->spa->address, 'phone' => $b->spa->phone, 'lat' => $b->spa->lat, 'lng' => $b->spa->lng];
-        }
+        $spa += $b->venueContact() ?? [];
 
         return [
             'reference' => $b->reference,

@@ -44,12 +44,12 @@ return [
     'follow' => 'Suivre ma réservation',
 
     'status' => [
-        'waiting' => 'En attente de confirmation',
-        'confirmed' => 'Confirmée',
-        'declined' => 'Refusée',
-        'cancelled' => 'Annulée',
-        'expired' => 'Expirée',
-        'completed' => 'Terminée',
+        'waiting' => 'Demande en attente de confirmation',
+        'confirmed' => 'Réservation confirmée',
+        'declined' => 'Demande refusée',
+        'cancelled' => 'Réservation annulée',
+        'expired' => 'Demande expirée',
+        'completed' => 'Réservation terminée',
         'no_show' => 'Non présenté',
     ],
     'formula' => ['solo' => 'Solo', 'couple' => 'Couple', 'group' => 'Groupe'],

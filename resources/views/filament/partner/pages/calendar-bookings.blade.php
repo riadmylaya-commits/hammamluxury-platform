@@ -2,7 +2,6 @@
     @php
         $g = $this->grid();
         $list = $this->dayBookings();
-        $statuses = __('ui.status');
         $today = \Carbon\CarbonImmutable::today()->toDateString();
         $locale = app()->getLocale();
         $monthLabel = ucfirst($g['first']->locale($locale)->isoFormat('MMMM YYYY'));
@@ -74,7 +73,7 @@
                     <div class="n">{{ $b->start_at->format('H:i') }} → {{ $b->end_at->format('H:i') }} · {{ $b->customerName() }}</div>
                     <div class="m">{{ $b->participants->groupBy('treatment_name')->map(fn ($grp, $n) => $grp->sum('party') > 1 ? "$n ×".$grp->sum('party') : $n)->implode(', ') }} · {{ $b->party }} {{ __('partner.pers') }} · {{ \App\Filament\Partner\Resources\BookingResource\Pages\ViewBooking::money((float) $b->total) }}</div>
                 </div>
-                <span class="hl-badge hl-badge-{{ \App\Filament\Shared\BookingActions::statusColor($b->status) }}">{{ $statuses[$b->status] ?? $b->status }}</span>
+                <span class="hl-badge hl-badge-{{ \App\Filament\Shared\BookingActions::statusColor($b->status) }}">{{ $b->statusLabel() }}</span>
             </a>
         @empty
             <p class="hl-empty">{{ __('partner.cal_no_bookings') }}</p>

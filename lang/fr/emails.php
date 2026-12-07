@@ -27,6 +27,11 @@ return [
         'client' => ['subject' => 'Demande :ref refusée — :spa', 'title' => 'Votre demande :ref n’a pas pu être acceptée', 'intro' => 'Nous sommes désolés :name, :spa ne peut pas honorer cette demande. Vous pouvez choisir un autre créneau ou un autre établissement.'],
         'partner' => ['subject' => 'Demande :ref refusée', 'title' => 'Demande :ref refusée', 'intro' => 'Vous avez refusé cette demande pour :spa. Le créneau est libéré.'],
     ],
+    'fee' => [
+        'free' => 'Annulation sans frais : aucun montant à régler.',
+        'due' => 'Frais d’annulation dus directement à l’établissement : :amount. HammamLuxury n’encaisse aucun paiement.',
+        'settled' => 'Frais d’annulation déclarés réglés par l’établissement : :amount. Aucun montant restant à régler.',
+    ],
     'cancelled' => [
         'admin' => ['subject' => 'Réservation :ref annulée', 'title' => 'Réservation :ref annulée', 'intro' => 'La réservation :ref pour :spa a été annulée. Pensez à prévenir l’établissement si vous l’aviez confirmée par téléphone.'],
         'client' => ['subject' => 'Réservation :ref annulée — :spa', 'title' => 'Réservation :ref annulée', 'intro' => 'Votre réservation chez :spa est annulée.'],
@@ -107,9 +112,11 @@ return [
     ],
     'message' => [
         'button' => 'Ouvrir la conversation',
-        'footer' => 'Ne répondez pas à cet e-mail : utilisez la messagerie HammamLuxury pour que l’échange reste attaché à la réservation.',
-        'partner' => ['subject' => 'Nouveau message client — :ref', 'title' => 'Nouveau message de :name', 'intro' => 'Le client de la réservation :ref chez :spa vous a écrit :'],
+        'footer' => 'Ne répondez pas à cet e-mail : utilisez la messagerie HammamLuxury pour que l’échange reste attaché à votre dossier.',
+        'partner' => ['subject' => 'Nouveau message client — réservation :ref', 'title' => 'Nouveau message de :name', 'intro' => 'Le client de la réservation :ref chez :spa vous a écrit :'],
         'client' => ['subject' => 'Nouveau message de :spa — réservation :ref', 'title' => 'Nouveau message de :spa', 'intro' => 'Bonjour :name, l’établissement vous a écrit au sujet de votre réservation :'],
+        'partner_request' => ['subject' => 'Nouveau message client — demande :ref', 'title' => 'Nouveau message de :name', 'intro' => 'Le client de la demande :ref chez :spa vous a écrit :'],
+        'client_request' => ['subject' => 'Nouveau message de :spa — demande :ref', 'title' => 'Nouveau message de :spa', 'intro' => 'Bonjour :name, l’établissement vous a écrit au sujet de votre demande :'],
     ],
 
     'review_invite' => [

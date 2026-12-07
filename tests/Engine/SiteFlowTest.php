@@ -61,10 +61,10 @@ class SiteFlowTest extends BookingFlowTestCase
         $this->assertTrue((float) $b->total === 1350.0 && $b->party === 2 && $b->end_at->format('H:i') === '12:15' && $b->hotel === 'Riad Test', 'Prix/durée/fin recalculés côté serveur');
         $this->assertStringNotContainsString('11 22 33 44', (string) $b->note, 'Coordonnées masquées dans le message client');
 
-        $this->get('/fr/reservation/'.$b->manage_token.'?new=1')->assertOk()->assertSee('Demande envoyée')->assertSee($b->reference)->assertSee('En attente de confirmation')->assertDontSee($this->spa->phone);
-        $this->get('/en/reservation/'.$b->manage_token)->assertOk()->assertSee('Awaiting confirmation');
+        $this->get('/fr/reservation/'.$b->manage_token.'?new=1')->assertOk()->assertSee('Demande envoyée')->assertSee($b->reference)->assertSee('Demande en attente de confirmation')->assertDontSee($this->spa->phone);
+        $this->get('/en/reservation/'.$b->manage_token)->assertOk()->assertSee('Request awaiting confirmation');
         $this->bookings->accept($b);
-        $this->get('/fr/reservation/'.$b->manage_token)->assertOk()->assertSee('Confirmée')->assertSee($this->spa->phone);
+        $this->get('/fr/reservation/'.$b->manage_token)->assertOk()->assertSee('Réservation confirmée')->assertSee($this->spa->phone);
     }
 
     public function test_advanced_mode_and_slot_gone(): void

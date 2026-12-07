@@ -173,7 +173,7 @@ return [
 
     // Réservations
     'booking' => 'Réservation',
-    'bookings' => 'Réservations',
+    'bookings' => 'Demandes et réservations',
     'bookings_lc' => 'réservations',
     'reference' => 'Référence',
     'date_time' => 'Date & heure',
@@ -422,8 +422,8 @@ return [
     'commissionable_extra' => 'Soumis à commission',
     'commissionable_extra_help' => 'Réglé par HammamLuxury uniquement. Un extra non commissionnable est exclu du montant commissionnable des réservations futures.',
     'events' => [
-        'created' => 'Réservation créée', 'confirmed' => 'Confirmée', 'declined' => 'Refusée', 'declined:reason' => 'Motif du refus enregistré', 'cancelled' => 'Annulée', 'expired' => 'Expirée',
-        'completed' => 'Prestation terminée', 'no_show' => 'Client absent', 'partner_no_show' => 'Réservation non honorée par l’établissement',
+        'created' => 'Demande créée', 'created:booking' => 'Réservation créée', 'confirmed' => 'Réservation confirmée', 'declined' => 'Demande refusée', 'declined:reason' => 'Motif du refus enregistré', 'cancelled' => 'Réservation annulée', 'cancelled:request' => 'Demande annulée', 'expired' => 'Demande expirée',
+        'completed' => 'Réservation terminée (soin réalisé)', 'no_show' => 'Client absent', 'partner_no_show' => 'Réservation non honorée par l’établissement',
         'no_show:fee_applied' => 'Frais de no-show appliqués (dus à l’établissement, sans commission)', 'no_show:fee_waived' => 'Frais de no-show abandonnés (geste commercial)',
         'contact:revealed' => 'Téléphone / WhatsApp du client rendus accessibles à l’établissement',
         'guest:reported' => 'Comportement du client signalé à HammamLuxury', 'guest:report_reviewed' => 'Signalement examiné par HammamLuxury', 'guest:report_dismissed' => 'Signalement classé sans suite',
@@ -504,7 +504,7 @@ return [
 
     // Étape C — messagerie
     'messages' => 'Messagerie',
-    'messages_help' => 'Conversation avec le client, rattachée à cette réservation. Le client répond depuis sa page de suivi, sans compte.',
+    'messages_help' => 'Conversation avec le client, rattachée à cette demande ou réservation. Le client répond depuis sa page de suivi, sans compte.',
     'messages_admin_help' => 'Lecture seule : conversation client ↔ établissement, consultable en cas de litige.',
     'message_placeholder' => 'Écrire au client…',
     'send_message' => 'Envoyer',

@@ -56,7 +56,7 @@ return [
     'due_at' => 'Due date',
     'issued_at' => 'Issue date',
     'carried' => 'carried over',
-    'subtotal_spa' => 'Establishment subtotal',
+    'subtotal_spa' => 'Venue subtotal',
     'subtotal_ht' => 'Subtotal (excl. VAT)',
     'vat' => 'VAT',
     'vat_included' => 'of which VAT',

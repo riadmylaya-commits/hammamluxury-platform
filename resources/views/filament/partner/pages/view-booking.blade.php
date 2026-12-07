@@ -4,7 +4,6 @@
         $s = $this->sheet();
         $money = fn ($v) => \App\Filament\Partner\Resources\BookingResource\Pages\ViewBooking::money((float) $v);
         $dur = fn ($m) => \App\Filament\Partner\Resources\BookingResource\Pages\ViewBooking::humanDuration((int) $m);
-        $statuses = __('ui.status');
         $payments = __('partner.payment_statuses');
     @endphp
 
@@ -70,7 +69,7 @@
                     <div class="hl-ref">{{ __('partner.reference') }} {{ $b->reference }} · {{ $b->party }} {{ __('partner.pers') }}</div>
                 </div>
                 <div style="display:flex;gap:.4rem;flex-wrap:wrap">
-                    <span class="hl-badge hl-badge-{{ \App\Filament\Shared\BookingActions::statusColor($b->status) }}">{{ $statuses[$b->status] ?? $b->status }}</span>
+                    <span class="hl-badge hl-badge-{{ \App\Filament\Shared\BookingActions::statusColor($b->status) }}">{{ $b->statusLabel() }}</span>
                     @if ($b->source === 'partner')<span class="hl-badge hl-badge-info">{{ __('partner.sources.partner') }}@if($b->channel) · {{ __('partner.channels.'.$b->channel) }}@endif</span>@endif
                     <span class="hl-badge hl-badge-{{ \App\Filament\Shared\BookingActions::paymentColor($b->payment_status) }}">{{ $payments[$b->payment_status] ?? $b->payment_status }}</span>
                 </div>
@@ -157,7 +156,7 @@
             <div class="hl-big">{{ $b->start_at->translatedFormat('j F Y') }} — {{ \App\Domain\Catalogue\Presentation::clock($b->start_at) }}</div>
             <div class="hl-row"><span class="hl-k">{{ __('partner.duration') }}</span><span class="hl-v">{{ $s['duration'] }} <span class="hl-muted">(→ {{ \App\Domain\Catalogue\Presentation::clock($b->end_at) }})</span></span></div>
             <div class="hl-row"><span class="hl-k">{{ __('partner.party') }}</span><span class="hl-v">{{ $b->party }} {{ __('partner.pers') }}</span></div>
-            <div class="hl-row"><span class="hl-k">{{ __('partner.establishment') }}</span><span class="hl-v">{{ $b->spa->name }}</span></div>
+            <div class="hl-row"><span class="hl-k">{{ __('partner.venue') }}</span><span class="hl-v">{{ $b->spa->name }}</span></div>
             @if ($b->isWaiting() && $b->expires_at)
                 <div class="hl-row"><span class="hl-k">{{ __('partner.expires_at') }}</span><span class="hl-v">{{ $b->expires_at->diffForHumans() }}</span></div>
             @endif
@@ -324,7 +323,7 @@
         <div class="hl-card hl-span">
             <h3>{{ __('partner.history') }}</h3>
             @foreach ($b->events->sortByDesc('created_at') as $ev)
-                <div class="hl-row"><span class="hl-k">{{ $ev->created_at->format('d/m/Y H:i') }}</span><span class="hl-v">{{ __('partner.events.'.$ev->type) !== 'partner.events.'.$ev->type ? __('partner.events.'.$ev->type) : $ev->type }}@if($ev->actor) <span class="hl-muted">· {{ __('partner.actors.'.$ev->actor) !== 'partner.actors.'.$ev->actor ? __('partner.actors.'.$ev->actor) : $ev->actor }}</span>@endif</span></div>
+                <div class="hl-row"><span class="hl-k">{{ $ev->created_at->format('d/m/Y H:i') }}</span><span class="hl-v">{{ $ev->label() }}@if($ev->actor) <span class="hl-muted">· {{ __('partner.actors.'.$ev->actor) !== 'partner.actors.'.$ev->actor ? __('partner.actors.'.$ev->actor) : $ev->actor }}</span>@endif</span></div>
             @endforeach
         </div>
     </div>

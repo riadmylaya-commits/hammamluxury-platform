@@ -18,8 +18,9 @@
 <div class="book-layout" style="margin-top:14px">
 <div>
     <div class="card" style="padding:16px">
-        <div class="row"><span class="chip {{ $tone }}">{{ $b->spa->isReferenced() && in_array($b->status, ['waiting', 'declined'], true) ? __('ui.status_referenced.'.$b->status) : __('ui.status.'.$b->status) }}</span><span class="sp"></span><span class="muted small">{{ $b->reference }}</span></div>
+        <div class="row"><span class="chip {{ $tone }}">{{ $b->spa->isReferenced() && in_array($b->status, ['waiting', 'declined'], true) ? __('ui.status_referenced.'.$b->status) : $b->statusLabel() }}</span><span class="sp"></span><span class="muted small">{{ $b->reference }}</span></div>
         <p class="small" style="margin:10px 0 0">{{ __($b->status === 'cancelled' && ! $b->confirmed_at ? 'ui.request_cancelled_hint' : ($b->spa->isReferenced() && in_array($b->status, ['waiting', 'declined'], true) ? 'ui.status_hint_referenced.' : 'ui.status_hint.').$b->status, ['deadline' => \App\Domain\Catalogue\Presentation::dateTime($b->expires_at)]) }}@if ($b->isWaiting() && \App\Domain\Booking\BookingService::outsideServiceHours($b->created_at->toImmutable())) {{ __('ui.night_hint', ['open' => config('hl.admin_hours')[0], 'close' => config('hl.admin_hours')[1]]) }}@endif</p>
+        @if ($b->isWaiting())<p class="notice ok small" style="margin:10px 0 0" data-pending-free>{{ __('ui.policy.pending_free') }}</p>@endif
         @if ($b->isWaiting() || $b->isConfirmed())
         <ul class="tl">
             <li data-on><i></i>{{ $b->instantConfirmed() ? __('ui.timeline_instant.sent') : __('ui.timeline.sent') }} · {{ \App\Domain\Catalogue\Presentation::dateTime($b->created_at) }}</li>
@@ -27,16 +28,17 @@
             <li><i></i>{{ __('ui.timeline.visit') }} · {{ \App\Domain\Catalogue\Presentation::dateTime($b->start_at, true) }}</li>
         </ul>
         @endif
+        <p class="xs muted" style="margin:8px 0 0">{{ __('ui.morocco_time_all') }}</p>
     </div>
 
     <div class="card" style="padding:16px;margin-top:14px">
         <h3 style="font-size:17px">{{ $b->spa->name }}</h3>
         <div class="muted small">{{ $b->spa->area ? $b->spa->area.' · ' : '' }}{{ $b->spa->city }}</div>
-        @if ($b->isConfirmed() || $b->status === 'completed' || $feeOpen)
+        @if ($contact)
             <div class="divider"></div>
             <b class="small">{{ __('ui.spa_contact') }}</b>
-            <div class="small">{{ $b->spa->address }}</div>
-            @if ($b->spa->phone)<div class="small"><a href="tel:{{ $b->spa->phone }}">{{ \App\Domain\Phone\PhoneNumber::format($b->spa->phone) }}</a>@if ($wa = \App\Domain\Phone\PhoneNumber::whatsappUrl($b->spa->phone)) · <a href="{{ $wa }}" target="_blank" rel="noopener">WhatsApp</a>@endif</div>@endif
+            <div class="small">{{ $contact['address'] }}</div>
+            @if ($contact['phone'])<div class="small"><a href="tel:{{ $contact['phone'] }}">{{ \App\Domain\Phone\PhoneNumber::format($contact['phone']) }}</a>@if ($wa = \App\Domain\Phone\PhoneNumber::whatsappUrl($contact['phone'])) · <a href="{{ $wa }}" target="_blank" rel="noopener">WhatsApp</a>@endif</div>@endif
         @elseif ($b->isWaiting())
             <div class="muted xs" style="margin-top:6px">{{ __('ui.contact_after') }}</div>
         @endif
@@ -65,7 +67,7 @@
                 @endif
             </p>
             @if ($b->status === 'cancelled')<p class="small" style="margin:6px 0;color:{{ $b->cancel_fee && ! $feePaid ? '#b42318' : '#1b7f4b' }}"><b>{{ $b->cancel_fee ? __($feePaid ? 'ui.policy.fee_settled' : 'ui.policy.fee_due', ['amount' => $fmt($b->cancel_fee)]) : __($b->confirmed_at ? 'ui.policy.cancelled_free' : 'ui.policy.request_cancelled_free') }}</b></p>@endif
-            <p class="xs muted" style="margin:0">{{ __('ui.policy.frozen') }}</p>
+            <p class="xs muted" style="margin:0">{{ __($b->confirmed_at ? 'ui.policy.frozen' : 'ui.policy.frozen_request') }}</p>
         </div>
     @endif
 
@@ -108,7 +110,7 @@
     @if ($b->isActive() || $b->status === 'completed' || $b->messages->isNotEmpty())
         <div class="card" style="padding:16px;margin-top:14px" id="messages">
             <h3 style="font-size:17px">{{ __('ui.messages_title') }}</h3>
-            <p class="muted xs" style="margin:4px 0 10px">{{ ($b->isActive() || $b->status === 'completed') ? __('ui.messages_help', ['spa' => $b->spa->name]) : __('ui.messages_closed') }}</p>
+            <p class="muted xs" style="margin:4px 0 10px">{{ ($b->isActive() || $b->status === 'completed') ? __($b->confirmed_at ? 'ui.messages_help' : 'ui.messages_help_request', ['spa' => $b->spa->name]) : __($b->confirmed_at ? 'ui.messages_closed' : 'ui.messages_closed_request') }}</p>
             <div class="hl-thread">
                 @forelse ($b->messages as $m)
                     <div class="hl-msg {{ $m->sender === 'client' ? 'hl-msg-me' : '' }}" wire:key="msg-{{ $m->id }}">
@@ -146,7 +148,7 @@
             <dd>{{ $l['treatment_name'] }}@if ($l['party'] > 1) ×{{ $l['party'] }}@endif @foreach ($l['extras'] as $e)<br><span class="xs muted">+ {{ $e['name'] }}@if ($e['qty'] > 1) ×{{ $e['qty'] }}@endif</span>@endforeach</dd>
         @endforeach
         <dt>{{ __('ui.recap_date') }}</dt><dd>{{ \App\Domain\Catalogue\Presentation::date($b->start_at, true, true) }}</dd>
-        <dt>{{ __('ui.recap_time') }}</dt><dd>{{ $b->start_at->format('H:i') }} → {{ $b->end_at->format('H:i') }}</dd>
+        <dt>{{ __('ui.recap_time') }}</dt><dd>{{ $b->start_at->format('H:i') }} → {{ $b->end_at->format('H:i') }} <span class="xs muted tznote">({{ __('ui.morocco_time') }})</span></dd>
         <dt>{{ __('ui.recap_party') }}</dt><dd>{{ $b->party }}</dd>
         <dt>{{ __('ui.recap_duration') }}</dt><dd>{{ $b->duration_min }}&nbsp;{{ __('ui.min') }}</dd>
         <dt>{{ __('ui.recap_customer') }}</dt><dd>{{ $b->first_name }} {{ $b->last_name }}</dd>

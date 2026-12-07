@@ -124,6 +124,7 @@ class BookingShow extends Component
     {
         $this->booking->loadMissing(['messages', 'cancellationRequests', 'review']);
 
-        return view('livewire.site.booking-show')->title(__($this->booking->confirmed_at ? 'ui.booking_ref' : 'ui.request_ref', ['ref' => $this->booking->reference]));
+        // Coordonnées décidées ici, côté serveur : la vue ne reçoit rien lorsqu'elles ne doivent pas être communiquées.
+        return view('livewire.site.booking-show', ['contact' => $this->booking->venueContact()])->title(__($this->booking->confirmed_at ? 'ui.booking_ref' : 'ui.request_ref', ['ref' => $this->booking->reference]));
     }
 }

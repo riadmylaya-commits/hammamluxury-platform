@@ -77,7 +77,7 @@ class BookingResource extends Resource
                 Tables\Columns\TextColumn::make('source')->label(__('partner.source'))->badge()->color(fn ($state) => $state === 'partner' ? 'info' : 'gray')->visibleFrom('2xl')
                     ->formatStateUsing(fn ($state, Booking $b) => $b->channel ? (__('partner.channels')[$b->channel] ?? $b->channel) : __('partner.sources')[$state] ?? $state)->toggleable(isToggledHiddenByDefault: true),
                 Tables\Columns\TextColumn::make('status')->label(__('partner.status'))->badge()->visibleFrom('xl')
-                    ->formatStateUsing(fn ($state) => __('ui.status')[$state] ?? $state)
+                    ->formatStateUsing(fn ($state, Booking $record) => $record->statusLabel())
                     ->color(fn ($state) => BookingActions::statusColor($state)),
                 Tables\Columns\TextColumn::make('unread_count')->label('')->badge()->color('danger')->icon('heroicon-o-chat-bubble-left-right')->visibleFrom('xl')
                     ->formatStateUsing(fn ($state) => $state ?: null)->tooltip(__('partner.unread_messages')),
@@ -85,7 +85,7 @@ class BookingResource extends Resource
             ])
             ->filters([
                 Tables\Filters\SelectFilter::make('source')->label(__('partner.source'))->options(__('partner.sources')),
-                Tables\Filters\SelectFilter::make('status')->label(__('partner.status'))->options(__('ui.status'))->default('waiting')->multiple(),
+                Tables\Filters\SelectFilter::make('status')->label(__('partner.status'))->options(Booking::statusOptions())->default('waiting')->multiple(),
                 Tables\Filters\SelectFilter::make('order')->label(__('partner.sort_by'))->options(__('partner.sort_options'))
                     ->query(fn (Builder $query) => $query)
                     // Un tri choisi sur un en-tête de colonne (ordinateur) reste prioritaire.
@@ -128,7 +128,7 @@ class BookingResource extends Resource
     public static function mobileCard(Booking $b): HtmlString
     {
         $muted = 'style="color:#6b7280;font-size:.8rem"';
-        $status = __('ui.status')[$b->status] ?? $b->status;
+        $status = $b->statusLabel();
         $color = match (BookingActions::statusColor($b->status)) {
             'success' => 'background:#f0fdf4;color:#16a34a', 'warning' => 'background:#fffbeb;color:#d97706', 'danger' => 'background:#fef2f2;color:#dc2626', 'info' => 'background:#eff6ff;color:#2563eb', default => 'background:#f9fafb;color:#4b5563',
         };

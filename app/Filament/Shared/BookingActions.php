@@ -248,7 +248,7 @@ class BookingActions
             Section::make(__('partner.booking'))->schema([
                 TextEntry::make('reference')->label(__('partner.reference'))->weight('bold')->copyable(),
                 TextEntry::make('status')->label(__('partner.status'))->badge()
-                    ->formatStateUsing(fn ($state) => __('ui.status')[$state] ?? $state)->color(fn ($state) => self::statusColor($state)),
+                    ->formatStateUsing(fn ($state, Booking $record) => $record->statusLabel())->color(fn ($state) => self::statusColor($state)),
                 TextEntry::make('start_at')->label(__('partner.date_time'))->dateTime('l d F Y · H:i'),
                 TextEntry::make('end_at')->label(__('partner.end'))->time('H:i'),
                 TextEntry::make('party')->label(__('partner.party')),
@@ -352,7 +352,7 @@ class BookingActions
             Section::make(__('partner.history'))->collapsed()->schema([
                 RepeatableEntry::make('events')->label('')->schema([
                     TextEntry::make('created_at')->label('')->dateTime('d/m/Y H:i'),
-                    TextEntry::make('type')->label('')->formatStateUsing(fn ($state) => __('partner.events')[$state] ?? $state),
+                    TextEntry::make('type')->label('')->formatStateUsing(fn ($state, $record) => $record->label()),
                     TextEntry::make('actor')->label('')->placeholder('—'),
                 ])->columns(3),
             ]),

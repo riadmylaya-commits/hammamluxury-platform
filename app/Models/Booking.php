@@ -254,7 +254,9 @@ class Booking extends Model
     /** null = conditions d'annulation non confirmées : aucun frais d'annulation n'est appliqué. */
     public function cancellationHours(): ?int
     {
-        $h = $this->cancellation_hours ?? $this->spa?->cancellation_hours;
+        // Conditions figées à la création : une modification ultérieure de l'établissement ne s'applique jamais à cette demande.
+        $frozen = is_array($this->quote) && array_key_exists('cancellation_hours', $this->quote);
+        $h = $frozen ? $this->cancellation_hours : ($this->cancellation_hours ?? $this->spa?->cancellation_hours);
 
         return $h === null ? null : (int) $h;
     }
@@ -338,6 +340,42 @@ class Booking extends Model
     public function netDue(): float
     {
         return round($this->amountDue() - $this->commissionDue(), 2);
+    }
+
+    /** Libellé d'état : « demande » avant la confirmation par l'établissement, « réservation » ensuite. */
+    public function statusLabel(): string
+    {
+        if ($this->status === 'cancelled' && ! $this->confirmed_at) {
+            return __('ui.status_request_cancelled');
+        }
+
+        return __('ui.status')[$this->status] ?? $this->status;
+    }
+
+    /** @return array<string, string> Libellés pour un filtre par état (une annulation peut concerner une demande ou une réservation). */
+    public static function statusOptions(): array
+    {
+        return ['cancelled' => __('ui.status_cancelled_any')] + __('ui.status');
+    }
+
+    /**
+     * Adresse et coordonnées de l'établissement communiquées au client : réservation confirmée ou terminée, ou réservation
+     * confirmée puis annulée avec des frais restant dus. Jamais pour une demande en attente, refusée, expirée ou annulée
+     * avant confirmation, ni une fois les frais déclarés réglés.
+     */
+    public function contactVisible(): bool
+    {
+        return $this->isConfirmed() || $this->status === 'completed'
+            || ($this->status === 'cancelled' && $this->confirmed_at !== null && (float) $this->cancel_fee > 0
+                && in_array($this->payment_status, ['on_site', 'partial'], true));
+    }
+
+    /** @return array{address: ?string, phone: ?string, lat: ?float, lng: ?float}|null */
+    public function venueContact(): ?array
+    {
+        return $this->contactVisible()
+            ? ['address' => $this->spa->address, 'phone' => $this->spa->phone, 'lat' => $this->spa->lat, 'lng' => $this->spa->lng]
+            : null;
     }
 
     public function isActive(): bool

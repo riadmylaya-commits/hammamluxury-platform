@@ -44,7 +44,7 @@ class BookingResource extends Resource
         $muted = 'style="color:#6b7280;font-size:.8rem"';
 
         return new HtmlString(implode('', [
-            '<div style="font-weight:700">'.e($b->reference).' '.$badge(__('ui.status')[$b->status] ?? $b->status, BookingActions::statusColor($b->status)).'</div>',
+            '<div style="font-weight:700">'.e($b->reference).' '.$badge($b->statusLabel(), BookingActions::statusColor($b->status)).'</div>',
             '<div style="white-space:normal">'.e((string) $b->spa?->name).'</div>',
             '<div>'.e($b->start_at->format('d/m/Y H:i')).' <span '.$muted.'>· '.e($b->customerName()).' · '.$b->party.' '.e(__('partner.pers')).'</span></div>',
             '<div><strong>'.e(number_format((float) $b->total, 0, ',', ' ')).' '.e(config('hl.currency')).'</strong></div>',
@@ -60,7 +60,7 @@ class BookingResource extends Resource
                 Tables\Columns\TextColumn::make('m_card')->label('')->state(fn (Booking $b) => static::mobileCard($b))->html()->wrap()->hiddenFrom('xl'),
                 Tables\Columns\TextColumn::make('reference')->visibleFrom('xl')->label(__('partner.reference'))->searchable()->weight('bold'),
                 Tables\Columns\TextColumn::make('status')->visibleFrom('xl')->label(__('partner.status'))->badge()
-                    ->formatStateUsing(fn ($state) => __('ui.status')[$state] ?? $state)
+                    ->formatStateUsing(fn ($state, Booking $record) => $record->statusLabel())
                     ->color(fn ($state) => BookingActions::statusColor($state)),
                 Tables\Columns\TextColumn::make('spa.name')->visibleFrom('xl')->label(__('admin.spa'))->searchable()->wrap(),
                 Tables\Columns\TextColumn::make('start_at')->visibleFrom('xl')->label(__('partner.date_time'))->dateTime('d/m/y H:i')->sortable(),
@@ -77,7 +77,7 @@ class BookingResource extends Resource
             ])
             ->filters([
                 Tables\Filters\SelectFilter::make('source')->label(__('partner.source'))->options(__('partner.sources')),
-                Tables\Filters\SelectFilter::make('status')->options(__('ui.status'))->multiple(),
+                Tables\Filters\SelectFilter::make('status')->options(Booking::statusOptions())->multiple(),
                 Tables\Filters\SelectFilter::make('spa_id')->label(__('admin.spa'))->relationship('spa', 'name'),
             ])
             ->actions([

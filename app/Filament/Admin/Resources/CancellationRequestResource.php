@@ -143,7 +143,7 @@ class CancellationRequestResource extends Resource
                 TextEntry::make('booking.start_at')->label(__('partner.date_time'))->dateTime('l d F Y · H:i'),
                 TextEntry::make('booking.customer')->label(__('partner.customer'))->getStateUsing(fn (CancellationRequest $r) => $r->booking->customerName()),
                 TextEntry::make('booking.status')->label(__('admin.booking_status'))->badge()
-                    ->formatStateUsing(fn ($state) => __('ui.status')[$state] ?? $state)->color(fn ($state) => BookingActions::statusColor($state)),
+                    ->formatStateUsing(fn ($state, $record) => $record->booking?->statusLabel() ?? $state)->color(fn ($state) => BookingActions::statusColor($state)),
                 TextEntry::make('booking.total')->label(__('partner.total'))->money(config('hl.currency'), locale: 'fr'),
                 TextEntry::make('reason_code')->label(__('partner.cancellation_reason_code'))->badge()->color('gray')->placeholder('—')
                     ->formatStateUsing(fn ($state) => __('partner.cancellation_reason_codes')[$state] ?? $state),

@@ -5,10 +5,13 @@
 
 **{{ __('booking.reference') }}{{ __('emails.colon') }}** {{ $booking->reference }}
 **{{ __('booking.spa') }}{{ __('emails.colon') }}** {{ $booking->spa->name }}
-**{{ __('booking.date') }}{{ __('emails.colon') }}** {{ \App\Domain\Catalogue\Presentation::date($booking->start_at) }} · {{ $booking->start_at->format('H:i') }} → {{ $booking->end_at->format('H:i') }}
+**{{ __('booking.date') }}{{ __('emails.colon') }}** {{ \App\Domain\Catalogue\Presentation::date($booking->start_at) }} · {{ $booking->start_at->format('H:i') }} → {{ $booking->end_at->format('H:i') }} ({{ __('ui.morocco_time') }})
 **{{ __('booking.people') }}{{ __('emails.colon') }}** {{ $booking->party }}
 **{{ __('booking.total') }}{{ __('emails.colon') }}** {{ number_format($booking->total, 0, ',', ' ') }} {{ $booking->currency }}
 **{{ __('booking.conditions') }}{{ __('emails.colon') }}** @if($booking->isNonRefundable()){{ __('ui.policy.nr_booking', ['pct' => $booking->nr_discount_pct, 'amount' => number_format($booking->total, 0, ',', ' ').' '.$booking->currency]) }}@if($booking->status === 'waiting') {{ __('ui.policy.pending_free') }}@endif @elseif($booking->cancellationToConfirm()){{ __('ui.policy.standard_desc_to_confirm') }}@else{{ __('ui.policy.standard_desc', ['label' => \App\Domain\Policy\CancellationPolicy::label($booking->cancellationHours())]) }}@if($booking->isActive()) {{ \App\Domain\Policy\CancellationPolicy::deadlineNotice($booking->freeCancellationUntil(), \App\Domain\Catalogue\Presentation::dateTime($booking->freeCancellationUntil(), true), number_format($booking->total, 0, ',', ' ').' '.$booking->currency, null, $booking->status === 'waiting') }}@endif @endif
+@if($event === 'cancelled')
+**{{ __('ui.policy.title') }}{{ __('emails.colon') }}** {{ (float) $booking->cancel_fee > 0 ? __($booking->payment_status === 'paid' ? 'emails.fee.settled' : 'emails.fee.due', ['amount' => number_format($booking->cancel_fee, 0, ',', "\u{A0}")."\u{A0}".$booking->currency]) : __('emails.fee.free') }}
+@endif
 
 @foreach($booking->quote['lines'] as $line)
 - {{ $line['party'] }} × {{ $line['treatment_name'] }}@if($line['extras']) (+ {{ implode(', ', array_map(fn($e) => $e['name'], $line['extras'])) }})@endif
