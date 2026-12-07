@@ -29,6 +29,7 @@ return [
     ],
     'partner_button' => 'Open in my dashboard',
     'fee' => [
+        'label' => 'Amount due',
         'free' => 'Cancelled free of charge: nothing to pay.',
         'none_due' => 'No fee is due for this request.',
         'contact_on_tracking' => 'The venue\'s contact details are available on your tracking page.',

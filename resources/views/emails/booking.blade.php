@@ -12,12 +12,12 @@
 **{{ __('booking.people') }}{{ __('emails.colon') }}** {{ $booking->party }}
 **{{ __('booking.total') }}{{ __('emails.colon') }}** {{ $money($booking->total) }}
 @if(in_array($event, ['declined', 'expired'], true))
-**{{ __('ui.policy.title') }}{{ __('emails.colon') }}** {{ __('emails.fee.none_due') }}
+**{{ __('emails.fee.label') }}{{ __('emails.colon') }}** {{ __('emails.fee.none_due') }}
 @elseif($event !== 'cancelled' || $feeDue)
 **{{ __('booking.conditions') }}{{ __('emails.colon') }}** @if($booking->isNonRefundable()){{ __('ui.policy.nr_booking', ['pct' => $booking->nr_discount_pct, 'amount' => $money($booking->total)]) }}@if($booking->status === 'waiting') {{ __('ui.policy.pending_free') }}@endif @elseif($booking->cancellationToConfirm()){{ __('ui.policy.standard_desc_to_confirm') }}@else{{ __('ui.policy.standard_desc', ['label' => \App\Domain\Policy\CancellationPolicy::label($booking->cancellationHours())]) }}@if($booking->isActive()) {{ \App\Domain\Policy\CancellationPolicy::deadlineNotice($booking->freeCancellationUntil(), \App\Domain\Catalogue\Presentation::dateTime($booking->freeCancellationUntil(), true), $money($booking->total), null, $booking->status === 'waiting') }}@endif @endif
 @endif
 @if($event === 'cancelled')
-**{{ __('ui.policy.title') }}{{ __('emails.colon') }}** {{ (float) $booking->cancel_fee > 0 && $booking->payment_status !== 'refunded' ? __($booking->payment_status === 'paid' ? 'emails.fee.settled' : 'emails.fee.due', ['amount' => $money($booking->cancel_fee)]) : __('emails.fee.free') }}
+**{{ __('emails.fee.label') }}{{ __('emails.colon') }}** {{ (float) $booking->cancel_fee > 0 && $booking->payment_status !== 'refunded' ? __($booking->payment_status === 'paid' ? 'emails.fee.settled' : 'emails.fee.due', ['amount' => $money($booking->cancel_fee)]) : __('emails.fee.free') }}
 @endif
 
 @foreach($booking->quote['lines'] as $line)

@@ -78,7 +78,8 @@ class V59FinalCorrectionsTest extends BookingFlowTestCase
         $text = $this->mail($b, 'cancelled');
         $this->assertStringContainsString('Annulation sans frais', $text);
         $this->assertStringNotContainsString('100 %', $text);
-        $this->assertStringNotContainsString('Conditions'.__('emails.colon'), $text);
+        $this->assertStringNotContainsString('Conditions', $text);
+        $this->assertStringContainsString('Montant dû', $text);
 
         $late = $this->request('18:00');
         $this->bookings->accept($late);
@@ -90,7 +91,8 @@ class V59FinalCorrectionsTest extends BookingFlowTestCase
         $this->bookings->setPaymentStatus($late->fresh(), 'partner', 'paid');
         $text = $this->mail($late, 'cancelled');
         $this->assertStringContainsString('déclarés réglés', $text);
-        $this->assertStringNotContainsString('Conditions'.__('emails.colon'), $text);
+        $this->assertStringNotContainsString('Conditions', $text);
+        $this->assertStringContainsString('Montant dû', $text);
         $this->assertStringNotContainsString('100 %', $text);
         $this->assertStringContainsString("450.50\u{A0}MAD", $this->mail($late, 'cancelled', 'client', 'en'));
     }

@@ -29,6 +29,7 @@ return [
     ],
     'partner_button' => 'Ouvrir dans mon espace',
     'fee' => [
+        'label' => 'Montant dû',
         'free' => 'Annulation sans frais : aucun montant à régler.',
         'none_due' => 'Aucun frais n’est dû pour cette demande.',
         'contact_on_tracking' => 'Les coordonnées de l’établissement figurent sur votre page de suivi.',
