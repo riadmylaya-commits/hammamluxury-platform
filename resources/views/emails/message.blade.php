@@ -1,7 +1,8 @@
 <x-mail::message>
-# {{ __("emails.message.$textAudience.title", ['ref' => $booking->reference, 'spa' => $booking->spa->name]) }}
+@php($vars = ['ref' => $booking->reference, 'spa' => $booking->spa->name, 'name' => $booking->customerName()])
+# {{ __("emails.message.$textAudience.title", $vars) }}
 
-{{ __("emails.message.$textAudience.intro", ['spa' => $booking->spa->name, 'name' => $booking->customerName()]) }}
+{{ __("emails.message.$textAudience.intro", $vars) }}
 
 > {{ \Illuminate\Support\Str::limit($message->body, 300) }}
 

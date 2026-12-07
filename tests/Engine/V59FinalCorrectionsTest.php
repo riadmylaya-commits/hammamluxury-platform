@@ -4,6 +4,7 @@ namespace Tests\Engine;
 
 use App\Domain\Catalogue\Presentation;
 use App\Mail\BookingMail;
+use App\Mail\BookingMessageMail;
 use App\Models\Booking;
 use App\Models\BookingDecline;
 use App\Models\User;
@@ -95,6 +96,20 @@ class V59FinalCorrectionsTest extends BookingFlowTestCase
         $this->assertStringContainsString('Montant dû', $text);
         $this->assertStringNotContainsString('100 %', $text);
         $this->assertStringContainsString("450.50\u{A0}MAD", $this->mail($late, 'cancelled', 'client', 'en'));
+    }
+
+    public function test_new_message_emails_leave_no_placeholder_in_french_or_english(): void
+    {
+        $b = $this->request('19:00');
+        foreach (['fr', 'en'] as $locale) {
+            $b->forceFill(['locale' => $locale])->saveQuietly();
+            foreach (['client' => 'partner', 'partner' => 'client'] as $sender => $audience) {
+                $message = app(\App\Domain\Messaging\MessageService::class)->send($b->fresh(), $sender, 'Bonjour '.$locale.$sender, $sender === 'partner' ? $b->spa->decisionUser() : null);
+                $html = (new BookingMessageMail($message, $audience))->locale($locale)->render();
+                $this->assertDoesNotMatchRegularExpression('/:(name|ref|spa)\b/', $html);
+                $this->assertStringContainsString($b->reference, $html);
+            }
+        }
     }
 
     public function test_english_amounts_use_a_decimal_point(): void
