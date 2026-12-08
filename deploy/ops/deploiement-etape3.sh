@@ -14,7 +14,7 @@
 set -euo pipefail
 case "${1:-}" in CONFIRMER|ROUVRIR) ETAPE=$1 ;; *) echo "usage : CONFIRMER (étape 1) ou ROUVRIR (étape 2, après confirmation de réception de l'e-mail)"; exit 2 ;; esac
 ATTENTE=/root/deploiement-en-attente
-TREE=c258284acf01cbf7c63463b06d01f8571ceddd2e
+TREE=1e9a27d1b1911c520de684b7313a88e0b51a0fc0
 FROM=1afc6f6bfe99e0940ee5fe4352b2d4cef7c86fcc
 FICHES="31,34,35,36,37,38"
 REPO=https://github.com/riadmylaya-commits/hammamluxury-platform.git
@@ -190,6 +190,9 @@ cmp -s "$PRE/fiches-avant.txt" "$PRE/fiches-apres.txt" || { echo "l'état des fi
 controle_argent "après"
 [ "$(sha256sum < "$APP/.env")" = "$ENVSUM" ] || { echo ".env modifié pendant le déploiement — arrêt"; exit 1; }
 art schedule:list | grep -q 'hl:expire-waiting' || { echo "tâche d'expiration absente du planificateur — arrêt"; exit 1; }
+# Même fréquence que la staging : l'expiration des demandes est contrôlée chaque minute (et non plus toutes les cinq minutes).
+art schedule:list | grep 'hl:expire-waiting' | grep -Eq '^[[:space:]]*\*[[:space:]]+\*[[:space:]]+\*[[:space:]]+\*[[:space:]]+\*[[:space:]]' || { echo "l'expiration des demandes n'est pas programmée chaque minute — arrêt"; exit 1; }
+crontab -u deploy -l 2>/dev/null | grep "schedule:run" | grep -Eq '^\* \* \* \* \* ' || grep -Eqs '^\* \* \* \* \* .*schedule:run' /etc/cron.d/hl-schedule || { echo "le planificateur système ne passe pas chaque minute — arrêt"; exit 1; }
 grep -qs "schedule:run" /etc/cron.d/hl-schedule || crontab -u deploy -l 2>/dev/null | grep -q "schedule:run" || { echo "planificateur système absent — arrêt"; exit 1; }
 gel
 cmp -s "$PRE/contenu-apres.txt" <(empreintes "$DB" "$PRE/colonnes-avant.txt") || { echo "le contenu des données a changé pendant les contrôles — arrêt"; exit 1; }

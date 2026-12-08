@@ -42,8 +42,22 @@ queue_ok || { sleep 20; queue_ok; } || down+=("hl-queue")
 check services $([ ${#down[@]} -eq 0 ] && echo 0 || echo 1) "service(s) arrêté(s) : ${down[*]:-}" "Services non actifs : ${down[*]:-}"
 
 # 2. Site et base joignables
+# Maintenance volontaire (« artisan down ») : le 503 et l'arrêt des tâches programmées sont attendus. Ils sont signalés une seule fois
+# sous la clé « maintenance », jamais sous les clés « http » ou « scheduler » : un vrai incident garde ainsi sa propre alerte.
+# Tous les autres contrôles restent actifs pendant la maintenance.
+MAINT_MAX="${HL_MAINT_MAX_MIN:-180}"      # au-delà, la maintenance elle-même devient une anomalie
+maint=0; [ -f "$APP/storage/framework/down" ] && maint=1
+if [ $maint = 1 ]; then
+  [ -f "$STATE/maint.start" ] || date +%s > "$STATE/maint.start"; rm -f "$STATE/maint.end"
+  mmin=$(( ( $(date +%s) - $(cat "$STATE/maint.start") ) / 60 ))
+  alert maintenance "site en maintenance" "Mode maintenance actif : réponse 503 et tâches programmées suspendues, attendu pendant un déploiement. Les autres contrôles restent actifs."
+  check maintenance_long $([ "$mmin" -le "$MAINT_MAX" ] && echo 0 || echo 1) "maintenance active depuis $mmin min" "Le mode maintenance dure depuis plus de ${MAINT_MAX} min."
+else
+  if [ -f "$STATE/maint.start" ]; then rm -f "$STATE/maint.start"; date +%s > "$STATE/maint.end"; fi
+  resolve maintenance; resolve maintenance_long
+fi
 code=$(curl -s -o /dev/null -m 15 -w '%{http_code}' "$URL/up" || echo 000)
-check http $([ "$code" = 200 ] && echo 0 || echo 1) "site injoignable (HTTP $code)" "$URL/up a répondu $code."
+check http $({ [ "$code" = 200 ] || { [ $maint = 1 ] && [ "$code" = 503 ]; }; } && echo 0 || echo 1) "site injoignable (HTTP $code)" "$URL/up a répondu $code."
 mariadb -N -e "SELECT 1" >/dev/null 2>&1; check db $? "base MariaDB injoignable" "SELECT 1 a échoué."
 
 # 3. Disque
@@ -80,7 +94,9 @@ if [ -z "$(st scheduler_age_sec)" ]; then
 else
   resolve appstate
   age=$(st scheduler_age_sec)
-  check scheduler $([ "$age" -ge 0 ] && [ "$age" -le "$SCHED_MAX" ] && echo 0 || echo 1) "tâche programmée bloquée" "La tâche d'expiration des demandes (chaque minute) n'a pas abouti depuis ${age} s (seuil ${SCHED_MAX} s ; -1 : jamais). Vérifier cron, « php artisan schedule:list » et les verrous."
+  # Pendant la maintenance et dans les minutes qui suivent sa fin, l'ancienneté de la tâche n'est pas jugée (ni alerte, ni retour à la normale).
+  grace=0; [ -f "$STATE/maint.end" ] && [ $(( $(date +%s) - $(cat "$STATE/maint.end") )) -le "$SCHED_MAX" ] && grace=1
+  [ $maint = 1 ] || [ $grace = 1 ] || check scheduler $([ "$age" -ge 0 ] && [ "$age" -le "$SCHED_MAX" ] && echo 0 || echo 1) "tâche programmée bloquée" "La tâche d'expiration des demandes (chaque minute) n'a pas abouti depuis ${age} s (seuil ${SCHED_MAX} s ; -1 : jamais). Vérifier cron, « php artisan schedule:list » et les verrous."
   n=$(st waiting_overdue)
   check overdue $([ "$n" -eq 0 ] && echo 0 || echo 1) "$n demande(s) en attente après leur échéance" "Des demandes restent « en attente » plus de 5 min après leur heure limite : l'expiration automatique ne fonctionne pas."
   n=$(st queue_size)
