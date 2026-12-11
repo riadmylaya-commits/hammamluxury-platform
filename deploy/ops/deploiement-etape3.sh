@@ -53,11 +53,16 @@ controle_argent() { # $1 = moment
 }
 # Aucun traitement ne doit pouvoir écrire dans la base pendant les contrôles d'intégrité : site en maintenance (503, ce qui suspend aussi les
 # tâches planifiées de l'application), file d'envoi arrêtée, aucune commande de l'application encore en cours.
+# État de la file d'envoi lu dans le texte de supervisorctl (son code de retour vaut 3 quand la file est arrêtée, ce qui est l'état voulu).
+etat_file() { supervisorctl status hl-queue 2>&1 || true; }
+file_arretee() { local s; s=$(etat_file); grep -qE 'STOPPED|EXITED' <<<"$s"; }
+file_en_marche() { local s; s=$(etat_file); grep -q RUNNING <<<"$s"; }
 gel() {
     local i
     [ "$(url /fr)" = 503 ] || { echo "le site n'est pas en maintenance — arrêt"; return 1; }
     [ -f "$APP/storage/framework/down" ] || { echo "marqueur de maintenance absent : les tâches planifiées ne sont pas suspendues — arrêt"; return 1; }
-    supervisorctl status hl-queue | grep -qE 'STOPPED|EXITED' || { echo "la file d'envoi n'est pas arrêtée — arrêt"; return 1; }
+    # « supervisorctl status » renvoie un code d'erreur dès que le programme n'est pas en marche : on lit son texte, pas son code de retour.
+    file_arretee || { echo "la file d'envoi n'est pas arrêtée — arrêt"; return 1; }
     for i in $(seq 1 30); do pgrep -u deploy -f artisan >/dev/null || return 0; sleep 2; done
     echo "une commande de l'application est encore en cours (tâche planifiée) — arrêt"; return 1
 }
@@ -71,12 +76,12 @@ trap 'c=$?; supprime_chk || echo "ATTENTION : base temporaire $CHK à supprimer 
 
 rouvrir() {
     echo "== 7 réouverture et contrôles publics"
-    supervisorctl start hl-queue
-    supervisorctl status hl-queue | grep -q RUNNING || { echo "file d'envoi arrêtée — arrêt"; exit 1; }
+    supervisorctl start hl-queue || true
+    file_en_marche || { echo "file d'envoi arrêtée — arrêt"; exit 1; }
     art up; rm -f "$ATTENTE"
     OK=1; for u in /fr /fr/recherche /admin/login /partenaire/login /up; do c=$(url "$u"); echo "$u → $c"; [ "$c" = 200 ] || OK=0; done
     c=$(url /fr/spa/mythic-oriental-spa); echo "/fr/spa/mythic-oriental-spa → $c (404 attendu : fiche en brouillon)"; [ "$c" = 404 ] || OK=0
-    curl -sI -m 20 "$SITE/fr" | grep -qi '^x-robots-tag:.*noindex' && echo "site non indexable" || { echo "en-tête noindex absent"; OK=0; }
+    ENT=$(curl -sI -m 20 "$SITE/fr" || true); grep -qi '^x-robots-tag:.*noindex' <<<"$ENT" && echo "site non indexable" || { echo "en-tête noindex absent"; OK=0; }
     if [ $OK = 1 ]; then echo "DEPLOIEMENT ETAPE 3 OK — retour arrière possible avec : retour-arriere-code.sh $PRE CONFIRMER"; else art down --retry=60; echo "contrôle public en échec — site remis en maintenance"; exit 1; fi
 }
 
@@ -116,7 +121,9 @@ PIN=$(git ls-remote "$REPO" refs/heads/main | cut -f1); [[ "$PIN" =~ ^[0-9a-f]{4
 g fetch -q "$REPO" main; g cat-file -e "$PIN^{commit}"
 [ "$(g rev-parse "$PIN^{tree}")" = "$TREE" ] || { echo "le contenu de la branche main de GitHub n'a pas l'empreinte validée $TREE (fusion non faite ou contenu différent) — arrêt"; exit 1; }
 g merge-base --is-ancestor "$OLD" "$PIN" || { echo "la version figée ne prolonge pas la version installée — arrêt"; exit 1; }
-[ "$(url /fr)" = 200 ] || { echo "le site ne répond pas 200 avant l'intervention — arrêt"; exit 1; }
+# Reprise après une tentative arrêtée avant toute modification du code : le site est déjà en maintenance (503 + marqueur), ce qui est accepté.
+C0=$(url /fr); [ "$C0" = 200 ] || { [ "$C0" = 503 ] && [ -f "$APP/storage/framework/down" ]; } || { echo "le site ne répond ni 200 ni 503 (maintenance) avant l'intervention : $C0 — arrêt"; exit 1; }
+[ "$(url /up)" = 200 ] || { echo "le contrôle de santé /up ne répond pas 200 — arrêt"; exit 1; }
 echo "GitHub main = $PIN, empreinte $TREE conforme (rien n'est encore modifié)"
 
 echo "== 2 sauvegarde externe (site encore ouvert)"
@@ -189,15 +196,16 @@ cmp -s "$PRE/fiches-avant.txt" "$PRE/fiches-apres.txt" || { echo "l'état des fi
 [ "$(q "SELECT COUNT(*) FROM partner_commission_periods")" = 0 ] || { echo "période commerciale déjà enregistrée — arrêt"; exit 1; }
 controle_argent "après"
 [ "$(sha256sum < "$APP/.env")" = "$ENVSUM" ] || { echo ".env modifié pendant le déploiement — arrêt"; exit 1; }
-art schedule:list | grep -q 'hl:expire-waiting' || { echo "tâche d'expiration absente du planificateur — arrêt"; exit 1; }
+PLAN=$(art schedule:list); grep -q 'hl:expire-waiting' <<<"$PLAN" || { echo "tâche d'expiration absente du planificateur — arrêt"; exit 1; }
 # Même fréquence que la staging : l'expiration des demandes est contrôlée chaque minute (et non plus toutes les cinq minutes).
-art schedule:list | grep 'hl:expire-waiting' | grep -Eq '^[[:space:]]*\*[[:space:]]+\*[[:space:]]+\*[[:space:]]+\*[[:space:]]+\*[[:space:]]' || { echo "l'expiration des demandes n'est pas programmée chaque minute — arrêt"; exit 1; }
-crontab -u deploy -l 2>/dev/null | grep "schedule:run" | grep -Eq '^\* \* \* \* \* ' || grep -Eqs '^\* \* \* \* \* .*schedule:run' /etc/cron.d/hl-schedule || { echo "le planificateur système ne passe pas chaque minute — arrêt"; exit 1; }
-grep -qs "schedule:run" /etc/cron.d/hl-schedule || crontab -u deploy -l 2>/dev/null | grep -q "schedule:run" || { echo "planificateur système absent — arrêt"; exit 1; }
+grep 'hl:expire-waiting' <<<"$PLAN" | grep -Eq '^[[:space:]]*\*[[:space:]]+\*[[:space:]]+\*[[:space:]]+\*[[:space:]]+\*[[:space:]]' || { echo "l'expiration des demandes n'est pas programmée chaque minute — arrêt"; exit 1; }
+CRON=$(crontab -u deploy -l 2>/dev/null || true)
+grep "schedule:run" <<<"$CRON" | grep -Eq '^\* \* \* \* \* ' || grep -Eqs '^\* \* \* \* \* .*schedule:run' /etc/cron.d/hl-schedule || { echo "le planificateur système ne passe pas chaque minute — arrêt"; exit 1; }
+grep -qs "schedule:run" /etc/cron.d/hl-schedule || grep -q "schedule:run" <<<"$CRON" || { echo "planificateur système absent — arrêt"; exit 1; }
 gel
 cmp -s "$PRE/contenu-apres.txt" <(empreintes "$DB" "$PRE/colonnes-avant.txt") || { echo "le contenu des données a changé pendant les contrôles — arrêt"; exit 1; }
 # E-mail de contrôle : un seul message, vers l'adresse de test de la propriétaire, remis directement au serveur d'envoi (aucun client destinataire).
-art tinker --execute="Illuminate\\Support\\Facades\\Mail::raw('Message de contrôle envoyé par le déploiement de HammamLuxury avant la réouverture du site. Aucune action attendue.', fn (\$m) => \$m->to('$MAILTEST')->subject('HammamLuxury - contrôle d\\'envoi avant réouverture')); echo 'ENVOI_ACCEPTE';" | grep -q ENVOI_ACCEPTE || { echo "le serveur d'envoi n'a pas accepté l'e-mail de contrôle — arrêt"; exit 1; }
+ENVOI=$(art tinker --execute="Illuminate\\Support\\Facades\\Mail::raw('Message de contrôle envoyé par le déploiement de HammamLuxury avant la réouverture du site. Aucune action attendue.', fn (\$m) => \$m->to('$MAILTEST')->subject('HammamLuxury - contrôle d\\'envoi avant réouverture')); echo 'ENVOI_ACCEPTE';" 2>&1 || true); grep -q ENVOI_ACCEPTE <<<"$ENVOI" || { echo "$ENVOI" | tail -5;  echo "le serveur d'envoi n'a pas accepté l'e-mail de contrôle — arrêt"; exit 1; }
 echo "e-mail de contrôle accepté par le serveur d'envoi (destinataire : $MAILTEST)"
 echo "contenu des données, six fiches en brouillon, commissions, facturation, .env, planificateur, e-mail accepté : conformes"
 

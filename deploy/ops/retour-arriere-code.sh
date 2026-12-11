@@ -18,11 +18,16 @@ q() { mariadb -N -B "$DB" -e "$1"; }
 g() { sudo -u deploy -H git -C "$APP" "$@"; }
 art() { sudo -u deploy -H env HOME=/tmp/deploy-home php "$APP/artisan" "$@"; }
 url() { curl -s -o /dev/null -w '%{http_code}' -m 20 "$SITE$1" || true; }
+# État de la file d'envoi lu dans le texte de supervisorctl (son code de retour vaut 3 quand la file est arrêtée, ce qui est l'état voulu).
+etat_file() { supervisorctl status hl-queue 2>&1 || true; }
+file_arretee() { local s; s=$(etat_file); grep -qE 'STOPPED|EXITED' <<<"$s"; }
+file_en_marche() { local s; s=$(etat_file); grep -q RUNNING <<<"$s"; }
 gel() {
     local i
     [ "$(url /fr)" = 503 ] || { echo "le site n'est pas en maintenance — arrêt"; return 1; }
     [ -f "$APP/storage/framework/down" ] || { echo "marqueur de maintenance absent : les tâches planifiées ne sont pas suspendues — arrêt"; return 1; }
-    supervisorctl status hl-queue | grep -qE 'STOPPED|EXITED' || { echo "la file d'envoi n'est pas arrêtée — arrêt"; return 1; }
+    # « supervisorctl status » renvoie un code d'erreur dès que le programme n'est pas en marche : on lit son texte, pas son code de retour.
+    file_arretee || { echo "la file d'envoi n'est pas arrêtée — arrêt"; return 1; }
     for i in $(seq 1 30); do pgrep -u deploy -f artisan >/dev/null || return 0; sleep 2; done
     echo "une commande de l'application est encore en cours (tâche planifiée) — arrêt"; return 1
 }
@@ -75,8 +80,8 @@ empreintes "$SAUV/colonnes.txt" > "$SAUV/contenu-apres.txt"
 diff "$SAUV/contenu-avant.txt" "$SAUV/contenu-apres.txt" || { echo "le CONTENU d'une table a changé pendant le retour arrière — copie de la base : $SAUV"; exit 1; }
 echo "contenu de $(wc -l < "$SAUV/contenu-avant.txt") tables identique avant et après"
 grep -q 'fiches_non_brouillon=0 fiches_non_referencees=0 factures=0 paiements_enregistres=0 facturation_activee=0$' <<<"$APRES" || { echo "fiche publiée, commission, facture, paiement ou facturation non nuls — arrêt"; exit 1; }
-supervisorctl start hl-queue
-supervisorctl status hl-queue | grep -q RUNNING || { echo "file d'envoi arrêtée — arrêt"; exit 1; }
+supervisorctl start hl-queue || true
+file_en_marche || { echo "file d'envoi arrêtée — arrêt"; exit 1; }
 
 echo "== 5 réouverture et contrôles publics"
 art up; rm -f /root/deploiement-en-attente
