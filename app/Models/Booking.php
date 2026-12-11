@@ -254,7 +254,9 @@ class Booking extends Model
     /** null = conditions d'annulation non confirmées : aucun frais d'annulation n'est appliqué. */
     public function cancellationHours(): ?int
     {
-        $h = $this->cancellation_hours ?? $this->spa?->cancellation_hours;
+        // Conditions figées à la création : une modification ultérieure de l'établissement ne s'applique jamais à cette demande.
+        $frozen = is_array($this->quote) && array_key_exists('cancellation_hours', $this->quote);
+        $h = $frozen ? $this->cancellation_hours : ($this->cancellation_hours ?? $this->spa?->cancellation_hours);
 
         return $h === null ? null : (int) $h;
     }
@@ -317,11 +319,16 @@ class Booking extends Model
         return $this->amountDue() > 0;
     }
 
-    /** Commission acquise, au taux figé du devis ; un remboursement intégral l'annule. */
+    /** Commission acquise sur la prestation réalisée, au taux figé du devis ; un remboursement intégral l'annule. */
     public function commissionDue(): float
     {
         $due = $this->amountDue();
         if ($due <= 0 || (float) $this->total <= 0 || $this->source === 'partner') {
+            return 0.0;
+        }
+
+        // Frais d'annulation tardive ou d'absence : dus à l'établissement seul, sauf règle contraire figée sur la réservation à sa création (jamais relue du réglage courant).
+        if ($this->status !== 'completed' && ! ($this->quote['fee_commission'] ?? false)) {
             return 0.0;
         }
 
@@ -333,6 +340,60 @@ class Booking extends Model
     public function netDue(): float
     {
         return round($this->amountDue() - $this->commissionDue(), 2);
+    }
+
+    /** Libellé d'état : « demande » avant la confirmation par l'établissement, « réservation » ensuite. */
+    public function statusLabel(): string
+    {
+        if ($this->status === 'cancelled' && ! $this->confirmed_at) {
+            return __('ui.status_request_cancelled');
+        }
+
+        return __('ui.status')[$this->status] ?? $this->status;
+    }
+
+    /** @return array<string, string> Libellés pour un filtre par état (une annulation peut concerner une demande ou une réservation). */
+    public static function statusOptions(): array
+    {
+        return ['cancelled' => __('ui.status_cancelled_any')] + __('ui.status');
+    }
+
+    /**
+     * Adresse et coordonnées de l'établissement communiquées au client : réservation confirmée ou terminée, ou réservation
+     * confirmée puis annulée avec des frais restant dus. Jamais pour une demande en attente, refusée, expirée ou annulée
+     * avant confirmation, ni une fois les frais déclarés réglés.
+     */
+    public function contactVisible(): bool
+    {
+        return $this->isConfirmed() || $this->status === 'completed'
+            || ($this->status === 'cancelled' && $this->confirmed_at !== null && (float) $this->cancel_fee > 0
+                && in_array($this->payment_status, ['on_site', 'partial'], true));
+    }
+
+    /** @return array{address: ?string, phone: ?string, whatsapp: ?string, email: ?string, website: ?string, lat: ?float, lng: ?float, maps_url: ?string}|null */
+    public function venueContact(): ?array
+    {
+        return $this->contactVisible()
+            ? [
+                'address' => $this->spa->address, 'phone' => $this->spa->phone, 'whatsapp' => $this->spa->whatsapp, 'email' => $this->spa->email,
+                'website' => $this->spa->website, 'lat' => $this->spa->lat, 'lng' => $this->spa->lng,
+                'maps_url' => $this->spa->directionsUrl() ?? $this->spa->mapsUrl(),
+            ]
+            : null;
+    }
+
+    /** Fiche du dossier dans l'espace de son gestionnaire (connexion exigée : aucun jeton dans le lien). */
+    public function partnerUrl(): string
+    {
+        return $this->spa->managedByAdmin()
+            ? url('/admin/bookings/'.$this->id)
+            : url('/partenaire/'.$this->spa->slug.'/bookings/'.$this->id);
+    }
+
+    /** Demande tant que l'établissement n'a pas confirmé ; réservation ensuite, même annulée. */
+    public function isRequest(): bool
+    {
+        return $this->confirmed_at === null;
     }
 
     public function isActive(): bool

@@ -2,6 +2,8 @@
 
 namespace App\Domain\Catalogue;
 
+use Carbon\CarbonInterface;
+
 /**
  * Vocabulaire fermé utilisé pour la présentation des formules et des infos pratiques :
  * services inclus, badge mis en avant, infos pratiques de l'établissement. Les libellés vivent dans lang/{fr,en}/ui.php.
@@ -121,10 +123,59 @@ class Presentation
         return $stripped !== '' ? $stripped : $name;
     }
 
+    /** Texte libre : « 45 min », « 1 h », « 250 MAD » ne sont jamais coupés entre le nombre et l'unité. */
+    public static function keepUnits(?string $text): ?string
+    {
+        return $text === null ? null : preg_replace('/(\d) (?=(?:min|minutes?|h|heures?|hours?|MAD|DH|%|pers)\b)/u', "$1\u{00A0}", $text);
+    }
+
+    /** Heure dans une phrase : « 10h30 » en français, « 10:30 » en anglais (24 h dans les deux langues). */
+    public static function clock(\DateTimeInterface $at): string
+    {
+        return $at->format(app()->getLocale() === 'fr' ? 'H\\hi' : 'H:i');
+    }
+
+    /** Date et heure dans une phrase : « 9 décembre 2026 à 08h30 » / « December 9, 2026 at 08:30 ». */
+    public static function dateTime(?CarbonInterface $at, bool $weekday = false): string
+    {
+        if (! $at) {
+            return '';
+        }
+        $fr = app()->getLocale() === 'fr';
+        $date = self::date($at, $weekday);
+
+        return $date.($fr ? ' à ' : ' at ').self::clock($at);
+    }
+
+    /** Date seule : « dimanche 6 décembre 2026 » / « Sunday, December 6, 2026 » ; abrégée : « dim. 6 déc. 2026 » / « Sun, Dec 6, 2026 ». */
+    public static function date(?CarbonInterface $at, bool $weekday = true, bool $short = false, bool $year = true): string
+    {
+        if (! $at) {
+            return '';
+        }
+        $fr = app()->getLocale() === 'fr';
+        [$d, $m] = $short ? ['ddd', 'MMM'] : ['dddd', 'MMMM'];
+        $format = $fr
+            ? ($weekday ? $d.' ' : '').'D '.$m.($year ? ' YYYY' : '')
+            : ($weekday ? $d.', ' : '').$m.' D'.($year ? ', YYYY' : '');
+
+        return $at->locale(app()->getLocale())->isoFormat($format);
+    }
+
+    /** Montant au centime près quand il a des décimales, sans décimales sinon ; insécable avec sa devise ; « 450,50 » en français, « 450.50 » en anglais. */
+    public static function money(float|string|null $amount, ?string $currency = null): string
+    {
+        $amount = round((float) $amount, 2);
+
+        $en = app()->getLocale() === 'en';
+
+        return number_format($amount, fmod($amount, 1) ? 2 : 0, $en ? '.' : ',', $en ? ',' : "\u{A0}")."\u{A0}".($currency ?? config('hl.currency'));
+    }
+
     public static function duration(int $minutes): string
     {
         if ($minutes < 60) {
-            return $minutes.' '.__('ui.min');
+            return $minutes."\u{00A0}".__('ui.min');
         }
         $h = intdiv($minutes, 60);
         $m = $minutes % 60;

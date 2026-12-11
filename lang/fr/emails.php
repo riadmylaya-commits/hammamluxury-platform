@@ -1,16 +1,19 @@
 <?php
 
 return [
+    'colon' => ' :',
     'deadline_format' => 'l j F Y \\à H\\hi',
     'created' => [
         'client_deadline' => 'Vous recevrez une réponse au plus tard le :until (heure du Maroc). Passé ce délai, la demande expire automatiquement, sans aucun frais, et nous vous en informons par e-mail.',
+        'client_last_minute_night' => 'Demande de dernière minute envoyée en dehors des horaires de service : l’établissement vous répond à partir de :open h, dans les :minutes premières minutes. Votre réservation n’est valable qu’après sa confirmation.',
+        'partner_last_minute_night' => 'DERNIÈRE MINUTE — demande reçue en dehors des horaires de service : merci de répondre dès :open h, dans les :minutes premières minutes. Sans réponse, la demande expire et le créneau est libéré ; rien n’est confirmé automatiquement.',
         'client_last_minute' => 'Demande de dernière minute : l’établissement doit vous répondre sous :minutes minutes. Votre réservation n’est valable qu’après sa confirmation.',
         'partner_last_minute' => 'DERNIÈRE MINUTE — le soin commence bientôt : merci de répondre sous :minutes minutes. Sans réponse, la demande expire et le créneau est libéré ; rien n’est confirmé automatiquement.',
         'partner_last_minute_deadline' => 'Sans réponse avant le :until (délai de :minutes minutes, compté entre :open h et :close h, heure du Maroc), la demande expirera automatiquement et le créneau sera libéré.',
         'last_minute_subject' => 'Dernière minute — ',
         'admin' => ['subject' => 'Nouvelle demande :ref à vérifier', 'title' => 'Nouvelle demande :ref à vérifier auprès de :spa', 'intro' => 'Une nouvelle demande vient d’arriver pour :spa (fiche gérée par HammamLuxury). Appelez l’établissement (:phone · WhatsApp :whatsapp) pour vérifier la disponibilité, le soin et le tarif, puis acceptez ou refusez la demande dans l’administration.', 'deadline' => 'Sans décision avant le :until (délai de :hours h en heures de service), la demande expirera automatiquement et le client en sera informé.'],
-        'client_referenced' => ['subject' => 'Demande de réservation :ref — :spa', 'title' => 'Votre demande :ref est enregistrée', 'intro' => 'Merci :name. HammamLuxury vérifie la disponibilité auprès de :spa et vous confirme par e-mail dans les meilleurs délais. Aucun montant n’est dû avant confirmation.'],
-        'client' => ['subject' => 'Demande de réservation :ref — :spa', 'title' => 'Votre demande :ref est enregistrée', 'intro' => 'Merci :name. :spa va confirmer votre demande dans les meilleurs délais. Vous recevrez un e-mail dès sa réponse.'],
+        'client_referenced' => ['subject' => 'Demande de réservation :ref — :spa', 'title' => 'Votre demande :ref est enregistrée', 'intro' => 'Merci :name. HammamLuxury vérifie la disponibilité auprès de :spa et vous répond par e-mail. Aucun montant n’est dû avant confirmation.'],
+        'client' => ['subject' => 'Demande de réservation :ref — :spa', 'title' => 'Votre demande :ref est enregistrée', 'intro' => 'Merci :name. :spa va accepter ou refuser votre demande. Vous recevrez un e-mail dès sa réponse ; votre réservation n’est valable qu’après sa confirmation.'],
         'partner' => ['subject' => 'Nouvelle demande :ref', 'title' => 'Nouvelle demande de réservation :ref', 'intro' => 'Une nouvelle demande vient d’arriver pour :spa. Connectez-vous à votre espace partenaire pour l’accepter ou la refuser.', 'deadline' => 'Sans réponse avant le :until (délai de :hours h, compté entre :open h et :close h, heure du Maroc), la demande expirera automatiquement et le créneau sera libéré.'],
     ],
     'confirmed' => [
@@ -21,13 +24,27 @@ return [
     'declined' => [
         'admin' => ['subject' => 'Demande :ref non confirmée', 'title' => 'Demande :ref non confirmée', 'intro' => 'Vous avez refusé cette demande pour :spa. Le client a été informé.'],
         'client_referenced' => ['subject' => 'Demande :ref non confirmée — :spa', 'title' => 'Votre demande :ref n’a pas pu être confirmée', 'intro' => 'Nous sommes désolés :name, :spa n’a pas pu confirmer cette demande. Aucun montant n’est dû ; vous pouvez choisir un autre créneau ou un autre établissement sur HammamLuxury.'],
-        'client' => ['subject' => 'Réservation :ref refusée — :spa', 'title' => 'Votre demande :ref n’a pas pu être acceptée', 'intro' => 'Nous sommes désolés :name, :spa ne peut pas honorer cette demande. Vous pouvez choisir un autre créneau ou un autre établissement.'],
-        'partner' => ['subject' => 'Réservation :ref refusée', 'title' => 'Réservation :ref refusée', 'intro' => 'Vous avez refusé cette demande pour :spa. Le créneau est libéré.'],
+        'client' => ['subject' => 'Demande :ref refusée — :spa', 'title' => 'Votre demande :ref n’a pas pu être acceptée', 'intro' => 'Nous sommes désolés :name, :spa ne peut pas honorer cette demande. Vous pouvez choisir un autre créneau ou un autre établissement.'],
+        'partner' => ['subject' => 'Demande :ref refusée', 'title' => 'Demande :ref refusée', 'intro' => 'Vous avez refusé cette demande pour :spa. Le créneau est libéré.'],
+    ],
+    'partner_button' => 'Ouvrir dans mon espace',
+    'fee' => [
+        'label' => 'Montant dû',
+        'free' => 'Annulation sans frais : aucun montant à régler.',
+        'none_due' => 'Aucun frais n’est dû pour cette demande.',
+        'contact_on_tracking' => 'Les coordonnées de l’établissement figurent sur votre page de suivi.',
+        'due' => 'Frais d’annulation dus directement à l’établissement : :amount. HammamLuxury n’encaisse aucun paiement.',
+        'settled' => 'Frais d’annulation déclarés réglés par l’établissement : :amount. Aucun montant restant à régler.',
     ],
     'cancelled' => [
         'admin' => ['subject' => 'Réservation :ref annulée', 'title' => 'Réservation :ref annulée', 'intro' => 'La réservation :ref pour :spa a été annulée. Pensez à prévenir l’établissement si vous l’aviez confirmée par téléphone.'],
         'client' => ['subject' => 'Réservation :ref annulée — :spa', 'title' => 'Réservation :ref annulée', 'intro' => 'Votre réservation chez :spa est annulée.'],
         'partner' => ['subject' => 'Réservation :ref annulée', 'title' => 'Réservation :ref annulée', 'intro' => 'La réservation de :name chez :spa est annulée. Le créneau est libéré.'],
+    ],
+    'cancelled_request' => [
+        'admin' => ['subject' => 'Demande :ref annulée', 'title' => 'Demande :ref annulée', 'intro' => 'La demande :ref pour :spa a été annulée avant confirmation.'],
+        'client' => ['subject' => 'Demande :ref annulée — :spa', 'title' => 'Demande :ref annulée', 'intro' => 'Votre demande chez :spa est annulée, sans frais.'],
+        'partner' => ['subject' => 'Demande :ref annulée', 'title' => 'Demande :ref annulée', 'intro' => 'La demande de :name chez :spa est annulée avant confirmation. Le créneau est libéré.'],
     ],
     'expired' => [
         'search_other' => 'Rechercher un autre spa',
@@ -99,9 +116,11 @@ return [
     ],
     'message' => [
         'button' => 'Ouvrir la conversation',
-        'footer' => 'Ne répondez pas à cet e-mail : utilisez la messagerie HammamLuxury pour que l’échange reste attaché à la réservation.',
-        'partner' => ['subject' => 'Nouveau message client — :ref', 'title' => 'Nouveau message de :name', 'intro' => 'Le client de la réservation :ref chez :spa vous a écrit :'],
+        'footer' => 'Ne répondez pas à cet e-mail : utilisez la messagerie HammamLuxury pour que l’échange reste attaché à votre dossier.',
+        'partner' => ['subject' => 'Nouveau message client — réservation :ref', 'title' => 'Nouveau message de :name', 'intro' => 'Le client de la réservation :ref chez :spa vous a écrit :'],
         'client' => ['subject' => 'Nouveau message de :spa — réservation :ref', 'title' => 'Nouveau message de :spa', 'intro' => 'Bonjour :name, l’établissement vous a écrit au sujet de votre réservation :'],
+        'partner_request' => ['subject' => 'Nouveau message client — demande :ref', 'title' => 'Nouveau message de :name', 'intro' => 'Le client de la demande :ref chez :spa vous a écrit :'],
+        'client_request' => ['subject' => 'Nouveau message de :spa — demande :ref', 'title' => 'Nouveau message de :spa', 'intro' => 'Bonjour :name, l’établissement vous a écrit au sujet de votre demande :'],
     ],
 
     'review_invite' => [

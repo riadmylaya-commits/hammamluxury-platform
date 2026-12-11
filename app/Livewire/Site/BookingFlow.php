@@ -7,6 +7,7 @@ use App\Domain\Booking\BookingService;
 use App\Domain\Booking\CapacityEngine;
 use App\Domain\Booking\QuoteBuilder;
 use App\Domain\Catalogue\CatalogueService;
+use App\Domain\Catalogue\Presentation;
 use App\Domain\Phone\PhoneNumber;
 use App\Domain\Phone\PhoneRule;
 use App\Models\Spa;
@@ -91,7 +92,7 @@ class BookingFlow extends Component
         $this->spa = $spa->load('hours');
         $this->date = CatalogueService::parseDate($this->date)?->format('Y-m-d') ?? '';
         $this->month = ($this->date ? CarbonImmutable::parse($this->date) : CarbonImmutable::now())->format('Y-m');
-        $this->phoneCountry = PhoneNumber::detectCountry();
+        $this->phoneCountry = PhoneNumber::DEFAULT_COUNTRY;
         if ($this->treatment && ! $this->catalogue()->firstWhere('id', $this->treatment)) {
             $this->treatment = null;
         }
@@ -447,7 +448,12 @@ class BookingFlow extends Component
         $bookings = app(BookingService::class);
         [$until, $lastMinute] = $bookings->requestDeadline($this->spa, $bookings->parseStart($this->date, $this->time));
 
-        return $lastMinute ? $until->format('H\hi') : null;
+        if (! $lastMinute) {
+            return null;
+        }
+
+        // De nuit, l'échéance tombe le lendemain : la date est indiquée avec l'heure.
+        return BookingService::outsideServiceHours() ? Presentation::dateTime($until) : Presentation::clock($until);
     }
 
     public function render(): View
@@ -457,6 +463,8 @@ class BookingFlow extends Component
             'quote' => $this->quote(),
             'calendar' => $this->step === 2 ? $this->calendar() : [],
             'lastMinuteUntil' => $this->lastMinuteUntil(),
+            'offHours' => BookingService::outsideServiceHours(),
+            'nightDeadline' => $this->step === 3 && BookingService::outsideServiceHours() ? Presentation::dateTime(app(BookingService::class)->waitingDeadline(null, $this->spa)) : null,
         ])->title(__('ui.book').' · '.$this->spa->name);
     }
 }

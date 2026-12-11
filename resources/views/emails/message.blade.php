@@ -1,12 +1,13 @@
 <x-mail::message>
-# {{ __("emails.message.$audience.title", ['ref' => $booking->reference, 'spa' => $booking->spa->name]) }}
+@php($vars = ['ref' => $booking->reference, 'spa' => $booking->spa->name, 'name' => $booking->customerName()])
+# {{ __("emails.message.$textAudience.title", $vars) }}
 
-{{ __("emails.message.$audience.intro", ['spa' => $booking->spa->name, 'name' => $booking->customerName()]) }}
+{{ __("emails.message.$textAudience.intro", $vars) }}
 
 > {{ \Illuminate\Support\Str::limit($message->body, 300) }}
 
-**{{ __('booking.reference') }} :** {{ $booking->reference }}
-**{{ __('booking.date') }} :** {{ $booking->start_at->translatedFormat('l j F Y') }} · {{ $booking->start_at->format('H:i') }}
+**{{ __('booking.reference') }}{{ __('emails.colon') }}** {{ $booking->reference }}
+**{{ __('booking.date') }}{{ __('emails.colon') }}** {{ \App\Domain\Catalogue\Presentation::date($booking->start_at) }} · {{ $booking->start_at->format('H:i') }} ({{ __('ui.morocco_time') }})
 
 <x-mail::button :url="$url">
 {{ __('emails.message.button') }}

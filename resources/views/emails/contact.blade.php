@@ -1,10 +1,10 @@
 <x-mail::message>
 # Nouveau message via le formulaire Contact
 
-**Nom :** {{ $name }}
-**E-mail :** {{ $email }}
-**Sujet :** {{ $topic }}
-**Langue :** {{ strtoupper($lang) }} · **IP :** {{ $ip ?: '—' }}
+**Nom{{ __('emails.colon') }}** {{ $name }}
+**E-mail{{ __('emails.colon') }}** {{ $email }}
+**Sujet{{ __('emails.colon') }}** {{ $topic }}
+**Langue{{ __('emails.colon') }}** {{ strtoupper($lang) }} · **IP{{ __('emails.colon') }}** {{ $ip ?: '—' }}
 
 <x-mail::panel>
 {!! nl2br(e($body)) !!}

@@ -25,16 +25,22 @@ class BookingMessageMail extends Mailable implements ShouldQueue
     {
         $b = $this->message->booking;
 
-        return new Envelope(subject: __("emails.message.{$this->audience}.subject", ['ref' => $b->reference, 'spa' => $b->spa->name]));
+        return new Envelope(subject: __("emails.message.{$this->textAudience()}.subject", ['ref' => $b->reference, 'spa' => $b->spa->name]));
     }
 
     public function content(): Content
     {
         $b = $this->message->booking;
         $url = $this->audience === 'partner'
-            ? url('/partenaire/'.$b->spa->slug.'/bookings/'.$b->id)
+            ? url('/partenaire/'.$b->spa->slug.'/bookings/'.$b->id) // la messagerie (lecture, réponse) n'existe que sur cette fiche, y compris pour une fiche gérée par l'Admin
             : route('booking.show', ['locale' => $b->locale ?: 'fr', 'token' => $b->manage_token]).'#messages';
 
-        return new Content(markdown: 'emails.message', with: ['message' => $this->message, 'booking' => $b, 'audience' => $this->audience, 'url' => $url]);
+        return new Content(markdown: 'emails.message', with: ['message' => $this->message, 'booking' => $b, 'textAudience' => $this->textAudience(), 'url' => $url]);
+    }
+
+    /** « demande » tant que l'établissement n'a pas confirmé, « réservation » ensuite. */
+    public function textAudience(): string
+    {
+        return $this->audience.($this->message->booking->confirmed_at ? '' : '_request');
     }
 }

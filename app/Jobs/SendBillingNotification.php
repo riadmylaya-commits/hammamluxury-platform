@@ -2,6 +2,7 @@
 
 namespace App\Jobs;
 
+use App\Domain\Billing\BillingSettings;
 use App\Mail\BillingMail;
 use App\Models\BillingNotification;
 use App\Models\CommissionDispute;
@@ -28,6 +29,9 @@ class SendBillingNotification implements ShouldQueue
         $n = BillingNotification::with('notifiable')->find($this->notificationId);
         if (! $n || $n->status === 'sent') {
             return;
+        }
+        if (! app(BillingSettings::class)->enabled()) {
+            return; // facturation désactivée : un envoi resté en file (redémarrage, restauration) ne part pas
         }
         $partner = $n->notifiable instanceof Partner ? $n->notifiable : ($n->notifiable instanceof CommissionDispute || $n->notifiable instanceof Invoice ? $n->notifiable->partner : null);
         $locale = $n->audience === 'partner' ? ($partner?->user?->locale ?: 'fr') : 'fr';

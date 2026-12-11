@@ -8,14 +8,16 @@ Ce document accompagne le patch. Aucun paiement ni remboursement réel n'est ex�
 | --- | --- | --- |
 | Demande en attente ou réservation confirmée | 0 ; le devis reste une prévision | 0 |
 | Prestation terminée | Total figé au devis | Commission figée au devis |
-| Client absent, frais appliqués | Frais d'absence, plafonnés au total | Commission proportionnelle aux frais |
+| Client absent, frais appliqués | Frais d'absence, plafonnés au total | Aucune commission : frais dus à l'établissement seul |
 | Client absent, frais abandonnés | 0 | 0 |
 | Partenaire absent, refus, expiration ou annulation | 0 | 0 |
 | Remboursement intégral déclaré (`refunded`) | 0, sans modifier le statut de réalisation | 0 ; contre-écriture si déjà comptabilisée |
-| Paiement `paid`, `partial` ou `on_site` déclaré | Ne change pas la réalisation ou le montant acquis | Ne crée pas de commission avant réalisation/frais |
+| Paiement `paid`, `partial` ou `on_site` déclaré | Ne change pas la réalisation ou le montant acquis | Ne crée pas de commission avant réalisation |
 | Réservation saisie par le partenaire (`source=partner`) | Selon réalisation/frais | 0 |
 
-La commission est acquise à la réalisation ou aux frais d'absence, indépendamment de l'encaissement déclaré. Cette règle et l'annulation intégrale de commission en cas de remboursement doivent correspondre au contrat partenaire avant déploiement. `partial` signifie paiement partiel, jamais remboursement partiel : aucun montant de remboursement partiel n'est inventé à partir d'un simple statut.
+La commission est acquise à la réalisation uniquement, indépendamment de l'encaissement déclaré. Cette règle et l'annulation intégrale de commission en cas de remboursement doivent correspondre au contrat partenaire avant déploiement. `partial` signifie paiement partiel, jamais remboursement partiel : aucun montant de remboursement partiel n'est inventé à partir d'un simple statut.
+
+La règle de commission sur les frais d'annulation tardive ou d'absence (`hl.commission_on_fees`, désactivée au lancement) est enregistrée sur chaque réservation à sa création (`quote.fee_commission`, reprise dans les conditions de l'événement `created`). Le calcul lit cette valeur figée, jamais le réglage courant : un changement de règle ne s'applique qu'aux réservations créées ensuite.
 
 Une réservation en attente ou confirmée peut être annulée par son client ou l'administration strictement avant son début. Le partenaire passe par une demande motivée ; l'administration décide. Aucun délai tarifaire nouveau (par exemple 24 heures), frais d'annulation ou remboursement automatique n'est ajouté ici. Une prestation terminée ne peut pas être annulée. Les corrections après clôture passent par les opérations administratives d'absence et le statut de remboursement, avec un journal.
 

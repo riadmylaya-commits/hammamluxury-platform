@@ -54,6 +54,19 @@ class InvoiceOverpayment extends Model
         return $this->belongsTo(PartnerCredit::class);
     }
 
+    /** Libellé affiché : « Crédit ouvert » tant que le crédit est disponible, « Soldé » s'il a été consommé par imputation et remboursement. */
+    public function displayStatusLabel(): string
+    {
+        if ($this->status === 'open' && $this->partner_credit_id !== null) {
+            return __('billing.overpayment_status_credited');
+        }
+        if ($this->partnerCredit?->displayStatus() === 'settled') {
+            return __('billing.credit_status_settled');
+        }
+
+        return __('billing.overpayment_status_'.$this->status);
+    }
+
     public function scopeOpen(Builder $q): Builder
     {
         return $q->where('status', self::STATUS_OPEN);

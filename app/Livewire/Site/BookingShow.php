@@ -54,9 +54,10 @@ class BookingShow extends Component
             return;
         }
         try {
+            $wasRequest = $this->booking->isWaiting();
             $bookings->cancel($this->booking, 'client');
             $this->booking->refresh();
-            $this->flash = __('ui.cancelled_ok');
+            $this->flash = __($wasRequest ? 'ui.request_cancelled_ok' : 'ui.cancelled_ok');
         } catch (BookingException $e) {
             $this->error = $e->getMessage();
         }
@@ -123,6 +124,7 @@ class BookingShow extends Component
     {
         $this->booking->loadMissing(['messages', 'cancellationRequests', 'review']);
 
-        return view('livewire.site.booking-show')->title(__('ui.booking_ref', ['ref' => $this->booking->reference]));
+        // Coordonnées décidées ici, côté serveur : la vue ne reçoit rien lorsqu'elles ne doivent pas être communiquées.
+        return view('livewire.site.booking-show', ['contact' => $this->booking->venueContact()])->title(__($this->booking->confirmed_at ? 'ui.booking_ref' : 'ui.request_ref', ['ref' => $this->booking->reference]));
     }
 }

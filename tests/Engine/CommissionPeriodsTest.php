@@ -2,12 +2,14 @@
 
 namespace Tests\Engine;
 
+use App\Domain\Billing\BillingSettings;
 use App\Filament\Admin\Resources\ActivityLogResource;
 use App\Filament\Admin\Resources\ActivityLogResource\Pages\ListActivityLogs;
 use App\Filament\Admin\Resources\PartnerResource;
 use App\Filament\Admin\Resources\PartnerResource\Pages\EditPartner;
 use App\Filament\Admin\Resources\PartnerResource\RelationManagers\CommissionPeriodsRelationManager as Manager;
 use App\Models\ActivityLog;
+use App\Models\BillingSetting;
 use App\Models\Booking;
 use App\Models\LedgerEntry;
 use App\Models\Partner;
@@ -141,6 +143,8 @@ class CommissionPeriodsTest extends BookingFlowTestCase
     public function test_alert_is_sent_once_before_each_automatic_change(): void
     {
         Mail::fake();
+        BillingSetting::updateOrCreate(['key' => 'enabled'], ['value' => '1']);
+        $this->app->forgetInstance(BillingSettings::class);
         Manager::applyLaunchOffer($this->partner, '2026-12-01', 1, 6, 10);
 
         $this->spa->update(['listing_type' => 'referenced']);
@@ -245,7 +249,7 @@ class CommissionPeriodsTest extends BookingFlowTestCase
             if (! str_contains($code, 'ActivityLog::record') && ! str_contains($code, "=> ['auth.")) {
                 continue;
             }
-            preg_match_all("/(?<!__\\(|route\\(|config\\(|trans\\()'((?:auth|billing|booking|partner|spa|review|extra|notification)\\.[a-z0-9_]+)'/", $code, $found);
+            preg_match_all("/(?<!__\\(|route\\(|config\\(|trans\\(|trans_choice\\()'((?:auth|billing|booking|partner|spa|review|extra|notification)\\.[a-z0-9_]+)'/", $code, $found);
             foreach ($found[1] as $action) {
                 if (! isset($labels[$action]) && ! str_ends_with($action, '_') && $action !== 'booking.spa') {
                     $missing[] = $action;
@@ -280,9 +284,9 @@ class CommissionPeriodsTest extends BookingFlowTestCase
         $absent = $absent->fresh();
         $cancelled = $cancelled->fresh();
         $this->assertSame(['completed', 10.0, 40.0, 40.0], [$done->status, (float) $done->commission_pct, (float) $done->commission_amount, $done->commissionDue()], 'prestation réalisée après le changement : taux d’origine');
-        $this->assertSame(['no_show', 10.0, 40.0], [$absent->status, (float) $absent->commission_pct, $absent->commissionDue()], 'client absent, frais appliqués : taux d’origine');
+        $this->assertSame(['no_show', 10.0, 400.0, 0.0], [$absent->status, (float) $absent->commission_pct, $absent->amountDue(), $absent->commissionDue()], 'client absent, frais appliqués : dus à l’établissement, aucune commission');
         $this->assertSame(['cancelled', 10.0, 0.0], [$cancelled->status, (float) $cancelled->commission_pct, $cancelled->commissionDue()], 'annulation sans frais : aucune commission');
-        $this->assertEqualsCanonicalizing([40.0, 40.0], LedgerEntry::where('type', 'commission')->pluck('amount')->map(fn ($a) => (float) $a)->all(), 'écritures de commission au taux d’origine');
+        $this->assertEqualsCanonicalizing([40.0], LedgerEntry::where('type', 'commission')->pluck('amount')->map(fn ($a) => (float) $a)->all(), 'écritures de commission au taux d’origine');
 
         $waived = $this->book('absent sans frais', '10:00', [['massage', 1]], true, 'confirmed', CarbonImmutable::parse($this->day)->addWeek()->format('Y-m-d'));
         $this->assertSame(30.0, (float) $waived->commission_pct, 'nouvelle réservation : taux du jour');

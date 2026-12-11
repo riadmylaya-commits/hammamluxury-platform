@@ -48,9 +48,13 @@ return [
     // Alertes techniques (sauvegardes, surveillance).
     'alert_email' => env('HL_ALERT_EMAIL', env('HL_CONTACT_EMAIL', 'admin@hammamluxury.com')),
     // Date de dernière mise à jour affichée sur CGU / confidentialité / FAQ.
-    'legal_updated_at' => env('HL_LEGAL_UPDATED_AT', '2026-09-24'),
+    'legal_updated_at' => env('HL_LEGAL_UPDATED_AT', '2026-12-02'),
 
     // Fonctionnalités mises en attente (code et données conservés).
+    // Commission sur les frais d'annulation tardive ou d'absence : aucune au lancement (les frais sont dus à l'établissement seul).
+    // Le réglage ne vaut que pour les réservations créées ensuite : chaque réservation garde la règle en vigueur à sa création.
+    'commission_on_fees' => (bool) env('HL_COMMISSION_ON_FEES', false),
+
     'features' => [
         'promotions' => (bool) env('HL_FEATURE_PROMOTIONS', false),
         // Tarif Non remboursable (réduction ≥ 10 % sur le tarif standard) : désactivé, seul le tarif Standard est proposé.
@@ -84,6 +88,8 @@ return [
         // l'autorisation explicite de la propriétaire, posées uniquement dans le .env du serveur concerné.
         'acceptance_ref' => env('HL_BILLING_ACCEPTANCE_REF'),
         'owner_authorization_ref' => env('HL_BILLING_OWNER_AUTHORIZATION_REF'),
+        // Empreinte de l'identité de l'émetteur autorisée par écrit (hl:billing-issuer-fingerprint) ; exigée en production.
+        'authorized_issuer_fingerprint' => env('HL_BILLING_ISSUER_FINGERPRINT'),
         // Identité de l'émetteur (HammamLuxury), à compléter dans l'Admin après validation comptable.
         'issuer' => [
             'company_name' => env('HL_BILLING_ISSUER_NAME'),

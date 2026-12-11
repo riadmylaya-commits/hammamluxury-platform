@@ -53,10 +53,19 @@ class Spa extends Model
         return Attribute::set(fn (?string $value) => WebsiteUrl::normalize($value));
     }
 
+    /** Le lien saisi n'est suivi que s'il mène bien à Google Maps (https) : jamais vers un autre site. */
+    public function hasGoogleMapsUrl(): bool
+    {
+        $url = parse_url((string) $this->google_maps_url);
+
+        return ($url['scheme'] ?? null) === 'https'
+            && preg_match('/^(maps\.app\.goo\.gl|goo\.gl|((www|maps)\.)?google\.[a-z.]{2,6})$/i', $url['host'] ?? '') === 1;
+    }
+
     /** Lien « Ouvrir dans Google Maps » : la fiche Google officielle si elle est connue, sinon la position enregistrée. */
     public function mapsUrl(): ?string
     {
-        if (filled($this->google_maps_url)) {
+        if ($this->hasGoogleMapsUrl()) {
             return $this->google_maps_url;
         }
         if ($this->lat === null || $this->lng === null) {

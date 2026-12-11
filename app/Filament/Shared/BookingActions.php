@@ -72,8 +72,14 @@ class BookingActions
     {
         $run = function (Booking $booking, string $method, array $args = []) use ($actor): void {
             try {
+                $done = match ($method) {
+                    'accept' => 'partner.done_accept',
+                    'decline' => 'partner.done_decline',
+                    'cancel' => $booking->isWaiting() ? 'partner.done_cancel_request' : 'partner.done_cancel_booking',
+                    default => 'partner.action_done',
+                };
                 app(BookingService::class)->{$method}($booking, $actor, ...$args);
-                Notification::make()->title(__('partner.action_done'))->success()->send();
+                Notification::make()->title(__($done))->success()->send();
             } catch (BookingException $e) {
                 Notification::make()->title(__('partner.action_failed'))->body($e->getMessage())->danger()->send();
             }
@@ -125,7 +131,7 @@ class BookingActions
                         'apply' => __('partner.no_show_fee_apply', ['amount' => number_format((float) $b->total, 0, ',', ' ').' '.config('hl.currency')]),
                         'waive' => __('partner.no_show_fee_waive'),
                     ])->descriptions([
-                        'apply' => __('partner.no_show_fee_apply_help', ['commission' => number_format((float) $b->commission_amount, 2, ',', ' ').' '.config('hl.currency')]),
+                        'apply' => __('partner.no_show_fee_apply_help'),
                         'waive' => __('partner.no_show_fee_waive_help'),
                     ])->default('apply'),
                     Textarea::make('note')->label(__('partner.no_show_note'))->rows(2)->maxLength(500),
@@ -166,7 +172,7 @@ class BookingActions
                     ($data['mode'] ?? 'rotate') === 'revoke' ? $b->revokeManageToken('admin') : $b->rotateManageToken('admin');
                     Notification::make()->title(__('partner.action_done'))->success()->send();
                 }),
-            $class::make('cancel')->label(__('partner.cancel'))->icon('heroicon-o-trash')->color('danger')
+            $class::make('cancel')->label(fn (Booking $b) => __($b->isRequest() ? 'partner.cancel_request' : 'partner.cancel'))->icon('heroicon-o-trash')->color('danger')
                 ->visible(fn (Booking $b) => $actor === 'admin' && $b->canCancel('admin'))
                 ->requiresConfirmation()->modalDescription(__('partner.cancel_help'))
                 ->action(fn (Booking $b) => $run($b, 'cancel')),
@@ -239,10 +245,10 @@ class BookingActions
         $money = fn ($state) => number_format((float) $state, fmod((float) $state, 1) ? 2 : 0, ',', ' ').' '.config('hl.currency');
 
         return [
-            Section::make(__('partner.booking'))->schema([
+            Section::make(fn (Booking $record) => __($record->isRequest() ? 'partner.request' : 'partner.booking'))->schema([
                 TextEntry::make('reference')->label(__('partner.reference'))->weight('bold')->copyable(),
                 TextEntry::make('status')->label(__('partner.status'))->badge()
-                    ->formatStateUsing(fn ($state) => __('ui.status')[$state] ?? $state)->color(fn ($state) => self::statusColor($state)),
+                    ->formatStateUsing(fn ($state, Booking $record) => $record->statusLabel())->color(fn ($state) => self::statusColor($state)),
                 TextEntry::make('start_at')->label(__('partner.date_time'))->dateTime('l d F Y · H:i'),
                 TextEntry::make('end_at')->label(__('partner.end'))->time('H:i'),
                 TextEntry::make('party')->label(__('partner.party')),
@@ -304,7 +310,7 @@ class BookingActions
                 RepeatableEntry::make('notes')->label('')->schema([
                     TextEntry::make('created_at')->label('')->dateTime('d/m/Y H:i'),
                     TextEntry::make('user.name')->label('')->placeholder('—'),
-                    TextEntry::make('body')->label('')->columnSpan(2),
+                    TextEntry::make('body')->label('')->columnSpan(['lg' => 2]),
                 ])->columns(4),
             ]),
 
@@ -330,7 +336,7 @@ class BookingActions
                     TextEntry::make('created_at')->label('')->dateTime('d/m/Y H:i'),
                     TextEntry::make('sender')->label('')->badge()->formatStateUsing(fn ($state) => __('partner.senders')[$state] ?? $state)
                         ->color(fn ($state) => $state === 'client' ? 'info' : 'primary'),
-                    TextEntry::make('body')->label('')->columnSpan(2),
+                    TextEntry::make('body')->label('')->columnSpan(['lg' => 2]),
                 ])->columns(4)->placeholder(__('partner.no_messages')),
             ]),
 
@@ -346,7 +352,7 @@ class BookingActions
             Section::make(__('partner.history'))->collapsed()->schema([
                 RepeatableEntry::make('events')->label('')->schema([
                     TextEntry::make('created_at')->label('')->dateTime('d/m/Y H:i'),
-                    TextEntry::make('type')->label('')->formatStateUsing(fn ($state) => __('partner.events')[$state] ?? $state),
+                    TextEntry::make('type')->label('')->formatStateUsing(fn ($state, $record) => $record->label()),
                     TextEntry::make('actor')->label('')->placeholder('—'),
                 ])->columns(3),
             ]),

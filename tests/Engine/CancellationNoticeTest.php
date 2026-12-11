@@ -30,7 +30,7 @@ class CancellationNoticeTest extends BookingFlowTestCase
         $this->travelTo($this->on('20:00', -1));
         Livewire::test(BookingFlow::class, ['spa' => $this->spa])
             ->call('selectTreatment', $this->h->id)->call('next')->call('pickDate', $this->day)->call('pickTime', '17:00')->call('next')
-            ->assertSet('step', 3)->assertSee('vous pouvez l’annuler sans frais', false)->assertSee('délai d’annulation gratuite est déjà dépassé', false)->assertDontSee('Annulation gratuite jusqu’au', false);
+            ->assertSet('step', 3)->assertSee('vous pouvez l’annuler sans frais', false)->assertSee('Délai d’annulation gratuite dépassé', false)->assertSee('reste dû à l’établissement', false)->assertDontSee('Annulation gratuite jusqu’au', false);
 
         $b = $this->submit($this->intent('17:00', ['treatment' => $this->h->id, 'party' => 1]))['booking'];
         foreach (['client', 'partner'] as $audience) {
@@ -87,12 +87,25 @@ class CancellationNoticeTest extends BookingFlowTestCase
         $this->assertTrue($cancelled->nothingDue());
         $this->assertSame(0.0, $cancelled->commissionDue(), 'Aucune commission sur une demande annulée avant confirmation');
 
-        // Même situation après confirmation : la règle de l'établissement (100 % passé le délai) et la commission restent celles d'avant.
+        // Même situation après confirmation : 100 % dû à l'établissement passé le délai, sans commission HammamLuxury sur ces frais.
         $c = $this->submit($this->intent('17:00', ['treatment' => $this->m->id, 'party' => 1]))['booking'];
         $this->bookings->accept($c->fresh());
         $late = $this->bookings->cancel($c->fresh(), 'client');
         $this->assertSame((float) $late->total, (float) $late->cancel_fee);
         $this->assertTrue($late->events()->where('type', 'cancel:late_fee')->exists());
-        $this->assertGreaterThan(0.0, $late->commissionDue());
+        $this->assertSame(0.0, $late->commissionDue(), 'Aucune commission sur les frais d’annulation tardive');
+        $this->assertSame((float) $late->total, $late->amountDue(), 'Les frais restent dus à l’établissement');
+        // Non-rétroactivité : changer le réglage ne recalcule pas une réservation existante.
+        config(['hl.commission_on_fees' => true]);
+        $this->assertFalse($late->fresh()->quote['fee_commission']);
+        $this->assertSame(0.0, $late->fresh()->commissionDue());
+        // Seules les réservations créées sous la nouvelle règle la suivent, et la gardent si le réglage revient en arrière.
+        $n = $this->submit($this->intent('17:00', ['treatment' => $this->h->id, 'party' => 1]))['booking'];
+        $this->bookings->accept($n->fresh());
+        config(['hl.commission_on_fees' => false]);
+        $n = $this->bookings->cancel($n->fresh(), 'client');
+        $this->assertGreaterThan(0.0, (float) $n->cancel_fee);
+        $this->assertGreaterThan(0.0, $n->commissionDue());
+        $this->assertTrue($n->events()->where('type', 'created')->first()->payload['conditions']['fee_commission']);
     }
 }

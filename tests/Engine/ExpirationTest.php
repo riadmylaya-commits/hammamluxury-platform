@@ -20,11 +20,17 @@ class ExpirationTest extends BookingFlowTestCase
         $b = $this->submit($this->intent('17:00', ['treatment' => $this->h->id, 'party' => 1]))['booking'];
         $this->assertSame($night->addDay()->setTime(11, 0)->format('Y-m-d H:i'), $b->expires_at->format('Y-m-d H:i'), 'Demande de nuit : échéance à l’ouverture + 2 h');
 
+        $this->get(route('booking.show', ['locale' => 'fr', 'token' => $b->manage_token]))->assertOk()->assertSee('traitée à partir de 9 h');
         $this->travelTo($night->addDay()->setTime(8, 59));
         $this->assertSame([], $this->bookings->expireWaiting(), 'Rien n’expire pendant la nuit');
+        $this->travelTo($night->addDay()->setTime(12, 0));
+        $day = $this->submit($this->intent('18:00', ['treatment' => $this->h->id, 'party' => 1]))['booking'];
+        $this->get(route('booking.show', ['locale' => 'fr', 'token' => $day->manage_token]))->assertOk()->assertDontSee('traitée à partir de');
+        $this->travelTo($night->addDay()->setTime(8, 59));
 
         $client = (new BookingMail($b, 'created', 'client'))->render();
         $this->assertStringContainsString('11h00', $client, 'E-mail client : heure limite indiquée');
+        $this->assertStringContainsString('href="'.rtrim(config('app.url'), '/').'/'.$b->locale.'"', $client, 'E-mail : le logo ouvre l’accueil dans la langue de la demande');
         $partner = (new BookingMail($b, 'created', 'partner'))->render();
         $this->assertStringContainsString('11h00', $partner, 'E-mail établissement : heure limite indiquée');
 

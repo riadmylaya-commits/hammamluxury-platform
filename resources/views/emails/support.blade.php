@@ -3,12 +3,12 @@
 
 {{ __('support.mail.'.$kind.'.intro', ['name' => $request->name]) }}
 
-**{{ __('support.reference') }} :** {{ $request->reference }}
-**{{ __('support.subject') }} :** {{ $request->subject }}
+**{{ __('support.reference') }}{{ __('emails.colon') }}** {{ $request->reference }}
+**{{ __('support.subject') }}{{ __('emails.colon') }}** {{ $request->subject }}
 @if($kind === 'admin')
-**{{ __('support.from') }} :** {{ $request->name }} · {{ $request->email }} · {{ __('support.sources.'.$request->source) }}
+**{{ __('support.from') }}{{ __('emails.colon') }}** {{ $request->name }} · {{ $request->email }} · {{ __('support.sources.'.$request->source) }}
 @if($request->spa)
-**{{ __('support.spa') }} :** {{ $request->spa->name }}
+**{{ __('support.spa') }}{{ __('emails.colon') }}** {{ $request->spa->name }}
 @endif
 @endif
 

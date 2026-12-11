@@ -144,8 +144,14 @@ class BillingF1Test extends BookingFlowTestCase
         $this->assertContains('billing_disabled', $s->blockers);
     }
 
-    public function test_no_show_with_fee_included_without_fee_excluded_and_corrections_follow_the_booking(): void
+    public function test_no_show_and_late_cancellation_fees_never_reach_the_statement_and_corrections_follow_the_booking(): void
     {
+        $done = $this->completed('20:00');
+        $late = $this->confirmed('18:00');
+        $this->travelTo($late->start_at->subHour()->toMutable());
+        $late = $this->bookings->cancel($late, 'client');
+        $this->assertSame((float) $late->total, (float) $late->cancel_fee, 'Annulation tardive : 100 % dû à l’établissement');
+        $this->travelBack();
         $withFee = $this->confirmed('10:00');
         $noFee = $this->confirmed('12:00');
         $this->travelTo($withFee->start_at->addMinutes(30)->toMutable());
@@ -157,10 +163,14 @@ class BillingF1Test extends BookingFlowTestCase
 
         $s = $this->statement();
         $refs = array_column($s->lines(), 'reference');
-        $this->assertContains($withFee->reference, $refs);
-        $this->assertNotContains($noFee->reference, $refs);
-        $this->assertSame($withFee->fresh()->commissionDue(), $s->total);
+        // Frais d'absence ou d'annulation tardive : dus à l'établissement seul, jamais de commission ni de ligne de relevé.
+        $this->assertSame([$done->reference], $refs);
+        $this->assertSame((float) $withFee->total, $withFee->fresh()->amountDue());
+        $this->assertSame([0.0, 0.0, 0.0], [$withFee->fresh()->commissionDue(), $noFee->fresh()->commissionDue(), $late->fresh()->commissionDue()]);
+        $this->assertSame(0, LedgerEntry::whereIn('booking_id', [$withFee->id, $noFee->id, $late->id])->count());
+        $this->assertSame($done->commissionDue(), $s->total);
         $this->assertGreaterThan(0, $s->total);
+        $withFee = $done;
 
         // Correction (remboursement intégral) : contre-écriture liée, même réservation, solde 0 — jamais de suppression.
         $this->bookings->setPaymentStatus($withFee->fresh(), 'admin', 'refunded');
@@ -242,6 +252,8 @@ class BillingF1Test extends BookingFlowTestCase
     public function test_dispute_excludes_only_its_booking_never_touches_ledger_and_cannot_be_opened_twice(): void
     {
         Queue::fake();
+        BillingSetting::updateOrCreate(['key' => 'enabled'], ['value' => '1']);
+        $this->app->forgetInstance(BillingSettings::class);
         $a = $this->completed('10:00');
         $b = $this->completed('12:00');
         $this->qualify();
@@ -388,6 +400,8 @@ class BillingF1Test extends BookingFlowTestCase
     public function test_notification_job_records_real_delivery_and_failure_then_retries_without_duplicate(): void
     {
         Mail::fake();
+        BillingSetting::updateOrCreate(['key' => 'enabled'], ['value' => '1']);
+        $this->app->forgetInstance(BillingSettings::class);
         $a = $this->completed('10:00');
         $other = $this->completed('12:00');
         $this->qualify();

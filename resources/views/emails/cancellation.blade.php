@@ -3,21 +3,21 @@
 
 {{ __("emails.cancellation.$event.$audience.intro", ['spa' => $booking->spa->name, 'name' => $booking->customerName(), 'response' => __('emails.cancellation.response.'.($request->client_response ?? 'none'))]) }}
 
-**{{ __('booking.reference') }} :** {{ $booking->reference }}
-**{{ __('booking.spa') }} :** {{ $booking->spa->name }}
-**{{ __('booking.date') }} :** {{ $booking->start_at->translatedFormat('l j F Y') }} · {{ $booking->start_at->format('H:i') }} → {{ $booking->end_at->format('H:i') }}
+**{{ __('booking.reference') }}{{ __('emails.colon') }}** {{ $booking->reference }}
+**{{ __('booking.spa') }}{{ __('emails.colon') }}** {{ $booking->spa->name }}
+**{{ __('booking.date') }}{{ __('emails.colon') }}** {{ \App\Domain\Catalogue\Presentation::date($booking->start_at) }} · {{ $booking->start_at->format('H:i') }} → {{ $booking->end_at->format('H:i') }} ({{ __('ui.morocco_time') }})
 
 @if($event === 'requested')
-**{{ __('emails.cancellation.reason') }} :** {{ $request->reason }}
+**{{ __('emails.cancellation.reason') }}{{ __('emails.colon') }}** {{ $request->reason }}
 @endif
 @if($event === 'proposed' && $request->proposed_start_at)
-**{{ __('emails.cancellation.proposed_date') }} :** {{ $request->proposed_start_at->translatedFormat('l j F Y') }} · {{ $request->proposed_start_at->format('H:i') }}
+**{{ __('emails.cancellation.proposed_date') }}{{ __('emails.colon') }}** {{ \App\Domain\Catalogue\Presentation::date($request->proposed_start_at) }} · {{ $request->proposed_start_at->format('H:i') }} ({{ __('ui.morocco_time') }})
 @if($request->proposal_note)
-**{{ __('emails.cancellation.proposal_note') }} :** {{ $request->proposal_note }}
+**{{ __('emails.cancellation.proposal_note') }}{{ __('emails.colon') }}** {{ $request->proposal_note }}
 @endif
 @endif
 @if($event === 'refused' && $request->decision_note)
-**{{ __('emails.cancellation.decision_note') }} :** {{ $request->decision_note }}
+**{{ __('emails.cancellation.decision_note') }}{{ __('emails.colon') }}** {{ $request->decision_note }}
 @endif
 
 <x-mail::button :url="$url">

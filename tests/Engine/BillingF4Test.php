@@ -452,6 +452,7 @@ class BillingF4Test extends BookingFlowTestCase
         $this->assertEqualsWithDelta($amount, $credit->applied_amount, 0.001);
         $this->assertEqualsWithDelta(40 - $amount, $credit->remaining(), 0.001);
         $this->assertSame(PartnerCredit::STATUS_OPEN, $credit->status);
+        $this->assertSame('open', $credit->displayStatus());
         try {
             app(PaymentRecorder::class)->reverse($payment, $this->admin, 'x', 'rv-1');
             $this->fail('credit application must not be reversible as a payment');
@@ -460,6 +461,8 @@ class BillingF4Test extends BookingFlowTestCase
         }
 
         // Le reste est remboursé de façon déclarative ; le crédit et le trop-perçu d'origine se ferment.
+        $this->expectError('out_of_sequence', fn () => $credits->refund($credit, $this->admin, ['amount' => 15, 'refund_on' => CarbonImmutable::now()->subDays(2)->toDateString(), 'method' => 'bank_transfer', 'reference' => 'V'], 'rf-seq', CarbonImmutable::now()->subDay()));
+        $this->assertSame(1, $credit->applications()->count(), 'une opération antidatée ne laisse aucune trace');
         $this->expectError('reference_required', fn () => $credits->refund($credit, $this->admin, ['amount' => 15, 'refund_on' => CarbonImmutable::now()->toDateString(), 'method' => 'bank_transfer', 'reference' => ''], 'rf-0'));
         $this->expectError('refund_on_invalid', fn () => $credits->refund($credit, $this->admin, ['amount' => 15, 'refund_on' => CarbonImmutable::now()->addDay()->toDateString(), 'method' => 'bank_transfer', 'reference' => 'V'], 'rf-0'));
         $this->expectError('method_invalid', fn () => $credits->refund($credit, $this->admin, ['amount' => 15, 'refund_on' => CarbonImmutable::now()->toDateString(), 'method' => 'paypal', 'reference' => 'V'], 'rf-0'));
@@ -468,6 +471,8 @@ class BillingF4Test extends BookingFlowTestCase
         $this->assertSame('VIR-2026-1', $refund->refund_reference);
         $this->assertSame(0.0, $refund->credit_remaining_after);
         $credit->refresh();
+        $this->assertSame('settled', $credit->displayStatus(), 'imputation + remboursement = Soldé');
+        $this->assertSame('Soldé', __('billing.credit_status_settled', [], 'fr'));
         $this->assertSame(0.0, $credit->remaining());
         $this->assertSame(PartnerCredit::STATUS_APPLIED, $credit->status, 'usage majoritaire = imputation');
         $this->assertNotNull($credit->closed_at);

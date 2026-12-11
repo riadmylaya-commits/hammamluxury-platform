@@ -32,6 +32,9 @@ class BillingNotifier
             return null;
         }
         DB::afterCommit(function () use ($n) {
+            if (! app(BillingSettings::class)->enabled()) {
+                return; // facturation désactivée : la ligne reste « planned », rien n'est envoyé
+            }
             $n->update(['status' => 'queued', 'queued_at' => now()]);
             SendBillingNotification::dispatch($n->id);
         });
@@ -39,9 +42,12 @@ class BillingNotifier
         return $n;
     }
 
-    /** Remet en file les notifications échouées ou perdues ; retourne le nombre relancé. */
+    /** Remet en file les notifications échouées ou perdues ; retourne le nombre relancé. Rien tant que la facturation est désactivée. */
     public function retry(int $maxAttempts = 5): int
     {
+        if (! app(BillingSettings::class)->enabled()) {
+            return 0;
+        }
         $stuck = BillingNotification::where(fn ($q) => $q->where('status', 'failed')
             ->orWhere(fn ($q) => $q->where('status', 'planned')->where('created_at', '<', now()->subMinutes(10)))
             ->orWhere(fn ($q) => $q->where('status', 'queued')->where('queued_at', '<', now()->subHours(1))))

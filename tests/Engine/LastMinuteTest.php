@@ -127,6 +127,11 @@ class LastMinuteTest extends BookingFlowTestCase
         $client = (new BookingMail($b, 'created', 'client'))->render();
         $this->assertStringContainsString('10h30', $client, 'E-mail client : heure limite');
         $this->assertStringContainsString('dernière minute', $client);
+        $this->assertStringNotContainsString('en dehors des horaires de service', $client);
+        $b->created_at = $b->created_at->setTime(23, 0);
+        $this->assertStringContainsString('vous répond à partir de 8 h', (new BookingMail($b, 'created', 'client'))->render(), 'Demande de nuit : reprise à 8 h annoncée');
+        $this->assertStringContainsString('répondre dès 8 h', (new BookingMail($b, 'created', 'partner'))->render());
+        $b->refresh();
 
         $this->travelTo($this->t('10:29'));
         $this->assertSame([], $this->bookings->expireWaiting(), 'Pas d’expiration avant l’échéance');
@@ -226,6 +231,22 @@ class LastMinuteTest extends BookingFlowTestCase
             ->call('selectTreatment', $this->h->id)->call('next')->call('pickDate', $this->day)
             ->call('pickTime', '17:00')->assertDontSee('Dernière minute')
             ->call('pickTime', '12:00')->assertSee('Dernière minute')->assertSee('sous 30 minutes')
-            ->call('next')->assertSet('step', 3)->assertSee('au plus tard à 10h30');
+            ->call('next')->assertSet('step', 3)->assertSeeHtml('au plus tard à <b>10h30</b>');
+    }
+
+    public function test_deadline_shown_on_an_open_form_moves_forward_at_each_refresh(): void
+    {
+        URL::defaults(['locale' => 'fr']);
+        app()->setLocale('fr');
+        $this->spa->update(['last_minute_enabled' => true]);
+        $this->reload();
+        $this->travelTo($this->t('10:00'));
+        $form = Livewire::test(BookingFlow::class, ['spa' => $this->spa])
+            ->call('selectTreatment', $this->h->id)->call('next')->call('pickDate', $this->day)
+            ->call('pickTime', '12:00')->call('next')->set('first_name', 'Sara')
+            ->assertSeeHtml('au plus tard à <b>10h30</b>');
+        $this->travelTo($this->t('10:07'));
+        $form->call('$refresh')->assertSeeHtml('au plus tard à <b>10h37</b>')->assertDontSee('10h30')
+            ->assertSet('step', 3)->assertSet('first_name', 'Sara');
     }
 }

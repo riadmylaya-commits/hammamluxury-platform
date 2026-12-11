@@ -4,7 +4,6 @@
         $s = $this->sheet();
         $money = fn ($v) => \App\Filament\Partner\Resources\BookingResource\Pages\ViewBooking::money((float) $v);
         $dur = fn ($m) => \App\Filament\Partner\Resources\BookingResource\Pages\ViewBooking::humanDuration((int) $m);
-        $statuses = __('ui.status');
         $payments = __('partner.payment_statuses');
     @endphp
 
@@ -40,7 +39,7 @@
         .hl-extra{display:flex;justify-content:space-between;gap:.5rem;padding:.3rem 0;font-size:.95rem;border-top:1px dashed #e5e7eb}
         .hl-total{display:flex;justify-content:space-between;font-weight:700;font-size:1.1rem;padding-top:.5rem;border-top:2px solid #111827;margin-top:.4rem}
         .dark .hl-total{border-color:#f9fafb}
-        .hl-net{color:#166534}.hl-minus{color:#991b1b}
+        .hl-net{color:#166534}.hl-minus{color:#991b1b;white-space:nowrap}
         .hl-note{border-left:3px solid #d1d5db;padding:.4rem .75rem;margin-bottom:.6rem}
         .hl-note .hl-meta{font-size:.75rem;color:#6b7280;display:flex;justify-content:space-between;gap:.5rem}
         .hl-note p{margin:.15rem 0 0;white-space:pre-line}
@@ -70,7 +69,7 @@
                     <div class="hl-ref">{{ __('partner.reference') }} {{ $b->reference }} · {{ $b->party }} {{ __('partner.pers') }}</div>
                 </div>
                 <div style="display:flex;gap:.4rem;flex-wrap:wrap">
-                    <span class="hl-badge hl-badge-{{ \App\Filament\Shared\BookingActions::statusColor($b->status) }}">{{ $statuses[$b->status] ?? $b->status }}</span>
+                    <span class="hl-badge hl-badge-{{ \App\Filament\Shared\BookingActions::statusColor($b->status) }}">{{ $b->statusLabel() }}</span>
                     @if ($b->source === 'partner')<span class="hl-badge hl-badge-info">{{ __('partner.sources.partner') }}@if($b->channel) · {{ __('partner.channels.'.$b->channel) }}@endif</span>@endif
                     <span class="hl-badge hl-badge-{{ \App\Filament\Shared\BookingActions::paymentColor($b->payment_status) }}">{{ $payments[$b->payment_status] ?? $b->payment_status }}</span>
                 </div>
@@ -154,22 +153,24 @@
         {{-- Rendez-vous --}}
         <div class="hl-card">
             <h3>{{ __('partner.appointment') }}</h3>
-            <div class="hl-big">{{ $b->start_at->translatedFormat('j F Y') }} — {{ $b->start_at->format('H\hi') }}</div>
-            <div class="hl-row"><span class="hl-k">{{ __('partner.duration') }}</span><span class="hl-v">{{ $s['duration'] }} <span class="hl-muted">(→ {{ $b->end_at->format('H\hi') }})</span></span></div>
+            <div class="hl-big">{{ $b->start_at->translatedFormat('j F Y') }} — {{ \App\Domain\Catalogue\Presentation::clock($b->start_at) }}</div>
+            <div class="hl-row"><span class="hl-k">{{ __('partner.duration') }}</span><span class="hl-v">{{ $s['duration'] }} <span class="hl-muted">(→ {{ \App\Domain\Catalogue\Presentation::clock($b->end_at) }})</span></span></div>
             <div class="hl-row"><span class="hl-k">{{ __('partner.party') }}</span><span class="hl-v">{{ $b->party }} {{ __('partner.pers') }}</span></div>
-            <div class="hl-row"><span class="hl-k">{{ __('partner.establishment') }}</span><span class="hl-v">{{ $b->spa->name }}</span></div>
+            <div class="hl-row"><span class="hl-k">{{ __('partner.venue') }}</span><span class="hl-v">{{ $b->spa->name }}</span></div>
             @if ($b->isWaiting() && $b->expires_at)
                 <div class="hl-row"><span class="hl-k">{{ __('partner.expires_at') }}</span><span class="hl-v">{{ $b->expires_at->diffForHumans() }}</span></div>
             @endif
             @if (in_array($b->status, ['confirmed', 'completed'], true) && $b->partnerWindowClosed())
-                <p class="hl-muted" style="margin-top:.5rem">{{ __('partner.no_show_window_closed', ['until' => $s['no_show_until']->translatedFormat('j F') .' '. $s['no_show_until']->format('H\hi')]) }}</p>
+                <p class="hl-muted" style="margin-top:.5rem">{{ __('partner.no_show_window_closed', ['until' => $s['no_show_until']->translatedFormat('j F') .' '. \App\Domain\Catalogue\Presentation::clock($s['no_show_until'])]) }}</p>
             @elseif ($b->isConfirmed())
-                <p class="hl-muted" style="margin-top:.5rem">{{ __('partner.no_show_window_hint', ['until' => $s['no_show_until']->translatedFormat('j F') .' '. $s['no_show_until']->format('H\hi')]) }}</p>
+                <p class="hl-muted" style="margin-top:.5rem">{{ __('partner.no_show_window_hint', ['until' => $s['no_show_until']->translatedFormat('j F') .' '. \App\Domain\Catalogue\Presentation::clock($s['no_show_until'])]) }}</p>
             @endif
             @if ($b->isNonRefundable() || \App\Domain\Policy\CancellationPolicy::nrEnabled())<div class="hl-row"><span class="hl-k">{{ __('partner.rate_type') }}</span><span class="hl-v">{{ __('partner.rate_types.'.$b->rate_type) }}@if ($b->isNonRefundable()) · −{{ $b->nr_discount_pct }} %@endif</span></div>@endif
             @if ($b->cancellationToConfirm())<div class="hl-row"><span class="hl-k">{{ __('partner.free_until') }}</span><span class="hl-v">{{ __('ui.policy.summary_to_confirm') }}</span></div>
-            @elseif (! $b->isNonRefundable())<div class="hl-row"><span class="hl-k">{{ __('partner.free_until') }}</span><span class="hl-v">{{ $b->freeCancellationUntil()->translatedFormat('j F Y') }} {{ $b->freeCancellationUntil()->format('H\hi') }} ({{ \App\Domain\Policy\CancellationPolicy::label($b->cancellationHours()) }})</span></div>
-            @else<p class="hl-muted" style="margin-top:.4rem">{{ __('partner.nr_booking_note') }}</p>@endif
+            @elseif ($b->isWaiting())<div class="hl-row"><span class="hl-k">{{ __('partner.cancellation') }}</span><span class="hl-v">{{ __('partner.free_while_pending') }}</span></div>
+            @elseif (! $b->isNonRefundable() && $b->isConfirmed() && $b->start_at->isFuture() && ! $b->freeCancellationOpen())<div class="hl-row"><span class="hl-k">{{ __('partner.cancellation') }}</span><span class="hl-v">{{ __('partner.free_deadline_passed', ['label' => \App\Domain\Policy\CancellationPolicy::label($b->cancellationHours())]) }}</span></div>
+            @elseif (! $b->isNonRefundable() && $b->isConfirmed() && $b->start_at->isFuture())<div class="hl-row"><span class="hl-k">{{ __('partner.free_until') }}</span><span class="hl-v">{{ \App\Domain\Catalogue\Presentation::dateTime($b->freeCancellationUntil()) }} ({{ \App\Domain\Policy\CancellationPolicy::label($b->cancellationHours()) }}, {{ __('ui.morocco_time') }})</span></div>
+            @elseif ($b->isNonRefundable())<p class="hl-muted" style="margin-top:.4rem">{{ __('partner.nr_booking_note') }}</p>@endif
             @if ($b->status === 'cancelled')
                 <div class="hl-row"><span class="hl-k">{{ __('partner.cancel_fee') }}</span><span class="hl-v">{{ $b->cancel_fee ? $money($b->cancel_fee) : ($b->cancelled_by === 'client' ? __('partner.cancel_free') : __('partner.cancel_by_partner')) }}</span></div>
             @endif
@@ -189,7 +190,7 @@
                 @elseif ($financeState === 'accrued')<span class="hl-badge hl-badge-success">{{ __('partner.finance_accrued') }}</span>
                 @elseif ($financeState === 'none')<span class="hl-badge hl-badge-muted">{{ __('partner.finance_none') }}</span>@endif
             </h3>
-            <div class="hl-row"><span class="hl-k">{{ __('partner.customer_total') }}</span><span class="hl-v">{{ $money($b->total) }}</span></div>
+            <div class="hl-row"><span class="hl-k">{{ __($b->isRequest() ? 'partner.customer_total_request' : 'partner.customer_total') }}</span><span class="hl-v">{{ $money($b->total) }}</span></div>
             @if ($financeState === 'offline')
                 <p class="hl-muted" style="margin-top:.4rem">{{ __('partner.offline_no_commission') }}</p>
             @elseif ($financeState === 'none')
@@ -220,7 +221,7 @@
 
         {{-- Formule(s) réservée(s) --}}
         <div class="hl-card hl-span">
-            <h3>{{ __('partner.booked_formula') }}</h3>
+            <h3>{{ __($b->isRequest() ? 'partner.requested_formula' : 'partner.booked_formula') }}</h3>
             @forelse ($s['lines'] as $l)
                 <div @if(! $loop->first) style="margin-top:1rem;padding-top:1rem;border-top:1px solid #e5e7eb" @endif>
                     <div class="hl-formula">{{ $l['treatment_name'] }}
@@ -271,7 +272,7 @@
                         @if ($r->reason_code)<p><b>{{ __('partner.cancellation_reason_codes.'.$r->reason_code) }}</b></p>@endif
                         <p>{{ $r->reason }}</p>
                         @if ($r->proposed_start_at)
-                            <p class="hl-muted">{{ __('partner.proposed_start_at') }} : {{ $r->proposed_start_at->translatedFormat('j F Y') }} {{ $r->proposed_start_at->format('H\hi') }}@if($r->proposal_response) — {{ __('partner.proposal_responses.'.$r->proposal_response) }}@endif</p>
+                            <p class="hl-muted">{{ __('partner.proposed_start_at') }} : {{ $r->proposed_start_at->translatedFormat('j F Y') }} {{ \App\Domain\Catalogue\Presentation::clock($r->proposed_start_at) }}@if($r->proposal_response) — {{ __('partner.proposal_responses.'.$r->proposal_response) }}@endif</p>
                         @endif
                         @if ($r->client_response)
                             <p class="hl-muted">{{ __('partner.client_response') }} : {{ __('partner.client_responses.'.$r->client_response) }} ({{ $r->client_responded_at?->format('d/m/Y H:i') }})</p>
@@ -324,7 +325,7 @@
         <div class="hl-card hl-span">
             <h3>{{ __('partner.history') }}</h3>
             @foreach ($b->events->sortByDesc('created_at') as $ev)
-                <div class="hl-row"><span class="hl-k">{{ $ev->created_at->format('d/m/Y H:i') }}</span><span class="hl-v">{{ __('partner.events.'.$ev->type) !== 'partner.events.'.$ev->type ? __('partner.events.'.$ev->type) : $ev->type }}@if($ev->actor) <span class="hl-muted">· {{ __('partner.actors.'.$ev->actor) !== 'partner.actors.'.$ev->actor ? __('partner.actors.'.$ev->actor) : $ev->actor }}</span>@endif</span></div>
+                <div class="hl-row"><span class="hl-k">{{ $ev->created_at->format('d/m/Y H:i') }}</span><span class="hl-v">{{ $ev->label() }}@if($ev->actor) <span class="hl-muted">· {{ __('partner.actors.'.$ev->actor) !== 'partner.actors.'.$ev->actor ? __('partner.actors.'.$ev->actor) : $ev->actor }}</span>@endif</span></div>
             @endforeach
         </div>
     </div>

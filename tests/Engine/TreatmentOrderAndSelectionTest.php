@@ -47,14 +47,14 @@ class TreatmentOrderAndSelectionTest extends BookingFlowTestCase
 
         // Sélection : la liste se replie, l'encadré apparaît avec nom, durée, prix et lien de modification.
         $c->call('selectTreatment', $this->m->id)->assertSet('treatment', $this->m->id)->assertSet('showAll', false)
-            ->assertSee('Votre soin a bien été sélectionné')->assertSee('Massage relaxant')->assertSee('400 MAD')->assertSee('1h')
+            ->assertSee('Votre soin a bien été sélectionné')->assertSee('Massage relaxant')->assertSee('400 MAD')->assertSee('1h')
             ->assertSee('Découvrir les autres soins et forfaits')->assertSee('Nombre de personnes')->assertSee('Continuer')
             ->assertDontSee('Hammam + Massage')->assertDontSee('Choisissez un soin');
 
         // Redéploiement puis nouveau choix : la liste se referme et le récapitulatif suit.
         $c->call('toggleList')->assertSet('showAll', true)->assertSee('Hammam + Massage')->assertSee('Masquer les autres soins et forfaits')
             ->call('selectTreatment', $this->hm->id)->assertSet('treatment', $this->hm->id)->assertSet('showAll', false)
-            ->assertSee('Hammam + Massage')->assertSee('600 MAD')->assertDontSee('Massage relaxant');
+            ->assertSee('Hammam + Massage')->assertSee('600 MAD')->assertDontSee('Massage relaxant');
 
         // Un identifiant inconnu est ignoré.
         $c->call('selectTreatment', 999999)->assertSet('treatment', $this->hm->id);
@@ -64,7 +64,7 @@ class TreatmentOrderAndSelectionTest extends BookingFlowTestCase
             ->call('setMode', 'each')->assertSet('advanced', true)->assertSee('Personne 2')->assertSee('Modifier le soin')->assertDontSee('<optgroup', false)
             ->call('openPicker', 1)->assertSet('picker', 1)->assertSee('Choisissez le soin de la personne 2')->assertSee('Rituels &amp; Packages', false)->assertSee('Valider ce soin')
             ->call('pickTreatment', 1, $this->m->id)->assertSet('participants.1.treatment', $this->m->id)
-            ->call('closePicker')->assertSet('picker', null)->assertSee('Massage relaxant')->assertSee('1 000 MAD')
+            ->call('closePicker')->assertSet('picker', null)->assertSee('Massage relaxant')->assertSee('1 000 MAD')
             ->call('toggleExtra', $this->cr->id, 0)->assertSet('participants.0.extras.'.$this->cr->id, 1)
             ->call('setMode', 'same')->assertSet('advanced', false)->assertSet('extras.'.$this->cr->id, 1)->assertSet('party', 2)->assertSet('treatment', $this->hm->id);
 
@@ -81,10 +81,10 @@ class TreatmentOrderAndSelectionTest extends BookingFlowTestCase
         Livewire::test(BookingFlow::class, ['spa' => $this->spa->fresh()])
             ->call('selectTreatment', $solo->id)->assertSet('party', 1)
             // « + » sur un soin individuel : passage automatique en « un soin par personne », ce soin pour chacun.
-            ->call('changeParty', 1)->assertSet('party', 2)->assertSet('advanced', true)->assertSet('participants.1.treatment', $solo->id)->assertSee('Personne 2')->assertSee('700 MAD')
+            ->call('changeParty', 1)->assertSet('party', 2)->assertSet('advanced', true)->assertSet('participants.1.treatment', $solo->id)->assertSee('Personne 2')->assertSee('700 MAD')
             ->call('changeParty', 1)->assertSet('party', 3)->assertSet('participants.2.treatment', $solo->id)
             ->call('setMode', 'same')->assertSet('advanced', false)->assertSet('party', 1)->assertSet('treatment', $solo->id)
-            ->assertSee('350 MAD')->assertSeeHtml('wire:click="next"')->assertDontSeeHtml('wire:click="next" disabled');
+            ->assertSee('350 MAD')->assertSeeHtml('wire:click="next"')->assertDontSeeHtml('wire:click="next" disabled');
     }
 
     public function test_fixed_party_packages_are_only_bookable_as_shared_treatment(): void
@@ -94,16 +94,16 @@ class TreatmentOrderAndSelectionTest extends BookingFlowTestCase
 
         // Arrivée depuis la fiche (?soin=) : le nombre de personnes se cale d'emblée sur le forfait.
         // Récapitulatifs (mini et latéral) : « Pour 2 personnes », jamais « ×2 » qui laisserait croire à deux forfaits.
-        Livewire::withQueryParams(['soin' => $duo->id])->test(BookingFlow::class, ['spa' => $this->spa->fresh()])->assertSet('party', 2)->assertSee('900 MAD')
+        Livewire::withQueryParams(['soin' => $duo->id])->test(BookingFlow::class, ['spa' => $this->spa->fresh()])->assertSet('party', 2)->assertSee('900 MAD')
             ->assertSee('Pour 2 personnes')->assertDontSee('×2');
 
         $c = Livewire::test(BookingFlow::class, ['spa' => $this->spa->fresh()])
-            ->call('selectTreatment', $duo->id)->assertSet('party', 2)->assertSee('900 MAD')->assertSeeHtml('<b style="font-size:17px">Massage Duo</b>')
+            ->call('selectTreatment', $duo->id)->assertSet('party', 2)->assertSee('900 MAD')->assertSeeHtml('<b style="font-size:17px">Massage Duo</b>')
             ->call('setMode', 'each')->assertSet('advanced', true)->assertSet('participants.0.treatment', null)->assertSee('Soin à choisir')->assertSee('Choisissez un soin pour chaque personne.')
             ->call('openPicker', 0)->assertDontSee('Massage Duo')->assertSee('forfaits duo et famille')
             ->call('pickTreatment', 0, $duo->id)->assertSet('participants.0.treatment', null)
-            ->call('pickTreatment', 0, $this->m->id)->call('pickTreatment', 1, $this->m->id)->call('closePicker')->assertSee('800 MAD')
-            ->call('setMode', 'same')->assertSet('treatment', $this->m->id)->assertSet('party', 2)->assertSee('800 MAD');
+            ->call('pickTreatment', 0, $this->m->id)->call('pickTreatment', 1, $this->m->id)->call('closePicker')->assertSee('800 MAD')
+            ->call('setMode', 'same')->assertSet('treatment', $this->m->id)->assertSet('party', 2)->assertSee('800 MAD');
     }
 
     public function test_step_one_texts_in_english(): void

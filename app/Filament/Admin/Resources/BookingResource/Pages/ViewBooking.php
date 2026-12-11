@@ -11,6 +11,11 @@ class ViewBooking extends ViewRecord
 {
     protected static string $resource = BookingResource::class;
 
+    public function getTitle(): string
+    {
+        return __($this->record->isRequest() ? 'partner.request' : 'partner.booking').' '.$this->record->reference;
+    }
+
     protected function getHeaderActions(): array
     {
         return [...BookingActions::all('admin', Action::class), BookingActions::addNote()];

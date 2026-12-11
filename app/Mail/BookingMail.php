@@ -23,7 +23,7 @@ class BookingMail extends Mailable implements ShouldQueue
 
     public function envelope(): Envelope
     {
-        $subject = __('emails.'.$this->event.'.'.$this->textAudience().'.subject', ['ref' => $this->booking->reference, 'spa' => $this->booking->spa->name]);
+        $subject = __('emails.'.$this->textEvent().'.'.$this->textAudience().'.subject', ['ref' => $this->booking->reference, 'spa' => $this->booking->spa->name]);
         if ($this->event === 'created' && $this->audience === 'partner' && $this->booking->last_minute) {
             $subject = __('emails.created.last_minute_subject').$subject;
         }
@@ -33,7 +33,13 @@ class BookingMail extends Mailable implements ShouldQueue
 
     public function content(): Content
     {
-        return new Content(markdown: 'emails.booking', with: ['booking' => $this->booking, 'event' => $this->event, 'audience' => $this->audience, 'textAudience' => $this->textAudience()]);
+        return new Content(markdown: 'emails.booking', with: ['booking' => $this->booking, 'event' => $this->event, 'audience' => $this->audience, 'textAudience' => $this->textAudience(), 'textEvent' => $this->textEvent()]);
+    }
+
+    /** Une demande annulée avant confirmation n'est pas une réservation annulée. */
+    public function textEvent(): string
+    {
+        return $this->event === 'cancelled' && ! $this->booking->confirmed_at ? 'cancelled_request' : $this->event;
     }
 
     /** Clé de texte : « admin » pour le destinataire côté établissement d'une fiche gérée par HammamLuxury, « client_referenced » pour le client d'une fiche référencée. */

@@ -71,7 +71,9 @@ class BookingController extends Controller
             'phone' => ['required', 'string', 'max:25', new PhoneRule($request->input('phone_country'))],
             'hotel' => 'nullable|string|max:190',
             'note' => 'nullable|string|max:1000',
+            'terms' => 'accepted',
         ]);
+        unset($data['terms']);
 
         return $this->guard(function () use ($spa, $data) {
             $booking = $this->bookings->confirmIntent($spa, $data['intent'], collect($data)->except(['intent', 'phone_country'])->put('phone', PhoneNumber::normalize($data['phone'], $data['phone_country'] ?? null))->all());
@@ -83,6 +85,7 @@ class BookingController extends Controller
     public function show(string $token): JsonResponse
     {
         $booking = Booking::where('manage_token', $token)->with(['spa', 'participants'])->firstOrFail();
+        abort_unless($booking->manageLinkIsValid(), 410);
 
         return response()->json(['data' => $this->serialize($booking)]);
     }
@@ -90,6 +93,7 @@ class BookingController extends Controller
     public function cancel(string $token): JsonResponse
     {
         $booking = Booking::where('manage_token', $token)->firstOrFail();
+        abort_unless($booking->manageLinkIsValid(), 410);
 
         return $this->guard(fn () => response()->json(['data' => $this->serialize($this->bookings->cancel($booking, 'client')->fresh(['spa', 'participants']))]));
     }
@@ -98,9 +102,7 @@ class BookingController extends Controller
     private function serialize(Booking $b): array
     {
         $spa = ['name' => $b->spa->name, 'city' => $b->spa->city, 'area' => $b->spa->area, 'slug' => $b->spa->slug];
-        if ($b->isConfirmed()) {
-            $spa += ['address' => $b->spa->address, 'phone' => $b->spa->phone, 'lat' => $b->spa->lat, 'lng' => $b->spa->lng];
-        }
+        $spa += $b->venueContact() ?? [];
 
         return [
             'reference' => $b->reference,
