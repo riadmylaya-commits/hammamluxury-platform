@@ -34,14 +34,22 @@ class ReceiptPdf
     {
         $invoice = $payment->invoice;
         $previous = round((float) $invoice->payments()->where('id', '<', $payment->id)->sum('amount'), 2);
-        // Solde figé non nul : les avoirs antérieurs s'en déduisent exactement ; facture soldée : avoirs émis jusqu'à l'instant du règlement.
-        $credits = (float) $payment->balance_after > 0
-            ? round((float) $invoice->total_ttc - $previous - (float) $payment->amount - (float) $payment->balance_after, 2)
-            : round((float) $invoice->creditNotes()->issued()->where('issued_at', '<=', $payment->confirmed_at)->sum('total_ttc'), 2);
+        $paid = $previous + (float) $payment->amount;
+        $issued = fn (string $op): float => round((float) $invoice->creditNotes()->issued()->where('issued_at', $op, $payment->confirmed_at)->sum('total_ttc'), 2);
+        // Solde figé non nul : les avoirs antérieurs s'en déduisent exactement. Facture soldée : avoirs émis avant le règlement ;
+        // ceux de la même seconde ne comptent que si le règlement ne solde pas la facture sans eux.
+        if ((float) $payment->balance_after > 0) {
+            $credits = round((float) $invoice->total_ttc - $paid - (float) $payment->balance_after, 2);
+        } else {
+            $credits = $issued('<');
+            if (round((float) $invoice->total_ttc - $credits - $paid, 2) > 0) {
+                $credits = $issued('<=');
+            }
+        }
         $net = round((float) $invoice->total_ttc - $credits, 2);
 
         return ['credit_notes' => $credits, 'net' => $net, 'previous' => $previous,
-            'excess' => round(max(0, $previous + (float) $payment->amount - $net), 2)];
+            'excess' => round(max(0, $paid - $net), 2)];
     }
 
     /** @throws PaymentException */
