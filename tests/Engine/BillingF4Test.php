@@ -39,6 +39,7 @@ use App\Models\User;
 use Carbon\CarbonImmutable;
 use Filament\Facades\Filament;
 use Illuminate\Console\Scheduling\Schedule;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
@@ -458,12 +459,28 @@ class BillingF4Test extends BookingFlowTestCase
         $this->assertStringNotContainsString('Avoirs émis', view('pdf.receipt', ['payment' => $first->fresh(), 'invoice' => $invoice->fresh()])->render());
     }
 
+    public function test_receipt_of_a_settling_payment_ignores_a_credit_note_issued_in_the_same_second(): void
+    {
+        [$invoice, [$a]] = $this->issued(2);
+        $payment = $this->pay($invoice, (float) $invoice->total_ttc);
+        $note = app(CreditNoteService::class)->issue($this->draft($invoice->fresh(), [$this->correction($a)]), $this->admin);
+        DB::table('credit_notes')->where('id', $note->id)->update(['issued_at' => $payment->fresh()->confirmed_at]);
+
+        $this->assertSame(
+            ['credit_notes' => 0.0, 'net' => (float) $invoice->total_ttc, 'previous' => 0.0, 'excess' => 0.0],
+            app(ReceiptPdf::class)->summary($payment->fresh())
+        );
+    }
+
     public function test_recipient_block_does_not_repeat_a_legal_form_already_in_the_company_name(): void
     {
         $html = view('pdf.partials.recipient', ['label' => 'x', 'partner' => ['company_name' => 'Hammam Démo SARL', 'legal_form' => 'SARL']])->render();
         $this->assertSame(1, substr_count($html, 'SARL'));
         $html = view('pdf.partials.recipient', ['label' => 'x', 'partner' => ['company_name' => 'Hammam Démo', 'legal_form' => 'SARL']])->render();
         $this->assertSame(1, substr_count($html, 'SARL'));
+
+        $html = view('pdf.partials.recipient', ['label' => 'x', 'partner' => ['company_name' => 'Sahara Spa', 'legal_form' => 'SA']])->render();
+        $this->assertStringContainsString('<div>SA</div>', $html);
     }
 
     public function test_overpayment_becomes_a_credit_applied_once_to_another_invoice_without_creating_a_new_overpayment(): void
