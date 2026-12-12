@@ -104,7 +104,7 @@
                                             —
                                         @endif
                                     </td>
-                                    <td data-label="{{ __('billing.confirmed_by') }}" style="padding:.5rem 0 .5rem 1rem" class="hl-wide">{{ $p->confirmedBy?->name }}<div class="text-xs text-gray-500">{{ $p->confirmed_at->setTimezone($tz)->format('d/m/Y H:i') }}</div>
+                                    <td data-label="{{ __('billing.confirmed_by') }}" style="padding:.5rem 0 .5rem 1rem" class="hl-wide">{{ auth()->user()?->isAdmin() ? $p->confirmedBy?->name : __('billing.receipt_confirmed_by_admin') }}<div class="text-xs text-gray-500">{{ $p->confirmed_at->setTimezone($tz)->format('d/m/Y H:i') }}</div>
                                         @if (! empty($reverseAction) && ! $p->isReversal() && ! $p->reversedBy)
                                             <div class="mt-1">{{ $reverseAction(['payment' => $p->id]) }}</div>
                                         @endif

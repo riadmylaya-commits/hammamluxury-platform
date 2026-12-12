@@ -396,6 +396,36 @@ class BillingF4Test extends BookingFlowTestCase
         $this->assertSame(1, CreditNote::count(), 'jamais de second avoir');
     }
 
+    public function test_invoice_credit_note_and_receipt_share_the_same_header_and_never_show_a_personal_name(): void
+    {
+        $this->admin->update(['name' => 'Zoé Testeuse']);
+        [$invoice, [$a]] = $this->issued(2);
+        $note = app(CreditNoteService::class)->issue($this->draft($invoice, [$this->correction($a)]), $this->admin);
+        $payment = $this->pay($invoice->fresh(), 10.0, 'cash');
+        $issuerLine = 'HL company_name HL legal_form';
+
+        foreach (['fr' => ['Identifiant fiscal', 'IF :', 'Administration HammamLuxury'], 'en' => ['Tax ID', 'Tax ID (IF) :', 'HammamLuxury administration']] as $locale => [$label, $pdfLabel, $recordedBy]) {
+            app()->setLocale($locale);
+            $docs = [
+                view('pdf.invoice', ['invoice' => $invoice->fresh(), 'sections' => $invoice->fresh()->sections()])->render(),
+                view('pdf.credit-note', ['note' => $note->fresh()])->render(),
+                view('pdf.receipt', ['payment' => $payment->fresh(), 'invoice' => $invoice->fresh()])->render(),
+            ];
+            foreach ($docs as $html) {
+                $this->assertStringContainsString('<div class="brand">', $html);
+                $this->assertStringContainsString($issuerLine, $html);
+                $this->assertStringContainsString($pdfLabel.' HL tax_id', $html);
+                $this->assertStringContainsString('1 rue Test, Marrakech', $html);
+                $this->assertStringContainsString('HammamLuxury — '.$issuerLine, $html);
+                $this->assertStringNotContainsString('Zoé Testeuse', $html);
+            }
+            $this->assertStringContainsString($recordedBy, $docs[2]);
+            $this->assertStringContainsString($label.' (IF)', __('admin.tax_id'));
+        }
+        app()->setLocale('fr');
+        $this->assertSame(BillingGate::ISSUANCE_LOTS_DELIVERED, false);
+    }
+
     public function test_overpayment_becomes_a_credit_applied_once_to_another_invoice_without_creating_a_new_overpayment(): void
     {
         [$invoice] = $this->issued();

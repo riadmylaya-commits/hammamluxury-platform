@@ -1,5 +1,5 @@
 @php
-    $fmt = fn ($v) => number_format((float) $v, 2, ',', ' ').' '.$note->currency;
+    $fmt = fn ($v) => (app()->getLocale() === 'en' ? number_format((float) $v, 2, '.', ',') : number_format((float) $v, 2, ',', ' ')).' '.$note->currency;
     $issuer = $note->issuer_snapshot ?? [];
     $partner = $note->partner_snapshot ?? [];
     $invoice = $note->invoice;
@@ -10,30 +10,14 @@
 <meta charset="utf-8">
 <title>{{ $note->number }}</title>
 <style>
-    body { font-family: 'DejaVu Sans', sans-serif; font-size: 10.5px; color: #1f2937; margin: 0; }
-    h1 { font-size: 20px; margin: 0 0 2px; color: #7c2d12; }
-    .muted { color: #6b7280; }
-    table { width: 100%; border-collapse: collapse; }
-    .head td { vertical-align: top; width: 50%; padding: 0 0 12px; }
-    .box { border: 1px solid #e5e7eb; padding: 8px 10px; }
-    .lines th { background: #fdf2e9; text-align: left; padding: 5px 6px; border-bottom: 1px solid #e5e7eb; font-size: 9.5px; }
-    .lines td { padding: 4px 6px; border-bottom: 1px solid #f3f4f6; }
-    .r { text-align: right; }
-    .totals td { padding: 3px 6px; }
-    .totals .grand td { font-weight: bold; font-size: 12px; border-top: 2px solid #7c2d12; }
-    .foot { position: fixed; bottom: 0; left: 0; right: 0; font-size: 8.5px; color: #6b7280; border-top: 1px solid #e5e7eb; padding-top: 4px; }
+@include('pdf.partials.style')
 </style>
 </head>
 <body>
 <table class="head">
     <tr>
         <td>
-            <h1>{{ $issuer['company_name'] ?? 'HammamLuxury' }}</h1>
-            <div>{{ $issuer['legal_form'] ?? '' }}</div>
-            <div>{!! nl2br(e($issuer['address'] ?? '')) !!}</div>
-            @if (!empty($issuer['ice']))<div>ICE : {{ $issuer['ice'] }}</div>@endif
-            @if (!empty($issuer['tax_id']))<div>{{ __('billing.pdf_tax_id') }} : {{ $issuer['tax_id'] }}</div>@endif
-            @if (!empty($issuer['registry_number']))<div>{{ __('billing.pdf_registry') }} : {{ $issuer['registry_number'] }}</div>@endif
+            @include('pdf.partials.issuer')
         </td>
         <td class="r">
             <div style="font-size:16px;font-weight:bold">{{ __($note->isReversal() ? 'billing.pdf_credit_note_reversal' : 'billing.pdf_credit_note') }} {{ $note->number }}</div>
@@ -45,15 +29,7 @@
     <tr>
         <td></td>
         <td>
-            <div class="box">
-                <div class="muted">{{ __('billing.pdf_billed_to') }}</div>
-                <div style="font-weight:bold">{{ $partner['company_name'] ?? '' }}</div>
-                <div>{{ $partner['legal_form'] ?? '' }}</div>
-                <div>{{ $partner['billing_address'] ?? '' }}, {{ $partner['billing_city'] ?? '' }}</div>
-                <div>ICE : {{ !empty($partner['ice_not_applicable']) ? __('billing.pdf_ice_na') : ($partner['ice'] ?? '') }}</div>
-                @if (!empty($partner['tax_id']))<div>{{ __('billing.pdf_tax_id') }} : {{ $partner['tax_id'] }}</div>@endif
-                @if (!empty($partner['registry_number']))<div>{{ __('billing.pdf_registry') }} : {{ $partner['registry_number'] }}</div>@endif
-            </div>
+            @include('pdf.partials.recipient', ['label' => __('billing.pdf_billed_to')])
         </td>
     </tr>
 </table>
@@ -100,6 +76,6 @@
     <div class="muted">{{ __('billing.pdf_credit_note_note') }}</div>
 </div>
 
-<div class="foot">{{ $issuer['company_name'] ?? 'HammamLuxury' }} · {{ $note->number }} · {{ __('billing.pdf_footer') }}</div>
+@include('pdf.partials.footer', ['number' => $note->number])
 </body>
 </html>
