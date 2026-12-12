@@ -285,6 +285,7 @@ return [
     'note' => 'Note interne (facultative)',
     'reference' => 'Référence (virement, remise…)',
     'confirmed_by' => 'Enregistré par',
+    'receipt_confirmed_by_admin' => 'Administration HammamLuxury',
     'confirmed_at' => 'Enregistré le',
     'receipt' => 'Reçu',
     'receipts' => 'Reçus',

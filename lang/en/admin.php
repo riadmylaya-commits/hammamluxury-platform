@@ -6,7 +6,7 @@ return [
     'partners' => 'Partners',
     'company' => 'Company',
     'legal_form' => 'Legal form',
-    'tax_id' => 'Tax ID',
+    'tax_id' => 'Tax ID (IF)',
     'registry_number' => 'Company registry number',
     'validation' => 'Validation',
     'commission_pct' => 'Commission',
