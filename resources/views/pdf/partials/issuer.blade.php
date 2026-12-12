@@ -4,7 +4,8 @@
     $isTradeName = $legalName === '' || mb_strtolower(str_replace(' ', '', $legalName)) === 'hammamluxury';
 @endphp
 <div class="brand">@if ($logo)<img src="{{ $logo }}" alt="HammamLuxury">@else HammamLuxury @endif</div>
-<div style="font-weight:bold">{{ trim(($isTradeName ? '' : $legalName).' '.($issuer['legal_form'] ?? '')) }}</div>
+@php($form = trim((string) ($issuer['legal_form'] ?? '')))
+<div style="font-weight:bold">{{ trim(($isTradeName ? '' : $legalName).' '.($form !== '' && str_contains(mb_strtolower($legalName), mb_strtolower($form)) ? '' : $form)) }}</div>
 <div>{!! nl2br(e($issuer['address'] ?? '')) !!}</div>
 @if (!empty($issuer['ice']))<div>ICE : {{ $issuer['ice'] }}</div>@endif
 @if (!empty($issuer['tax_id']))<div>{{ __('billing.pdf_tax_id') }} : {{ $issuer['tax_id'] }}</div>@endif

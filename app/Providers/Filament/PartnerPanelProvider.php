@@ -51,7 +51,7 @@ class PartnerPanelProvider extends PanelProvider
             ->passwordReset()
             ->authPasswordBroker('partners')
             ->emailVerification()
-            ->brandName('HammamLuxury · Partenaires')
+            ->brandName(fn () => 'HammamLuxury · '.__('partner.panel_brand'))
             ->defaultAvatarProvider(InitialsAvatarProvider::class)
             ->colors(['primary' => Color::hex('#1f4d3f')])
             ->font('Inter', url: asset('fonts/inter/inter.css'), provider: LocalFontProvider::class)

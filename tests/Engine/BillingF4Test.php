@@ -13,6 +13,7 @@ use App\Domain\Billing\InvoiceIssuer;
 use App\Domain\Billing\PartnerCreditService;
 use App\Domain\Billing\PaymentException;
 use App\Domain\Billing\PaymentRecorder;
+use App\Domain\Billing\ReceiptPdf;
 use App\Domain\Billing\StatementBuilder;
 use App\Filament\Admin\Pages\OverpaymentsPage;
 use App\Filament\Admin\Pages\PartnerCreditsPage;
@@ -424,6 +425,45 @@ class BillingF4Test extends BookingFlowTestCase
         }
         app()->setLocale('fr');
         $this->assertSame(BillingGate::ISSUANCE_LOTS_DELIVERED, false);
+    }
+
+    public function test_receipts_detail_invoice_credit_notes_net_due_previous_payments_and_balance(): void
+    {
+        [$invoice, [$a]] = $this->issued(2);
+        $total = (float) $invoice->total_ttc;
+        $first = $this->pay($invoice, 10.0);
+        $note = app(CreditNoteService::class)->issue($this->draft($invoice->fresh(), [$this->correction($a)]), $this->admin);
+        $credit = (float) $note->total_ttc;
+        $second = $this->pay($invoice->fresh(), 5.0, 'cash');
+        $last = $this->pay($invoice->fresh(), round($total - $credit - 15.0, 2));
+        $pdf = app(ReceiptPdf::class);
+
+        // Le premier reçu, relu après l'avoir et les règlements suivants, décrit toujours la situation à sa date.
+        $this->assertSame(['credit_notes' => 0.0, 'net' => $total, 'previous' => 0.0, 'excess' => 0.0], $pdf->summary($first->fresh()));
+        $this->assertEqualsWithDelta($total - 10.0, $first->balance_after, 0.001);
+        $this->assertSame(['credit_notes' => $credit, 'net' => round($total - $credit, 2), 'previous' => 10.0, 'excess' => 0.0], $pdf->summary($second->fresh()));
+        $this->assertEqualsWithDelta($total - $credit - 15.0, $second->balance_after, 0.001);
+        $this->assertSame(15.0, $pdf->summary($last->fresh())['previous']);
+        $this->assertSame(0.0, (float) $last->balance_after);
+
+        foreach (['fr' => ['Situation de la facture', 'Avoirs émis', 'Montant net dû', 'Règlements antérieurs', 'Présent règlement', 'Solde après opération'],
+            'en' => ['Invoice position', 'Credit notes issued', 'Net amount due', 'Previous payments', 'This payment', 'Balance after operation']] as $locale => $labels) {
+            app()->setLocale($locale);
+            $html = view('pdf.receipt', ['payment' => $second->fresh(), 'invoice' => $invoice->fresh()])->render();
+            foreach ($labels as $label) {
+                $this->assertStringContainsString($label, $html);
+            }
+        }
+        app()->setLocale('fr');
+        $this->assertStringNotContainsString('Avoirs émis', view('pdf.receipt', ['payment' => $first->fresh(), 'invoice' => $invoice->fresh()])->render());
+    }
+
+    public function test_recipient_block_does_not_repeat_a_legal_form_already_in_the_company_name(): void
+    {
+        $html = view('pdf.partials.recipient', ['label' => 'x', 'partner' => ['company_name' => 'Hammam Démo SARL', 'legal_form' => 'SARL']])->render();
+        $this->assertSame(1, substr_count($html, 'SARL'));
+        $html = view('pdf.partials.recipient', ['label' => 'x', 'partner' => ['company_name' => 'Hammam Démo', 'legal_form' => 'SARL']])->render();
+        $this->assertSame(1, substr_count($html, 'SARL'));
     }
 
     public function test_overpayment_becomes_a_credit_applied_once_to_another_invoice_without_creating_a_new_overpayment(): void

@@ -106,7 +106,7 @@ class InvoiceIssuer
     }
 
     /** @return array<string, mixed> */
-    private function partnerSnapshot(Partner $partner): array
+    public function partnerSnapshot(Partner $partner): array
     {
         return [
             'company_name' => $partner->company_name, 'legal_form' => $partner->legal_form, 'ice' => $partner->ice_not_applicable ? null : $partner->ice,
