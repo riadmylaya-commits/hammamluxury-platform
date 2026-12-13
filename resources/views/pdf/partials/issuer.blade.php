@@ -5,7 +5,7 @@
 @endphp
 <div class="brand">@if ($logo)<img src="{{ $logo }}" alt="HammamLuxury">@else HammamLuxury @endif</div>
 @php($form = trim((string) ($issuer['legal_form'] ?? '')))
-<div style="font-weight:bold">{{ trim(($isTradeName ? '' : $legalName).' '.(\App\Support\LegalName::includesForm($legalName, $form) ? '' : $form)) }}</div>
+<div style="font-weight:bold">{{ trim(($isTradeName ? '' : $legalName).' '.\App\Support\LegalName::formToPrint($legalName, $form)) }}</div>
 <div>{!! nl2br(e($issuer['address'] ?? '')) !!}</div>
 @if (!empty($issuer['ice']))<div>ICE{{ __('emails.colon') }} {{ $issuer['ice'] }}</div>@endif
 @if (!empty($issuer['tax_id']))<div>{{ __('billing.pdf_tax_id') }}{{ __('emails.colon') }} {{ $issuer['tax_id'] }}</div>@endif
