@@ -1,6 +1,6 @@
     body { font-family: 'DejaVu Sans', sans-serif; font-size: 10.5px; color: #1f2937; margin: 0; }
     .brand { font-size: 20px; font-weight: bold; color: #7c2d12; margin: 0 0 4px; }
-    .brand img { height: 46px; }
+    .brand img { height: 62px; }
     .doc-title { font-size: 16px; font-weight: bold; }
     .muted { color: #6b7280; }
     table { width: 100%; border-collapse: collapse; }
