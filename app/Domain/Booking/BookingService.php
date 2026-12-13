@@ -760,7 +760,8 @@ class BookingService
             ActivityLog::record('booking.refund_request_'.$decision, $current, array_filter(['ref' => $current->reference, 'amount' => $locked->amount, 'note' => $locked->decision_note]), 'admin');
             $locked->setRelation('booking', $current);
             DB::afterCommit(function () use ($locked, $decision) {
-                $user = $locked->requester ?? $locked->booking->spa->partner?->user;
+                // Titulaire actuel de l'établissement : après un transfert, l'ancien demandeur ne reçoit plus rien.
+                $user = $locked->booking->spa->partner?->user;
                 if ($user?->email) {
                     Mail::to($user->email)->queue((new RefundRequestMail($locked, $decision))->locale($user->locale ?: 'fr'));
                 }
