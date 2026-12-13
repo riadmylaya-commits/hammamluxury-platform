@@ -95,6 +95,7 @@
                                             <span class="font-mono">{{ $p->receipt_number }}</span>
                                             @if ($p->receipt_status === 'ready' && ! empty($receiptAction))
                                                 <div>{{ $receiptAction(['payment' => $p->id]) }}</div>
+                                                @if (! empty($receiptTranslationAction))<div>{{ $receiptTranslationAction(['payment' => $p->id]) }}</div>@endif
                                             @elseif ($p->receipt_status)
                                                 <div class="text-xs text-gray-500">{{ __('billing.pdf_'.$p->receipt_status) }}@if ($p->receipt_error) · <span class="text-danger-600">{{ $p->receipt_error }}</span>@endif</div>
                                             @endif
@@ -153,6 +154,7 @@
                                     @else
                                         @if ($n->pdf_status === 'ready' && ! empty($cnActions['pdf']))
                                             <div>{{ $cnActions['pdf'](['note' => $n->id]) }}</div>
+                                            @if (! empty($cnActions['translation']))<div>{{ $cnActions['translation'](['note' => $n->id]) }}</div>@endif
                                         @else
                                             <div class="text-xs text-gray-500">{{ $n->pdf_status ? __('billing.pdf_'.$n->pdf_status) : '—' }}@if ($n->pdf_error) · <span class="text-danger-600">{{ $n->pdf_error }}</span>@endif</div>
                                         @endif

@@ -28,6 +28,7 @@ use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 /** Factures mensuelles de commissions : brouillons recalculables, émission validée manuellement, PDF privé vérifié. */
 class InvoiceResource extends Resource
@@ -148,6 +149,7 @@ class InvoiceResource extends Resource
                     }
                 }),
             self::pdfAction($class),
+            self::translationAction($class),
             self::recordPaymentAction($class),
             self::createCreditNoteAction($class),
         ];
@@ -258,6 +260,59 @@ class InvoiceResource extends Resource
 
                 return Storage::disk(CreditNotePdf::DISK)->download($note->pdf_path, $note->number.'.pdf', ['Cache-Control' => 'no-store, private']);
             });
+    }
+
+    /** Traduction anglaise d'un avoir : servie seulement si l'original français archivé est intact ; rendue à la demande, non archivée. */
+    public static function creditNoteTranslationAction(callable $resolve, string $class = Action::class): mixed
+    {
+        return $class::make('creditNoteTranslation')->label(__('billing.translation_download'))->icon('heroicon-o-language')->color('gray')->size('xs')->link()
+            ->action(function (array $arguments) use ($resolve) {
+                $note = $resolve((int) ($arguments['note'] ?? 0));
+                if (! $note instanceof CreditNote || $note->pdf_status !== CreditNote::PDF_READY || ! app(CreditNotePdf::class)->verify($note)) {
+                    Notification::make()->title(__('billing.pdf_corrupt'))->danger()->send();
+
+                    return null;
+                }
+
+                return self::translation(app(CreditNotePdf::class)->renderTranslation($note), $note->number);
+            });
+    }
+
+    /** Traduction anglaise d'un reçu, mêmes garanties que {@see creditNoteTranslationAction}. */
+    public static function receiptTranslationAction(callable $resolve, string $class = Action::class): mixed
+    {
+        return $class::make('receiptTranslation')->label(__('billing.translation_download'))->icon('heroicon-o-language')->color('gray')->size('xs')->link()
+            ->action(function (array $arguments) use ($resolve) {
+                $payment = $resolve((int) ($arguments['payment'] ?? 0));
+                if (! $payment instanceof InvoicePayment || $payment->receipt_status !== InvoicePayment::RECEIPT_READY || ! app(ReceiptPdf::class)->verify($payment)) {
+                    Notification::make()->title(__('billing.pdf_corrupt'))->danger()->send();
+
+                    return null;
+                }
+
+                return self::translation(app(ReceiptPdf::class)->renderTranslation($payment), $payment->receipt_number);
+            });
+    }
+
+    /** Traduction anglaise d'une facture, mêmes garanties ; le filtrage tenant est fait par l'appelant. */
+    public static function translationAction(string $class = Tables\Actions\Action::class): mixed
+    {
+        return $class::make('pdfTranslation')->label(__('billing.translation_download'))->icon('heroicon-o-language')->color('gray')
+            ->visible(fn (Invoice $record) => $record->isIssued() && $record->pdf_status === Invoice::PDF_READY)
+            ->action(function (Invoice $record) {
+                if (! app(InvoicePdf::class)->verify($record)) {
+                    Notification::make()->title(__('billing.pdf_corrupt'))->danger()->send();
+
+                    return null;
+                }
+
+                return self::translation(app(InvoicePdf::class)->renderTranslation($record), $record->number);
+            });
+    }
+
+    private static function translation(string $bytes, string $number): StreamedResponse
+    {
+        return response()->streamDownload(fn () => print ($bytes), InvoicePdf::translationFilename($number), ['Content-Type' => 'application/pdf', 'Cache-Control' => 'no-store, private']);
     }
 
     /** Saisie Admin d'un paiement reçu ; la clé d'opération est générée à l'ouverture du formulaire (un double envoi ne crée qu'un paiement). */

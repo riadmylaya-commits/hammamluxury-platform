@@ -87,6 +87,23 @@ class Invoices extends Page implements HasActions, HasForms
         return InvoiceResource::creditNotePdfAction(fn (int $id) => CreditNote::issued()->where('partner_id', $this->partner()->id)->find($id), Action::class);
     }
 
+    public function receiptTranslationAction(): Action
+    {
+        return InvoiceResource::receiptTranslationAction(fn (int $id) => InvoicePayment::where('partner_id', $this->partner()->id)->find($id), Action::class);
+    }
+
+    public function creditNoteTranslationAction(): Action
+    {
+        return InvoiceResource::creditNoteTranslationAction(fn (int $id) => CreditNote::issued()->where('partner_id', $this->partner()->id)->find($id), Action::class);
+    }
+
+    public function pdfTranslationAction(): Action
+    {
+        return InvoiceResource::translationAction(Action::class)
+            ->record(fn () => $this->invoice())
+            ->visible(fn () => ($i = $this->invoice()) !== null && $i->pdf_status === Invoice::PDF_READY);
+    }
+
     /** Crédits du partenaire (lecture seule) : disponibles d'abord, puis historiques. @return Collection<int, PartnerCredit> */
     public function credits(): Collection
     {

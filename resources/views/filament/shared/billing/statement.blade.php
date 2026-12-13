@@ -52,7 +52,8 @@
     @if ($statement->spas !== [])
         <x-filament::section>
             <p class="text-base font-semibold">{{ __('billing.total_billable') }} : <span class="whitespace-nowrap" style="white-space:nowrap">{{ $fmt($statement->total) }}</span></p>
-            <p class="text-xs text-gray-500">{{ __('billing.total_help') }}</p>
+            @php($vt = app(\App\Domain\Billing\InvoiceDrafter::class)->totals((float) $statement->total))
+            <p class="text-xs text-gray-500">{{ $vt['vat_mode'] === 'ht_plus_vat' && $vt['vat_rate'] !== null ? __('billing.total_help_vat', ['rate' => rtrim(rtrim(number_format($vt['vat_rate'], 2, app()->getLocale() === 'en' ? '.' : ',', ''), '0'), ',.'), 'vat' => $fmt($vt['vat_amount']), 'ttc' => $fmt($vt['total_ttc'])]) : ($vt['vat_mode'] === 'none' ? __('billing.total_help_no_vat') : __('billing.total_help')) }}</p>
         </x-filament::section>
     @endif
 

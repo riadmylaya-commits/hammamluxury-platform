@@ -43,10 +43,10 @@
 
     @if ($invoice = $this->invoice())
         @if ($invoice->pdf_status === \App\Models\Invoice::PDF_READY)
-            <div class="flex justify-end">{{ $this->pdfAction }}</div>
+            <div class="flex flex-wrap justify-end gap-3">{{ $this->pdfTranslationAction }} {{ $this->pdfAction }}</div>
         @endif
-        @include('filament.shared.billing.invoice', ['invoice' => $invoice, 'blockers' => [], 'bookingUrl' => null, 'receiptAction' => $this->receiptAction, 'reverseAction' => null,
-            'creditNoteActions' => ['pdf' => $this->creditNotePdfAction]])
+        @include('filament.shared.billing.invoice', ['invoice' => $invoice, 'blockers' => [], 'bookingUrl' => null, 'receiptAction' => $this->receiptAction, 'receiptTranslationAction' => $this->receiptTranslationAction, 'reverseAction' => null,
+            'creditNoteActions' => ['pdf' => $this->creditNotePdfAction, 'translation' => $this->creditNoteTranslationAction]])
     @endif
 
     @php($credits = $this->credits())
