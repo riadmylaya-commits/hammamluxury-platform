@@ -44,7 +44,7 @@ Limites à connaître :
 
 | Fichier | Contenu |
 |---|---|
-| `EMPREINTES-SHA256.txt` | Empreintes de tous les fichiers du logo, du programme et de la police, à la date du 13/12/2026 (branche principale) |
+| `EMPREINTES-SHA256.txt` | Empreintes de tous les fichiers du logo, du programme et de la police, à la date du 13/12/2026, version sur fond foncé au cuivre éclairci comprise |
 | `attestation-creation-projet.md` | Projet d'attestation de création, sans donnée personnelle ; l'original signé reste hors du dépôt |
 
 Contrôle des empreintes, depuis `design/logo` : `sha256sum -c preuves/EMPREINTES-SHA256.txt`.
