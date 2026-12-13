@@ -123,7 +123,7 @@ class CreditNoteService
                     $note->lines()->create([
                         'ledger_entry_id' => $e->id, 'invoice_line_id' => $pending[$id]['invoice_line']?->id, 'booking_id' => $e->booking_id,
                         'booking_reference' => $e->booking?->reference ?? $e->booking_reference, 'spa_id' => $e->spa_id ?? $e->booking?->spa_id,
-                        'entry_type' => $e->type, 'description' => __('billing.line_'.$e->type, ['status' => $e->booking?->status ? __('booking.status.'.$e->booking->status) : '']),
+                        'entry_type' => $e->type, 'description' => __('billing.line_'.$e->type, ['status' => $e->booking?->status ? __('booking.status.'.$e->booking->status, [], InvoicePdf::OFFICIAL_LOCALE) : ''], InvoicePdf::OFFICIAL_LOCALE),
                         'amount' => round(-(float) $e->amount, 2), 'position' => ++$position,
                     ]);
                 }

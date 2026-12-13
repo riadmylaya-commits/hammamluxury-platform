@@ -43,6 +43,26 @@ class InvoicePdf
         return $number.'-EN-translation.pdf';
     }
 
+    /**
+     * Libellé d'une ligne dans la langue du rendu : le texte figé à la création est reconnu parmi les libellés connus
+     * (toutes langues, tous statuts) ; un texte non reconnu est rendu tel quel.
+     */
+    public static function lineDescription(?string $entryType, ?string $stored): string
+    {
+        $stored = (string) $stored;
+        $key = 'billing.line_'.$entryType;
+        foreach (config('hl.locales') as $locale) {
+            foreach ([null, ...array_keys((array) __('booking.status', [], $locale))] as $status) {
+                $params = fn (string $l) => ['status' => $status === null ? '' : __('booking.status.'.$status, [], $l)];
+                if (__($key, $params($locale), $locale) === $stored) {
+                    return __($key, $params(app()->getLocale()));
+                }
+            }
+        }
+
+        return $stored;
+    }
+
     /** @template T @param callable(): T $render @return T */
     public static function inLocale(string $locale, callable $render): mixed
     {

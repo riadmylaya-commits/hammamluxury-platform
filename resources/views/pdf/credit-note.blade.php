@@ -52,7 +52,7 @@
         <tr>
             <td>{{ $line->booking_reference }}</td>
             <td>{{ $line->spa?->name ?? '—' }}</td>
-            <td>{{ $line->description }}</td>
+            <td>{{ \App\Domain\Billing\InvoicePdf::lineDescription($line->entry_type, $line->description) }}</td>
             <td class="r">{{ $fmt($line->amount) }}</td>
         </tr>
     @endforeach

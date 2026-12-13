@@ -493,8 +493,17 @@ class BillingF4Test extends BookingFlowTestCase
         $html = view('pdf.invoice', ['invoice' => $invoice->fresh(), 'sections' => $invoice->sections(), 'translationOf' => $invoice->number])->render();
         $this->assertStringContainsString('ENGLISH TRANSLATION — for information only. The official accounting document is the French original No. '.$invoice->number, $html);
         $this->assertStringContainsString(__('billing.pdf_invoice', [], 'en').' '.$invoice->number, $html);
+        $this->assertStringContainsString('HammamLuxury commission on the booking', $html);
+        $this->assertStringNotContainsString('Commission HammamLuxury sur la réservation', $html);
+        $noteHtml = fn () => view('pdf.credit-note', ['note' => $note->fresh(), 'invoice' => $invoice->fresh()])->render();
+        $this->assertStringContainsString('Commission reversal — booking status on the credit note date:', $noteHtml());
+        $this->assertStringNotContainsString('Contre-écriture', $noteHtml());
         app()->setLocale('fr');
-        $this->assertStringNotContainsString('TRADUCTION', view('pdf.invoice', ['invoice' => $invoice->fresh(), 'sections' => $invoice->sections()])->render());
+        $this->assertStringContainsString('Contre-écriture de commission', $noteHtml());
+        // Libellé figé en anglais par une ancienne session anglaise : l'original français le rend en français.
+        $this->assertSame('Ajustement de commission — réservation Réservation terminée', InvoicePdf::lineDescription('commission_adjust', 'Commission adjustment — booking '.__('booking.status.completed', [], 'en')));
+        $this->assertSame('Texte libre', InvoicePdf::lineDescription('commission', 'Texte libre'));
+        $this->assertSame('Commission HammamLuxury sur la réservation', $invoice->lines()->value('description'));
 
         // Téléchargement : même numéro, aucun document, numéro ni fichier créé.
         (new GenerateInvoicePdf($invoice->id))->handle(app(InvoicePdf::class), app(BillingNotifier::class));
