@@ -203,13 +203,12 @@ class BookingActions
                     }
                 }),
             $class::make('payment')->label(__('partner.payment'))->icon('heroicon-o-banknotes')->color('gray')
-                ->visible(fn (Booking $b) => in_array($b->status, ['confirmed', 'completed', 'no_show'], true)
-                    || ($actor === 'admin' && in_array($b->status, ['cancelled', 'partner_no_show'], true)))
+                ->visible(fn (Booking $b) => ($actor === 'admin' || $b->payment_status !== 'refunded') && (in_array($b->status, ['confirmed', 'completed', 'no_show'], true)
+                    || ($actor === 'admin' && in_array($b->status, ['cancelled', 'partner_no_show'], true))))
                 ->fillForm(fn (Booking $b) => ['payment_status' => $b->payment_status])
                 ->form(fn (Booking $b) => [Select::make('payment_status')->label(__('partner.payment_status'))->required()->native(false)
                     // « Remboursé » annule la commission : réservé à l'administration ; le partenaire dépose une demande de remboursement.
-                    ->options($actor === 'admin' ? __('partner.payment_statuses') : array_diff_key(__('partner.payment_statuses'), ['refunded' => true]))
-                    ->disabled($actor !== 'admin' && $b->payment_status === 'refunded')])
+                    ->options($actor === 'admin' ? __('partner.payment_statuses') : array_diff_key(__('partner.payment_statuses'), ['refunded' => true]))])
                 ->modalDescription(__('booking.finance_payment_declaration'))
                 ->action(fn (Booking $b, array $data) => $run($b, 'setPaymentStatus', [$data['payment_status']])),
             $class::make('partialRefund')->label(__($actor === 'admin' ? 'partner.partial_refund' : 'partner.refund_request'))->icon('heroicon-o-receipt-refund')->color('gray')
