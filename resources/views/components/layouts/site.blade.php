@@ -32,7 +32,7 @@
 <header @class(['hero' => $dark])>
     <div class="wrap">
         <nav class="nav {{ $dark ? 'dark' : '' }}">
-            <a class="logo" href="{{ route('home') }}">@if ($logo = \App\Support\DocumentLogo::screen((bool) $dark))<img src="{{ $logo }}" alt="HammamLuxury" height="44" style="display:block;height:44px;width:auto">@else HammamLuxury @endif<small>{{ __('ui.tagline') }}</small></a>
+            <a class="logo" href="{{ route('home') }}">@if ($logo = \App\Support\DocumentLogo::screen((bool) $dark))<img src="{{ $logo }}" alt="HammamLuxury" height="44">@else HammamLuxury @endif<small>{{ __('ui.tagline') }}</small></a>
             <span class="sp"></span>
             @if (request()->routeIs('booking.show'))
             <details class="navmenu">
