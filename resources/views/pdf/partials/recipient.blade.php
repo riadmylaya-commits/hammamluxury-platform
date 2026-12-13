@@ -4,7 +4,7 @@
     @php($form = trim((string) ($partner['legal_form'] ?? '')))
     @if ($form !== '' && ! \App\Support\LegalName::includesForm($partner['company_name'] ?? '', $form))<div>{{ $form }}</div>@endif
     <div>{{ implode(', ', array_filter([$partner['billing_address'] ?? null, $partner['billing_city'] ?? null])) }}</div>
-    <div>ICE : {{ !empty($partner['ice_not_applicable']) ? __('billing.pdf_ice_na') : ($partner['ice'] ?? '') }}</div>
-    @if (!empty($partner['tax_id']))<div>{{ __('billing.pdf_tax_id') }} : {{ $partner['tax_id'] }}</div>@endif
-    @if (!empty($partner['registry_number']))<div>{{ __('billing.pdf_registry') }} : {{ $partner['registry_number'] }}</div>@endif
+    <div>ICE{{ __('emails.colon') }} {{ !empty($partner['ice_not_applicable']) ? __('billing.pdf_ice_na') : ($partner['ice'] ?? '') }}</div>
+    @if (!empty($partner['tax_id']))<div>{{ __('billing.pdf_tax_id') }}{{ __('emails.colon') }} {{ $partner['tax_id'] }}</div>@endif
+    @if (!empty($partner['registry_number']))<div>{{ __('billing.pdf_registry') }}{{ __('emails.colon') }} {{ $partner['registry_number'] }}</div>@endif
 </div>

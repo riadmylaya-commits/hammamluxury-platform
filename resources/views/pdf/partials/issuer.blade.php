@@ -7,6 +7,6 @@
 @php($form = trim((string) ($issuer['legal_form'] ?? '')))
 <div style="font-weight:bold">{{ trim(($isTradeName ? '' : $legalName).' '.(\App\Support\LegalName::includesForm($legalName, $form) ? '' : $form)) }}</div>
 <div>{!! nl2br(e($issuer['address'] ?? '')) !!}</div>
-@if (!empty($issuer['ice']))<div>ICE : {{ $issuer['ice'] }}</div>@endif
-@if (!empty($issuer['tax_id']))<div>{{ __('billing.pdf_tax_id') }} : {{ $issuer['tax_id'] }}</div>@endif
-@if (!empty($issuer['registry_number']))<div>{{ __('billing.pdf_registry') }} : {{ $issuer['registry_number'] }}</div>@endif
+@if (!empty($issuer['ice']))<div>ICE{{ __('emails.colon') }} {{ $issuer['ice'] }}</div>@endif
+@if (!empty($issuer['tax_id']))<div>{{ __('billing.pdf_tax_id') }}{{ __('emails.colon') }} {{ $issuer['tax_id'] }}</div>@endif
+@if (!empty($issuer['registry_number']))<div>{{ __('billing.pdf_registry') }}{{ __('emails.colon') }} {{ $issuer['registry_number'] }}</div>@endif

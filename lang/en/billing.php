@@ -470,7 +470,7 @@ return [
     'specimen_bookings' => 'Bookings',
     'specimen_base' => 'Amount of bookings subject to commission',
     'specimen_line' => 'HammamLuxury commission on completed bookings — :period',
-    'specimen_commission' => 'HammamLuxury commission (:pct %)',
+    'specimen_commission' => 'HammamLuxury commission (:pct%)',
     'specimen_total_due' => 'Total commissions payable',
     'specimen_note' => 'Presentation document built with fictitious data. It is neither an invoice nor a payment request. The VAT regime will be specified after accounting validation.',
     'pdf_invoice_number' => 'Invoice number',
