@@ -217,6 +217,38 @@ class BillingF4Test extends BookingFlowTestCase
         $this->assertSame($hash.'|'.$entry->id.':'.$entry->amount.':commission_reversal:billable', $this->ledgerHash());
     }
 
+    public function test_partial_refund_before_invoicing_lowers_the_statement_and_after_invoicing_goes_through_a_credit_note(): void
+    {
+        $before = $this->completed('10:00');
+        $this->bookings->recordPartialRefund($before, 'partner', 100, 'Soin écourté', 'avant-facture');
+        $this->unlock();
+        $statement = app(StatementBuilder::class)->build($this->partner(), $this->periodStart, $this->periodStart->addMonth()->day(6));
+        $line = app(StatementBuilder::class)->bookingLine($statement, $before);
+        $this->assertSame(300.0, $line['base']);
+        $this->assertSame(45.0, $line['amount']);
+        $this->assertNull($line['exclusion']);
+        $this->assertCount(0, app(CreditNoteService::class)->pendingCorrections());
+
+        $this->travelTo($this->periodStart->addMonth()->day(6)->setTime(10, 0)->toMutable());
+        Queue::fake([GenerateInvoicePdf::class, GenerateReceiptPdf::class, GenerateCreditNotePdf::class]);
+        $invoice = app(InvoiceIssuer::class)->issue(app(InvoiceDrafter::class)->draft($this->partner(), $this->period), $this->admin);
+        $this->assertSame(45.0, (float) $invoice->total_ttc);
+        $this->assertSame(300.0, (float) $invoice->lines->first()->base_amount);
+
+        $this->bookings->recordPartialRefund($before, 'admin', 100, 'Geste commercial', 'apres-facture', null, true);
+        $invoice->refresh();
+        $this->assertSame(45.0, (float) $invoice->total_ttc, 'la facture émise n’est jamais modifiée');
+        $pending = app(CreditNoteService::class)->pendingCorrections();
+        $this->assertCount(1, $pending);
+        $this->assertSame(-15.0, $pending[0]['entry']->amount);
+        $this->assertSame($invoice->id, $pending[0]['invoice']->id);
+
+        $note = app(CreditNoteService::class)->issue($this->draft($invoice, [$pending[0]['entry']]), $this->admin);
+        $this->assertSame(15.0, (float) $note->total_ttc);
+        $this->assertSame(30.0, (float) $invoice->fresh()->balance);
+        $this->assertCount(0, app(CreditNoteService::class)->pendingCorrections());
+    }
+
     public function test_credit_note_on_an_unpaid_invoice_is_issued_once_with_a_yearly_number_and_cancels_it_when_total(): void
     {
         [$invoice, [$a, $b]] = $this->issued(2);

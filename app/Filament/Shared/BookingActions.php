@@ -9,20 +9,24 @@ use App\Domain\Booking\IncidentService;
 use App\Domain\Phone\PhoneNumber;
 use App\Models\Booking;
 use App\Models\BookingParticipant;
+use App\Models\BookingRefund;
 use App\Models\CancellationRequest;
 use App\Models\ClientIncident;
 use Filament\Actions\Action as PageAction;
 use Filament\Forms\Components\Checkbox;
 use Filament\Forms\Components\FileUpload;
+use Filament\Forms\Components\Hidden;
 use Filament\Forms\Components\Radio;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
+use Filament\Forms\Components\TextInput;
 use Filament\Forms\Get;
 use Filament\Infolists\Components\RepeatableEntry;
 use Filament\Infolists\Components\Section;
 use Filament\Infolists\Components\TextEntry;
 use Filament\Notifications\Notification;
 use Filament\Tables\Actions\Action;
+use Illuminate\Support\Str;
 
 /** Actions et fiche réservation communes aux espaces partenaire et administration. */
 class BookingActions
@@ -204,7 +208,50 @@ class BookingActions
                 ->form([Select::make('payment_status')->label(__('partner.payment_status'))->options(__('partner.payment_statuses'))->required()->native(false)])
                 ->modalDescription(__('booking.finance_payment_declaration'))
                 ->action(fn (Booking $b, array $data) => $run($b, 'setPaymentStatus', [$data['payment_status']])),
+            $class::make('partialRefund')->label(__('partner.partial_refund'))->icon('heroicon-o-receipt-refund')->color('gray')
+                ->visible(fn (Booking $b) => $b->refundableAmount() > 0)
+                ->modalDescription(__('partner.partial_refund_help'))
+                ->fillForm(fn () => ['token' => (string) Str::uuid()])
+                ->form(fn (Booking $b) => [
+                    Hidden::make('token')->required(),
+                    TextInput::make('amount')->label(__('partner.partial_refund_amount'))->numeric()->inputMode('decimal')->step('0.01')->minValue(0.01)
+                        ->maxValue($b->refundableAmount())->suffix($b->currency)->required()
+                        ->helperText(__('partner.partial_refund_remaining', ['amount' => number_format($b->refundableAmount(), 2, ',', ' ').' '.$b->currency])),
+                    Textarea::make('reason')->label(__('partner.partial_refund_reason'))->rows(2)->required()->maxLength(500),
+                    Checkbox::make('confirm_duplicate')->label(__('partner.partial_refund_confirm_duplicate'))->visible($b->refundedAmount() > 0),
+                ])
+                ->action(function (Booking $b, array $data) use ($actor) {
+                    try {
+                        app(BookingService::class)->recordPartialRefund($b, $actor, (string) $data['amount'], $data['reason'], $data['token'], auth()->id(), (bool) ($data['confirm_duplicate'] ?? false));
+                        Notification::make()->title(__('partner.partial_refund_done'))->success()->send();
+                    } catch (BookingException $e) {
+                        Notification::make()->title(__('partner.action_failed'))->body($e->getMessage())->danger()->send();
+                    }
+                }),
+            $class::make('reverseRefund')->label(__('partner.refund_reverse'))->icon('heroicon-o-arrow-uturn-left')->color('gray')
+                ->visible(fn (Booking $b) => $actor === 'admin' && self::reversibleRefunds($b) !== [])
+                ->modalDescription(__('partner.refund_reverse_help'))
+                ->form(fn (Booking $b) => [
+                    Select::make('refund')->label(__('partner.refund_reverse_which'))->options(self::reversibleRefunds($b))->required()->native(false),
+                    Textarea::make('reason')->label(__('partner.refund_reverse_reason'))->rows(2)->required()->maxLength(500),
+                ])
+                ->action(function (Booking $b, array $data) use ($actor) {
+                    try {
+                        $refund = BookingRefund::where('booking_id', $b->id)->findOrFail((int) $data['refund']);
+                        app(BookingService::class)->reversePartialRefund($refund, $actor, $data['reason'], auth()->id());
+                        Notification::make()->title(__('partner.action_done'))->success()->send();
+                    } catch (BookingException $e) {
+                        Notification::make()->title(__('partner.action_failed'))->body($e->getMessage())->danger()->send();
+                    }
+                }),
         ];
+    }
+
+    /** @return array<int, string> Saisies de remboursement encore annulables (ni annulations, ni déjà annulées). */
+    public static function reversibleRefunds(Booking $b): array
+    {
+        return $b->refunds()->whereNull('reverses_id')->whereDoesntHave('reversal')->get()
+            ->mapWithKeys(fn (BookingRefund $r) => [$r->id => $r->created_at->timezone(config('hl.timezone'))->format('d/m/Y H:i').' — '.number_format($r->amount, 2, ',', ' ').' '.$r->currency])->all();
     }
 
     /** Ajout d'une note interne (jamais visible du client). */
@@ -261,6 +308,7 @@ class BookingActions
                     ->formatStateUsing(fn ($state) => __('partner.payment_statuses')[$state] ?? $state)
                     ->color(fn ($state) => self::paymentColor((string) $state))
                     ->helperText(__('booking.finance_payment_declaration')),
+                TextEntry::make('refunded_amount')->label(__('partner.refunded_amount'))->formatStateUsing($money)->visible(fn (Booking $b) => $b->refundedAmount() > 0),
                 TextEntry::make('commissionable_amount')->label(__('partner.commissionable'))->getStateUsing(fn (Booking $b) => $b->commissionableAmount())->formatStateUsing($money)->visible($withCommission),
                 TextEntry::make('commission_amount')->label(__('partner.commission'))->getStateUsing(fn (Booking $b) => $b->commissionDue())->formatStateUsing($money)
                     ->helperText(fn (Booking $b) => $b->nothingDue() ? __('partner.nothing_due') : $b->commission_pct.' %')->visible($withCommission),
@@ -273,6 +321,17 @@ class BookingActions
                     ->getStateUsing(fn (Booking $b) => $b->no_show_fee_waived ? __('partner.no_show_fee_waived') : $money($b->no_show_fee))
                     ->color(fn (Booking $b) => $b->no_show_fee_waived ? 'gray' : 'warning'),
             ])->columns(4),
+
+            Section::make(__('partner.refunds_history'))->visible(fn (Booking $b) => $b->refunds()->exists())->schema([
+                RepeatableEntry::make('refunds')->label('')->schema([
+                    TextEntry::make('created_at')->label('')->dateTime('d/m/Y H:i'),
+                    TextEntry::make('amount')->label('')->formatStateUsing(fn ($state, BookingRefund $r) => number_format((float) $state, 2, ',', ' ').' '.$r->currency)->weight('bold')
+                        ->badge(fn (BookingRefund $r) => $r->isReversal())->color(fn (BookingRefund $r) => $r->isReversal() ? 'gray' : null),
+                    TextEntry::make('actor')->label('')->formatStateUsing(fn ($state) => __('partner.actors')[$state] ?? $state)
+                        ->helperText(fn (BookingRefund $r) => $r->isReversal() ? __('partner.refund_reversal') : ($r->reversal ? __('partner.refund_reversed_badge') : null)),
+                    TextEntry::make('reason')->label('')->columnSpan(['lg' => 2]),
+                ])->columns(5),
+            ]),
 
             Section::make(__('partner.participants'))->schema([
                 RepeatableEntry::make('participants')->label('')->schema([

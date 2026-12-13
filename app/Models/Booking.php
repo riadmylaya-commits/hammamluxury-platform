@@ -306,11 +306,24 @@ class Booking extends Model
         }
 
         return match ($this->status) {
-            'completed' => round((float) $this->total, 2),
+            'completed' => round(max(0.0, (float) $this->total - $this->refundedAmount()), 2),
             'no_show' => round(max(0.0, min((float) $this->total, (float) $this->no_show_fee)), 2),
             'cancelled' => round(max(0.0, min((float) $this->total, (float) $this->cancel_fee)), 2),
             default => 0.0,
         };
+    }
+
+    /** Cumul des remboursements partiels déclarés (le client est remboursé par l'établissement, hors plateforme). */
+    public function refundedAmount(): float
+    {
+        return round((float) $this->refunded_amount, 2);
+    }
+
+    /** Reste remboursable d'une prestation réalisée ; 0 si elle ne l'est pas ou déjà remboursée en totalité. */
+    public function refundableAmount(): float
+    {
+        return $this->status === 'completed' && $this->payment_status !== 'refunded'
+            ? round(max(0.0, (float) $this->total - $this->refundedAmount()), 2) : 0.0;
     }
 
     /** Confirmation = prévision ; clôture/frais = dette ; paid/partial = déclaration, pas preuve d'encaissement. */
@@ -319,7 +332,7 @@ class Booking extends Model
         return $this->amountDue() > 0;
     }
 
-    /** Commission acquise sur la prestation réalisée, au taux figé du devis ; un remboursement intégral l'annule. */
+    /** Commission acquise sur la prestation réalisée, au taux figé du devis ; un remboursement intégral l'annule, un remboursement partiel la réduit dans la même proportion. */
     public function commissionDue(): float
     {
         $due = $this->amountDue();
@@ -332,7 +345,7 @@ class Booking extends Model
             return 0.0;
         }
 
-        // Une éventuelle réduction des frais d'absence réduit la commission dans la même proportion.
+        // Un remboursement partiel ou une réduction des frais d'absence réduit la commission dans la même proportion.
         return round((float) $this->commission_amount * $due / (float) $this->total, 2);
     }
 
@@ -420,6 +433,11 @@ class Booking extends Model
     public function customerName(): string
     {
         return trim($this->first_name.' '.$this->last_name);
+    }
+
+    public function refunds(): HasMany
+    {
+        return $this->hasMany(BookingRefund::class)->orderBy('id');
     }
 
     public function log(string $type, ?string $actor = null, array $payload = []): BookingEvent

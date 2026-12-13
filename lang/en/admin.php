@@ -101,6 +101,8 @@ return [
         'booking.cancellation_refused' => 'Cancellation request refused (booking maintained)',
         'booking.reschedule_proposed' => 'New date proposed to the guest',
         'booking.rescheduled' => 'Booking moved (new date accepted)',
+        'booking.partial_refund' => 'Partial refund declared',
+        'booking.partial_refund_reversed' => 'Partial refund entry cancelled',
         'booking.no_show_fee_applied' => 'Guest no-show — fee applied',
         'booking.no_show_fee_waived' => 'Guest no-show — fee waived',
         'booking.partner_no_show' => 'Booking not honoured by the venue',

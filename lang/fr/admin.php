@@ -101,6 +101,8 @@ return [
         'booking.cancellation_refused' => 'Demande d’annulation refusée (réservation maintenue)',
         'booking.reschedule_proposed' => 'Nouvelle date proposée au client',
         'booking.rescheduled' => 'Réservation déplacée (nouvelle date acceptée)',
+        'booking.partial_refund' => 'Remboursement partiel déclaré',
+        'booking.partial_refund_reversed' => 'Saisie de remboursement partiel annulée',
         'booking.no_show_fee_applied' => 'Client absent — frais appliqués',
         'booking.no_show_fee_waived' => 'Client absent — frais abandonnés',
         'booking.partner_no_show' => 'Réservation non honorée par l’établissement',
