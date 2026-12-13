@@ -9,7 +9,8 @@ namespace App\Support;
  * - `logo-hammamluxury.png` : PNG transparent pour fond clair (documents PDF, e-mails) ;
  * - `logo-hammamluxury.svg` : fond clair (site, espace partenaire, Admin) ;
  * - `logo-hammamluxury-dark.svg` : fond foncé (bandeau d'accueil, mode sombre) ;
- * - `favicon.svg` : icône du navigateur (sinon `favicon.ico`).
+ * - `favicon.svg` : icône du navigateur (sinon `favicon.ico`) ; `apple-touch-icon.png` : écran d'accueil du téléphone ;
+ * - `partage-hammamluxury.png` : image de partage sur les réseaux sociaux (1200 × 630).
  */
 final class DocumentLogo
 {
@@ -20,6 +21,10 @@ final class DocumentLogo
     public const SVG_DARK = 'img/logo-hammamluxury-dark.svg';
 
     public const FAVICON = 'img/favicon.svg';
+
+    public const TOUCH_ICON = 'img/apple-touch-icon.png';
+
+    public const SHARE = 'img/partage-hammamluxury.png';
 
     public static function dataUri(): ?string
     {
