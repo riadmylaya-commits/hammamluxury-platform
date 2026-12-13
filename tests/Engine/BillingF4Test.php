@@ -222,7 +222,7 @@ class BillingF4Test extends BookingFlowTestCase
     public function test_partial_refund_before_invoicing_lowers_the_statement_and_after_invoicing_goes_through_a_credit_note(): void
     {
         $before = $this->completed('10:00');
-        $this->bookings->recordPartialRefund($before, 'partner', 100, 'Soin écourté', 'avant-facture');
+        $this->bookings->recordPartialRefund($before, 'admin', 100, 'Soin écourté', 'avant-facture');
         $this->unlock();
         $statement = app(StatementBuilder::class)->build($this->partner(), $this->periodStart, $this->periodStart->addMonth()->day(6));
         $line = app(StatementBuilder::class)->bookingLine($statement, $before);
@@ -255,9 +255,9 @@ class BillingF4Test extends BookingFlowTestCase
     {
         $small = $this->completed();
         $this->unlock();
-        $this->bookings->recordPartialRefund($small, 'partner', '0,03', 'Geste commercial', 'avant-cloture');
+        $this->bookings->recordPartialRefund($small, 'admin', '0,03', 'Geste commercial', 'avant-cloture');
         $this->travelTo($this->periodStart->addMonth()->day(3)->setTime(11, 0)->toMutable());
-        $this->bookings->recordPartialRefund($small, 'partner', 50, 'Soin écourté', 'apres-cloture');
+        $this->bookings->recordPartialRefund($small, 'admin', 50, 'Soin écourté', 'apres-cloture');
         $builder = app(StatementBuilder::class);
         $line = $builder->bookingLine($builder->build($this->partner(), $this->periodStart), $small);
         $this->assertSame([399.97, 60.0], [$line['base'], $line['amount']]);
@@ -268,7 +268,7 @@ class BillingF4Test extends BookingFlowTestCase
         $booking = $this->completed('10:00');
         $this->unlock();
         $this->travelTo($this->periodStart->addMonth()->day(3)->setTime(10, 0)->toMutable());
-        $this->bookings->recordPartialRefund($booking, 'partner', 100, 'Soin écourté', 'apres-cloture');
+        $this->bookings->recordPartialRefund($booking, 'admin', 100, 'Soin écourté', 'apres-cloture');
         $statement = app(StatementBuilder::class)->build($this->partner(), $this->periodStart);
         $line = app(StatementBuilder::class)->bookingLine($statement, $booking);
         $this->assertSame([400.0, 60.0], [$line['base'], $line['amount']], 'le mois clos garde la base de sa commission');
@@ -277,6 +277,26 @@ class BillingF4Test extends BookingFlowTestCase
         Queue::fake([GenerateInvoicePdf::class, GenerateReceiptPdf::class, GenerateCreditNotePdf::class]);
         $invoice = app(InvoiceIssuer::class)->issue(app(InvoiceDrafter::class)->draft($this->partner(), $this->period), $this->admin);
         $this->assertSame([400.0, 60.0], [(float) $invoice->lines->first()->base_amount, (float) $invoice->total_ttc]);
+        $pending = app(CreditNoteService::class)->pendingCorrections();
+        $this->assertCount(1, $pending);
+        $this->assertSame(-15.0, $pending[0]['entry']->amount);
+    }
+
+    public function test_refund_request_pending_at_month_end_is_invoiced_on_the_full_base_then_corrected_by_credit_note_once_accepted(): void
+    {
+        $booking = $this->completed('10:00');
+        $this->unlock();
+        Storage::disk('local')->put('refund-evidence/recu.pdf', '%PDF');
+        $request = $this->bookings->requestRefund($booking, $this->partner()->user, 100, 'Soin écourté', 'refund-evidence/recu.pdf', 'demande-avant-cloture');
+
+        $this->travelTo($this->periodStart->addMonth()->day(6)->setTime(10, 0)->toMutable());
+        Queue::fake([GenerateInvoicePdf::class, GenerateReceiptPdf::class, GenerateCreditNotePdf::class]);
+        $invoice = app(InvoiceIssuer::class)->issue(app(InvoiceDrafter::class)->draft($this->partner(), $this->period), $this->admin);
+        $this->assertSame([400.0, 60.0], [(float) $invoice->lines->first()->base_amount, (float) $invoice->total_ttc], 'demande en attente : facturée sur la base entière');
+        $this->assertCount(0, app(CreditNoteService::class)->pendingCorrections());
+
+        $this->bookings->decideRefundRequest($request, $this->admin, 'accepted');
+        $this->assertSame(60.0, (float) $invoice->fresh()->total_ttc, 'facture émise inchangée');
         $pending = app(CreditNoteService::class)->pendingCorrections();
         $this->assertCount(1, $pending);
         $this->assertSame(-15.0, $pending[0]['entry']->amount);
