@@ -16,6 +16,7 @@ use App\Models\Booking;
 use App\Models\CommissionDispute;
 use App\Models\Partner;
 use App\Models\Spa;
+use App\Support\RecordId;
 use Filament\Actions\Action;
 use Filament\Actions\Concerns\InteractsWithActions;
 use Filament\Actions\Contracts\HasActions;
@@ -150,7 +151,7 @@ class CommissionStatement extends Page implements HasActions, HasForms
     /** Réservation d'un établissement du partenaire courant uniquement ; toute autre valeur est ignorée. */
     private function bookingFor(array $arguments): ?Booking
     {
-        $id = (int) ($arguments['booking'] ?? 0);
+        $id = RecordId::from($arguments['booking'] ?? null);
         if ($id <= 0) {
             return null;
         }
