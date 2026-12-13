@@ -2,10 +2,12 @@
 
 namespace App\Filament\Partner\Pages;
 
+use App\Domain\Billing\BillingSettings;
 use App\Domain\Billing\DisputeException;
 use App\Domain\Billing\DisputeService;
 use App\Domain\Billing\Statement;
 use App\Domain\Billing\StatementBuilder;
+use App\Domain\Billing\StatementPdf;
 use App\Filament\Partner\Resources\BookingResource;
 use App\Filament\Partner\Resources\CommissionDisputeResource;
 use App\Filament\Shared\BillingPeriods;
@@ -14,6 +16,7 @@ use App\Models\Booking;
 use App\Models\CommissionDispute;
 use App\Models\Partner;
 use App\Models\Spa;
+use App\Support\RecordId;
 use Filament\Actions\Action;
 use Filament\Actions\Concerns\InteractsWithActions;
 use Filament\Actions\Contracts\HasActions;
@@ -23,6 +26,7 @@ use Filament\Forms\Concerns\InteractsWithForms;
 use Filament\Forms\Contracts\HasForms;
 use Filament\Notifications\Notification;
 use Filament\Pages\Page;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 /** Relevé provisoire des commissions de l'entité juridique (tous ses établissements), avec contestation par réservation. */
 class CommissionStatement extends Page implements HasActions, HasForms
@@ -54,7 +58,7 @@ class CommissionStatement extends Page implements HasActions, HasForms
 
     public function getSubheading(): ?string
     {
-        return __('billing.statement_help');
+        return __('billing.statement_help', ['day' => app(BillingSettings::class)->get('dispute_until_day')]);
     }
 
     /** Mois demandé dans l'URL (`?period=AAAA-MM`, ex. depuis le tableau de bord), sinon le mois précédent. */
@@ -89,6 +93,16 @@ class CommissionStatement extends Page implements HasActions, HasForms
     public function statement(): Statement
     {
         return app(StatementBuilder::class)->build($this->partner(), BillingPeriods::valid($this->period) ? $this->period : BillingPeriods::previous());
+    }
+
+    /** PDF du relevé affiché, toujours celui du partenaire du tenant courant ; produit à la demande, jamais stocké. */
+    public function downloadPdf(): StreamedResponse
+    {
+        $statement = $this->statement();
+        $pdf = app(StatementPdf::class);
+        $bytes = $pdf->render($statement);
+
+        return response()->streamDownload(fn () => print ($bytes), $pdf->filename($statement), ['Content-Type' => 'application/pdf', 'Cache-Control' => 'no-store, private']);
     }
 
     public function openDisputesCount(): int
@@ -137,7 +151,7 @@ class CommissionStatement extends Page implements HasActions, HasForms
     /** Réservation d'un établissement du partenaire courant uniquement ; toute autre valeur est ignorée. */
     private function bookingFor(array $arguments): ?Booking
     {
-        $id = (int) ($arguments['booking'] ?? 0);
+        $id = RecordId::from($arguments['booking'] ?? null);
         if ($id <= 0) {
             return null;
         }

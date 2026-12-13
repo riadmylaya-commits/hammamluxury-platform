@@ -1,5 +1,5 @@
 @php
-    $fmt = fn ($v) => number_format((float) $v, 2, ',', ' ')."\u{00A0}".$invoice->currency;
+    $fmt = fn ($v) => (app()->getLocale() === 'en' ? number_format((float) $v, 2, '.', ',') : number_format((float) $v, 2, ',', ' '))."\u{00A0}".$invoice->currency;
     $tz = config('hl.timezone');
 @endphp
 <div class="space-y-6">
@@ -95,6 +95,7 @@
                                             <span class="font-mono">{{ $p->receipt_number }}</span>
                                             @if ($p->receipt_status === 'ready' && ! empty($receiptAction))
                                                 <div>{{ $receiptAction(['payment' => $p->id]) }}</div>
+                                                @if (! empty($receiptTranslationAction))<div>{{ $receiptTranslationAction(['payment' => $p->id]) }}</div>@endif
                                             @elseif ($p->receipt_status)
                                                 <div class="text-xs text-gray-500">{{ __('billing.pdf_'.$p->receipt_status) }}@if ($p->receipt_error) · <span class="text-danger-600">{{ $p->receipt_error }}</span>@endif</div>
                                             @endif
@@ -104,7 +105,7 @@
                                             —
                                         @endif
                                     </td>
-                                    <td data-label="{{ __('billing.confirmed_by') }}" style="padding:.5rem 0 .5rem 1rem" class="hl-wide">{{ $p->confirmedBy?->name }}<div class="text-xs text-gray-500">{{ $p->confirmed_at->setTimezone($tz)->format('d/m/Y H:i') }}</div>
+                                    <td data-label="{{ __('billing.confirmed_by') }}" style="padding:.5rem 0 .5rem 1rem" class="hl-wide">{{ auth()->user()?->isAdmin() ? $p->confirmedBy?->name : __('billing.receipt_confirmed_by_admin') }}<div class="text-xs text-gray-500">{{ $p->confirmed_at->setTimezone($tz)->format('d/m/Y H:i') }}</div>
                                         @if (! empty($reverseAction) && ! $p->isReversal() && ! $p->reversedBy)
                                             <div class="mt-1">{{ $reverseAction(['payment' => $p->id]) }}</div>
                                         @endif
@@ -153,6 +154,7 @@
                                     @else
                                         @if ($n->pdf_status === 'ready' && ! empty($cnActions['pdf']))
                                             <div>{{ $cnActions['pdf'](['note' => $n->id]) }}</div>
+                                            @if (! empty($cnActions['translation']))<div>{{ $cnActions['translation'](['note' => $n->id]) }}</div>@endif
                                         @else
                                             <div class="text-xs text-gray-500">{{ $n->pdf_status ? __('billing.pdf_'.$n->pdf_status) : '—' }}@if ($n->pdf_error) · <span class="text-danger-600">{{ $n->pdf_error }}</span>@endif</div>
                                         @endif

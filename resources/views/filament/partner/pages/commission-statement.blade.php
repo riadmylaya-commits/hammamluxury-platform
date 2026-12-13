@@ -11,6 +11,7 @@
                 </x-filament::input.select>
             </x-filament::input.wrapper>
         </div>
+        <x-filament::button color="gray" icon="heroicon-o-arrow-down-tray" wire:click="downloadPdf" wire:loading.attr="disabled">{{ __('billing.statement_pdf') }}</x-filament::button>
         <a href="{{ $this->disputesUrl() }}" class="text-sm text-primary-600 underline" style="display:inline-block;padding:.65rem 0">{{ __('billing.my_disputes') }} ({{ $this->openDisputesCount() }} {{ __('billing.open_plural') }})</a>
     </div>
 

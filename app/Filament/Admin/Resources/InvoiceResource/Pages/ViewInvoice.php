@@ -49,6 +49,16 @@ class ViewInvoice extends ViewRecord
         return InvoiceResource::receiptAction(fn (int $id) => InvoicePayment::where('invoice_id', $this->record->id)->find($id), Actions\Action::class);
     }
 
+    public function receiptTranslationAction(): Actions\Action
+    {
+        return InvoiceResource::receiptTranslationAction(fn (int $id) => InvoicePayment::where('invoice_id', $this->record->id)->find($id), Actions\Action::class);
+    }
+
+    public function creditNoteTranslationAction(): Actions\Action
+    {
+        return InvoiceResource::creditNoteTranslationAction(fn (int $id) => CreditNote::where('invoice_id', $this->record->id)->find($id), Actions\Action::class);
+    }
+
     public function issueCreditNoteAction(): Actions\Action
     {
         return InvoiceResource::issueCreditNoteAction(Actions\Action::class);

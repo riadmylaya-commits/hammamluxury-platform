@@ -514,6 +514,10 @@ class BillingF3Test extends BookingFlowTestCase
         Livewire::test(Invoices::class)->assertSee($invoice->number)->assertSee(number_format($invoice->balance, 2, ',', ' '))
             ->call('select', $invoice->id)->assertSee(__('billing.payment_history'))->assertSee($payment->receipt_number)->assertDontSee(__('billing.reverse_payment'))
             ->callAction('receipt', arguments: ['payment' => $payment->id])->assertFileDownloaded($payment->receipt_number.'.pdf');
+        // Une liste, un texte ou un nombre signé ne désignent aucun reçu (plus de conversion [6, 18] → 1).
+        foreach ([[$payment->id], [$payment->id, 99], (string) $payment->id.'abc', '-'.$payment->id, '0', null, true, 1.0] as $forged) {
+            Livewire::test(Invoices::class)->call('select', $invoice->id)->callAction('receipt', arguments: ['payment' => $forged])->assertNoFileDownloaded();
+        }
 
         // Autre entité juridique : le reçu n'est ni résolu ni servi.
         $other = Partner::create(['company_name' => 'Autre SARL', 'status' => 'pending', 'user_id' => User::create(['name' => 'P2', 'email' => 'p2@example.test', 'password' => 'secret-test', 'role' => 'partner', 'email_verified_at' => now()])->id]);

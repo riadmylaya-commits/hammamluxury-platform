@@ -7,6 +7,7 @@ use App\Filament\Shared\Pages\TwoFactorSetup;
 use App\Filament\Support\InitialsAvatarProvider;
 use App\Http\Middleware\PanelLocale;
 use App\Http\Middleware\RequireTwoFactor;
+use App\Support\DocumentLogo;
 use Filament\FontProviders\LocalFontProvider;
 use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\AuthenticateSession;
@@ -36,6 +37,10 @@ class AdminPanelProvider extends PanelProvider
             ->login()
             ->passwordReset()
             ->brandName('HammamLuxury · Administration')
+            ->brandLogo(fn () => DocumentLogo::screen())
+            ->darkModeBrandLogo(fn () => DocumentLogo::screen(dark: true))
+            ->brandLogoHeight('2.75rem')
+            ->favicon(fn () => DocumentLogo::url(DocumentLogo::FAVICON))
             ->defaultAvatarProvider(InitialsAvatarProvider::class)
             ->colors(['primary' => Color::hex('#c4753b')])
             ->font('Inter', url: asset('fonts/inter/inter.css'), provider: LocalFontProvider::class)

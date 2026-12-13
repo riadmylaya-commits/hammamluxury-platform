@@ -21,7 +21,44 @@ class ReceiptPdf
     {
         $payment->loadMissing(['invoice.partner', 'confirmedBy']);
 
-        return Pdf::loadView('pdf.receipt', ['payment' => $payment, 'invoice' => $payment->invoice])->setPaper('a5')->output();
+        return InvoicePdf::inLocale(InvoicePdf::OFFICIAL_LOCALE, fn () => Pdf::loadView('pdf.receipt', ['payment' => $payment, 'invoice' => $payment->invoice, 'summary' => $this->summary($payment)])->setPaper('a4')->output());
+    }
+
+    /** Traduction anglaise de courtoisie : mêmes numéro, dates et montants ; jamais stockée ni numérotée. */
+    public function renderTranslation(InvoicePayment $payment): string
+    {
+        $payment->loadMissing(['invoice.partner', 'confirmedBy']);
+
+        return InvoicePdf::inLocale('en', fn () => Pdf::loadView('pdf.receipt', ['payment' => $payment, 'invoice' => $payment->invoice, 'summary' => $this->summary($payment),
+            'translationOf' => $payment->receipt_number])->setPaper('a4')->output());
+    }
+
+    /**
+     * Situation de la facture à l'instant du règlement : avoirs déjà émis, net dû, règlements antérieurs, trop-perçu éventuel.
+     * Ne dépend que d'éléments antérieurs au règlement et du solde figé : un reçu généré plus tard donne le même résultat.
+     *
+     * @return array{credit_notes: float, net: float, previous: float, excess: float}
+     */
+    public function summary(InvoicePayment $payment): array
+    {
+        $invoice = $payment->invoice;
+        $previous = round((float) $invoice->payments()->where('id', '<', $payment->id)->sum('amount'), 2);
+        $paid = $previous + (float) $payment->amount;
+        $issued = fn (string $op): float => round((float) $invoice->creditNotes()->issued()->where('issued_at', $op, $payment->confirmed_at)->sum('total_ttc'), 2);
+        // Solde figé non nul : les avoirs antérieurs s'en déduisent exactement. Facture soldée : avoirs émis avant le règlement ;
+        // ceux de la même seconde ne comptent que si le règlement ne solde pas la facture sans eux.
+        if ((float) $payment->balance_after > 0) {
+            $credits = round((float) $invoice->total_ttc - $paid - (float) $payment->balance_after, 2);
+        } else {
+            $credits = $issued('<');
+            if (round((float) $invoice->total_ttc - $credits - $paid, 2) > 0) {
+                $credits = $issued('<=');
+            }
+        }
+        $net = round((float) $invoice->total_ttc - $credits, 2);
+
+        return ['credit_notes' => $credits, 'net' => $net, 'previous' => $previous,
+            'excess' => round(max(0, $paid - $net), 2)];
     }
 
     /** @throws PaymentException */

@@ -10,7 +10,14 @@ ${HL_MONITOR_ENV:-}
 */15 * * * * root /usr/local/sbin/hl-monitor.sh
 CRON
 cat >/etc/logrotate.d/hl-monitor <<'LR'
-/var/log/hl-monitor.log /var/log/hl-backup.log { weekly rotate 8 compress missingok notifempty }
+/var/log/hl-monitor.log /var/log/hl-backup.log {
+    su root root
+    weekly
+    rotate 8
+    compress
+    missingok
+    notifempty
+}
 LR
 /usr/local/sbin/hl-monitor.sh baseline
 echo "Installé : /usr/local/sbin/hl-monitor.sh (cron */15), log /var/log/hl-monitor.log"

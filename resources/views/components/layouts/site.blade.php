@@ -11,6 +11,20 @@
     @foreach (config('hl.locales') as $l)
         <link rel="alternate" hreflang="{{ $l }}" href="{{ url()->current() === url('/') ? url('/'.$l) : preg_replace('#^'.preg_quote(url('/'), '#').'/[a-z]{2}#', url('/'.$l), url()->current()) }}">
     @endforeach
+    @if ($favicon = \App\Support\DocumentLogo::url(\App\Support\DocumentLogo::FAVICON))
+        <link rel="icon" type="image/svg+xml" href="{{ $favicon }}">
+    @endif
+    @if ($touch = \App\Support\DocumentLogo::url(\App\Support\DocumentLogo::TOUCH_ICON))
+        <link rel="apple-touch-icon" href="{{ $touch }}">
+    @endif
+    @if ($share = \App\Support\DocumentLogo::url(\App\Support\DocumentLogo::SHARE))
+        <meta property="og:title" content="{{ isset($title) ? $title.' · ' : '' }}{{ config('app.name') }}">
+        <meta property="og:description" content="{{ $description ?? __('ui.hero_sub') }}">
+        <meta property="og:image" content="{{ $share }}">
+        <meta property="og:image:width" content="1200">
+        <meta property="og:image:height" content="630">
+        <meta name="twitter:card" content="summary_large_image">
+    @endif
     <link rel="stylesheet" href="{{ asset('css/hl.css') }}?v={{ filemtime(public_path('css/hl.css')) }}">
 </head>
 <body>
@@ -18,7 +32,7 @@
 <header @class(['hero' => $dark])>
     <div class="wrap">
         <nav class="nav {{ $dark ? 'dark' : '' }}">
-            <a class="logo" href="{{ route('home') }}">HammamLuxury<small>{{ __('ui.tagline') }}</small></a>
+            <a class="logo" href="{{ route('home') }}">@if ($logo = \App\Support\DocumentLogo::screen((bool) $dark))<img src="{{ $logo }}" alt="HammamLuxury" height="44">@else HammamLuxury @endif<small>{{ __('ui.tagline') }}</small></a>
             <span class="sp"></span>
             @if (request()->routeIs('booking.show'))
             <details class="navmenu">

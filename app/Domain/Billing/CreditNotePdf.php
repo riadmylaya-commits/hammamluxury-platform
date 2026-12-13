@@ -24,7 +24,15 @@ class CreditNotePdf
     {
         $note->loadMissing(['lines.spa', 'invoice', 'reverses']);
 
-        return Pdf::loadView('pdf.credit-note', ['note' => $note])->setPaper('a4')->output();
+        return InvoicePdf::inLocale(InvoicePdf::OFFICIAL_LOCALE, fn () => Pdf::loadView('pdf.credit-note', ['note' => $note])->setPaper('a4')->output());
+    }
+
+    /** Traduction anglaise de courtoisie : mêmes numéro, dates et montants ; jamais stockée ni numérotée. */
+    public function renderTranslation(CreditNote $note): string
+    {
+        $note->loadMissing(['lines.spa', 'invoice', 'reverses']);
+
+        return InvoicePdf::inLocale('en', fn () => Pdf::loadView('pdf.credit-note', ['note' => $note, 'translationOf' => $note->number])->setPaper('a4')->output());
     }
 
     /** @throws CreditNoteException */

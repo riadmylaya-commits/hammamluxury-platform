@@ -71,6 +71,7 @@ return [
     'quote_missing' => 'Le détail de cette réservation ne permet pas de la replanifier automatiquement.',
     'guest_report_not_allowed' => 'Un signalement n’est possible qu’à partir de l’heure du rendez-vous.',
     'guest_report_description_required' => 'Merci de décrire précisément ce qui s’est passé (20 caractères minimum).',
+    'invalid_request' => 'Requête invalide.',
     'invalid' => 'Valeur invalide.',
     'message_invalid' => 'Le message est vide ou dépasse :max caractères.',
     'message_closed' => 'La messagerie est fermée pour cette réservation.',

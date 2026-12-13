@@ -61,7 +61,7 @@ class LegalIdentityPagesTest extends TestCase
         $this->get('/fr/mentions-legales')->assertOk()
             ->assertSee('SARL à associé unique')->assertSee('au capital de 100 000 MAD')->assertSee('Registre du commerce de Marrakech sous le n° 123456')
             ->assertSee('ICE 001234567000089')->assertSee('identifiant fiscal 98765432')->assertDontSee('taxe professionnelle')
-            ->assertSee('Directeur de la publication : Mme Exemple, gérante')->assertSee('contact@example.test')->assertDontSee('téléphone')
+            ->assertSee('Responsable de la publication : Mme Exemple, gérante')->assertSee('contact@example.test')->assertDontSee('téléphone')
             ->assertSee('loi n° 09-08.', false)->assertSee('tribunaux compétents de Marrakech');
     }
 

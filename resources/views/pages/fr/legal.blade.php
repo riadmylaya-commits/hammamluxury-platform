@@ -3,7 +3,7 @@
 
 <h2>1. Éditeur du site</h2>
 <p>Le site hammamluxury.com (« la Plateforme ») est édité par <b>{!! $legal['company_name'] !!}</b>, {!! $legal['legal_form'] !!}{!! $legal['capital'] ? ' au capital de '.$legal['capital'].' MAD' : '' !!}, immatriculée au Registre du commerce de {!! $legal['rc_city'] !!} sous le n° {!! $legal['rc_number'] !!}, ICE {!! $legal['ice'] !!}, identifiant fiscal {!! $legal['tax_id'] !!}@if($legal['patente']), taxe professionnelle n° {!! $legal['patente'] !!}@endif, dont le siège social est situé {!! $legal['address'] !!}, Maroc. Nom commercial : HammamLuxury.</p>
-<p>Directeur de la publication : {!! $legal['publication_director'] !!}.</p>
+<p>Responsable de la publication : {!! $legal['publication_director'] !!}.</p>
 <p>Contact : <a href="{{ route('contact') }}">formulaire de contact</a> · e-mail {!! $legal['email'] !!}@if($legal['phone']) · téléphone {!! $legal['phone'] !!}@endif.</p>
 
 <h2>2. Hébergement</h2>

@@ -6,7 +6,7 @@ return [
     'partners' => 'Partenaires',
     'company' => 'Société',
     'legal_form' => 'Forme juridique',
-    'tax_id' => 'Identifiant fiscal (IF/ICE)',
+    'tax_id' => 'Identifiant fiscal (IF)',
     'registry_number' => 'Registre de commerce',
     'validation' => 'Validation',
     'commission_pct' => 'Commission',

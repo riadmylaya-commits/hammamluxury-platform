@@ -8,6 +8,7 @@ use App\Domain\Billing\BillingSettings;
 use App\Domain\Billing\DisputeException;
 use App\Domain\Billing\DisputeService;
 use App\Domain\Billing\StatementBuilder;
+use App\Domain\Billing\StatementPdf;
 use App\Domain\Booking\CancellationService;
 use App\Filament\Admin\Resources\CommissionDisputeResource\Pages\ViewCommissionDispute;
 use App\Filament\Partner\Pages\CommissionStatement;
@@ -459,6 +460,27 @@ class BillingF1Test extends BookingFlowTestCase
             ->assertSee(__('billing.statement_empty'))->assertDontSee($a->reference)
             ->callAction('dispute', ['reason_code' => 'other', 'comment' => 'tentative'], ['booking' => $a->id]);
         $this->assertSame(0, CommissionDispute::count(), 'Réservation d’un autre partenaire ignorée');
+
+        // Relevé PDF : celui du partenaire du tenant courant uniquement, provisoire, sans numéro ni écriture, en français et en anglais.
+        $before = [Invoice::count(), LedgerEntry::count()];
+        $pdf = app(StatementPdf::class);
+        $foreign = $pdf->html(app(StatementBuilder::class)->build($other, $this->period));
+        $this->assertStringNotContainsString($a->reference, $foreign);
+        $this->assertStringContainsString('Autre SARL', $foreign);
+        Livewire::actingAs($otherUser)->test(CommissionStatement::class)->set('period', $this->period)->call('downloadPdf')->assertFileDownloaded('releve-provisoire-'.$this->period.'.pdf');
+        Filament::setTenant($this->spa, true);
+        $mine = app(StatementBuilder::class)->build($this->spa->partner, $this->period);
+        $html = $pdf->html($mine);
+        foreach ([$a->reference, 'Relevé provisoire — sans valeur de facture', 'RELEVÉ PROVISOIRE DE COMMISSIONS', 'Total facturable provisoire', 'Établi le', '<div class="brand">'] as $needle) {
+            $this->assertStringContainsString($needle, $html);
+        }
+        $this->assertStringNotContainsString('Autre SARL', $html);
+        app()->setLocale('en');
+        $this->assertStringContainsString('Provisional statement — not an invoice', $pdf->html($mine));
+        $this->assertSame('provisional-statement-'.$this->period.'.pdf', $pdf->filename($mine));
+        app()->setLocale('fr');
+        $this->assertStringStartsWith('%PDF', $pdf->render($mine));
+        $this->assertSame($before, [Invoice::count(), LedgerEntry::count()]);
 
         Filament::setTenant($this->spa, true);
         Livewire::actingAs($owner)->test(CommissionStatement::class)->set('period', $this->period)->assertSee($a->reference)

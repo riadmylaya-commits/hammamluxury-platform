@@ -12,6 +12,7 @@ use App\Http\Middleware\PanelLocale;
 use App\Http\Middleware\RequireTwoFactor;
 use App\Http\Responses\PartnerRegistrationResponse;
 use App\Models\Spa;
+use App\Support\DocumentLogo;
 use Filament\FontProviders\LocalFontProvider;
 use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\AuthenticateSession;
@@ -51,7 +52,11 @@ class PartnerPanelProvider extends PanelProvider
             ->passwordReset()
             ->authPasswordBroker('partners')
             ->emailVerification()
-            ->brandName('HammamLuxury · Partenaires')
+            ->brandName(fn () => 'HammamLuxury · '.__('partner.panel_brand'))
+            ->brandLogo(fn () => DocumentLogo::screen())
+            ->darkModeBrandLogo(fn () => DocumentLogo::screen(dark: true))
+            ->brandLogoHeight('2.75rem')
+            ->favicon(fn () => DocumentLogo::url(DocumentLogo::FAVICON))
             ->defaultAvatarProvider(InitialsAvatarProvider::class)
             ->colors(['primary' => Color::hex('#1f4d3f')])
             ->font('Inter', url: asset('fonts/inter/inter.css'), provider: LocalFontProvider::class)

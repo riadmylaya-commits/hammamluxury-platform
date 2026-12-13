@@ -1,6 +1,7 @@
 <?php
 
 return [
+    'panel_brand' => 'Partenaires',
     // Compte & établissement
     'company_name' => 'Nom de la société / établissement',
     'phone' => 'Téléphone',

@@ -2,7 +2,11 @@
 {{-- Header --}}
 <x-slot:header>
 <x-mail::header :url="rtrim(config('app.url'), '/').'/'.(in_array(app()->getLocale(), config('hl.locales'), true) ? app()->getLocale() : config('app.locale'))">
+@if ($logo = \App\Support\DocumentLogo::url(\App\Support\DocumentLogo::PATH))
+<img src="{{ $logo }}" alt="{{ config('app.name') }}" height="60" style="height:60px;max-height:60px;width:auto">
+@else
 {{ config('app.name') }}
+@endif
 </x-mail::header>
 </x-slot:header>
 

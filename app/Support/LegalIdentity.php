@@ -21,7 +21,7 @@ final class LegalIdentity
         'ice' => ['n° ICE', 'ICE no.'],
         'tax_id' => ['identifiant fiscal', 'tax ID'],
         'address' => ['adresse du siège', 'registered office address'],
-        'publication_director' => ['directeur de la publication', 'publication director'],
+        'publication_director' => ['responsable de la publication', 'person responsible for publication'],
         'email' => ['e-mail de contact', 'contact e-mail'],
         'court_city' => ['ville du siège', 'city of the registered office'],
     ];

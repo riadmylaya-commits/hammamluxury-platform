@@ -82,7 +82,7 @@ class InvoiceDrafter
                         'booking_reference' => $line['reference'],
                         'service_at' => $line['service_at'],
                         'entry_type' => $entry['type'],
-                        'description' => __('billing.line_'.$entry['type'], ['status' => $line['status'] ? __('booking.status.'.$line['status']) : '']),
+                        'description' => __('billing.line_'.$entry['type'], ['status' => $line['status'] ? __('booking.status.'.$line['status'], [], InvoicePdf::OFFICIAL_LOCALE) : ''], InvoicePdf::OFFICIAL_LOCALE),
                         'base_amount' => $line['base'],
                         'commission_pct' => $line['rate'],
                         'amount' => round((float) $entry['amount'], 2),

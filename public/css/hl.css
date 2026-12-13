@@ -257,3 +257,6 @@ body.lb-open{overflow:hidden}
 .navmenu-list{position:absolute;right:0;top:calc(100% + 6px);z-index:30;background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:var(--sh);padding:6px;display:grid;gap:4px;min-width:210px}
 .navmenu-list .pbtn{justify-content:flex-start;border:0;background:transparent;color:var(--ink);padding:11px 10px;font-size:14px;box-shadow:none}.navmenu-list .pbtn:hover{background:var(--soft)}
 .tznote{display:inline-block;white-space:nowrap}
+.logo img{height:44px;width:auto;max-width:none}
+@media (max-width:399px){.logo img{height:38px}}
+@media (max-width:374px){.logo img{height:34px}}
