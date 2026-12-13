@@ -566,7 +566,7 @@ class BillingF4Test extends BookingFlowTestCase
         // Libellé figé en anglais par une ancienne session anglaise : l'original français le rend en français.
         $this->assertSame('Ajustement de commission — réservation Réservation terminée', InvoicePdf::lineDescription('commission_adjust', 'Commission adjustment — booking '.__('booking.status.completed', [], 'en')));
         $this->assertSame('Texte libre', InvoicePdf::lineDescription('commission', 'Texte libre'));
-        $this->assertSame(['20 %', '12,5 %'], [InvoicePdf::pct('20.00'), InvoicePdf::pct(12.5)]);
+        $this->assertSame(['20 %', '12,5 %', '0 %'], [InvoicePdf::pct('20.00'), InvoicePdf::pct(12.5), InvoicePdf::pct(null)]);
         app()->setLocale('en');
         $this->assertSame(['20%', '12.5%'], [InvoicePdf::pct('20.00'), InvoicePdf::pct(12.5)]);
         $this->assertSame('Commission reversal — booking No-show', InvoicePdf::lineDescription('commission_reversal', 'Contre-écriture de commission — réservation Non présenté'));

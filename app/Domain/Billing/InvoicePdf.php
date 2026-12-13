@@ -65,7 +65,7 @@ class InvoicePdf
     }
 
     /** Pourcentage dans la langue du rendu : « 20 % » en français, « 20% » en anglais ; décimales seulement si utiles. */
-    public static function pct(float|int|string $value): string
+    public static function pct(float|int|string|null $value): string
     {
         $en = app()->getLocale() === 'en';
         $n = number_format((float) $value, 2, $en ? '.' : ',', '');
