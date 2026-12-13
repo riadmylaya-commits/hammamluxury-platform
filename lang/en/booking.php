@@ -42,6 +42,7 @@ return [
     'refund_exceeds_pending' => 'This amount, added to the requests already pending, exceeds the refundable balance (:max available).',
     'refund_admin_only' => 'The “Refunded” status is validated by HammamLuxury: submit a refund request with supporting evidence.',
     'refund_refusal_reason_required' => 'Please give the reason for the refusal.',
+    'refund_already_recorded' => 'A refund of the same amount was entered directly since this request: refuse the request, or cancel the direct entry first.',
     'refund_request_already_decided' => 'This request has already been processed.',
     'not_confirmed' => 'This booking is not confirmed.',
     'already_inactive' => 'This booking is already cancelled or closed.',

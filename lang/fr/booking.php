@@ -42,6 +42,7 @@ return [
     'refund_exceeds_pending' => 'Ce montant, ajouté aux demandes déjà en attente, dépasse le reste remboursable (:max disponible).',
     'refund_admin_only' => 'Le statut « Remboursé » est validé par HammamLuxury : déposez une demande de remboursement avec justificatif.',
     'refund_refusal_reason_required' => 'Merci d’indiquer le motif du refus.',
+    'refund_already_recorded' => 'Un remboursement du même montant a été saisi directement depuis cette demande : refusez la demande, ou annulez d’abord la saisie directe.',
     'refund_request_already_decided' => 'Cette demande a déjà été traitée.',
     'not_confirmed' => 'Cette réservation n’est pas confirmée.',
     'already_inactive' => 'Cette réservation est déjà annulée ou terminée.',

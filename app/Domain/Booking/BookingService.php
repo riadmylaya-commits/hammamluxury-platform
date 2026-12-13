@@ -752,6 +752,11 @@ class BookingService
                 }
                 throw BookingException::make('refund', 'refund_request_already_decided', [], 409);
             }
+            // Même montant déjà saisi directement par l'administration depuis la demande : accepter le compterait deux fois.
+            if ($decision === 'accepted' && BookingRefund::where('booking_id', $current->id)->where('amount', $locked->amount)->where('created_at', '>=', $locked->created_at)
+                ->whereNull('reverses_id')->whereDoesntHave('reversal')->whereNotIn('id', BookingRefundRequest::whereNotNull('refund_id')->select('refund_id'))->exists()) {
+                throw BookingException::make('refund', 'refund_already_recorded');
+            }
             $refund = $decision === 'accepted'
                 ? $this->applyRefund($current, 'admin', (int) round($locked->amount * 100), $locked->reason, 'refund:request:'.$locked->id, $admin->id, true)
                 : null;

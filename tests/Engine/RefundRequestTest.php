@@ -174,6 +174,22 @@ class RefundRequestTest extends BookingFlowTestCase
         $this->assertRefused('refund_not_allowed', fn () => $this->ask($booking, 1));
     }
 
+    public function test_accepting_a_request_already_entered_directly_by_the_admin_does_not_count_it_twice(): void
+    {
+        $booking = $this->completed();
+        $request = $this->ask($booking, 100);
+        $this->travel(1)->minutes();
+        $direct = $this->bookings->recordPartialRefund($booking, 'admin', 100, 'Saisie directe', 'direct');
+
+        $this->assertRefused('refund_already_recorded', fn () => $this->bookings->decideRefundRequest($request, $this->admin, 'accepted'));
+        $this->assertSame('pending', $request->fresh()->status);
+        $this->assertSame(100.0, $booking->fresh()->refundedAmount());
+
+        $this->bookings->reversePartialRefund($direct, 'admin', 'Erreur');
+        $this->bookings->decideRefundRequest($request, $this->admin, 'accepted');
+        $this->assertSame(100.0, $booking->fresh()->refundedAmount());
+    }
+
     public function test_invalid_declarations_write_nothing(): void
     {
         $booking = $this->completed();
