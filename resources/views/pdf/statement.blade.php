@@ -79,7 +79,8 @@
 
 <table class="totals" style="width:55%;margin:14px 0 0 auto">
     <tr class="grand"><td>{{ __('billing.total_billable') }}</td><td class="r">{{ $fmt($statement->total) }}</td></tr>
-    <tr><td colspan="2" class="muted">{{ __('billing.total_help') }}</td></tr>
+@php($vt = app(\App\Domain\Billing\InvoiceDrafter::class)->totals((float) $statement->total))
+    <tr><td colspan="2" class="muted">{{ $vt['vat_mode'] === 'ht_plus_vat' && $vt['vat_rate'] !== null ? __('billing.total_help_vat', ['rate' => rtrim(rtrim(number_format($vt['vat_rate'], 2, app()->getLocale() === 'en' ? '.' : ',', ''), '0'), ',.'), 'vat' => $fmt($vt['vat_amount']), 'ttc' => $fmt($vt['total_ttc'])]) : ($vt['vat_mode'] === 'none' ? __('billing.total_help_no_vat') : __('billing.total_help')) }}</td></tr>
 </table>
 @endif
 

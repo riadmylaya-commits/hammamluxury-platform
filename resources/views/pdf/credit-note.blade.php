@@ -14,6 +14,7 @@
 </style>
 </head>
 <body>
+@include('pdf.partials.translation')
 <table class="head">
     <tr>
         <td>

@@ -10,6 +10,7 @@ use App\Domain\Billing\CreditNotePdf;
 use App\Domain\Billing\CreditNoteService;
 use App\Domain\Billing\InvoiceDrafter;
 use App\Domain\Billing\InvoiceIssuer;
+use App\Domain\Billing\InvoicePdf;
 use App\Domain\Billing\PartnerCreditService;
 use App\Domain\Billing\PaymentException;
 use App\Domain\Billing\PaymentRecorder;
@@ -42,6 +43,7 @@ use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\View;
 use Illuminate\Support\Str;
 use Livewire\Livewire;
 use LogicException;
@@ -457,6 +459,57 @@ class BillingF4Test extends BookingFlowTestCase
         }
         app()->setLocale('fr');
         $this->assertStringNotContainsString('Avoirs émis', view('pdf.receipt', ['payment' => $first->fresh(), 'invoice' => $invoice->fresh()])->render());
+    }
+
+    public function test_official_documents_stay_french_and_the_english_translation_is_labelled_and_never_archived(): void
+    {
+        [$invoice, [$a]] = $this->issued(2);
+        $payment = $this->pay($invoice, 10.0);
+        $note = app(CreditNoteService::class)->issue($this->draft($invoice->fresh(), [$this->correction($a)]), $this->admin);
+        $seen = [];
+        foreach (['pdf.invoice', 'pdf.credit-note', 'pdf.receipt'] as $view) {
+            View::composer($view, function ($v) use (&$seen) {
+                $seen[] = [$v->name(), app()->getLocale(), $v->getData()['translationOf'] ?? null];
+            });
+        }
+
+        // Session en anglais (Admin anglophone qui relance une génération) : l'original archivé reste en français.
+        app()->setLocale('en');
+        $this->assertStringStartsWith('%PDF', app(InvoicePdf::class)->render($invoice));
+        app(CreditNotePdf::class)->render($note);
+        app(ReceiptPdf::class)->render($payment);
+        $this->assertSame('en', app()->getLocale(), 'la langue de la session est rétablie');
+        app()->setLocale('fr');
+        $this->assertStringStartsWith('%PDF', app(InvoicePdf::class)->renderTranslation($invoice));
+        app(CreditNotePdf::class)->renderTranslation($note);
+        app(ReceiptPdf::class)->renderTranslation($payment);
+        $this->assertSame('fr', app()->getLocale());
+        $this->assertSame([
+            ['pdf.invoice', 'fr', null], ['pdf.credit-note', 'fr', null], ['pdf.receipt', 'fr', null],
+            ['pdf.invoice', 'en', $invoice->number], ['pdf.credit-note', 'en', $note->number], ['pdf.receipt', 'en', $payment->receipt_number],
+        ], $seen);
+
+        app()->setLocale('en');
+        $html = view('pdf.invoice', ['invoice' => $invoice->fresh(), 'sections' => $invoice->sections(), 'translationOf' => $invoice->number])->render();
+        $this->assertStringContainsString('ENGLISH TRANSLATION — for information only. The official accounting document is the French original No. '.$invoice->number, $html);
+        $this->assertStringContainsString(__('billing.pdf_invoice', [], 'en').' '.$invoice->number, $html);
+        app()->setLocale('fr');
+        $this->assertStringNotContainsString('TRADUCTION', view('pdf.invoice', ['invoice' => $invoice->fresh(), 'sections' => $invoice->sections()])->render());
+
+        // Téléchargement : même numéro, aucun document, numéro ni fichier créé.
+        (new GenerateInvoicePdf($invoice->id))->handle(app(InvoicePdf::class), app(BillingNotifier::class));
+        $counts = fn () => [Invoice::count(), CreditNote::count(), InvoicePayment::count(), count(Storage::disk('local')->allFiles()), $invoice->fresh()->pdf_sha256];
+        $before = $counts();
+        $this->actingAs($this->admin);
+        Filament::setCurrentPanel(Filament::getPanel('admin'));
+        Livewire::test(ViewInvoice::class, ['record' => $invoice->id])->callAction('pdfTranslation')->assertFileDownloaded($invoice->number.'-EN-translation.pdf');
+        auth()->logout();
+        $this->actingAs($this->spa->partner->user);
+        Filament::setCurrentPanel(Filament::getPanel('partner'));
+        Filament::setTenant($this->spa);
+        Livewire::test(Invoices::class)->set('selected', $invoice->id)->callAction('pdfTranslation')->assertFileDownloaded($invoice->number.'-EN-translation.pdf');
+        Livewire::test(Invoices::class)->callAction('creditNoteTranslation', arguments: ['note' => $note->id])->assertNoFileDownloaded()->assertNotified(__('billing.pdf_corrupt'));
+        $this->assertSame($before, $counts());
     }
 
     public function test_receipt_of_a_settling_payment_ignores_a_credit_note_issued_in_the_same_second(): void

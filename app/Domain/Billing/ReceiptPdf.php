@@ -21,7 +21,16 @@ class ReceiptPdf
     {
         $payment->loadMissing(['invoice.partner', 'confirmedBy']);
 
-        return Pdf::loadView('pdf.receipt', ['payment' => $payment, 'invoice' => $payment->invoice, 'summary' => $this->summary($payment)])->setPaper('a4')->output();
+        return InvoicePdf::inLocale(InvoicePdf::OFFICIAL_LOCALE, fn () => Pdf::loadView('pdf.receipt', ['payment' => $payment, 'invoice' => $payment->invoice, 'summary' => $this->summary($payment)])->setPaper('a4')->output());
+    }
+
+    /** Traduction anglaise de courtoisie : mêmes numéro, dates et montants ; jamais stockée ni numérotée. */
+    public function renderTranslation(InvoicePayment $payment): string
+    {
+        $payment->loadMissing(['invoice.partner', 'confirmedBy']);
+
+        return InvoicePdf::inLocale('en', fn () => Pdf::loadView('pdf.receipt', ['payment' => $payment, 'invoice' => $payment->invoice, 'summary' => $this->summary($payment),
+            'translationOf' => $payment->receipt_number])->setPaper('a4')->output());
     }
 
     /**
