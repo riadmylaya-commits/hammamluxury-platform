@@ -5,6 +5,7 @@ from fontTools.pens.svgPathPen import SVGPathPen
 from fontTools.pens.transformPen import TransformPen
 
 GREEN, GOLD, CREAM, WHITE = '#1f4d3f', '#c4753b', '#f7f2ea', '#ffffff'
+GOLD_LIGHT = '#e2a36c'  # cuivre éclairci, réservé aux versions sur fond foncé (lisibilité de « Luxury » sur le vert)
 HERE = os.path.dirname(os.path.abspath(__file__))
 font = instantiateVariableFont(TTFont(f'{HERE}/polices/CormorantGaramond-VF.ttf'), {'wght': 600})
 gs, cmap, upm = font.getGlyphSet(), font.getBestCmap(), font['head'].unitsPerEm
@@ -79,10 +80,10 @@ if __name__ == '__main__':
     for n, (slug, _) in MARKS.items():
         d = f'{HERE}/proposition-{n}-{slug}'; os.makedirs(d, exist_ok=True)
         files = {
-            'logo-fond-clair.svg': lockup(n, GREEN, GOLD), 'logo-fond-fonce.svg': lockup(n, CREAM, GOLD),
+            'logo-fond-clair.svg': lockup(n, GREEN, GOLD), 'logo-fond-fonce.svg': lockup(n, CREAM, GOLD_LIGHT),
             'logo-monochrome-vert.svg': lockup(n, GREEN, GREEN), 'logo-monochrome-noir.svg': lockup(n, '#000000', '#000000'),
             'logo-monochrome-blanc.svg': lockup(n, WHITE, WHITE),
-            'symbole-fond-clair.svg': symbol(n, GREEN, GOLD), 'symbole-fond-fonce.svg': symbol(n, CREAM, GOLD), 'symbole-monochrome.svg': symbol(n, GREEN, GREEN),
+            'symbole-fond-clair.svg': symbol(n, GREEN, GOLD), 'symbole-fond-fonce.svg': symbol(n, CREAM, GOLD_LIGHT), 'symbole-monochrome.svg': symbol(n, GREEN, GREEN),
             'icone-carree.svg': icon(n), 'favicon.svg': icon(n, 52),
         }
         for name, s in files.items():
