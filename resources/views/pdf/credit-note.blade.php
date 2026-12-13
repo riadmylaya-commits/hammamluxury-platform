@@ -35,7 +35,7 @@
     </tr>
 </table>
 
-<div class="box" style="margin-bottom:12px"><span class="muted">{{ __('billing.credit_note_reason') }} :</span> {{ $note->reason }}</div>
+<div class="box" style="margin-bottom:12px"><span class="muted">{{ __('billing.credit_note_reason') }}{{ __('emails.colon') }}</span> {{ $note->reason }}</div>
 
 @if ($note->lines->isNotEmpty())
 <table class="lines">
