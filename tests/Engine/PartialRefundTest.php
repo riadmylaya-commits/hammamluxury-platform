@@ -238,4 +238,16 @@ class PartialRefundTest extends BookingFlowTestCase
         $this->assertSame(auth()->id(), $refund->user_id);
         $this->assertSame(41.93, $booking->fresh()->commissionDue());
     }
+
+    public function test_partner_booking_sheet_lists_each_refund_with_amount_and_reason(): void
+    {
+        $booking = $this->completed();
+        $this->refund($booking, '120,50');
+        $this->actingAs($this->spa->partner->user);
+        Filament::setCurrentPanel(Filament::getPanel('partner'));
+        Filament::setTenant($this->spa);
+
+        Livewire::test(\App\Filament\Partner\Resources\BookingResource\Pages\ViewBooking::class, ['record' => $booking->id])
+            ->assertSee(__('partner.refunds_history'))->assertSee('Soin écourté')->assertSee('120,50')->assertActionVisible('partialRefund')->assertActionHidden('reverseRefund');
+    }
 }
