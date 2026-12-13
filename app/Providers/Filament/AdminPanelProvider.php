@@ -39,7 +39,7 @@ class AdminPanelProvider extends PanelProvider
             ->brandName('HammamLuxury · Administration')
             ->brandLogo(fn () => DocumentLogo::screen())
             ->darkModeBrandLogo(fn () => DocumentLogo::screen(dark: true))
-            ->brandLogoHeight('2rem')
+            ->brandLogoHeight('2.75rem')
             ->favicon(fn () => DocumentLogo::url(DocumentLogo::FAVICON))
             ->defaultAvatarProvider(InitialsAvatarProvider::class)
             ->colors(['primary' => Color::hex('#c4753b')])
