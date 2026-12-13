@@ -249,6 +249,25 @@ class BillingF4Test extends BookingFlowTestCase
         $this->assertCount(0, app(CreditNoteService::class)->pendingCorrections());
     }
 
+    public function test_refund_recorded_after_month_end_keeps_the_closed_statement_coherent_and_follows_by_credit_note(): void
+    {
+        $booking = $this->completed('10:00');
+        $this->unlock();
+        $this->travelTo($this->periodStart->addMonth()->day(3)->setTime(10, 0)->toMutable());
+        $this->bookings->recordPartialRefund($booking, 'partner', 100, 'Soin écourté', 'apres-cloture');
+        $statement = app(StatementBuilder::class)->build($this->partner(), $this->periodStart);
+        $line = app(StatementBuilder::class)->bookingLine($statement, $booking);
+        $this->assertSame([400.0, 60.0], [$line['base'], $line['amount']], 'le mois clos garde la base de sa commission');
+
+        $this->travelTo($this->periodStart->addMonth()->day(6)->setTime(10, 0)->toMutable());
+        Queue::fake([GenerateInvoicePdf::class, GenerateReceiptPdf::class, GenerateCreditNotePdf::class]);
+        $invoice = app(InvoiceIssuer::class)->issue(app(InvoiceDrafter::class)->draft($this->partner(), $this->period), $this->admin);
+        $this->assertSame([400.0, 60.0], [(float) $invoice->lines->first()->base_amount, (float) $invoice->total_ttc]);
+        $pending = app(CreditNoteService::class)->pendingCorrections();
+        $this->assertCount(1, $pending);
+        $this->assertSame(-15.0, $pending[0]['entry']->amount);
+    }
+
     public function test_credit_note_on_an_unpaid_invoice_is_issued_once_with_a_yearly_number_and_cancels_it_when_total(): void
     {
         [$invoice, [$a, $b]] = $this->issued(2);

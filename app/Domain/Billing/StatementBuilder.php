@@ -68,6 +68,22 @@ class StatementBuilder
         return $period;
     }
 
+    /**
+     * Base affichée cohérente avec la commission de la ligne : une correction enregistrée après la clôture du mois (remboursement
+     * partiel ou intégral tardif) n'est pas dans ce relevé, sa base non plus ; elle suit par avoir.
+     */
+    private function lineBase(?Booking $booking, float $amount): ?float
+    {
+        if ($booking === null) {
+            return null;
+        }
+        if (abs($amount - $booking->commissionDue()) < 0.005 || (float) $booking->commission_amount <= 0 || $amount < 0) {
+            return $booking->amountDue();
+        }
+
+        return round(min((float) $booking->total, $amount * (float) $booking->total / (float) $booking->commission_amount), 2);
+    }
+
     public function build(Partner $partner, CarbonImmutable|string $period, ?CarbonImmutable $now = null): Statement
     {
         $tz = config('hl.timezone');
@@ -114,7 +130,7 @@ class StatementBuilder
                 'spa_name' => $first->spa?->name ?? $booking?->spa?->name,
                 'service_at' => $booking?->start_at,
                 'status' => $booking?->status,
-                'base' => $booking?->amountDue(),
+                'base' => $this->lineBase($booking, round((float) $group->sum('amount'), 2)),
                 'rate' => $booking?->commission_pct,
                 'origin_period' => $origin->format('Y-m'),
                 'carried' => $origin->lt($period),
