@@ -40,7 +40,7 @@ class PartialRefundTest extends BookingFlowTestCase
         return round((float) LedgerEntry::where('booking_id', $booking->id)->whereIn('type', LedgerEntry::COMMISSION_TYPES)->sum('amount'), 2);
     }
 
-    private function refund(Booking $booking, mixed $amount, bool $confirm = false, string $actor = 'partner', ?string $token = null): BookingRefund
+    private function refund(Booking $booking, mixed $amount, bool $confirm = false, string $actor = 'admin', ?string $token = null): BookingRefund
     {
         return $this->bookings->recordPartialRefund($booking, $actor, $amount, 'Soin écourté', $token ?? (string) Str::uuid(), null, $confirm);
     }

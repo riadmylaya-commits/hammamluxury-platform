@@ -314,6 +314,17 @@ class Booking extends Model
     }
 
     /** Cumul des remboursements partiels déclarés (le client est remboursé par l'établissement, hors plateforme). */
+    public function refundRequests(): HasMany
+    {
+        return $this->hasMany(BookingRefundRequest::class)->orderBy('id');
+    }
+
+    /** Somme des demandes de remboursement en attente de validation (sans effet sur la commission). */
+    public function pendingRefundRequestAmount(): float
+    {
+        return round((float) $this->refundRequests()->where('status', 'pending')->sum('amount'), 2);
+    }
+
     public function refundedAmount(): float
     {
         return round((float) $this->refunded_amount, 2);
