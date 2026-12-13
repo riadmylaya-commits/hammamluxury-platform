@@ -24,7 +24,7 @@
         <td style="text-align:right">
             <div class="muted">{{ __('billing.receipt') }}</div>
             <div style="font-size:14px;font-weight:bold">{{ $payment->receipt_number }}</div>
-            <div class="muted">{{ __('billing.receipt_date') }} : {{ $payment->confirmed_at->setTimezone($tz)->format('d/m/Y H:i') }}</div>
+            <div class="muted">{{ __('billing.receipt_date') }}{{ __('emails.colon') }} {{ $payment->confirmed_at->setTimezone($tz)->format('d/m/Y H:i') }}</div>
         </td>
     </tr>
 </table>

@@ -22,8 +22,8 @@
         </td>
         <td class="r">
             <div style="font-size:16px;font-weight:bold">{{ __($note->isReversal() ? 'billing.pdf_credit_note_reversal' : 'billing.pdf_credit_note') }} {{ $note->number }}</div>
-            <div>{{ __('billing.pdf_issued_at') }} : {{ $note->issued_at->setTimezone(config('hl.timezone'))->format('d/m/Y') }}</div>
-            <div>{{ __('billing.pdf_credit_note_invoice') }} : <strong>{{ $invoice?->number }}</strong>@if ($invoice?->issued_at) ({{ $invoice->issued_at->setTimezone(config('hl.timezone'))->format('d/m/Y') }})@endif</div>
+            <div>{{ __('billing.pdf_issued_at') }}{{ __('emails.colon') }} {{ $note->issued_at->setTimezone(config('hl.timezone'))->format('d/m/Y') }}</div>
+            <div>{{ __('billing.pdf_credit_note_invoice') }}{{ __('emails.colon') }} <strong>{{ $invoice?->number }}</strong>@if ($invoice?->issued_at) ({{ $invoice->issued_at->setTimezone(config('hl.timezone'))->format('d/m/Y') }})@endif</div>
             @if ($note->isReversal())<div>{{ __('billing.pdf_credit_note_reverses', ['number' => $note->reverses?->number]) }}</div>@endif
         </td>
     </tr>
@@ -63,9 +63,9 @@
 <table class="totals" style="width:45%;margin:14px 0 0 auto">
     <tr><td>{{ __('billing.subtotal_ht') }}</td><td class="r">{{ $fmt($note->subtotal_ht) }}</td></tr>
     @if ($note->vat_mode === 'ht_plus_vat')
-        <tr><td>{{ __('billing.vat') }} ({{ $note->vat_rate }} %)</td><td class="r">{{ $fmt($note->vat_amount) }}</td></tr>
+        <tr><td>{{ __('billing.vat') }} ({{ \App\Domain\Billing\InvoicePdf::pct($note->vat_rate) }})</td><td class="r">{{ $fmt($note->vat_amount) }}</td></tr>
     @elseif ($note->vat_mode === 'ttc_included')
-        <tr><td>{{ __('billing.vat_included') }} ({{ $note->vat_rate }} %)</td><td class="r">{{ $fmt($note->vat_amount) }}</td></tr>
+        <tr><td>{{ __('billing.vat_included') }} ({{ \App\Domain\Billing\InvoicePdf::pct($note->vat_rate) }})</td><td class="r">{{ $fmt($note->vat_amount) }}</td></tr>
     @else
         <tr><td colspan="2" class="muted">{{ __('billing.vat_none') }}</td></tr>
     @endif

@@ -24,8 +24,8 @@
         </td>
         <td style="text-align:right">
             <div class="doc-title">{{ __('billing.statement_pdf_title') }}</div>
-            <div>{{ __('billing.statement_pdf_period') }} : <strong>{{ ucfirst($statement->period->locale(app()->getLocale())->translatedFormat('F Y')) }}</strong></div>
-            <div>{{ __('billing.statement_pdf_date') }} : {{ $now->setTimezone($tz)->format('d/m/Y H:i') }}</div>
+            <div>{{ __('billing.statement_pdf_period') }}{{ __('emails.colon') }} <strong>{{ ucfirst($statement->period->locale(app()->getLocale())->translatedFormat('F Y')) }}</strong></div>
+            <div>{{ __('billing.statement_pdf_date') }}{{ __('emails.colon') }} {{ $now->setTimezone($tz)->format('d/m/Y H:i') }}</div>
         </td>
     </tr>
     <tr>
@@ -67,7 +67,7 @@
                 <td>{{ $line['service_at']?->setTimezone($tz)->format('d/m/Y H:i') ?? '—' }}</td>
                 <td>{{ $line['status'] ? (__('ui.status')[$line['status']] ?? $line['status']) : '—' }}</td>
                 <td class="r">{{ $line['base'] !== null ? $fmt($line['base']) : '—' }}</td>
-                <td class="r">{{ $line['rate'] !== null ? rtrim(rtrim(number_format((float) $line['rate'], 2, $en ? '.' : ',', ''), '0'), '.,').' %' : '—' }}</td>
+                <td class="r">{{ $line['rate'] !== null ? \App\Domain\Billing\InvoicePdf::pct($line['rate']) : '—' }}</td>
                 <td class="r">{{ $fmt($line['amount']) }}@if (count($line['entries']) > 1)<br><span class="muted">{{ __('billing.with_corrections', ['n' => count($line['entries']) - 1]) }}</span>@endif</td>
                 <td>{{ $month($line['origin_period']) }}@if ($line['carried']) <span class="muted">({{ __('billing.carried_over') }})</span>@endif</td>
             </tr>

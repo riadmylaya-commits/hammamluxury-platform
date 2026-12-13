@@ -22,9 +22,9 @@
         </td>
         <td class="r">
             <div style="font-size:16px;font-weight:bold">{{ __('billing.pdf_invoice') }} {{ $invoice->number }}</div>
-            <div>{{ __('billing.pdf_issued_at') }} : {{ $invoice->issued_at->setTimezone(config('hl.timezone'))->format('d/m/Y') }}</div>
-            <div>{{ __('billing.pdf_due_at') }} : <strong>{{ $invoice->due_at->format('d/m/Y') }}</strong></div>
-            <div>{{ __('billing.pdf_period') }} : {{ ucfirst($period->translatedFormat('F Y')) }}</div>
+            <div>{{ __('billing.pdf_issued_at') }}{{ __('emails.colon') }} {{ $invoice->issued_at->setTimezone(config('hl.timezone'))->format('d/m/Y') }}</div>
+            <div>{{ __('billing.pdf_due_at') }}{{ __('emails.colon') }} <strong>{{ $invoice->due_at->format('d/m/Y') }}</strong></div>
+            <div>{{ __('billing.pdf_period') }}{{ __('emails.colon') }} {{ ucfirst($period->translatedFormat('F Y')) }}</div>
         </td>
     </tr>
     <tr>
@@ -56,7 +56,7 @@
                 <td>{{ $line->service_at?->setTimezone(config('hl.timezone'))->format('d/m/Y H:i') }}</td>
                 <td>{{ \App\Domain\Billing\InvoicePdf::lineDescription($line->entry_type, $line->description) }}</td>
                 <td class="r">{{ $line->base_amount !== null ? $fmt($line->base_amount) : '' }}</td>
-                <td class="r">{{ $line->commission_pct !== null ? rtrim(rtrim(number_format($line->commission_pct, 2, ',', ''), '0'), ',').' %' : '' }}</td>
+                <td class="r">{{ $line->commission_pct !== null ? \App\Domain\Billing\InvoicePdf::pct($line->commission_pct) : '' }}</td>
                 <td class="r">{{ $fmt($line->amount) }}</td>
                 <td>{{ preg_replace('/^(\d{4})-(\d{2})$/', '$2/$1', (string) $line->origin_period) }}@if ($line->carried) · {{ __('billing.carried') }}@endif</td>
             </tr>
@@ -69,9 +69,9 @@
 <table class="totals" style="width:45%;margin:14px 0 0 auto">
     <tr><td>{{ __('billing.subtotal_ht') }}</td><td class="r">{{ $fmt($invoice->subtotal_ht) }}</td></tr>
     @if ($invoice->vat_mode === 'ht_plus_vat')
-        <tr><td>{{ __('billing.vat') }} ({{ $invoice->vat_rate }} %)</td><td class="r">{{ $fmt($invoice->vat_amount) }}</td></tr>
+        <tr><td>{{ __('billing.vat') }} ({{ \App\Domain\Billing\InvoicePdf::pct($invoice->vat_rate) }})</td><td class="r">{{ $fmt($invoice->vat_amount) }}</td></tr>
     @elseif ($invoice->vat_mode === 'ttc_included')
-        <tr><td>{{ __('billing.vat_included') }} ({{ $invoice->vat_rate }} %)</td><td class="r">{{ $fmt($invoice->vat_amount) }}</td></tr>
+        <tr><td>{{ __('billing.vat_included') }} ({{ \App\Domain\Billing\InvoicePdf::pct($invoice->vat_rate) }})</td><td class="r">{{ $fmt($invoice->vat_amount) }}</td></tr>
     @else
         <tr><td colspan="2" class="muted">{{ __('billing.vat_none') }}</td></tr>
     @endif
@@ -81,7 +81,7 @@
 <div class="box" style="margin-top:14px">
     <div style="font-weight:bold">{{ __('billing.pdf_payment') }}</div>
     <div>{{ __('billing.pdf_payment_terms', ['days' => (int) $invoice->issued_at->startOfDay()->diffInDays($invoice->due_at->startOfDay()), 'date' => $invoice->due_at->format('d/m/Y')]) }}</div>
-    @if (!empty($issuer['bank_account']))<div>{{ __('billing.pdf_bank') }} : {{ $issuer['bank_account'] }}</div>@endif
+    @if (!empty($issuer['bank_account']))<div>{{ __('billing.pdf_bank') }}{{ __('emails.colon') }} {{ $issuer['bank_account'] }}</div>@endif
     <div class="muted">{{ __('billing.pdf_cash_note') }}</div>
 </div>
 

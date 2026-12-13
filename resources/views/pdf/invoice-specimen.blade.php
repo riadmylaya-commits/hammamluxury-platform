@@ -1,7 +1,7 @@
 @php
     $fmt = fn ($v) => number_format((float) $v, 2, ',', ' ').' '.$currency;
     $na = fn ($v) => filled($v) ? $v : __('billing.specimen_to_complete');
-    $pct = rtrim(rtrim(number_format($rate, 2, ',', ''), '0'), ',');
+    $pct = rtrim(\App\Domain\Billing\InvoicePdf::pct($rate), ' %');
 @endphp
 <!DOCTYPE html>
 <html lang="{{ app()->getLocale() }}">
@@ -41,9 +41,9 @@
             <div style="font-weight:bold;margin-top:6px">{{ $na($issuer['company_name'] ?? null) }}</div>
             <div>{{ $na($issuer['legal_form'] ?? null) }}</div>
             <div>{!! nl2br(e($na($issuer['address'] ?? null))) !!}</div>
-            <div>ICE : {{ $na($issuer['ice'] ?? null) }}</div>
-            <div>{{ __('billing.pdf_tax_id') }} : {{ $na($issuer['tax_id'] ?? null) }}</div>
-            <div>{{ __('billing.pdf_registry') }} : {{ $na($issuer['registry_number'] ?? null) }}</div>
+            <div>ICE{{ __('emails.colon') }} {{ $na($issuer['ice'] ?? null) }}</div>
+            <div>{{ __('billing.pdf_tax_id') }}{{ __('emails.colon') }} {{ $na($issuer['tax_id'] ?? null) }}</div>
+            <div>{{ __('billing.pdf_registry') }}{{ __('emails.colon') }} {{ $na($issuer['registry_number'] ?? null) }}</div>
         </td>
         <td class="r">
             <div class="title">{{ __('billing.specimen_title') }}</div>
@@ -63,7 +63,7 @@
                 <div style="font-weight:bold">{{ $partner['company_name'] }}</div>
                 <div>{{ $partner['legal_form'] }} · {{ $partner['spa_name'] }}</div>
                 <div>{{ $partner['billing_address'] }}, {{ $partner['billing_city'] }}</div>
-                <div>ICE : {{ $partner['ice'] }} · {{ __('billing.pdf_tax_id') }} : {{ $partner['tax_id'] }} · {{ __('billing.pdf_registry') }} : {{ $partner['registry_number'] }}</div>
+                <div>ICE{{ __('emails.colon') }} {{ $partner['ice'] }} · {{ __('billing.pdf_tax_id') }}{{ __('emails.colon') }} {{ $partner['tax_id'] }} · {{ __('billing.pdf_registry') }}{{ __('emails.colon') }} {{ $partner['registry_number'] }}</div>
             </div>
         </td>
     </tr>
@@ -84,7 +84,7 @@
             <td>{{ __('billing.specimen_line', ['period' => ucfirst($period->locale(app()->getLocale())->translatedFormat('F Y'))]) }}</td>
             <td class="r">{{ $bookings_count }}</td>
             <td class="r">{{ $fmt($base) }}</td>
-            <td class="r">{{ $pct }} %</td>
+            <td class="r">{{ \App\Domain\Billing\InvoicePdf::pct($rate) }}</td>
             <td class="r">{{ $fmt($commission) }}</td>
         </tr>
     </tbody>
@@ -98,7 +98,7 @@
 
 <div class="box" style="margin-top:18px">
     <div style="font-weight:bold">{{ __('billing.pdf_payment') }}</div>
-    <div class="muted">{{ __('billing.pdf_due_at') }} : {{ __('billing.specimen_to_define') }}</div>
+    <div class="muted">{{ __('billing.pdf_due_at') }}{{ __('emails.colon') }} {{ __('billing.specimen_to_define') }}</div>
     <div style="height:34px"></div>
 </div>
 
