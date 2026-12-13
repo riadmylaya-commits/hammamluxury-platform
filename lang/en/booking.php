@@ -83,6 +83,7 @@ return [
     'quote_missing' => 'This booking’s details do not allow automatic rescheduling.',
     'guest_report_not_allowed' => 'A report is only possible from the appointment time onwards.',
     'guest_report_description_required' => 'Please describe precisely what happened (at least 20 characters).',
+    'invalid_request' => 'Invalid request.',
     'invalid' => 'Invalid value.',
     'message_invalid' => 'The message is empty or longer than :max characters.',
     'message_closed' => 'Messaging is closed for this booking.',

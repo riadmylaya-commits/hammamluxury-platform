@@ -18,6 +18,7 @@ use App\Models\CreditNote;
 use App\Models\Invoice;
 use App\Models\InvoicePayment;
 use App\Models\Partner;
+use App\Support\RecordId;
 use Carbon\CarbonImmutable;
 use Filament\Actions\Action;
 use Filament\Forms;
@@ -189,7 +190,7 @@ class InvoiceResource extends Resource
         return $class::make('issueCreditNote')->label(__('billing.credit_note_issue'))->icon('heroicon-o-check-badge')->color('success')->size('xs')
             ->requiresConfirmation()->modalDescription(__('billing.credit_note_issue_confirm'))
             ->action(function (array $arguments, mixed $livewire) {
-                $note = CreditNote::find((int) ($arguments['note'] ?? 0));
+                $note = CreditNote::find(RecordId::from($arguments['note'] ?? null));
                 if ($note === null) {
                     Notification::make()->title(__('billing.credit_note_error.not_found'))->danger()->send();
 
@@ -210,7 +211,7 @@ class InvoiceResource extends Resource
         return $class::make('discardCreditNote')->label(__('billing.credit_note_discard'))->icon('heroicon-o-trash')->color('gray')->size('xs')->outlined()
             ->requiresConfirmation()
             ->action(function (array $arguments, mixed $livewire) {
-                $note = CreditNote::find((int) ($arguments['note'] ?? 0));
+                $note = CreditNote::find(RecordId::from($arguments['note'] ?? null));
                 if ($note === null) {
                     return;
                 }
@@ -230,7 +231,7 @@ class InvoiceResource extends Resource
             ->modalHeading(__('billing.credit_note_reverse'))->modalDescription(__('billing.credit_note_reverse_help'))
             ->form([Forms\Components\Textarea::make('reason')->label(__('billing.reversal_reason'))->rows(2)->rules(['required'])->markAsRequired()->maxLength(500)])
             ->action(function (array $data, array $arguments, mixed $livewire) {
-                $note = CreditNote::find((int) ($arguments['note'] ?? 0));
+                $note = CreditNote::find(RecordId::from($arguments['note'] ?? null));
                 if ($note === null) {
                     Notification::make()->title(__('billing.credit_note_error.not_found'))->danger()->send();
 
@@ -251,7 +252,7 @@ class InvoiceResource extends Resource
     {
         return $class::make('creditNotePdf')->label(__('billing.credit_note_pdf'))->icon('heroicon-o-arrow-down-tray')->color('gray')->size('xs')->outlined()
             ->action(function (array $arguments) use ($resolve) {
-                $note = $resolve((int) ($arguments['note'] ?? 0));
+                $note = $resolve(RecordId::from($arguments['note'] ?? null));
                 if (! $note instanceof CreditNote || $note->pdf_status !== CreditNote::PDF_READY || ! app(CreditNotePdf::class)->verify($note)) {
                     Notification::make()->title(__('billing.pdf_corrupt'))->danger()->send();
 
@@ -267,7 +268,7 @@ class InvoiceResource extends Resource
     {
         return $class::make('creditNoteTranslation')->label(__('billing.translation_download'))->icon('heroicon-o-language')->color('gray')->size('xs')->link()
             ->action(function (array $arguments) use ($resolve) {
-                $note = $resolve((int) ($arguments['note'] ?? 0));
+                $note = $resolve(RecordId::from($arguments['note'] ?? null));
                 if (! $note instanceof CreditNote || $note->pdf_status !== CreditNote::PDF_READY || ! app(CreditNotePdf::class)->verify($note)) {
                     Notification::make()->title(__('billing.pdf_corrupt'))->danger()->send();
 
@@ -283,7 +284,7 @@ class InvoiceResource extends Resource
     {
         return $class::make('receiptTranslation')->label(__('billing.translation_download'))->icon('heroicon-o-language')->color('gray')->size('xs')->link()
             ->action(function (array $arguments) use ($resolve) {
-                $payment = $resolve((int) ($arguments['payment'] ?? 0));
+                $payment = $resolve(RecordId::from($arguments['payment'] ?? null));
                 if (! $payment instanceof InvoicePayment || $payment->receipt_status !== InvoicePayment::RECEIPT_READY || ! app(ReceiptPdf::class)->verify($payment)) {
                     Notification::make()->title(__('billing.pdf_corrupt'))->danger()->send();
 
@@ -356,7 +357,7 @@ class InvoiceResource extends Resource
                 Forms\Components\Textarea::make('reason')->label(__('billing.reversal_reason'))->rows(2)->rules(['required'])->markAsRequired()->maxLength(500),
             ])
             ->action(function (array $data, array $arguments, mixed $livewire) {
-                $payment = InvoicePayment::find((int) ($arguments['payment'] ?? 0));
+                $payment = InvoicePayment::find(RecordId::from($arguments['payment'] ?? null));
                 if ($payment === null) {
                     Notification::make()->title(__('billing.payment_error.not_found'))->danger()->send();
 
@@ -380,7 +381,7 @@ class InvoiceResource extends Resource
     {
         return $class::make('receipt')->label(__('billing.receipt_download'))->icon('heroicon-o-arrow-down-tray')->color('gray')->size('xs')->outlined()
             ->action(function (array $arguments) use ($resolve) {
-                $payment = $resolve((int) ($arguments['payment'] ?? 0));
+                $payment = $resolve(RecordId::from($arguments['payment'] ?? null));
                 if (! $payment instanceof InvoicePayment || $payment->receipt_status !== InvoicePayment::RECEIPT_READY || ! app(ReceiptPdf::class)->verify($payment)) {
                     Notification::make()->title(__('billing.pdf_corrupt'))->danger()->send();
 

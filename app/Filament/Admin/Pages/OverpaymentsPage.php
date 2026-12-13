@@ -6,6 +6,7 @@ use App\Domain\Billing\CreditNoteException;
 use App\Domain\Billing\PartnerCreditService;
 use App\Filament\Admin\Resources\InvoiceResource;
 use App\Models\InvoiceOverpayment;
+use App\Support\RecordId;
 use Filament\Actions\Action;
 use Filament\Notifications\Notification;
 use Filament\Pages\Page;
@@ -67,7 +68,7 @@ class OverpaymentsPage extends Page
         return Action::make('openCredit')->label(__('billing.credit_open'))->icon('heroicon-o-wallet')->color('warning')->size('xs')
             ->requiresConfirmation()->modalDescription(__('billing.credit_open_help'))
             ->action(function (array $arguments) {
-                $o = InvoiceOverpayment::find((int) ($arguments['overpayment'] ?? 0));
+                $o = InvoiceOverpayment::find(RecordId::from($arguments['overpayment'] ?? null));
                 if ($o === null) {
                     return;
                 }

@@ -7,6 +7,7 @@ use App\Domain\Billing\PartnerCreditService;
 use App\Filament\Admin\Resources\InvoiceResource;
 use App\Models\Invoice;
 use App\Models\PartnerCredit;
+use App\Support\RecordId;
 use Filament\Actions\Action;
 use Filament\Forms;
 use Filament\Notifications\Notification;
@@ -67,7 +68,7 @@ class PartnerCreditsPage extends Page
         return Action::make('applyCredit')->label(__('billing.credit_apply'))->icon('heroicon-o-arrow-right-circle')->color('primary')->size('xs')
             ->modalHeading(__('billing.credit_apply'))->modalDescription(__('billing.credit_apply_help'))
             ->form(function (array $arguments) {
-                $credit = PartnerCredit::find((int) ($arguments['credit'] ?? 0));
+                $credit = PartnerCredit::find(RecordId::from($arguments['credit'] ?? null));
                 $invoices = $credit === null ? collect() : Invoice::openForPayment()->where('partner_id', $credit->partner_id)->where('balance', '>', 0)->orderBy('issued_at')->get();
 
                 return [
@@ -79,8 +80,8 @@ class PartnerCreditsPage extends Page
                 ];
             })
             ->action(function (array $data, array $arguments) {
-                $credit = PartnerCredit::find((int) ($arguments['credit'] ?? 0));
-                $invoice = Invoice::find((int) ($data['invoice_id'] ?? 0));
+                $credit = PartnerCredit::find(RecordId::from($arguments['credit'] ?? null));
+                $invoice = Invoice::find(RecordId::from($data['invoice_id'] ?? null));
                 if ($credit === null || $invoice === null) {
                     Notification::make()->title(__('billing.credit_note_error.not_found'))->danger()->send();
 
@@ -101,7 +102,7 @@ class PartnerCreditsPage extends Page
         return Action::make('refundCredit')->label(__('billing.credit_refund'))->icon('heroicon-o-banknotes')->color('gray')->size('xs')->outlined()
             ->modalHeading(__('billing.credit_refund'))->modalDescription(__('billing.credit_refund_help'))
             ->form(function (array $arguments) {
-                $credit = PartnerCredit::find((int) ($arguments['credit'] ?? 0));
+                $credit = PartnerCredit::find(RecordId::from($arguments['credit'] ?? null));
 
                 return [
                     Forms\Components\Hidden::make('idempotency_key')->default(fn () => (string) Str::uuid()),
@@ -115,7 +116,7 @@ class PartnerCreditsPage extends Page
                 ];
             })
             ->action(function (array $data, array $arguments) {
-                $credit = PartnerCredit::find((int) ($arguments['credit'] ?? 0));
+                $credit = PartnerCredit::find(RecordId::from($arguments['credit'] ?? null));
                 if ($credit === null) {
                     Notification::make()->title(__('billing.credit_note_error.not_found'))->danger()->send();
 
