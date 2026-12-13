@@ -251,6 +251,18 @@ class BillingF4Test extends BookingFlowTestCase
         $this->assertCount(0, app(CreditNoteService::class)->pendingCorrections());
     }
 
+    public function test_statement_base_of_a_closed_month_is_exact_and_not_derived_from_the_rounded_commission(): void
+    {
+        $small = $this->completed();
+        $this->unlock();
+        $this->bookings->recordPartialRefund($small, 'partner', '0,03', 'Geste commercial', 'avant-cloture');
+        $this->travelTo($this->periodStart->addMonth()->day(3)->setTime(11, 0)->toMutable());
+        $this->bookings->recordPartialRefund($small, 'partner', 50, 'Soin écourté', 'apres-cloture');
+        $builder = app(StatementBuilder::class);
+        $line = $builder->bookingLine($builder->build($this->partner(), $this->periodStart), $small);
+        $this->assertSame([399.97, 60.0], [$line['base'], $line['amount']]);
+    }
+
     public function test_refund_recorded_after_month_end_keeps_the_closed_statement_coherent_and_follows_by_credit_note(): void
     {
         $booking = $this->completed('10:00');
