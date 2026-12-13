@@ -1,0 +1,21 @@
+# Dossier de marque HammamLuxury (OMPIC)
+
+Documents préparatoires des deux demandes de marque au nom de Jaune et Vert SARL AU : marque verbale « HammamLuxury » et marque semi-figurative (logo à l'arche marocaine), classes 35, 42 et 44. **Aucun dépôt ni paiement n'a été effectué.**
+
+| Fichier | Contenu |
+|---|---|
+| `dossier-1-marque-verbale-HammamLuxury.md` | Dossier de la marque verbale |
+| `dossier-2-marque-semi-figurative-logo.md` | Dossier de la marque semi-figurative |
+| `1-classes-35-42-44.md` | Analyse et libellés des classes |
+| `2-dossier-de-defense-marque-verbale.md` | Projet d'observations en cas de rejet pour défaut de caractère distinctif |
+| `3-procedure-recherches-OMPIC-OMPI.md` | Recherches d'antériorité manuelles : liens officiels et étapes |
+| `4-demande-ecrite-OMPIC.md` | Projet de demande écrite à l'OMPIC (non envoyé) |
+| `5-suivi-des-deux-demandes.csv`, `5-suivi-mode-d-emploi.md` | Suivi des demandes, échéances et renouvellements |
+| `attestation-creation-et-cession-logo-HammamLuxury.pdf` | Attestation vierge à compléter et signer, logo en annexe |
+| `attestation-source.html` | Source du PDF |
+
+Les fichiers sources du logo, les licences et les preuves de création sont dans `design/logo`.
+
+## Règle de confidentialité
+
+Ce dossier ne contient aucune donnée personnelle. L'identité du représentant légal (nom, CIN, qualité) et les coordonnées professionnelles sont saisies sur le portail de l'OMPIC conformément au modèle J. L'attestation signée, les récépissés, justificatifs de paiement et certificats ne doivent pas être ajoutés ici : ils sont conservés par la société hors de GitHub.
