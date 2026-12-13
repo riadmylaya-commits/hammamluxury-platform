@@ -321,6 +321,31 @@
             @endforelse
         </div>
 
+        @if ($b->refundRequests()->exists())
+            <div class="hl-card hl-span">
+                <h3>{{ __('partner.refund_requests') }}</h3>
+                <p class="hl-muted">{{ __('partner.refund_requests_help') }}</p>
+                @foreach ($b->refundRequests()->get() as $r)
+                    <div class="hl-row"><span class="hl-k">{{ $r->created_at->format('d/m/Y H:i') }} · {{ __('partner.refund_request_statuses.'.$r->status) }}</span>
+                        <span class="hl-v">{{ $money($r->amount) }}
+                            <span class="hl-muted" style="display:block;font-weight:400">{{ $r->reason }}</span>
+                            @if ($r->decision_note)<span class="hl-muted" style="display:block;font-weight:400">{{ __('partner.decision_note') }}{{ __('emails.colon') }} {{ $r->decision_note }}</span>@endif</span></div>
+                @endforeach
+            </div>
+        @endif
+
+        @if ($b->refunds->isNotEmpty())
+            <div class="hl-card hl-span">
+                <h3>{{ __('partner.refunds_history') }}</h3>
+                @foreach ($b->refunds as $r)
+                    <div class="hl-row"><span class="hl-k">{{ $r->created_at->format('d/m/Y H:i') }} · {{ __('partner.actors.'.$r->actor) !== 'partner.actors.'.$r->actor ? __('partner.actors.'.$r->actor) : $r->actor }}</span>
+                        <span class="hl-v">{{ $money($r->amount) }}@if ($r->isReversal()) <span class="hl-muted">· {{ __('partner.refund_reversal') }}</span>@elseif ($r->reversal) <span class="hl-muted">· {{ __('partner.refund_reversed_badge') }}</span>@endif
+                            <span class="hl-muted" style="display:block;font-weight:400">{{ $r->reason }}</span></span></div>
+                @endforeach
+                <div class="hl-row" style="border-bottom:0"><span class="hl-k">{{ __('partner.refunded_amount') }}</span><span class="hl-v">{{ $money($b->refundedAmount()) }}</span></div>
+            </div>
+        @endif
+
         {{-- Historique --}}
         <div class="hl-card hl-span">
             <h3>{{ __('partner.history') }}</h3>

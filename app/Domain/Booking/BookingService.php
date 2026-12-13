@@ -8,15 +8,20 @@ use App\Events\BookingCreated;
 use App\Events\BookingExpired;
 use App\Events\BookingStatusChanged;
 use App\Events\CancellationArbitrationRequired;
+use App\Mail\RefundRequestMail;
 use App\Models\ActivityLog;
 use App\Models\Allocation;
 use App\Models\Booking;
 use App\Models\BookingDecline;
+use App\Models\BookingRefund;
+use App\Models\BookingRefundRequest;
 use App\Models\CancellationRequest;
 use App\Models\Spa;
+use App\Models\User;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Mail;
 
 /**
  * Cycle de vie d'une réservation : intention → validation finale sous verrou → statuts →
@@ -594,11 +599,218 @@ class BookingService
                 return $current;
             }
             $old = $current->payment_status;
+            // Un remboursement intégral réduit la commission à zéro : le partenaire passe par une demande, l'administration décide.
+            if ($actor !== 'admin' && ($status === 'refunded' || $old === 'refunded')) {
+                throw BookingException::make('payment', 'refund_admin_only', [], 403);
+            }
+            if ($old === 'refunded' && $current->refundedAmount() > 0 && $current->refundedAmount() >= round((float) $current->total, 2)) {
+                throw BookingException::make('refund', 'refund_total_reached');
+            }
             $current->update(['payment_status' => $status]);
             $current->log('payment:'.$status, $actor, ['from' => $old]);
             $this->ledger->sync($current, $actor);
 
             return $current;
+        });
+    }
+
+    /**
+     * Remboursement partiel déclaré : l'établissement rembourse le client hors plateforme, HammamLuxury n'encaisse ni ne rembourse rien.
+     * La base de commission devient total − cumul remboursé ; l'écriture corrective est ajoutée au grand livre (avoir si déjà facturée).
+     * $token identifie la saisie : la rejouer ne crée pas de second remboursement.
+     */
+    public function recordPartialRefund(Booking $booking, string $actor, float|int|string $amount, string $reason, string $token, ?int $userId = null, bool $confirmDuplicate = false): BookingRefund
+    {
+        $cents = $this->refundCents($amount);
+        $reason = trim($reason);
+        if ($reason === '' || trim($token) === '') {
+            throw BookingException::make('refund', 'refund_reason_required');
+        }
+
+        return $this->mutations->forBooking($booking, function (Booking $current) use ($actor, $cents, $reason, $token, $userId, $confirmDuplicate): BookingRefund {
+            // Le partenaire ne réduit jamais sa commission lui-même : il dépose une demande (requestRefund) que l'administration décide.
+            if ($actor !== 'admin') {
+                throw BookingException::make('actor', 'admin_only', [], 403);
+            }
+
+            return $this->applyRefund($current, $actor, $cents, $reason, 'refund:booking:'.$current->id.':'.hash('sha256', $token), $userId, $confirmDuplicate);
+        });
+    }
+
+    private function refundCents(float|int|string $amount): int
+    {
+        $amount = str_replace([' ', "\u{202F}", "\u{A0}", ','], ['', '', '', '.'], trim((string) $amount));
+        if (preg_match('/^\d{1,8}(\.\d{1,2})?$/', $amount) !== 1 || ($cents = (int) round((float) $amount * 100)) < 1) {
+            throw BookingException::make('refund', 'refund_invalid_amount');
+        }
+
+        return $cents;
+    }
+
+    /** À appeler sous le verrou de la réservation. */
+    private function applyRefund(Booking $current, string $actor, int $cents, string $reason, string $key, ?int $userId, bool $confirmDuplicate): BookingRefund
+    {
+        if ($existing = BookingRefund::where('idempotency_key', $key)->first()) {
+            return $existing;
+        }
+        if ($current->status !== 'completed' || $current->payment_status === 'refunded') {
+            throw BookingException::make('refund', 'refund_not_allowed');
+        }
+        $totalCents = (int) round((float) $current->total * 100);
+        $refundedCents = (int) round($current->refundedAmount() * 100);
+        if ($cents > $totalCents - $refundedCents) {
+            throw BookingException::make('refund', 'refund_exceeds', ['max' => number_format(($totalCents - $refundedCents) / 100, 2, ',', ' ').' '.$current->currency]);
+        }
+        $twin = BookingRefund::where('booking_id', $current->id)->where('amount', $cents / 100)->whereNull('reverses_id')->whereDoesntHave('reversal')->exists();
+        if ($twin && ! $confirmDuplicate) {
+            throw BookingException::make('refund', 'refund_duplicate');
+        }
+
+        $refund = BookingRefund::create(['booking_id' => $current->id, 'amount' => $cents / 100, 'currency' => $current->currency,
+            'reason' => mb_substr($reason, 0, 500), 'actor' => $actor, 'user_id' => $userId, 'idempotency_key' => $key]);
+        $full = $refundedCents + $cents === $totalCents;
+        $old = $current->payment_status;
+        $current->update(['refunded_amount' => ($refundedCents + $cents) / 100] + ($full ? ['payment_status' => 'refunded'] : []));
+        $current->log('refund:partial', $actor, ['refund' => $refund->id, 'amount' => $cents / 100, 'refunded_total' => ($refundedCents + $cents) / 100]);
+        if ($full) {
+            $current->log('payment:refunded', $actor, ['from' => $old, 'refund' => $refund->id]);
+        }
+        ActivityLog::record('booking.partial_refund', $current, ['ref' => $current->reference, 'amount' => $cents / 100, 'refunded_total' => ($refundedCents + $cents) / 100, 'reason' => $refund->reason], $actor);
+        $this->ledger->sync($current, $actor);
+
+        return $refund;
+    }
+
+    /**
+     * Demande de remboursement (partiel ou intégral) déposée par le partenaire, avec justificatif : elle reste « en attente de validation »
+     * et ne change ni la réservation ni la commission. Les demandes en attente comptent dans le plafond : leur somme ne dépasse jamais le reste remboursable.
+     */
+    public function requestRefund(Booking $booking, User $requester, float|int|string $amount, string $reason, ?string $evidencePath, string $token, bool $confirmDuplicate = false): BookingRefundRequest
+    {
+        $cents = $this->refundCents($amount);
+        $reason = trim($reason);
+        if ($reason === '' || trim($token) === '') {
+            throw BookingException::make('refund', 'refund_reason_required');
+        }
+        if (! BookingRefundRequest::validEvidencePath($evidencePath)) {
+            throw BookingException::make('refund', 'refund_evidence_required');
+        }
+
+        return $this->mutations->forBooking($booking, function (Booking $current) use ($requester, $cents, $reason, $evidencePath, $token, $confirmDuplicate): BookingRefundRequest {
+            $key = 'refund-request:booking:'.$current->id.':'.hash('sha256', $token);
+            if ($existing = BookingRefundRequest::where('idempotency_key', $key)->first()) {
+                return $existing;
+            }
+            if ($current->refundableAmount() <= 0) {
+                throw BookingException::make('refund', 'refund_not_allowed');
+            }
+            $pendingCents = (int) round((float) BookingRefundRequest::where('booking_id', $current->id)->where('status', 'pending')->sum('amount') * 100);
+            $maxCents = (int) round($current->refundableAmount() * 100) - $pendingCents;
+            if ($cents > $maxCents) {
+                throw BookingException::make('refund', $pendingCents > 0 ? 'refund_exceeds_pending' : 'refund_exceeds', ['max' => number_format(max(0, $maxCents) / 100, 2, ',', ' ').' '.$current->currency]);
+            }
+            $twin = BookingRefundRequest::where('booking_id', $current->id)->where('status', 'pending')->where('amount', $cents / 100)->exists()
+                || BookingRefund::where('booking_id', $current->id)->where('amount', $cents / 100)->whereNull('reverses_id')->whereDoesntHave('reversal')->exists();
+            if ($twin && ! $confirmDuplicate) {
+                throw BookingException::make('refund', 'refund_duplicate');
+            }
+            $request = BookingRefundRequest::create(['booking_id' => $current->id, 'spa_id' => $current->spa_id, 'requested_by' => $requester->id,
+                'amount' => $cents / 100, 'currency' => $current->currency, 'reason' => mb_substr($reason, 0, 500), 'evidence_path' => $evidencePath,
+                'status' => 'pending', 'idempotency_key' => $key]);
+            $current->log('refund:requested', 'partner', ['request' => $request->id, 'amount' => $cents / 100]);
+            ActivityLog::record('booking.refund_requested', $current, ['ref' => $current->reference, 'amount' => $cents / 100, 'reason' => $request->reason], 'partner');
+            $request->setRelation('booking', $current);
+            DB::afterCommit(function () use ($request) {
+                foreach (User::where('role', 'admin')->get() as $admin) {
+                    Mail::to($admin->email)->queue((new RefundRequestMail($request, 'requested'))->locale($admin->locale ?: 'fr'));
+                }
+            });
+
+            return $request;
+        });
+    }
+
+    /**
+     * Décision de l'administration. Acceptée : le remboursement est enregistré et la commission recalculée (avoir si la facture est émise).
+     * Refusée : rien ne change. Le partenaire est notifié dans les deux cas ; une demande décidée ne se redécide pas.
+     */
+    public function decideRefundRequest(BookingRefundRequest $request, User $admin, string $decision, ?string $note = null): BookingRefundRequest
+    {
+        $note = trim((string) $note);
+        if ($admin->role !== 'admin') {
+            throw BookingException::make('actor', 'admin_only', [], 403);
+        }
+        if (! in_array($decision, ['accepted', 'refused'], true) || ($decision === 'refused' && $note === '')) {
+            throw BookingException::make('refund', $decision === 'refused' ? 'refund_refusal_reason_required' : 'invalid', [], 422);
+        }
+
+        return $this->mutations->forBooking($request->booking, function (Booking $current) use ($request, $admin, $decision, $note): BookingRefundRequest {
+            $locked = BookingRefundRequest::whereKey($request->id)->where('booking_id', $current->id)->lockForUpdate()->firstOrFail();
+            if (! $locked->isPending()) {
+                if ($locked->status === $decision) {
+                    return $locked;
+                }
+                throw BookingException::make('refund', 'refund_request_already_decided', [], 409);
+            }
+            // Même montant déjà saisi directement par l'administration depuis la demande : accepter le compterait deux fois.
+            if ($decision === 'accepted' && BookingRefund::where('booking_id', $current->id)->where('amount', $locked->amount)->where('created_at', '>=', $locked->created_at)
+                ->whereNull('reverses_id')->whereDoesntHave('reversal')->whereNotIn('id', BookingRefundRequest::whereNotNull('refund_id')->select('refund_id'))->exists()) {
+                throw BookingException::make('refund', 'refund_already_recorded');
+            }
+            $refund = $decision === 'accepted'
+                ? $this->applyRefund($current, 'admin', (int) round($locked->amount * 100), $locked->reason, 'refund:request:'.$locked->id, $admin->id, true)
+                : null;
+            $locked->update(['status' => $decision, 'decided_by' => $admin->id, 'decided_at' => now(), 'decision_note' => $note !== '' ? mb_substr($note, 0, 1000) : null, 'refund_id' => $refund?->id]);
+            $current->log('refund:request_'.$decision, 'admin', ['request' => $locked->id, 'amount' => $locked->amount]);
+            ActivityLog::record('booking.refund_request_'.$decision, $current, array_filter(['ref' => $current->reference, 'amount' => $locked->amount, 'note' => $locked->decision_note]), 'admin');
+            $locked->setRelation('booking', $current);
+            DB::afterCommit(function () use ($locked, $decision) {
+                // Titulaire actuel de l'établissement : après un transfert, l'ancien demandeur ne reçoit plus rien.
+                $user = $locked->booking->spa->partner?->user;
+                if ($user?->email) {
+                    Mail::to($user->email)->queue((new RefundRequestMail($locked, $decision))->locale($user->locale ?: 'fr'));
+                }
+            });
+
+            return $locked;
+        });
+    }
+
+    /** Annule une saisie erronée par une ligne négative liée (Admin) : la saisie d'origine reste dans l'historique. */
+    public function reversePartialRefund(BookingRefund $refund, string $actor, string $reason, ?int $userId = null): BookingRefund
+    {
+        $reason = trim($reason);
+        if ($reason === '') {
+            throw BookingException::make('refund', 'refund_reason_required');
+        }
+
+        return $this->mutations->forBooking($refund->booking, function (Booking $current) use ($refund, $actor, $reason, $userId): BookingRefund {
+            if ($actor !== 'admin') {
+                throw BookingException::make('actor', 'invalid', [], 403);
+            }
+            $locked = BookingRefund::whereKey($refund->id)->where('booking_id', $current->id)->lockForUpdate()->firstOrFail();
+            if ($existing = BookingRefund::where('reverses_id', $locked->id)->first()) {
+                return $existing;
+            }
+            // « Remboursé » atteint par cumul des saisies : l'annulation d'une saisie rétablit « Payé ». Déclaré directement : le statut se modifie d'abord.
+            $byRefunds = $current->payment_status === 'refunded' && $current->refundedAmount() > 0 && $current->refundedAmount() >= round((float) $current->total, 2);
+            if ($locked->isReversal() || ($current->payment_status === 'refunded' && ! $byRefunds)) {
+                throw BookingException::make('refund', $locked->isReversal() ? 'refund_not_allowed' : 'refund_reverse_refunded');
+            }
+            $cents = (int) round($locked->amount * 100);
+            $remaining = max(0, (int) round($current->refundedAmount() * 100) - $cents);
+            $reversal = BookingRefund::create(['booking_id' => $current->id, 'amount' => -$cents / 100, 'currency' => $current->currency,
+                'reason' => mb_substr($reason, 0, 500), 'actor' => $actor, 'user_id' => $userId, 'reverses_id' => $locked->id,
+                'idempotency_key' => 'refund:reverse:'.$locked->id]);
+            $current->update(['refunded_amount' => $remaining / 100] + ($byRefunds ? ['payment_status' => 'paid'] : []));
+            if ($byRefunds) {
+                $current->log('payment:paid', $actor, ['from' => 'refunded', 'refund' => $locked->id]);
+            }
+            $current->log('refund:reversed', $actor, ['refund' => $locked->id, 'amount' => $cents / 100, 'refunded_total' => $remaining / 100]);
+            ActivityLog::record('booking.partial_refund_reversed', $current, ['ref' => $current->reference, 'amount' => $cents / 100, 'refunded_total' => $remaining / 100, 'reason' => $reversal->reason], $actor);
+            $this->ledger->sync($current, $actor);
+
+            return $reversal;
         });
     }
 

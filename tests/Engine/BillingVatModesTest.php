@@ -139,6 +139,37 @@ class BillingVatModesTest extends BookingFlowTestCase
     }
 
     /** Toute ligne mentionnant le crédit annulé affiche un reste à 0,00 et aucune mise en valeur « disponible ». */
+    public static function ownerExamples(): array
+    {
+        // [taux, commission HT, TVA 20 %, TTC] pour 2 000 MAD payés directement à l'établissement, puis après un remboursement validé de 600 MAD.
+        return ['standard 15 %' => [15.0, [300.0, 60.0, 360.0], [210.0, 42.0, 252.0]], 'lancement 10 %' => [10.0, [200.0, 40.0, 240.0], [140.0, 28.0, 168.0]]];
+    }
+
+    #[DataProvider('ownerExamples')]
+    public function test_commission_is_a_percentage_excl_tax_and_vat_applies_to_the_commission_only(float $pct, array $full, array $afterRefund): void
+    {
+        $this->m->update(['price_solo' => 2000]);
+        $this->spa->partner->update(['commission_pct' => $pct]);
+        $this->reload();
+        $booking = $this->completed();
+        $this->assertSame([2000.0, $pct, $full[0]], [(float) $booking->total, (float) $booking->commission_pct, $booking->commissionDue()]);
+        $this->assertSame(2000.0 - $full[0], $booking->netDue(), 'net établissement = montant encaissé sur place − commission HT');
+
+        $this->unlock('ht_plus_vat', 20.0);
+        $this->travelTo($this->periodStart->addMonth()->day(6)->setTime(10, 0)->toMutable());
+        Queue::fake([GenerateInvoicePdf::class, GenerateReceiptPdf::class, GenerateCreditNotePdf::class]);
+        $invoice = app(InvoiceIssuer::class)->issue(app(InvoiceDrafter::class)->draft($this->partner(), $this->period), $this->admin);
+        $this->assertSame($full, [(float) $invoice->subtotal_ht, (float) $invoice->vat_amount, (float) $invoice->total_ttc]);
+        $this->assertSame(2000.0, (float) $invoice->lines->first()->base_amount);
+
+        // Remboursement validé de 600 MAD après facturation : la facture reste identique, la différence part en avoir.
+        $this->bookings->recordPartialRefund($booking, 'admin', 600, 'Soin écourté', 'exemple');
+        $this->assertSame($afterRefund[0], $booking->fresh()->commissionDue());
+        $this->assertSame($full[2], (float) $invoice->fresh()->total_ttc);
+        $pending = app(CreditNoteService::class)->pendingCorrections();
+        $this->assertSame(round($afterRefund[0] - $full[0], 2), $pending[0]['entry']->amount);
+    }
+
     private function assertReversedCreditShowsNothingAvailable(string $html): void
     {
         $html = str_replace(['&nbsp;', "\u{00A0}"], ' ', $html); // la devise est liée au montant par une espace insécable

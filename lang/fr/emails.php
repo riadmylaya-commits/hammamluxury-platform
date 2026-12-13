@@ -231,4 +231,11 @@ return [
         ],
         'footer' => 'Message automatique de la plateforme HammamLuxury ; la facturation réelle n’est pas active tant que son activation n’a pas été validée.',
     ],
+    'refund_request' => [
+        'amount' => 'Montant déclaré', 'reason' => 'Motif', 'decision_note' => 'Commentaire HammamLuxury',
+        'no_payment' => 'Le remboursement est effectué par l’établissement directement auprès du client : HammamLuxury n’encaisse et ne rembourse aucun montant.',
+        'requested' => ['subject' => 'Demande de remboursement à valider — :ref (:spa)', 'title' => 'Demande de remboursement à valider — :ref', 'intro' => ':spa déclare un remboursement au client. La commission reste inchangée tant que la demande n’est pas acceptée.', 'button' => 'Voir les demandes'],
+        'accepted' => ['subject' => 'Demande de remboursement acceptée — :ref', 'title' => 'Demande de remboursement acceptée — :ref', 'intro' => 'HammamLuxury a accepté votre demande. La commission est recalculée sur le montant restant ; si la réservation est déjà facturée, la différence sera régularisée par un avoir.', 'button' => 'Voir la réservation'],
+        'refused' => ['subject' => 'Demande de remboursement refusée — :ref', 'title' => 'Demande de remboursement refusée — :ref', 'intro' => 'HammamLuxury n’a pas accepté votre demande. La commission de cette réservation reste inchangée.', 'button' => 'Voir la réservation'],
+    ],
 ];

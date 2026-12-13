@@ -231,4 +231,11 @@ return [
         ],
         'footer' => 'Automatic message from the HammamLuxury platform; real invoicing is not active until its activation has been validated.',
     ],
+    'refund_request' => [
+        'amount' => 'Declared amount', 'reason' => 'Reason', 'decision_note' => 'HammamLuxury comment',
+        'no_payment' => 'The refund is made by the venue directly to the client: HammamLuxury neither collects nor refunds any amount.',
+        'requested' => ['subject' => 'Refund request to validate — :ref (:spa)', 'title' => 'Refund request to validate — :ref', 'intro' => ':spa declares a refund to the client. The commission stays unchanged until the request is accepted.', 'button' => 'View requests'],
+        'accepted' => ['subject' => 'Refund request accepted — :ref', 'title' => 'Refund request accepted — :ref', 'intro' => 'HammamLuxury has accepted your request. The commission is recalculated on the remaining amount; if the booking is already invoiced, the difference will be settled by a credit note.', 'button' => 'View booking'],
+        'refused' => ['subject' => 'Refund request refused — :ref', 'title' => 'Refund request refused — :ref', 'intro' => 'HammamLuxury did not accept your request. The commission for this booking stays unchanged.', 'button' => 'View booking'],
+    ],
 ];

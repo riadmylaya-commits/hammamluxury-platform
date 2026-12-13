@@ -3,6 +3,7 @@
 namespace App\Domain\Billing;
 
 use App\Models\Booking;
+use App\Models\BookingRefund;
 use App\Models\CommissionDispute;
 use App\Models\CreditNoteLine;
 use App\Models\Invoice;
@@ -68,6 +69,20 @@ class StatementBuilder
         return $period;
     }
 
+    /**
+     * Base de la ligne à la date d'arrêt du relevé : un remboursement partiel saisi après cette date n'est pas dans ce relevé,
+     * sa base non plus ; il suit par avoir. Calculée sur le journal des remboursements, jamais déduite d'une commission arrondie.
+     */
+    private function lineBase(?Booking $booking, CarbonImmutable $until): ?float
+    {
+        if ($booking === null) {
+            return null;
+        }
+        $later = round((float) $booking->refunds->filter(fn (BookingRefund $r) => $r->created_at->gt($until))->sum('amount'), 2);
+
+        return $later == 0.0 ? $booking->amountDue() : round(min((float) $booking->total, $booking->amountDue() + $later), 2);
+    }
+
     public function build(Partner $partner, CarbonImmutable|string $period, ?CarbonImmutable $now = null): Statement
     {
         $tz = config('hl.timezone');
@@ -87,7 +102,7 @@ class StatementBuilder
             ->whereIn('type', LedgerEntry::COMMISSION_TYPES)
             ->where('billing_scope', LedgerEntry::SCOPE_BILLABLE)
             ->where('created_at', '<=', $acquiredUntil->utc())
-            ->with(['booking.spa', 'booking.pendingCancellationRequest', 'spa'])
+            ->with(['booking.spa', 'booking.pendingCancellationRequest', 'booking.refunds', 'spa'])
             ->orderBy('id')
             ->get()
             ->filter(fn (LedgerEntry $e) => $this->effectivePeriod($e, $issued)->eq($period))
@@ -114,7 +129,7 @@ class StatementBuilder
                 'spa_name' => $first->spa?->name ?? $booking?->spa?->name,
                 'service_at' => $booking?->start_at,
                 'status' => $booking?->status,
-                'base' => $booking?->amountDue(),
+                'base' => $this->lineBase($booking, $acquiredUntil),
                 'rate' => $booking?->commission_pct,
                 'origin_period' => $origin->format('Y-m'),
                 'carried' => $origin->lt($period),
