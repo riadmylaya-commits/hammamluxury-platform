@@ -331,7 +331,9 @@ class BookingActions
                     ->color(fn ($state) => self::paymentColor((string) $state))
                     ->helperText(__('booking.finance_payment_declaration')),
                 TextEntry::make('refunded_amount')->label(__('partner.refunded_amount'))->formatStateUsing($money)->visible(fn (Booking $b) => $b->refundedAmount() > 0),
-                TextEntry::make('commissionable_amount')->label(__('partner.commissionable'))->getStateUsing(fn (Booking $b) => $b->commissionableAmount())->formatStateUsing($money)->visible($withCommission),
+                TextEntry::make('commissionable_amount')->label(__('partner.commissionable'))->visible($withCommission)->formatStateUsing($money)
+                    // Après un remboursement validé, la base affichée est celle sur laquelle la commission est réellement calculée.
+                    ->getStateUsing(fn (Booking $b) => $b->refundedAmount() > 0 && (float) $b->total > 0 ? round($b->commissionableAmount() * $b->amountDue() / (float) $b->total, 2) : $b->commissionableAmount()),
                 TextEntry::make('commission_amount')->label(__('partner.commission'))->getStateUsing(fn (Booking $b) => $b->commissionDue())->formatStateUsing($money)
                     ->helperText(fn (Booking $b) => $b->nothingDue() ? __('partner.nothing_due') : $b->commission_pct.' %')->visible($withCommission),
                 TextEntry::make('net')->label(__('partner.net_partner'))->getStateUsing(fn (Booking $b) => $b->netDue())->formatStateUsing($money)->weight('bold')->visible($withCommission),

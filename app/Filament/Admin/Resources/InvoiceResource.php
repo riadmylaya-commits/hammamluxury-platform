@@ -167,7 +167,7 @@ class InvoiceResource extends Resource
             ->form(fn (Invoice $record) => [
                 Forms\Components\CheckboxList::make('entries')->label(__('billing.corrections_pending'))->required()
                     ->options($pending($record)->mapWithKeys(fn (array $c) => [$c['entry']->id => ($c['entry']->booking?->reference ?? $c['entry']->booking_reference).' · '
-                        .__('billing.line_'.$c['entry']->type, ['status' => '']).' · '.number_format(-(float) $c['entry']->amount, 2, ',', ' ').' '.$record->currency
+                        .__('billing.line_'.$c['entry']->type, ['status' => $c['entry']->booking?->status ? __('booking.status.'.$c['entry']->booking->status) : '']).' · '.number_format(-(float) $c['entry']->amount, 2, ',', ' ').' '.$record->currency
                         .' · '.__('billing.correction_age_days', ['days' => $c['age_days']])])->all())
                     ->default($pending($record)->map(fn (array $c) => $c['entry']->id)->all()),
                 Forms\Components\Textarea::make('reason')->label(__('billing.credit_note_reason'))->rows(2)->rules(['required'])->markAsRequired()->maxLength(500),
