@@ -79,6 +79,7 @@ return [
     'pdf_failed' => 'Échec',
     'line_commission' => 'Commission HammamLuxury sur la réservation',
     'line_commission_reversal' => 'Contre-écriture de commission — statut de la réservation à la date de l’avoir : :status',
+    'line_commission_reversal_legacy' => 'Contre-écriture de commission — réservation :status',
     'line_commission_adjust' => 'Ajustement de commission — réservation :status',
     'pdf_invoice' => 'FACTURE',
     'pdf_issued_at' => 'Date d’émission',

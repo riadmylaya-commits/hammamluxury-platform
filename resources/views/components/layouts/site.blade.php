@@ -11,6 +11,9 @@
     @foreach (config('hl.locales') as $l)
         <link rel="alternate" hreflang="{{ $l }}" href="{{ url()->current() === url('/') ? url('/'.$l) : preg_replace('#^'.preg_quote(url('/'), '#').'/[a-z]{2}#', url('/'.$l), url()->current()) }}">
     @endforeach
+    @if ($favicon = \App\Support\DocumentLogo::url(\App\Support\DocumentLogo::FAVICON))
+        <link rel="icon" type="image/svg+xml" href="{{ $favicon }}">
+    @endif
     <link rel="stylesheet" href="{{ asset('css/hl.css') }}?v={{ filemtime(public_path('css/hl.css')) }}">
 </head>
 <body>
@@ -18,7 +21,7 @@
 <header @class(['hero' => $dark])>
     <div class="wrap">
         <nav class="nav {{ $dark ? 'dark' : '' }}">
-            <a class="logo" href="{{ route('home') }}">HammamLuxury<small>{{ __('ui.tagline') }}</small></a>
+            <a class="logo" href="{{ route('home') }}">@if ($logo = \App\Support\DocumentLogo::screen((bool) $dark))<img src="{{ $logo }}" alt="HammamLuxury" height="34" style="display:block">@else HammamLuxury @endif<small>{{ __('ui.tagline') }}</small></a>
             <span class="sp"></span>
             @if (request()->routeIs('booking.show'))
             <details class="navmenu">

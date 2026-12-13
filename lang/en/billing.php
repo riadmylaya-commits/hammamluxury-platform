@@ -79,6 +79,7 @@ return [
     'pdf_failed' => 'Failed',
     'line_commission' => 'HammamLuxury commission on the booking',
     'line_commission_reversal' => 'Commission reversal — booking status on the credit note date: :status',
+    'line_commission_reversal_legacy' => 'Commission reversal — booking :status',
     'line_commission_adjust' => 'Commission adjustment — booking :status',
     'pdf_invoice' => 'INVOICE',
     'pdf_issued_at' => 'Issue date',

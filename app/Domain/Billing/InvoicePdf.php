@@ -45,17 +45,18 @@ class InvoicePdf
 
     /**
      * Libellé d'une ligne dans la langue du rendu : le texte figé à la création est reconnu parmi les libellés connus
-     * (toutes langues, tous statuts) ; un texte non reconnu est rendu tel quel.
+     * (toutes langues, tous statuts, ancienne formulation comprise) ; un texte non reconnu est rendu tel quel.
      */
     public static function lineDescription(?string $entryType, ?string $stored): string
     {
         $stored = (string) $stored;
-        $key = 'billing.line_'.$entryType;
-        foreach (config('hl.locales') as $locale) {
-            foreach ([null, ...array_keys((array) __('booking.status', [], $locale))] as $status) {
-                $params = fn (string $l) => ['status' => $status === null ? '' : __('booking.status.'.$status, [], $l)];
-                if (__($key, $params($locale), $locale) === $stored) {
-                    return __($key, $params(app()->getLocale()));
+        foreach (['billing.line_'.$entryType, 'billing.line_'.$entryType.'_legacy'] as $key) {
+            foreach (config('hl.locales') as $locale) {
+                foreach ([null, ...array_keys((array) __('booking.status', [], $locale))] as $status) {
+                    $params = fn (string $l) => ['status' => $status === null ? '' : __('booking.status.'.$status, [], $l)];
+                    if (__($key, $params($locale), $locale) === $stored) {
+                        return __($key, $params(app()->getLocale()));
+                    }
                 }
             }
         }
