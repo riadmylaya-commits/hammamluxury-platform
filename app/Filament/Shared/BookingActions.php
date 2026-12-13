@@ -239,6 +239,7 @@ class BookingActions
                     try {
                         $refund = BookingRefund::where('booking_id', $b->id)->findOrFail((int) $data['refund']);
                         app(BookingService::class)->reversePartialRefund($refund, $actor, $data['reason'], auth()->id());
+                        $b->refresh();
                         Notification::make()->title(__('partner.action_done'))->success()->send();
                     } catch (BookingException $e) {
                         Notification::make()->title(__('partner.action_failed'))->body($e->getMessage())->danger()->send();

@@ -231,8 +231,11 @@ class PartialRefundTest extends BookingFlowTestCase
 
         Livewire::test(ViewBooking::class, ['record' => $booking->id])
             ->callAction('partialRefund', ['amount' => '120.50', 'reason' => 'Soin écourté'])->assertHasNoActionErrors()
-            ->assertSee(__('partner.refunds_history'))->assertActionVisible('reverseRefund');
-        $refund = BookingRefund::sole();
+            ->assertSee(__('partner.refunds_history'))->assertActionVisible('reverseRefund')->assertSee('41,93')
+            ->callAction('reverseRefund', ['refund' => BookingRefund::sole()->id, 'reason' => 'Erreur de saisie'])->assertHasNoActionErrors()
+            ->assertDontSee('41,93')->assertActionHidden('reverseRefund')
+            ->callAction('partialRefund', ['amount' => '120.50', 'reason' => 'Soin écourté', 'confirm_duplicate' => true])->assertHasNoActionErrors();
+        $refund = BookingRefund::where('amount', '>', 0)->whereDoesntHave('reversal')->sole();
         $this->assertSame(120.5, $refund->amount);
         $this->assertSame('admin', $refund->actor);
         $this->assertSame(auth()->id(), $refund->user_id);
