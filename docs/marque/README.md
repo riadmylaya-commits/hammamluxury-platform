@@ -4,6 +4,7 @@ Documents préparatoires des deux demandes de marque au nom de Jaune et Vert SAR
 
 | Fichier | Contenu |
 |---|---|
+| `0-GUIDE-PAS-A-PAS.md` | **À lire en premier** : toutes les étapes, liens officiels, répartition Devin / représentante |
 | `dossier-1-marque-verbale-HammamLuxury.md` | Dossier de la marque verbale |
 | `dossier-2-marque-semi-figurative-logo.md` | Dossier de la marque semi-figurative |
 | `1-classes-35-42-44.md` | Analyse et libellés des classes |
@@ -20,6 +21,7 @@ Documents préparatoires des deux demandes de marque au nom de Jaune et Vert SAR
 | `10-message-a-Cognition.md` | Projet de message à Cognition (non envoyé) |
 | `11-tarifs-OMPIC-applicables.md` | Tarifs officiels de dépôt, liste TPE/PME et liste générale |
 | `12-demarches-personnelles.md` | Démarches restant à effectuer par la représentante de la société |
+| `13-coherence-nom-logo-domaine-depot.md` | Cohérence entre le nom, le logo, le nom de domaine et les documents de dépôt |
 | `sources/` | Grilles tarifaires de l'OMPIC et extraits de la classification de Nice, avec empreintes |
 
 Les fichiers sources du logo, les licences et les preuves de création sont dans `design/logo`.
