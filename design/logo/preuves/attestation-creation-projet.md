@@ -11,7 +11,7 @@ atteste ce qui suit.
 Le logo de la marque HammamLuxury (ci-après « le Logo ») se compose :
 
 - d'un symbole : la lettre H majuscule placée sous une arche en fer à cheval de style marocain, surmontée d'une étoile à huit branches ;
-- du nom « HammamLuxury » en caractères à empattements, souligné d'un filet, placé à droite du symbole ;
+- du nom « HammamLuxury » en caractères à empattements, « Hammam » en vert profond et « Luxury » en cuivre, placé à droite du symbole ;
 - des couleurs vert profond (#1F4D3F) et cuivre (#C4753B), sur fond crème (#F7F2EA) ou blanc.
 
 La reproduction du Logo est annexée à la présente attestation.

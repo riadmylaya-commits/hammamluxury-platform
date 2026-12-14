@@ -14,6 +14,7 @@ Dossier de preuve conservé dans le dépôt privé. Il ne contient aucune donné
 | 13/12/2026 17:39 | Fusion dans la branche principale | Commit `3a12cd3` (PR #70) |
 | 13/12/2026 18:43 | Validation définitive du logo et des couleurs | Message cité au point 3 |
 | 13/12/2026 18:45 | Cuivre éclairci `#e2a36c`, réservé aux versions sur fond foncé ; dessin, couleurs de référence et fichiers de dépôt inchangés | Commit `2c9ec4c` (PR #73) |
+| 14/12/2026 | Sur demande de la propriétaire, cuivre des versions sur fond foncé ajusté en `#e9b07e` (contraste 5,0 sur le vert, 4,7 au point le plus clair du bandeau ; seuil visé 4,5) ; dessin, couleurs de référence et fichiers de dépôt inchangés | PR #73 |
 
 ## 2. Mode de création
 
@@ -44,7 +45,7 @@ Limites à connaître :
 
 | Fichier | Contenu |
 |---|---|
-| `EMPREINTES-SHA256.txt` | Empreintes de tous les fichiers du logo, du programme et de la police, à la date du 13/12/2026 (branche principale) |
+| `EMPREINTES-SHA256.txt` | Empreintes de tous les fichiers du logo, du programme et de la police, à la date du 13/12/2026, version sur fond foncé au cuivre éclairci comprise |
 | `attestation-creation-projet.md` | Projet d'attestation de création, sans donnée personnelle ; l'original signé reste hors du dépôt |
 
 Contrôle des empreintes, depuis `design/logo` : `sha256sum -c preuves/EMPREINTES-SHA256.txt`.
