@@ -1,6 +1,6 @@
 # Dossier de dépôt n° 1 — marque verbale « HammamLuxury »
 
-Préparé le 13/12/2026. **Aucun dépôt ni paiement effectué.** Dépôt national en ligne auprès de l'OMPIC (`edemarche.directompic.ma/ms`). Projet définitif sous réserve des recherches d'antériorité, de la réponse de l'OMPIC et de l'identité du représentant légal, renseignée conformément au modèle J.
+Préparé le 13/12/2026, relu le 14/12/2026. **Aucun dépôt ni paiement effectué.** Dépôt national en ligne auprès de l'OMPIC (`edemarche.directompic.ma/ms`). Projet définitif sous réserve des recherches d'antériorité, de la réponse de l'OMPIC et de l'identité du représentant légal, renseignée conformément au modèle J.
 
 ## 1. Déposant (titulaire)
 

@@ -19,3 +19,7 @@ Les fichiers sources du logo, les licences et les preuves de création sont dans
 ## Règle de confidentialité
 
 Ce dossier ne contient aucune donnée personnelle. L'identité du représentant légal (nom, CIN, qualité) et les coordonnées professionnelles sont saisies sur le portail de l'OMPIC conformément au modèle J. L'attestation signée, les récépissés, justificatifs de paiement et certificats ne doivent pas être ajoutés ici : ils sont conservés par la société hors de GitHub.
+
+## Conditions d'utilisation de Cognition (éditeur de Devin)
+
+`cognition-platform-terms-2026-12-14T0029Z.pdf` : copie de la page publique `https://cognition.com/legal/platform-terms-of-service`, relevée le 14/12/2026 à 00 h 29 UTC (version « Last updated: November 16, 2026 »). Empreinte dans `cognition-platform-terms.sha256`. Articles utiles : 3.1 (cession des résultats au client), 8.2 (absence de garantie sur les résultats), 9.1 (garantie réservée aux formules payantes). La formule propre au compte et l'identité de son titulaire sont à vérifier par la société.

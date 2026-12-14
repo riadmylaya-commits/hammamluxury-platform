@@ -1,6 +1,6 @@
 # Dossier de dépôt n° 2 — marque semi-figurative (logo à l'arche marocaine)
 
-Préparé le 13/12/2026. **Aucun dépôt ni paiement effectué.** Dépôt national en ligne auprès de l'OMPIC (`edemarche.directompic.ma/ms`). Projet définitif sous réserve des recherches d'antériorité, de la réponse de l'OMPIC et de l'identité du représentant légal, renseignée conformément au modèle J.
+Préparé le 13/12/2026, relu le 14/12/2026. **Aucun dépôt ni paiement effectué.** Dépôt national en ligne auprès de l'OMPIC (`edemarche.directompic.ma/ms`). Projet définitif sous réserve des recherches d'antériorité, de la réponse de l'OMPIC et de l'identité du représentant légal, renseignée conformément au modèle J.
 
 ## 1. Déposant (titulaire)
 
@@ -23,7 +23,7 @@ Préparé le 13/12/2026. **Aucun dépôt ni paiement effectué.** Dépôt nation
 |---|---|
 | Type | Marque semi-figurative (mixte) : symbole et nom |
 | Élément verbal | HammamLuxury |
-| Description | Lettre H majuscule placée sous une arche en fer à cheval de style marocain, surmontée d'une étoile à huit branches ; à droite, le nom « HammamLuxury » en caractères à empattements, souligné d'un filet |
+| Description | Lettre H majuscule placée sous une arche en fer à cheval de style marocain, surmontée d'une étoile à huit branches ; à droite, le nom « HammamLuxury » en caractères à empattements, « Hammam » en vert profond et « Luxury » en cuivre |
 | Couleurs revendiquées | Vert profond (#1F4D3F ; RVB 31, 77, 63) et cuivre (#C4753B ; RVB 196, 117, 59) |
 | Reproduction en couleurs | `marque-semi-figurative-couleurs-8x8cm.jpg` (8 × 8 cm, 300 points par pouce, fond blanc) |
 | Reproduction en noir et blanc | `marque-semi-figurative-noir-et-blanc-8x8cm.jpg` |
@@ -31,7 +31,7 @@ Préparé le 13/12/2026. **Aucun dépôt ni paiement effectué.** Dépôt nation
 | Conformité | Fichier de dépôt en couleurs identique au logo affiché sur la plateforme (fond clair) |
 | Priorité | Aucune |
 
-Le fond crème de la plateforme n'est pas revendiqué : le dépôt se fait sur fond blanc. Le cuivre éclairci utilisé à l'écran sur fond vert ([PR #73](https://github.com/riadmylaya-commits/hammamluxury-platform/pull/73)) n'entre pas dans le dépôt. Le format de fichier exact accepté par le portail reste à constater à l'écran.
+Le fond crème de la plateforme n'est pas revendiqué : le dépôt se fait sur fond blanc. Le cuivre éclairci utilisé à l'écran sur fond vert (`#e9b07e`) n'entre pas dans le dépôt. Le format de fichier exact accepté par le portail reste à constater à l'écran.
 
 ## 3. Classes et libellés proposés
 
