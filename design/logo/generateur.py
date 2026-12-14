@@ -5,7 +5,7 @@ from fontTools.pens.svgPathPen import SVGPathPen
 from fontTools.pens.transformPen import TransformPen
 
 GREEN, GOLD, CREAM, WHITE = '#1f4d3f', '#c4753b', '#f7f2ea', '#ffffff'
-GOLD_LIGHT = '#e6aa75'  # cuivre éclairci, réservé aux versions sur fond foncé (lisibilité de « Luxury » sur le vert)
+GOLD_LIGHT = '#e9b07e'  # cuivre éclairci, réservé aux versions sur fond foncé (lisibilité de « Luxury » sur le vert)
 HERE = os.path.dirname(os.path.abspath(__file__))
 font = instantiateVariableFont(TTFont(f'{HERE}/polices/CormorantGaramond-VF.ttf'), {'wght': 600})
 gs, cmap, upm = font.getGlyphSet(), font.getBestCmap(), font['head'].unitsPerEm
