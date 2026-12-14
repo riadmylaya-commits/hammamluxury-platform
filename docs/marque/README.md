@@ -13,6 +13,8 @@ Documents préparatoires des deux demandes de marque au nom de Jaune et Vert SAR
 | `5-suivi-des-deux-demandes.csv`, `5-suivi-mode-d-emploi.md` | Suivi des demandes, échéances et renouvellements |
 | `attestation-creation-et-cession-logo-HammamLuxury.pdf` | Attestation vierge à compléter et signer, logo en annexe |
 | `attestation-source.html` | Source du PDF |
+| `6-guide-recherches-et-depot-OMPIC.md` | Guide pas à pas : recherches d'antériorité puis dépôt en ligne |
+| `7-verification-compte-Devin.md` | Vérifier le titulaire du compte Devin, la formule et le paramètre d'entraînement |
 
 Les fichiers sources du logo, les licences et les preuves de création sont dans `design/logo`.
 
@@ -22,4 +24,4 @@ Ce dossier ne contient aucune donnée personnelle. L'identité du représentant 
 
 ## Conditions d'utilisation de Cognition (éditeur de Devin)
 
-`cognition-platform-terms-2026-12-14T0029Z.pdf` : copie de la page publique `https://cognition.com/legal/platform-terms-of-service`, relevée le 14/12/2026 à 00 h 29 UTC (version « Last updated: November 16, 2026 »). Empreinte dans `cognition-platform-terms.sha256`. Articles utiles : 3.1 (cession des résultats au client), 8.2 (absence de garantie sur les résultats), 9.1 (garantie réservée aux formules payantes). La formule propre au compte et l'identité de son titulaire sont à vérifier par la société.
+`cognition-platform-terms-2026-12-14T0029Z.pdf` : copie de la page publique `https://cognition.com/legal/platform-terms-of-service`, relevée le 14/12/2026 à 00 h 29 UTC (version « Last updated: November 16, 2026 »). Empreinte dans `cognition-platform-terms.sha256`. Articles utiles : 3.1 (cession des résultats au client), 8.2 (absence de garantie sur les résultats), 9.1 (garantie contre les réclamations de tiers visant les services de Cognition, réservée aux formules payantes, assortie d'exclusions ; elle ne garantit pas spécifiquement la protection juridique du logo généré, même avec un abonnement payant), 12.7 (le client ne peut céder ni ses droits ni ses obligations nés du contrat : l'attestation ne cède donc que les droits sur le logo, jamais le contrat ni le compte). La formule propre au compte et l'identité de son titulaire sont à vérifier par la société.
