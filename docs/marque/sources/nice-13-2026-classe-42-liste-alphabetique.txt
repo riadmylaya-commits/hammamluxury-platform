@@ -1,0 +1,168 @@
+420007 analyse chimique
+420216 analyse d'eau
+420177 analyse de systèmes informatiques
+420008 analyse pour l'exploitation de gisements pétrolifères
+420211 analyses graphologiques
+420237 architecture d'intérieur
+420079 arpentage
+420218 audits en matière d'énergie
+420132 authentification d'œuvres d'art
+420295 chaîne de blocs en tant que service [BaaS]
+420250 conception de cartes de visite
+420264 conception de costumes de spectacles
+420265 conception de décors de spectacles
+420267 conception de modèles simulés par ordinateurs
+420288 conception de parcours de golf
+420266 conception de prototypes
+420309 conception de puces [circuits intégrés]
+420194 conception de systèmes informatiques
+420258 conception graphique de matériel promotionnel
+420061 conduite d'études de projets techniques
+420277 conseil en intelligence artificielle
+420036 conseils en architecture
+420219 conseils en conception de sites web
+420207 conseils en matière d'économie d'énergie
+420204 consultation en matière de logiciels
+420235 consultation en matière de sécurité informatique
+420042 contrôle de puits de pétrole
+420157 contrôle de qualité
+420195 contrôle technique de véhicules automobiles
+420203 conversion de données et de programmes informatiques autre que conversion physique
+420198 conversion de données ou de documents d'un support physique vers un support électronique
+420240 création et conception de répertoires d'informations basés sur des sites web pour des tiers [services de technologies de l'information]
+420199 création et entretien de sites web pour des tiers
+420284 culture de cellules à des fins de recherche scientifique
+420048 décoration intérieure
+420306 dépistage de drogues à des fins médico-légales
+420238 désimlockage de téléphones mobiles / désimlockage de téléphones portables
+420282 développement de jeux informatiques et vidéos
+420247 développement de logiciels dans le cadre de l'édition de logiciels
+420249 développement de plateformes informatiques
+420197 duplication de programmes informatiques
+420262 écriture de codes informatiques
+420139 élaboration [conception] de logiciels
+420272 enquêtes de criminalistique numérique dans le domaine de la cybercriminalité
+420202 ensemencement de nuages
+420058 essai de matériaux
+420109 essai de textiles
+420224 essais cliniques
+420038 établissement de plans pour la construction
+420136 étalonnage [mesurage]
+420213 évaluation qualitative de bois sur pied
+420214 évaluation qualitative en matière de laine
+420193 expertises [travaux d'ingénieurs]
+420063 expertises de gisements pétrolifères
+420062 expertises géologiques
+420167 exploration sous-marine
+420281 forage d'exploration géologique
+420292 fouilles archéologiques
+420300 fourniture de logiciels non téléchargeables en ligne
+420209 fourniture de moteurs de recherche pour l'internet
+420296 hébergement d'environnements virtuels
+420303 hébergement de plateformes logicielles pour la collaboration professionnelle en réalité virtuelle
+420223 hébergement de serveurs
+420200 hébergement de sites web
+420271 infographie à des fins de projection vidéo
+420283 informatique quantique
+420298 ingénierie neuromorphique
+420064 ingénierie*
+420201 installation de logiciels
+420315 intelligence artificielle en tant que service [IAaaS]
+420280 investigations géotechniques
+420274 location d'installations de centres de données
+420083 location d'ordinateurs
+420259 location de compteurs pour le relevé de la consommation énergétique
+420159 location de logiciels
+420305 location de lunettes intelligentes
+420297 location de microscopes scientifiques
+420299 location de robots humanoïdes programmables par l'utilisateur, non configurés
+420205 location de serveurs web
+420294 location de télescopes
+420220 logiciels en tant que service [SaaS]
+420176 maintenance de logiciels
+420269 minage de cryptomonnaies / cryptominage
+420227 mise à disposition d'informations en matière de technologie informatique et de programmation par le biais de sites web
+420289 mise à disposition d'informations et de conseils scientifiques en matière d'émissions nettes nulles
+420212 mise à disposition d'informations et de conseils scientifiques en matière de compensation de carbone
+420275 mise à disposition d'informations géographiques
+420076 mise à disposition d'informations météorologiques
+420301 mise à disposition de logiciels en ligne non téléchargeables pour la frappe de jetons non fongibles [NFT]
+420229 mise à disposition de systèmes informatiques virtuels par l'informatique en nuage
+420276 mise à disposition en ligne de cartes géographiques non téléchargeables
+420140 mise à jour de logiciels
+420210 numérisation de documents [scanning]
+420304 numérisation de photographies [scanning]
+420192 planification en matière d'urbanisme
+420248 plateforme informatique en tant que service [PaaS]
+420090 programmation informatique
+420302 programmation informatique de contrats intelligents sur une chaîne de blocs
+420095 prospection de pétrole
+420118 prospection géologique
+420314 réalisation de tests de paternité
+420308 réalisation de tests de pathologie à des fins médico-légales
+420278 recherche dans le domaine de la technologie de l'intelligence artificielle
+420161 recherche et développement de nouveaux produits pour des tiers
+420190 recherches biologiques
+420096 recherches dans le domaine de la physique
+420270 recherches dans le domaine des fouilles
+420255 recherches dans le domaine des technologies des télécommunications
+420256 recherches dans le domaine du soudage
+420017 recherches en bactériologie
+420031 recherches en chimie
+420045 recherches en cosmétologie
+420254 recherches en matière de construction immobilière
+420101 recherches en mécanique
+420119 recherches géologiques
+420257 recherches médicales
+420222 recherches scientifiques
+420290 recherches scientifiques dans le domaine de la génétique
+420208 recherches scientifiques dans le domaine de la protection de l'environnement
+420251 recherches scientifiques et technologiques dans le domaine des catastrophes naturelles
+420253 recherches scientifiques et technologiques relatives à la cartographie de brevets
+420040 recherches technologiques
+420316 recherches vétérinaires
+420175 récupération de données informatiques
+420236 rédaction technique
+420225 sauvegarde externe de données
+420011 services d'architecture*
+420221 services d'assistance en technologies de l'information [TI] [dépannage de logiciels]
+420261 services d'authentification d'utilisateur au moyen de la technologie d'authentification unique pour applications logicielles en ligne
+420260 services d'authentification d'utilisateur par voie technologique pour transactions de commerce électronique
+420279 services d'authentification d'utilisateurs au moyen de la technologie de la chaîne de blocs
+420307 services d'examens de médecine légale
+420252 services d'exploration dans le domaine des industries pétrolière, gazière et minière
+420291 services d'inspection de véhicules neufs et d'occasion avant leur vente
+420228 services de cartographie [géographie]
+420243 services de chiffrement de données
+420030 services de chimie
+420144 services de conception d'art graphique
+420287 services de conception de logo
+420141 services de conseillers en matière de conception et de développement de matériel informatique
+420242 services de conseillers en matière de sécurité des données
+420241 services de conseillers en matière de sécurité sur internet
+420263 services de conseillers en sécurité pour réseaux de télécommunication
+420233 services de conseils en technologies des télécommunications
+420232 services de conseils en technologies informatiques
+420231 services de conseils technologiques
+420273 services de conseils technologiques en transformation numérique
+420049 services de dessin industriel
+420142 services de dessinateurs de mode
+420050 services de dessinateurs pour emballages
+420286 services de génie logiciel pour le traitement des données
+420313 services de laboratoire pour la bioproduction
+420217 services de laboratoires scientifiques
+420312 services de mesure acoustique
+420234 services de prévision météorologique
+420268 services de prise de mesures cartographiques ou thermographiques par drone
+420285 services de programmation informatique pour le traitement des données
+420206 services de protection contre les virus informatiques
+420311 stockage électronique de cryptomonnaies
+420226 stockage électronique de données
+420165 stylisme [esthétique industrielle]
+420244 surveillance de systèmes informatiques pour la détection d'accès non autorisés ou d'atteintes à la protection de données
+420239 surveillance de systèmes informatiques pour la détection de pannes
+420245 surveillance électronique d'informations d'identification personnelle pour la détection de vols d'identité par le biais d'internet
+420246 surveillance électronique d'opérations par carte de crédit pour la détection de fraudes par internet
+420215 télésurveillance du fonctionnement des systèmes informatiques
+420293 test et analyse de produits importés ou exportés à des fins d'autorisation de sortie de quarantaine
+420310 tests de performance énergétique des bâtiments 

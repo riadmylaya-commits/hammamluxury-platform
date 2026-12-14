@@ -15,6 +15,12 @@ Documents préparatoires des deux demandes de marque au nom de Jaune et Vert SAR
 | `attestation-source.html` | Source du PDF |
 | `6-guide-recherches-et-depot-OMPIC.md` | Guide pas à pas : recherches d'antériorité puis dépôt en ligne |
 | `7-verification-compte-Devin.md` | Vérifier le titulaire du compte Devin, la formule et le paramètre d'entraînement |
+| `8-libelles-exacts-classes-Nice.md` | Libellés du dossier comparés aux termes officiels de la classification de Nice (13ᵉ édition, 2026) |
+| `9-comparaison-HammamLuxury-et-Hammam-Luxury.md` | Comparaison de la protection des deux graphies du nom |
+| `10-message-a-Cognition.md` | Projet de message à Cognition (non envoyé) |
+| `11-tarifs-OMPIC-applicables.md` | Tarifs officiels de dépôt, liste TPE/PME et liste générale |
+| `12-demarches-personnelles.md` | Démarches restant à effectuer par la représentante de la société |
+| `sources/` | Grilles tarifaires de l'OMPIC et extraits de la classification de Nice, avec empreintes |
 
 Les fichiers sources du logo, les licences et les preuves de création sont dans `design/logo`.
 
