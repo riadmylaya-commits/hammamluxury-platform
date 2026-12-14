@@ -1,0 +1,134 @@
+440235 acupuncture
+440152 aide à l'accouchement
+440277 analyses pathologiques à des fins diagnostiques et thérapeutiques
+440245 architecture paysagère
+440252 art-thérapie
+440087 assistance médicale
+440111 assistance vétérinaire
+440032 chiropractie [chiropraxie]
+440166 chirurgie des arbres
+440156 chirurgie esthétique
+440143 composition florale
+440199 conception d'aménagements paysagers
+440037 confection de couronnes [art floral]
+440233 conseil en diététique et nutrition
+440212 conseils en matière de santé
+440268 conseils en matière de santé au travail
+440228 conseils en matière de viticulture
+440215 conseils médicaux pour les personnes handicapées
+440154 consultation en matière de pharmacie
+440278 contrôle antidopage de sportifs pour le dépistage de substances destinées à améliorer leurs performances
+440231 culture de plantes
+440251 danse-thérapie
+440273 dépistage de drogues pour diagnostic et traitement médicaux
+440226 dépistage médical
+440195 désintoxication de toxicomanes
+440168 destruction des animaux nuisibles dans l'agriculture, l'aquaculture, l'horticulture et la sylviculture
+440171 destruction des mauvaises herbes
+440260 diagnostic des troubles du traitement visuel
+440243 élagage d'arbres
+440009 élevage d'animaux
+440279 ensemencement aérien
+440148 entretien de pelouses
+440115 épandage, aérien ou non, d'engrais et autres produits chimiques destinés à l'agriculture
+440213 épilation à la cire
+440246 ergothérapie
+440264 examen médical à des fins d'autorisation de sortie de quarantaine
+440265 examens médicaux
+440274 examens pathologiques à des fins diagnostiques et thérapeutiques médicales
+440234 gestion de la faune sauvage
+440072 horticulture
+440180 implantation de cheveux
+440077 jardinage
+440222 location d'animaux pour l'entretien de jardins
+440230 location d'appareils de coiffage
+440208 location d'équipements médicaux
+440188 location d'installations sanitaires
+440261 location d'instruments de jardinage
+440238 location de bouteilles et de récipients contenant du gaz à usage médical
+440239 location de générateurs d'eau hydrogénée pour bains
+440275 location de lunettes de soleil
+440272 location de lunettes de vue
+440263 location de masques respiratoires pour la respiration artificielle
+440084 location de matériel pour exploitations agricoles
+440269 location de microscopes chirurgicaux
+440232 location de robots chirurgicaux
+440223 location de ruches
+440086 massage
+440250 mise à disposition d'animaux d'assistance auprès de personnes handicapées
+440270 mise à disposition d'installations de réadaptation en santé mentale
+440271 mise à disposition d'installations de rééducation motrice
+440253 musicothérapie
+440216 perçage corporel
+440097 physiothérapie
+440206 plantation d'arbres dans le cadre de la compensation de carbone
+440204 préparation d'ordonnances par des pharmaciens
+440282 réalisation d'examens médicaux à des fins diagnostiques et thérapeutiques
+440225 services d'analyses médicales fournis par des laboratoires médicaux à des fins diagnostiques et thérapeutiques
+440285 services d'analyses vétérinaires fournis par des laboratoires vétérinaires à des fins diagnostiques et thérapeutiques
+440207 services d'aquaculture
+440193 services d'aromathérapie
+440241 services d'esthéticiens
+440247 services d'évaluation de la santé
+440147 services d'hospices [maisons d'assistance]
+440281 services d'hydrothérapie
+440194 services d'insémination artificielle
+440266 services d'optométrie
+440214 services d'orthodontie
+440211 services d'orthophonie
+440185 services d'un psychologue
+440018 services de bains publics à des fins d'hygiène
+440019 services de bains turcs
+440256 services de banques de cellules cultivées pour la transplantation médicale
+440133 services de banques de sang
+440221 services de banques de tissus humains
+440249 services de barbier
+440021 services de cliniques médicales
+440034 services de coiffure
+440242 services de coloration des cheveux / services de teinture des cheveux
+440113 services de dentisterie
+440257 services de dépistage de troubles de l'apprentissage
+440258 services de dépistage du trouble déficitaire de l'attention / services de dépistage du TDA
+440259 services de dépistage du trouble déficitaire de l'attention avec hyperactivité / services de dépistage du TDAH
+440209 services de dispensaires
+440196 services de fécondation in vitro
+440276 services de fumigation contre les nuisibles pour l'agriculture, l'horticulture et la sylviculture
+440153 services de gardes-malades
+440012 services de jardiniers-paysagistes
+440220 services de lutte contre les nuisibles pour l'agriculture, l'aquaculture, l'horticulture et la sylviculture
+440043 services de maisons de convalescence
+440219 services de maisons de repos
+440114 services de maisons médicalisées
+440151 services de manucure
+440210 services de médecine alternative
+440240 services de médecine régénérative
+440224 services de médiation animale [zoothérapie]
+440248 services de mise à disposition de jardins familiaux
+440284 services de pêche commerciale
+440094 services de pépiniéristes
+440217 services de reforestation
+440020 services de salons de beauté
+440106 services de sanatoriums
+440060 services de santé
+440200 services de saunas
+440267 services de soins de santé mentale
+440229 services de soins infirmiers à domicile
+440218 services de soins palliatifs
+440237 services de soins post-partum
+440201 services de solariums
+440202 services de stations thermales
+440198 services de télémédecine
+440283 services de traitements du visage
+440262 services de vaccination
+440203 services de visagistes
+440227 services de viticulture
+440059 services hospitaliers
+440205 services thérapeutiques
+440197 tatouage
+440254 télésurveillance de données médicales à des fins de diagnostic et de traitement médical
+440280 thérapie par tribo-effleurage
+440236 thérapie par ventouses
+440131 toilettage d'animaux
+440173 toilettage d'animaux de compagnie
+440255 traitements médicaux au moyen de cellules cultivées
+440244 transplantation d'arbres 
