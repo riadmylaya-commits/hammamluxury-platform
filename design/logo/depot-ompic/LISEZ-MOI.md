@@ -13,7 +13,7 @@ Le format exact accepté par le service en ligne (type de fichier, taille maxima
 - **Déposant** : Jaune et Vert SARL AU, 117 Derb Jdid, Bab Doukkala, 40032 Marrakech — ICE 002256350000079, RC 96347, IF 37507257.
 - **Type de marque** : semi-figurative (élément verbal « HammamLuxury » + élément graphique).
 - **Élément verbal** : HammamLuxury.
-- **Description du logo** : lettre H majuscule placée sous une arche en fer à cheval de style marocain, surmontée d'une étoile à huit branches ; à droite, le nom « HammamLuxury » en caractères à empattements, souligné d'un filet.
+- **Description du logo** : lettre H majuscule placée sous une arche en fer à cheval de style marocain, surmontée d'une étoile à huit branches ; à droite, le nom « HammamLuxury » en caractères à empattements, « Hammam » en vert profond et « Luxury » en cuivre.
 - **Couleurs revendiquées** (dépôt en couleurs uniquement) : vert profond `#1F4D3F` (RVB 31, 77, 63) et cuivre `#C4753B` (RVB 196, 117, 59).
 - **Classes envisagées** : 35, 42, 44 (libellés dans le dossier marque déjà transmis).
 
