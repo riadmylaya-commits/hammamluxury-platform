@@ -18,13 +18,16 @@ class PreparedLocalesTest extends TestCase
 
     public function test_prepared_catalogues_match_the_french_keys_and_placeholders(): void
     {
-        foreach (['ui', 'pages', 'phone', 'pagination'] as $file) {
+        foreach (['ui', 'pages', 'phone', 'pagination', 'auth', 'passwords', 'validation', 'booking', 'emails', 'support'] as $file) {
             $fr = Arr::dot(require lang_path("fr/$file.php"));
             foreach (['es', 'ar'] as $locale) {
                 $tr = Arr::dot(require lang_path("$locale/$file.php"));
                 $this->assertSame([], array_keys(array_diff_key($fr, $tr)), "$locale/$file : clés manquantes");
                 $this->assertSame([], array_keys(array_diff_key($tr, $fr)), "$locale/$file : clés en trop");
                 foreach ($fr as $key => $text) {
+                    if ($key === 'deadline_format' || ! is_string($text)) {
+                        continue; // format de date (« H:i » n'est pas un paramètre) ; tableaux vides
+                    }
                     $this->assertSame($this->placeholders($text), $this->placeholders($tr[$key]), "$locale/$file.$key");
                 }
             }
