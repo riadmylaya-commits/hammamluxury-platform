@@ -139,7 +139,7 @@ add_action('wpforms_process_before', function ($entry, $form_data) {
     $cle = 'hl_f_'.md5(wp_salt().($_SERVER['REMOTE_ADDR'] ?? ''));
     $n = (int) get_transient($cle);
     $texte = implode(' ', array_map(fn ($v) => is_array($v) ? implode(' ', $v) : (string) $v, $entry['fields'] ?? []));
-    $refus = $n >= 5 ? 'limite' : (preg_match_all('#https?://|www\.#i', $texte) > 2 ? 'liens' : '');
+    $refus = $n >= 5 ? 'limite' : (preg_match_all('#https?://|(?<![/\w.])www\.#i', $texte) > 2 ? 'liens' : '');
     if ($n < 5) {
         set_transient($cle, $n + 1, HOUR_IN_SECONDS);
     }
