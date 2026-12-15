@@ -12,6 +12,16 @@ Source : page officielle [Tarifs des marques](https://www.ompic.ma/fr/marques/ta
 
 Autres montants de la liste 1 utiles au suivi : renouvellement en ligne identique au dépôt (1 250 + 250 MAD par classe supplémentaire) ; copie officielle d'un titre 180 MAD ; opposition formée contre une demande 2 400 MAD par classe opposée.
 
+## Budget des deux dépôts, avec et sans la classe 44
+
+| Deux demandes (marque verbale + logo) | Liste 1 : TPE/PME | Liste 2 : autres usagers |
+|---|---|---|
+| Classes 35, 42 et 44 | 3 500 MAD | 5 218 MAD |
+| Classes 35 et 42 seulement | 3 000 MAD | 4 474 MAD |
+| Économie en renonçant à la classe 44 | 500 MAD | 744 MAD |
+
+Montants TTC, hors frais éventuels de l'opérateur de paiement. Ajouter la classe 44 après coup impose un nouveau dépôt complet (1 250 ou 1 865 MAD par marque) : une classe ne peut pas être ajoutée à une demande déjà déposée.
+
 ## Quelle liste s'applique à la société
 
 - La liste 1 s'applique si la société est une TPE/PME. Critères relevés précédemment : effectif permanent de 200 personnes au plus ; chiffre d'affaires annuel de 75 millions MAD au plus ou total du bilan de 50 millions MAD au plus ; capital non détenu à plus de 25 % par une grande entreprise.
