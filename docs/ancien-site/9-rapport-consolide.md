@@ -47,7 +47,7 @@ Les coûts indiqués sont ceux que je connais ; « non connu » signifie que je 
 | N° | Quoi | Pourquoi | Comment | Où | Document | Coût |
 |---|---|---|---|---|---|---|
 | A1 | Parcourir l'aperçu, y compris la fiche de démonstration, sur ordinateur et téléphone | Vous seule validez textes et images | Ouvrir l'aperçu, noter les corrections | bouton d'aperçu de la session | — | aucun |
-| A2 | Tester `contact@hammamluxury.com` | L'adresse est une redirection jamais testée ; sans elle, les messages du site se perdent | Écrire depuis une autre adresse, vérifier où le message arrive, me le dire | votre messagerie | — | aucun |
+| A2 | Créer les deux boîtes `contact@` et `admin@`, puis tester envoi et réception | **Achat terminé** : Namecheap Private Email, formule Launch, deux boîtes de 5 Go, payé par Fatima, valable jusqu'au 15 décembre 2027. Les boîtes doivent exister avant le changement des MX | Créer les boîtes et leurs mots de passe ; valider les modifications DNS de `docs/messagerie-dns.md` ; après application, écrire depuis une autre adresse et répondre | Namecheap → Private Email ; votre messagerie | `docs/messagerie-dns.md` | 23,76 $ par an, déjà payé ; renouvellement à prévoir avant le 15 décembre 2027 |
 | A3 | Vérifier qu'aucune réservation n'est en cours dans SimplyBook | L'extension sera désactivée | Se connecter, consulter les réservations à venir | [SimplyBook.me](https://simplybook.me) | vos identifiants | aucun |
 | A4 | Donner le capital social et le numéro de taxe professionnelle | Champs encore vides des mentions légales | Me les écrire | cette session | statuts ou modèle J ; avis de taxe professionnelle | aucun |
 | A5 | Fixer la durée de conservation des messages | Mention obligatoire de la politique de confidentialité | Confirmer ou modifier « douze mois » | cette session | — | aucun |
@@ -62,7 +62,7 @@ Les coûts indiqués sont ceux que je connais ; « non connu » signifie que je 
 |---|---|---|---|---|---|---|
 | B1 | Autorisation écrite de chacun des six établissements | Aucune fiche publiée sans elle | Présenter la page propriétaires et la fiche de démonstration, faire signer | auprès de chaque établissement | modèle d'accord | aucun |
 | B2 | Soins, durées, capacités, tarifs, horaires et photographies avec droits | Contenu des fiches | Les recueillir par écrit | auprès de chaque établissement | — | aucun |
-| B3 | Test de réception de `admin@hammamluxury.com` | Alertes techniques et compte administrateur | Comme A2 | votre messagerie | — | aucun |
+| B3 | Test de réception de `admin@hammamluxury.com` | Alertes techniques et compte administrateur | Fait avec A2, sur la boîte Namecheap | votre messagerie | — | aucun |
 | B4 | Sous-compte de sauvegarde | Sauvegarde externe et test de restauration | Le créer, me transmettre l'identifiant seul | console Hetzner | — | non connu ; à vérifier à l'écran avant validation |
 | B5 | Parcours de réservation sur votre iPhone | Mes essais sont émulés | Suivre la liste de tests | staging | liste de tests | aucun |
 | B6 | Conditions commerciales après le premier mois | À communiquer par écrit aux établissements | Les fixer par écrit | — | — | aucun |
@@ -91,6 +91,6 @@ Les coûts indiqués sont ceux que je connais ; « non connu » signifie que je 
 |---|---|---|---|---|---|---|
 | D1 | Vérifier le site dans Search Console | Suivre l'indexation, soumettre le plan du site | Ajouter la propriété, me transmettre le code de vérification | [Search Console](https://search.google.com/search-console) | compte Google | gratuit |
 | D2 | Fournir vos propres photographies de soins | Remplacer les décors par de vrais gommages, massages, rituels | Me les envoyer avec l'accord écrit des personnes visibles | cette session | autorisations d'image | selon le photographe |
-| D3 | Transformer `contact@` en vraie boîte | Conserver les messages sans dépendre d'une redirection | M'autoriser à le faire sur l'hébergement | cPanel | — | non connu ; à vérifier dans l'offre d'hébergement |
+| D3 | Durcir DMARC (`quarantine`, puis `reject`) | Empêcher l'usurpation du domaine | M'autoriser après deux à quatre semaines de rapports sans anomalie | Cloudflare | `docs/messagerie-dns.md` | aucun |
 | D4 | Aperçu permanent sur un sous-domaine protégé | Consulter l'aperçu sans que ma machine soit éveillée | M'y autoriser par écrit | hébergement | — | non connu ; à vérifier dans l'offre d'hébergement |
 | D5 | Protéger la fiche de démonstration par mot de passe | La réserver aux prospects | Me le demander | — | — | aucun |
