@@ -1,5 +1,7 @@
 # Ancien site — refonte de contenu sur la copie de test (proposition 2)
 
+> Remplacé pour le design, les langues et les tests par `6-design-quatre-langues.md` ; ce document reste valable pour la sauvegarde et la désactivation de Bookly et SimplyBook.
+
 Réalisé le 15/12/2026 sur une copie hors ligne, isolée de `staging.hammamluxury.com` et du site public. **Rien n'est appliqué au site public.**
 
 ## Sauvegarde préalable
