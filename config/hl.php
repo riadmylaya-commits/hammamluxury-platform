@@ -8,6 +8,8 @@ return [
     'locales' => array_values(array_intersect(['fr', 'en', 'es', 'ar'], array_map('trim', explode(',', (string) env('HL_LOCALES', 'fr,en'))))) ?: ['fr', 'en'],
     // Espaces Admin et partenaire : français et anglais seulement (catalogues admin, partner, billing non traduits).
     'panel_locales' => ['fr', 'en'],
+    // Langues dont les catalogues existent : une adresse dans une langue préparée mais inactive est redirigée (routes/web.php).
+    'prepared_locales' => ['fr', 'en', 'es', 'ar'],
     'rtl_locales' => ['ar'],
     'locale_names' => ['fr' => 'Français', 'en' => 'English', 'es' => 'Español', 'ar' => 'العربية'],
 

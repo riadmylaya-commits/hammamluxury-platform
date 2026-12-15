@@ -8,11 +8,12 @@ use Tests\TestCase;
 /** Espagnol et arabe : catalogues prêts, inactifs tant que HL_LOCALES ne les nomme pas. */
 class PreparedLocalesTest extends TestCase
 {
-    public function test_only_french_and_english_are_active_by_default(): void
+    public function test_only_french_and_english_are_active_and_prepared_locales_redirect(): void
     {
         $this->assertSame(['fr', 'en'], config('hl.locales'));
-        $this->get('/es')->assertNotFound();
-        $this->get('/ar')->assertNotFound();
+        $this->get('/es')->assertRedirect('/fr');
+        $this->get('/ar/reservation/abc?x=1')->assertRedirect('/fr/reservation/abc?x=1');
+        $this->get('/de')->assertNotFound();
     }
 
     public function test_prepared_catalogues_match_the_french_keys_and_placeholders(): void
