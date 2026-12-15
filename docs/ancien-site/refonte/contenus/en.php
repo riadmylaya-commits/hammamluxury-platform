@@ -110,7 +110,6 @@ return [
         'coupole-hammam-etoiles' => 'Hammam dome pierced with star-shaped openings',
         'salle-de-bain-tadelakt' => 'Tadelakt washroom with a stone basin and wall lights',
         'huiles-hammam' => 'Bottles of oil on the ledge of a hammam',
-        'patio-bassin-zellige' => 'Riad patio with a green zellige pool and jars',
         'the-bord-bassin' => 'Moroccan tea service beside a zellige pool',
         'couloir-lanternes' => 'Vaulted corridor lit by Moroccan lanterns',
         'fontaine-zellige' => 'Zellige wall fountain under a horseshoe arch',

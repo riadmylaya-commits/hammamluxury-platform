@@ -27,16 +27,18 @@ foreach (['fr', 'en', 'es', 'ar'] as $l) {
 // 1. Photographies d'illustration (licence Pexels, voir photos/CREDITS.md) : importées dans la médiathèque, servies localement.
 $img = [];
 foreach ($T['fr']['alts'] as $key => $alt) {
+    if (! is_readable(__DIR__."/photos/hammamluxury-$key.webp")) {
+        fwrite(STDERR, "photo introuvable : hammamluxury-$key.webp ; rien n'a été modifié\n");
+        exit(1);
+    }
+}
+foreach ($T['fr']['alts'] as $key => $alt) {
     $title = "HammamLuxury — $key";
     $found = get_posts(['post_type' => 'attachment', 'title' => $title, 'post_status' => 'inherit', 'numberposts' => 1]);
     if ($found) {
         $id = $found[0]->ID;
     } else {
         $src = __DIR__."/photos/hammamluxury-$key.webp";
-        if (! is_readable($src)) {
-            fwrite(STDERR, "photo introuvable : $src ; rien n'a été modifié\n");
-            exit(1);
-        }
         $up = wp_upload_dir();
         wp_mkdir_p($up['path']);
         $dst = $up['path'].'/'.basename($src);

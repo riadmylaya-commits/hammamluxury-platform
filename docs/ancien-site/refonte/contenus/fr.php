@@ -111,7 +111,6 @@ return [
         'coupole-hammam-etoiles' => 'Coupole d\'un hammam percée d\'ouvertures en étoile',
         'salle-de-bain-tadelakt' => 'Salle d\'eau en tadelakt avec vasque en pierre et appliques',
         'huiles-hammam' => 'Flacons d\'huiles posés sur le rebord d\'un hammam',
-        'patio-bassin-zellige' => 'Patio de riad avec bassin en zellige vert et jarres',
         'the-bord-bassin' => 'Service à thé marocain au bord d\'un bassin en zellige',
         'couloir-lanternes' => 'Couloir voûté éclairé par des lanternes marocaines',
         'fontaine-zellige' => 'Fontaine murale en zellige sous un arc outrepassé',

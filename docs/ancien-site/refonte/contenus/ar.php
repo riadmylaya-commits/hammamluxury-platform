@@ -111,7 +111,6 @@ return [
         'coupole-hammam-etoiles' => 'قبة حمّام بفتحات على شكل نجوم',
         'salle-de-bain-tadelakt' => 'قاعة ماء من التادلاكت بحوض حجري ومصابيح جدارية',
         'huiles-hammam' => 'قوارير زيوت على حافة حمّام',
-        'patio-bassin-zellige' => 'فناء رياض بحوض من الزليج الأخضر وجرار',
         'the-bord-bassin' => 'صينية شاي مغربي بجانب حوض من الزليج',
         'couloir-lanternes' => 'ممر مقبّب مضاء بفوانيس مغربية',
         'fontaine-zellige' => 'نافورة جدارية من الزليج تحت قوس',

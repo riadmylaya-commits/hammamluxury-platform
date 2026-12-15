@@ -110,7 +110,6 @@ return [
         'coupole-hammam-etoiles' => 'Cúpula de un hammam con aberturas en forma de estrella',
         'salle-de-bain-tadelakt' => 'Sala de baño de tadelakt con lavabo de piedra y apliques',
         'huiles-hammam' => 'Frascos de aceite sobre el borde de un hammam',
-        'patio-bassin-zellige' => 'Patio de riad con estanque de zellige verde y tinajas',
         'the-bord-bassin' => 'Servicio de té marroquí junto a un estanque de zellige',
         'couloir-lanternes' => 'Pasillo abovedado iluminado por faroles marroquíes',
         'fontaine-zellige' => 'Fuente mural de zellige bajo un arco de herradura',
