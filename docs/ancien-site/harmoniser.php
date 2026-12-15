@@ -3,6 +3,7 @@
 // Harmonisation HammamLuxury de l'ancien site WordPress.
 // À exécuter UNIQUEMENT sur une copie de test tant que l'application au site public n'est pas autorisée par écrit.
 // Usage : php harmoniser.php <racine WordPress> <dossier des fichiers du logo> [--palette] [--exemples] [--mentions=<fichier.html>]
+// Le nom, le slogan, le logo et l'icône sont toujours appliqués ; les options n'ajoutent que le reste.
 // Le script peut être relancé sans effet supplémentaire.
 
 $root = $argv[1];

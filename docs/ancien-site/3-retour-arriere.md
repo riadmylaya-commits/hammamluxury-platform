@@ -12,7 +12,7 @@
 
 ## Modification
 
-6. Exécution de `harmoniser.php` avec les options autorisées.
+6. Exécution de `harmoniser.php` avec les options autorisées. Le script applique toujours l'identité (nom, slogan, logo, icône) ; les options n'ajoutent que les couleurs, les contenus d'exemple et les mentions légales. Une modification limitée aux mentions légales ou aux contenus d'exemple se fait donc à la main dans l'administration, sans ce script.
 7. Purge du cache s'il y en a un (aucun cache de pages relevé aujourd'hui ; Cloudflare ne sert que de DNS).
 8. Contrôles : sept pages en 200, nom et logo, plan du site, `robots.txt`, formulaire de contact et module de réservation affichés, comparaison avec le relevé initial.
 
