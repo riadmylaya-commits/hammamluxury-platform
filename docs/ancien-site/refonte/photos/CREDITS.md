@@ -12,10 +12,9 @@ Toutes proviennent de Pexels et sont soumises à la licence Pexels (texte relev�
 | `hammamluxury-the-bord-bassin.webp` | [Mehdi El Marouazi](https://www.pexels.com/@mehdi-el-marouazi-884979055/) | [Pexels n° 30755837](https://www.pexels.com/photo/traditional-moroccan-tea-by-a-luxurious-pool-30755837/) | Réservation | non |
 | `hammamluxury-couloir-lanternes.webp` | [Zak H](https://www.pexels.com/@zakh/) | [Pexels n° 36872013](https://www.pexels.com/photo/elegant-moroccan-hallway-with-archways-and-lanterns-36872013/) | À propos | non |
 | `hammamluxury-fontaine-zellige.webp` | [Aicha Ai](https://www.pexels.com/@aicha-ai-1070889343/) | [Pexels n° 33549858](https://www.pexels.com/photo/intricate-moroccan-mosaic-fountain-in-sunlight-33549858/) | Contact | non |
-| `hammamluxury-massage-dos.webp` | [Jonathan Borba](https://www.pexels.com/@jonathanborba/) | [Pexels n° 19641818](https://www.pexels.com/photo/woman-getting-a-massage-19641818/) | Accueil | dos et mains, visage non visible |
-| `hammamluxury-massage-huile.webp` | [tommy picone](https://www.pexels.com/@tommaso/) | [Pexels n° 38407789](https://www.pexels.com/photo/relaxing-back-massage-therapy-at-spa-38407789/) | Soins | dos et mains, visage non visible |
-| `hammamluxury-gommage-gant.webp` | [kaboompics](https://www.pexels.com/@karola-g/) | [Pexels n° 5241039](https://www.pexels.com/photo/woman-washing-back-5241039/) | Accueil, Soins | dos et main, visage non visible |
-| `hammamluxury-rituel-eau.webp` | [Ata Ebem](https://www.pexels.com/@jpgata/) | [Pexels n° 15528967](https://www.pexels.com/photo/pouring-water-from-golden-bowl-into-washbasin-15528967/) | Accueil, Soins | une main |
+| `hammamluxury-arches-zellige.webp` | [Moussa Idrissi](https://www.pexels.com/@mographe/) | [Pexels n° 30374210](https://www.pexels.com/photo/elegant-moroccan-interior-with-arched-design-30374210/) | Accueil, Soins | non |
+| `hammamluxury-cour-zellige-fes.webp` | [Louizi Ayoub](https://www.pexels.com/@louizi-ayoub-976641/) | [Pexels n° 29755398](https://www.pexels.com/photo/intricate-moroccan-tilework-in-fes-courtyard-29755398/) | Accueil, Soins | non |
+| `hammamluxury-plateau-rituel.webp` | [samira Boussaaddan](https://www.pexels.com/@samira/) | [Pexels n° 38472811](https://www.pexels.com/photo/beautiful-moroccan-tea-ceremony-with-herbs-38472811/) | Accueil, Soins (recadrée) | non |
 | `hammamluxury-lanternes-bougies.webp` | [Elif Cemre Akyürek](https://www.pexels.com/@elif-cemre-akyurek-2160082713/) | [Pexels n° 36503098](https://www.pexels.com/photo/warm-candlelit-scene-with-moroccan-lanterns-36503098/) | Établissements partenaires | non |
 | `hammamluxury-bassin-terrasse.webp` | [Maria Orlova](https://www.pexels.com/@orlovamaria/) | [Pexels n° 4916534](https://www.pexels.com/photo/tropical-resort-spa-with-moroccan-bath-pool-4916534/) | Accueil | non |
 
@@ -32,10 +31,12 @@ Toutes proviennent de Pexels et sont soumises à la licence Pexels (texte relev�
 
 ## Limites de la vérification
 
-- Vérifié le 15/12/2026 sur la page Pexels de chacune des quatorze photographies : auteur, mention de téléchargement gratuit, lien vers la licence Pexels.
+- Vérifié le 15/12/2026 sur la page Pexels de chacune des treize photographies : auteur, mention de téléchargement gratuit, lien vers la licence Pexels.
 - Pexels ne garantit pas les droits des tiers (propriétaire du lieu, décor, objets, personnes photographiées). Aucune autorisation de modèle n'est fournie.
-- Quatre photographies montrent une partie du corps (dos, mains) sans visage : la licence interdit de laisser croire que ces personnes recommandent le service.
-- Le lieu exact de chaque prise de vue n'est pas vérifié. Trois images ne sont pas marocaines d'après leur description : le gommage (« loofah », n° 5241039), la coupe d'eau (« Turkish bath », n° 15528967) et les massages (spa non localisé).
+- Aucune photographie ne montre de personne.
+- Le lieu exact de chaque prise de vue n'est pas vérifié ; les treize descriptions des auteurs mentionnent le Maroc, un hammam ou un décor marocain.
+- Retirées le 15/12/2026 car non marocaines d'après leur description : gommage (« loofah », n° 5241039), coupe d'eau (« Turkish bath », n° 15528967), massages (n° 19641818 et 38407789, spa non localisé). Les cartes Gommages, Massages et Rituels sont désormais illustrées par un décor ou des objets marocains, et non par le soin lui-même : aucune photographie de soin marocain sans personne identifiable et aux droits vérifiés n'a été trouvée. Les photographies des soins viendront des établissements.
+- Le plateau (n° 38472811) est décrit par son auteur comme un service à thé ; il illustre la carte Rituels comme objet d'ambiance.
 - Ces images sont des illustrations générales. Elles ne montrent aucun établissement partenaire ; le pied de page et les mentions légales du site le précisent dans les quatre langues.
 - Aucune photographie retenue n'a été publiée par le compte d'un établissement. Écartées pour cette raison : n° 31371138 (« casa lalla takerkoust », ancienne douche) et n° 34201252 (« Opal Hotel »). Écartée aussi : n° 13070498 (patio, remplacée).
 - Conserver ce fichier, la licence et les empreintes comme preuve.

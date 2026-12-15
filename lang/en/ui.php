@@ -8,7 +8,7 @@ return [
     'nav_list_hint' => 'List a new hammam or spa on HammamLuxury',
     'nav_partner_hint' => 'Manage my venue',
     'nav_list' => 'List my spa',
-    'hero_title' => 'Find your hammam, spa or massage',
+    'hero_title' => 'Book the most beautiful hammams and spas in Morocco',
     'hero_sub' => 'The best wellness venues in Morocco. Booking request in 2 minutes, no account needed; the venue confirms your slot.',
     'search_where' => 'Where?',
     'search_where_ph' => 'City or area',

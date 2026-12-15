@@ -25,8 +25,8 @@ class SiteFlowTest extends BookingFlowTestCase
     {
         $this->get('/')->assertRedirect('/en');
         $this->withHeader('Accept-Language', 'fr-FR,fr;q=0.9')->get('/')->assertRedirect('/fr');
-        $this->get('/fr')->assertOk()->assertSee('Trouvez votre hammam')->assertSee($this->spa->name);
-        $this->get('/en')->assertOk()->assertSee('Find your hammam')->assertSee('hreflang="fr"', false);
+        $this->get('/fr')->assertOk()->assertSee('Réservez les plus beaux hammams et spas du Maroc')->assertSee($this->spa->name);
+        $this->get('/en')->assertOk()->assertSee('Book the most beautiful hammams and spas in Morocco')->assertSee('hreflang="fr"', false);
         $this->get('/fr/recherche?q=marrakech')->assertOk()->assertSee($this->spa->name)->assertSee('1 établissement');
         $this->get('/en/recherche?q=nulle-part')->assertOk()->assertSee('No venue matches');
         $this->get('/fr/recherche?category=massage')->assertOk()->assertSee($this->spa->name);
