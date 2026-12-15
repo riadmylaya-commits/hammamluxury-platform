@@ -11,12 +11,11 @@ Projet préparé pour la page `/mentions-legales/` de l'ancien site (adresse inc
 - Identifiant commun de l'entreprise (ICE) : 002256350000079
 - Identifiant fiscal (IF) : 37507257
 - Taxe professionnelle : [à compléter : numéro]
-- Représentant légal : le gérant de la société [à décider : nom affiché ou non]
+- Représentant légal : le gérant de la société
 
 ## Contact
 
-- Adresse électronique : [à confirmer : adresse de contact]
-- Téléphone : [à confirmer : numéro professionnel]
+- Adresse électronique : contact@hammamluxury.com (à confirmer)
 - Courrier : à l'adresse du siège social
 
 ## Hébergement
@@ -41,7 +40,7 @@ Projet préparé pour la page `/mentions-legales/` de l'ancien site (adresse inc
 - Responsable du traitement : JAUNE ET VERT SARL AU.
 - Données recueillies : celles que vous saisissez dans le formulaire de contact (nom, adresse électronique, sujet, message) et dans l'outil de réservation (identité, coordonnées, prestation et créneau demandés).
 - Finalités : répondre à vos messages et traiter vos demandes de réservation. Aucune donnée n'est vendue.
-- Destinataires : HammamLuxury, l'établissement concerné par la demande, et les prestataires techniques du site (hébergement, outil de réservation SimplyBook.me, protection contre les messages indésirables).
+- Destinataires : HammamLuxury, l'établissement concerné par la demande, et les prestataires techniques du site (hébergement, protection contre les messages indésirables).
 - Durée de conservation : [à compléter : durée retenue].
 - Conformément à la loi n° 09-08 relative à la protection des personnes physiques à l'égard des traitements des données à caractère personnel, vous disposez d'un droit d'accès, de rectification et d'opposition, que vous pouvez exercer à l'adresse de contact ci-dessus.
 - Ce traitement a fait l'objet d'une [à compléter : déclaration / demande d'autorisation] auprès de la CNDP sous le n° [à compléter].
