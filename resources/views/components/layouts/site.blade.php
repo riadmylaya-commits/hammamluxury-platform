@@ -25,6 +25,8 @@
         <meta property="og:image:height" content="630">
         <meta name="twitter:card" content="summary_large_image">
     @endif
+    <link rel="stylesheet" href="{{ asset('fonts/inter/inter.css') }}">
+    <link rel="stylesheet" href="{{ asset('fonts/marcellus/marcellus.css') }}">
     <link rel="stylesheet" href="{{ asset('css/hl.css') }}?v={{ filemtime(public_path('css/hl.css')) }}">
 </head>
 <body>

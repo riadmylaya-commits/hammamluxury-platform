@@ -162,7 +162,7 @@ foreach ($T as $l => $t) {
 foreach ($T as $l => $t) {
     $u = fn ($cle) => get_permalink($ids[$cle][$l]);
     $a = $t['alts'];
-    $photos = ['huiles-hammam', 'gommage-gant', 'massage-dos', 'rituel-eau'];
+    $photos = ['arches-zellige', 'cour-zellige-fes', 'huiles-hammam', 'plateau-rituel'];
     $cartes = fn ($ph) => hl_cols(array_map(fn ($c, $k) => hl_img($k, $a[$k], '4/5').hl_h(3, $c[0]).hl_p($c[1]), $t['cartes'], $ph), 'hl-soins');
     $rempl = ['{email}' => '<a href="mailto:'.$email.'">'.$email.'</a>', '{confidentialite}' => $u('confidentialite')];
     $pages = [];
@@ -177,7 +177,8 @@ foreach ($T as $l => $t) {
             hl_img('coupole-hammam-etoiles', $a['coupole-hammam-etoiles'], '4/5', 'hl-arche'),
         ], 'hl-duo'))
         .hl_section(hl_h(2, $t['soins_h'], 'hl-centre').hl_p($t['soins_p'], 'hl-centre hl-chapo').$cartes($photos), 'sable')
-        .hl_section(hl_h(2, $t['etapes_h'], 'hl-centre').hl_etapes($t['etapes']).hl_p($t['ouverture'], 'hl-centre hl-note'))
+        .hl_section(hl_h(2, $t['exigence_h'], 'hl-centre').hl_p($t['exigence_p'], 'hl-centre hl-chapo').hl_cartes($t['exigence']))
+        .hl_section(hl_h(2, $t['etapes_h'], 'hl-centre').hl_etapes($t['etapes']).hl_p($t['ouverture'], 'hl-centre hl-note'), 'sable')
         .hl_section(hl_cols([
             hl_img('bassin-terrasse', $a['bassin-terrasse'], '4/5', 'hl-arche'),
             hl_h(2, $t['pro_h']).hl_p($t['pro_p']).hl_btns(hl_btn($t['pro_btn'], $u('partenaires'))),
@@ -190,7 +191,7 @@ foreach ($T as $l => $t) {
         .hl_section(hl_h(2, $t['engagements_h'], 'hl-centre').hl_cartes($t['engagements']), 'sable')
         .hl_section(hl_h(2, $t['qui_h']).hl_p(sprintf($t['qui_p'], $u('mentions'))).hl_btns(hl_btn($t['cta_ecrire'], $u('contact'))), 'ivoire', 'hl-etroit');
 
-    $pages['soins'] = hl_section(hl_h(2, $t['soins_h'], 'hl-centre').hl_p($t['soins_p'], 'hl-centre hl-chapo').$cartes(['salle-de-bain-tadelakt', 'gommage-gant', 'massage-huile', 'rituel-eau']))
+    $pages['soins'] = hl_section(hl_h(2, $t['soins_h'], 'hl-centre').hl_p($t['soins_p'], 'hl-centre hl-chapo').$cartes(['salle-de-bain-tadelakt', 'cour-zellige-fes', 'huiles-hammam', 'plateau-rituel']))
         .hl_section(hl_h(2, $t['etapes_h'], 'hl-centre').hl_etapes($t['etapes']).hl_p($t['ouverture'], 'hl-centre hl-note').hl_btns(hl_btn($t['cta_info'], $u('contact'))), 'sable', 'hl-btn-centre');
 
     $pages['reservation'] = hl_section(hl_cols([
@@ -203,21 +204,27 @@ foreach ($T as $l => $t) {
         hl_h(2, $t['contact_h']).hl_p($t['contact_p'])
         .hl_p('<strong>'.$t['contact_email'].' :</strong> <a href="mailto:'.$email.'">'.$email.'</a>')
         .hl_p($t['contact_lieu'])
-        .'<!-- wp:wpforms/form-selector {"formId":"44","displayTitle":false,"displayDesc":false} /-->',
+        .'<!-- wp:wpforms/form-selector {"formId":"44","displayTitle":false,"displayDesc":false} /-->'
+        .hl_p(sprintf($t['form_note'], $u('confidentialite')), 'hl-form-note'),
         hl_img('fontaine-zellige', $a['fontaine-zellige'], '4/5', 'hl-arche'),
     ], 'hl-duo'));
 
     $mailto = 'mailto:'.$email.'?subject='.rawurlencode($t['p_sujet']);
-    $liste = '<!-- wp:list {"className":"hl-liste"} -->'."\n".'<ul class="wp-block-list hl-liste">'.implode('', array_map(fn ($x) => "<!-- wp:list-item -->\n<li>$x</li>\n<!-- /wp:list-item -->", $t['p_besoin']))."</ul>\n<!-- /wp:list -->";
+    $liste = fn ($items, $class = 'hl-liste') => '<!-- wp:list {"className":"'.$class.'"} -->'."\n".'<ul class="wp-block-list '.$class.'">'.implode('', array_map(fn ($x) => "<!-- wp:list-item -->\n<li>$x</li>\n<!-- /wp:list-item -->", $items))."</ul>\n<!-- /wp:list -->";
     $faq = implode('', array_map(fn ($q) => "<!-- wp:details -->\n<details class=\"wp-block-details\"><summary>{$q[0]}</summary>".hl_p($q[1])."</details>\n<!-- /wp:details -->", $t['p_faq']));
     $pages['partenaires'] = hl_cover('bassin-riad-marrakech',
         hl_h(2, $t['p_hero_h'], 'hl-hero-title').hl_p($t['p_hero_p']).hl_btns(hl_btn($t['p_hero_btn'], $mailto)), 'hl-hero hl-hero-pro')
         .hl_section(hl_h(2, $t['p_pourquoi_h'], 'hl-centre').hl_cartes(array_slice($t['p_pourquoi'], 0, 3)).hl_cartes(array_slice($t['p_pourquoi'], 3)))
-        .hl_section(hl_h(2, $t['p_etapes_h'], 'hl-centre').hl_etapes($t['p_etapes']), 'sable')
+        .hl_section(hl_h(2, $t['p_fiche_h'], 'hl-centre').hl_cartes($t['p_fiche']), 'sable')
         .hl_section(hl_cols([
-            hl_h(2, $t['p_besoin_h']).$liste,
+            hl_h(2, $t['p_garde_h']).$liste($t['p_garde']),
             hl_img('lanternes-bougies', $a['lanternes-bougies'], '4/5', 'hl-arche'),
         ], 'hl-duo'))
+        .hl_section(hl_h(2, $t['p_etapes_h'], 'hl-centre').hl_etapes($t['p_etapes']), 'sable')
+        .hl_section(hl_cols([
+            hl_h(2, $t['p_besoin_h']).$liste($t['p_besoin']),
+            hl_h(2, $t['p_non_h']).$liste($t['p_non'], 'hl-liste hl-liste-non'),
+        ], 'hl-deux'))
         .hl_section(hl_h(2, $t['p_faq_h'], 'hl-centre').$faq, 'sable', 'hl-etroit')
         .hl_section(hl_h(2, $t['p_cta_h'], 'hl-centre').hl_p($t['p_cta_p'], 'hl-centre hl-chapo').hl_btns(hl_btn($t['p_hero_btn'], $mailto), hl_btn($email, 'mailto:'.$email, true)), 'vert', 'hl-btn-centre');
 
@@ -320,12 +327,23 @@ foreach ($T as $l => $t) {
 // 9. Réglages lus par l'extension indispensable (langues, pied de page, redirections), puis installation de celle-ci.
 $langues = [];
 foreach ($T as $l => $t) {
-    $langues[$l] = array_intersect_key($t, array_flip(['nom', 'dir', 'slogan', 'titres', 'menu_partenaires', 'form', 'langues', 'pied_illustration', 'pied_decouvrir', 'pied_pro', 'pied_infos', 'pied_editeur']));
+    $langues[$l] = array_intersect_key($t, array_flip(['nom', 'dir', 'slogan', 'titres', 'menu_partenaires', 'form', 'form_err', 'annonce', 'annonce_lien', 'langues', 'pied_illustration', 'pied_decouvrir', 'pied_pro', 'pied_infos', 'pied_editeur']));
 }
 update_option('hl_site', ['langues' => $langues, 'pages' => $ids, 'menus' => $menus, 'email' => $email, 'redirections' => ['temoignages', 'hello-world', 'sample-page']], true);
 wp_mkdir_p(WPMU_PLUGIN_DIR.'/hammamluxury');
 foreach (['hammamluxury-site.php', 'hammamluxury/logo-hammamluxury.svg', 'hammamluxury/logo-hammamluxury-dark.svg'] as $f) {
     copy(__DIR__."/mu-plugins/$f", WPMU_PLUGIN_DIR."/$f");
+}
+
+// Formulaire de contact : les messages arrivent à l'adresse affichée sur le site (réponse vers l'expéditeur).
+$form = get_post(44);
+if ($form && $form->post_type === 'wpforms') {
+    $fd = json_decode($form->post_content, true);
+    if (is_array($fd) && ($fd['settings']['notifications'][1]['email'] ?? '') !== $email) {
+        $fd['settings']['notifications'][1]['email'] = $email;
+        wp_update_post(['ID' => 44, 'post_content' => wp_slash(wp_json_encode($fd))]);
+        echo "formulaire : destinataire $email\n";
+    }
 }
 
 // 10. Sécurité : commentaires fermés partout.

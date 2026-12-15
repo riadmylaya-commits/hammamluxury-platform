@@ -111,6 +111,50 @@ add_filter('wpforms_frontend_form_data', function ($d) {
 });
 add_filter('wpforms_frontend_confirmation_message', fn ($m) => (hl_t('form')['merci'] ?? '') ? '<p>'.esc_html(hl_t('form')['merci']).'</p>' : $m);
 
+// Messages d'erreur du formulaire dans la langue de la page (validation dans le navigateur et côté serveur).
+add_filter('gettext_wpforms-lite', function ($traduit, $texte) {
+    static $cles = [
+        'Form error message' => 'erreur',
+        'This field is required.' => 'requis',
+        'Please enter a valid email address.' => 'email',
+        'This email address is not allowed.' => 'email',
+        'Did you mean %s?' => 'suggestion',
+        'Form has not been submitted, please see the errors below.' => 'entete',
+        'Your form has not been submitted because data is missing from the entry.' => 'entete',
+        'Please wait a little longer before submitting. We’re running a quick security check.' => 'attente',
+        'Anti-spam verification failed, please try again later.' => 'spam',
+        'Antispam token is invalid.' => 'spam',
+        'Antispam filter did not allow your data to pass through.' => 'spam',
+        'Anti-spam Honeypot V2 verification was failed, please try again later.' => 'spam',
+        'Direct POST requests are not allowed when the AJAX submission is enabled.' => 'spam',
+    ];
+
+    return isset($cles[$texte]) && (! is_admin() || wp_doing_ajax()) ? (hl_t('form_err')[$cles[$texte]] ?? $traduit) : $traduit;
+}, 10, 2);
+
+// Protection contre les envois abusifs, en plus du jeton et du délai minimal de WPForms :
+// cinq envois par heure et par adresse IP (seule une empreinte est conservée), deux liens au plus par message.
+add_action('wpforms_process_before', function ($entry, $form_data) {
+    $err = hl_t('form_err');
+    $cle = 'hl_f_'.md5(wp_salt().($_SERVER['REMOTE_ADDR'] ?? ''));
+    $n = (int) get_transient($cle);
+    $texte = implode(' ', array_map(fn ($v) => is_array($v) ? implode(' ', $v) : (string) $v, $entry['fields'] ?? []));
+    $refus = $n >= 5 ? 'limite' : (preg_match_all('#https?://|(?<![/\w.])www\.#i', $texte) > 2 ? 'liens' : '');
+    if ($n < 5) {
+        set_transient($cle, $n + 1, HOUR_IN_SECONDS);
+    }
+    if ($refus) {
+        wpforms()->obj('process')->errors[$form_data['id']]['header'] = esc_html($err[$refus] ?? '');
+    }
+}, 10, 2);
+
+// Bandeau : les réservations ne sont pas encore ouvertes (toutes les pages, toutes les langues).
+add_action('wp_body_open', function () {
+    if (hl_t('annonce')) {
+        echo '<p class="hl-annonce"><span>'.esc_html(hl_t('annonce')).'</span> <a href="'.esc_url(hl_url('contact')).'">'.esc_html(hl_t('annonce_lien')).'</a></p>';
+    }
+});
+
 // Redirections permanentes des pages retirées.
 add_action('template_redirect', function () {
     $chemin = trim((string) parse_url($_SERVER['REQUEST_URI'] ?? '', PHP_URL_PATH), '/');

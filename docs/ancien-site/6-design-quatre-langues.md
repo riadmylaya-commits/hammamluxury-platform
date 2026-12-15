@@ -1,5 +1,7 @@
 # Ancien site — design final, quatre langues, vérifications (copie de test)
 
+> Complété par `8-finitions-et-audit.md` (photographies remplacées, formulaire traduit, anti-spam, audit final).
+
 Tout ce qui suit a été fait sur une copie de test hors ligne (`hlwp_t4`, machine de travail). Le site public, l'hébergement et la staging de la nouvelle plateforme n'ont pas été modifiés. Aucun e-mail réel, aucune réservation.
 
 ## 1. Ce qui a changé
@@ -55,7 +57,7 @@ Mesures brutes : `mesures.json`, `liens.log`, `form.log` dans l'archive des aper
 - Le domaine reçoit le courrier (trois serveurs de messagerie de l'hébergeur).
 - Il n'existe pas de boîte `contact@` ; le relevé de l'hébergement montre une redirection associant `contact@hammamluxury.com` et une adresse Gmail. Toute adresse inconnue est refusée.
 - La réception réelle n'est pas testée (aucun e-mail réel n'a été envoyé). Un seul essai de votre part suffit : écrire à `contact@hammamluxury.com` depuis une autre adresse et vérifier l'arrivée.
-- Le formulaire écrit aujourd'hui à `admin@hammamluxury.com`, pas à `contact@` : à décider.
+- Le formulaire écrivait à `admin@hammamluxury.com` ; depuis les finitions, il écrit à `contact@` sur la copie (voir `8-finitions-et-audit.md`, partie 4).
 
 ## 5. Mentions légales et confidentialité
 
