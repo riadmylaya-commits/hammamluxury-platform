@@ -3,7 +3,13 @@
 return [
     'currency' => env('HL_CURRENCY', 'MAD'),
     'timezone' => env('HL_TIMEZONE', 'Africa/Casablanca'),
-    'locales' => ['fr', 'en'],
+    // Langues actives du site et des espaces. L'espagnol (es) et l'arabe (ar) sont préparés dans lang/ mais
+    // ne s'activent que par HL_LOCALES=fr,en,es,ar, après relecture par des personnes dont c'est la langue.
+    'locales' => array_values(array_intersect(['fr', 'en', 'es', 'ar'], array_map('trim', explode(',', (string) env('HL_LOCALES', 'fr,en'))))) ?: ['fr', 'en'],
+    // Espaces Admin et partenaire : français et anglais seulement (catalogues admin, partner, billing non traduits).
+    'panel_locales' => ['fr', 'en'],
+    'rtl_locales' => ['ar'],
+    'locale_names' => ['fr' => 'Français', 'en' => 'English', 'es' => 'Español', 'ar' => 'العربية'],
 
     // Durée de vie d'une intention de réservation signée (ne bloque aucune capacité).
     'intent_ttl_minutes' => (int) env('HL_INTENT_TTL_MINUTES', 15),

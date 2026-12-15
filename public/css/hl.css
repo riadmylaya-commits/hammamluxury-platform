@@ -261,3 +261,22 @@ body.lb-open{overflow:hidden}
 .logo img{height:44px;width:auto;max-width:none}
 @media (max-width:399px){.logo img{height:38px}}
 @media (max-width:374px){.logo img{height:34px}}
+
+/* Langues : menu à plus de deux langues, et lecture de droite à gauche (arabe). */
+.langmenu .navmenu-list{min-width:150px}.langmenu summary span{display:inline}
+[dir=rtl] body{font-family:"Noto Naskh Arabic","Geeza Pro","Segoe UI",Tahoma,Arial,sans-serif}
+[dir=rtl] h1,[dir=rtl] h2,[dir=rtl] h3{font-family:inherit;letter-spacing:0}
+[dir=rtl] .cat,[dir=rtl] .res,[dir=rtl] .opt,[dir=rtl] .gallery button.ph,[dir=rtl] .xchip,[dir=rtl] .pick{text-align:right}
+[dir=rtl] .res .price,[dir=rtl] .treat .r,[dir=rtl] .opt .r,[dir=rtl] .recap dd,[dir=rtl] .recap .tot span:last-child,[dir=rtl] .sel-treat .r{text-align:left}
+[dir=rtl] .opt .r,[dir=rtl] .sel-treat .r,[dir=rtl] .sheet-x,[dir=rtl] .pick-check{margin-left:0;margin-right:auto}
+[dir=rtl] .incl>.xs{margin-right:0;margin-left:2px}
+[dir=rtl] .prose ul{padding-left:0;padding-right:20px}
+[dir=rtl] .navmenu-list{right:auto;left:0}
+[dir=rtl] .gall-all{right:auto;left:10px}
+[dir=rtl] .lb-close{right:auto;left:10px}[dir=rtl] .lb-count{left:auto;right:16px}
+[dir=rtl] .rv-thumbs button{right:auto;left:2px}
+[dir=rtl] .datewrap .datefmt{left:auto;right:13px}[dir=rtl] .datewrap::after{right:auto;left:12px}[dir=rtl] .dp-pop{left:auto;right:0}
+[dir=rtl] .search select.inp{padding-right:13px;padding-left:34px;background-position:left 12px center}
+[dir=rtl] input[type=email],[dir=rtl] input[type=tel],[dir=rtl] input[type=url]{direction:ltr;text-align:right}
+@media (max-width:899px){[dir=rtl] .nav .logo{margin-right:0;margin-left:auto}}
+[dir=rtl] .hp{left:auto;right:-9999px}

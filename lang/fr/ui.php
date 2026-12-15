@@ -338,5 +338,6 @@ return [
     'instant_help' => 'Aucun paiement en ligne : vous réglez sur place. Votre réservation est confirmée dès l’envoi, sans attendre de réponse de l’établissement.',
     'submit_instant' => 'Confirmer ma réservation',
     'too_many_attempts' => 'Trop de tentatives. Merci de patienter quelques minutes avant de réessayer.',
+    'partner_cta' => 'Vous gérez un hammam, un spa ou un centre de bien-être ? Rejoignez HammamLuxury et gérez vous-même vos soins, photos, horaires et réservations.',
     'link_expired' => 'Ce lien de suivi n’est plus valable. Contactez-nous en indiquant votre référence.',
 ];
