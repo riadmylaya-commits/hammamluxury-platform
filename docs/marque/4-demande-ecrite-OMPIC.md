@@ -43,3 +43,32 @@ Veuillez agréer, Madame, Monsieur, l'expression de mes salutations distinguées
 [Nom, prénom, qualité]
 JAUNE ET VERT SARL AU — 117 Derb Jdid, Bab Doukkala, 40032 Marrakech
 [Adresse e-mail professionnelle — téléphone]
+
+---
+
+## Message court : classe 44
+
+À envoyer seul si vous souhaitez une réponse rapide sur ce seul point, **avant le dépôt**. Même destinataire, même expéditeur. Non envoyé.
+
+**Objet : Question avant dépôt de marque — libellé de la classe 44 pour une plateforme d'intermédiation**
+
+Madame, Monsieur,
+
+La société JAUNE ET VERT, SARL à associé unique (RC Marrakech n° 96347, ICE 002256350000079), prépare le dépôt en ligne de deux marques dans les classes 35, 42 et 44. La société exploite une plateforme en ligne de mise en relation et de demande de réservation auprès de hammams et de spas ; elle ne réalise elle-même aucun soin.
+
+Pour la classe 44, nous souhaitons le libellé suivant : « Information et conseil en matière de hammams, de spas, de bien-être et de soins de beauté ; fourniture en ligne de ces informations ». La liste alphabétique de la classification de Nice (13ᵉ édition, version 2026) ne contient pas de terme équivalent.
+
+Pourriez-vous me confirmer par écrit :
+
+1. si le portail de dépôt en ligne accepte un libellé rédigé librement, ou seulement des termes choisis dans une liste ;
+2. si ce libellé est recevable en classe 44 ;
+3. à défaut, quel terme accepté par l'OMPIC couvre l'information et le conseil sur ces services, sans désigner leur réalisation ;
+4. si cette activité d'information relève, selon l'OMPIC, d'une autre classe.
+
+Je vous remercie par avance de votre réponse.
+
+Veuillez agréer, Madame, Monsieur, l'expression de mes salutations distinguées.
+
+[Nom, prénom, qualité]
+JAUNE ET VERT SARL AU — 117 Derb Jdid, Bab Doukkala, 40032 Marrakech
+[Adresse e-mail professionnelle — téléphone]

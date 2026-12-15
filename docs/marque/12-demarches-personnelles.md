@@ -20,7 +20,7 @@ Aucune de ces démarches n'a été faite à votre place. Aucun dépôt, aucun pa
 8. Confirmer les critères TPE/PME et préparer le justificatif (`11-tarifs-OMPIC-applicables.md`).
 9. Vérifier sur un modèle J récent la dénomination exacte, le siège et l'identité du représentant légal.
 10. Compléter l'attestation à la main, cocher la case correspondant au titulaire du compte Devin, la faire signer par le représentant légal et, si le compte est à un nom personnel, par ce titulaire. Conserver l'original hors de GitHub.
-11. Facultatif : envoyer la demande écrite à l'OMPIC (`4-demande-ecrite-OMPIC.md`) et attendre la réponse, notamment sur la classe 44.
+11. Avant le dépôt : envoyer à l'OMPIC le message court sur la classe 44 (`4-demande-ecrite-OMPIC.md`) et attendre la réponse. Facultatif : la demande complète en dix questions.
 
 ## D. Portail de l'OMPIC
 
