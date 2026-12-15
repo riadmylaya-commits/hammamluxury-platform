@@ -237,11 +237,14 @@ if ($tpl && str_contains($tpl[0]->post_content, 'images.unsplash.com')) {
 
 // 4. Pied de page : adresse de contact et éditeur.
 $footer = get_posts(['post_type' => 'wp_template_part', 'name' => 'footer', 'post_status' => 'publish', 'numberposts' => 1]);
-if ($footer && ! str_contains($footer[0]->post_content, 'hl-footer-legal')) {
+if ($footer) {
     $legal = "\n".'<!-- wp:paragraph {"align":"center","className":"hl-footer-legal","fontSize":"small"} -->'."\n"
         .'<p class="has-text-align-center hl-footer-legal has-small-font-size">HammamLuxury est édité par JAUNE ET VERT SARL AU, Marrakech — <a href="mailto:'.$email.'">'.$email.'</a></p>'."\n".'<!-- /wp:paragraph -->';
-    wp_update_post(['ID' => $footer[0]->ID, 'post_content' => wp_slash($footer[0]->post_content.$legal)]);
-    echo "pied de page : complété\n";
+    $base = preg_replace('/\n<!-- wp:paragraph \{[^}]*"hl-footer-legal".*?<!-- \/wp:paragraph -->/s', '', $footer[0]->post_content);
+    if ($footer[0]->post_content !== $base.$legal) {
+        wp_update_post(['ID' => $footer[0]->ID, 'post_content' => wp_slash($base.$legal)]);
+        echo "pied de page : complété\n";
+    }
 }
 
 // 4 bis. Accessibilité : un seul titre principal par page (le nom du site n'est plus un h1 en en-tête et en pied de page).
@@ -287,7 +290,13 @@ $meta = [
 ];
 foreach ($meta as $slug => $d) {
     $p = get_page_by_path($slug);
-    $wpdb->update($wpdb->prefix.'aioseo_posts', ['description' => $d, 'og_image_type' => 'custom_image', 'og_image_custom_url' => $img['bassin-riad-marrakech']['full']], ['post_id' => $p->ID]);
+    $seo = ['description' => $d, 'og_image_type' => 'custom_image', 'og_image_custom_url' => $img['bassin-riad-marrakech']['full']];
+    $table = $wpdb->prefix.'aioseo_posts';
+    if ($wpdb->get_var($wpdb->prepare("SELECT COUNT(*) FROM $table WHERE post_id=%d", $p->ID))) {
+        $wpdb->update($table, $seo, ['post_id' => $p->ID]);
+    } else {
+        $wpdb->insert($table, $seo + ['post_id' => $p->ID, 'created' => current_time('mysql', true), 'updated' => current_time('mysql', true)]);
+    }
 }
 
 // 7. Sécurité : commentaires fermés partout.
