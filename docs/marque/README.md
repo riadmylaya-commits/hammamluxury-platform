@@ -21,6 +21,7 @@ Documents préparatoires des deux demandes de marque au nom de Jaune et Vert SAR
 | `10-message-a-Cognition.md` | Projet de message à Cognition (non envoyé) |
 | `11-tarifs-OMPIC-applicables.md` | Tarifs officiels de dépôt, liste TPE/PME et liste générale |
 | `12-demarches-personnelles.md` | Démarches restant à effectuer par la représentante de la société |
+| `../ancien-site/README.md` | Ancien site WordPress : sauvegarde, inventaire des éléments à modifier, aperçu de test |
 | `13-coherence-nom-logo-domaine-depot.md` | Cohérence entre le nom, le logo, le nom de domaine et les documents de dépôt |
 | `sources/` | Grilles tarifaires de l'OMPIC et extraits de la classification de Nice, avec empreintes |
 
