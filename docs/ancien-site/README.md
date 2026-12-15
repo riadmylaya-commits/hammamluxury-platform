@@ -2,6 +2,8 @@
 
 État au 15/12/2026. **Aucune modification n'a été faite sur le site public.** Tout ce qui suit a été réalisé sur une copie de test hors ligne. L'application au site public attend une autorisation écrite distincte.
 
+Suite de la préparation (casse, slogan, proposition vert et cuivre, contenus d'exemple, mentions légales, cohérence, Bookly et SimplyBook) : `2-preparation-detaillee.md`. Retour arrière : `3-retour-arriere.md`. Audit : `4-audit.md`.
+
 ## 1. Sauvegarde complète (15/12/2026, 04:10 UTC)
 
 | Élément | Fichier | Taille | SHA-256 |
