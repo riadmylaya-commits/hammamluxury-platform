@@ -106,8 +106,13 @@ if (in_array('--exemples', $options, true)) {
 // 8. Mentions légales : le contenu de la page est remplacé, son adresse est inchangée.
 foreach ($options as $o) {
     if (str_starts_with($o, '--mentions=')) {
+        $html = is_readable(substr($o, 11)) ? trim((string) file_get_contents(substr($o, 11))) : '';
         $p = get_page_by_path('mentions-legales');
-        wp_update_post(['ID' => $p->ID, 'post_content' => file_get_contents(substr($o, 11))]);
+        if ($html === '' || ! $p) {
+            fwrite(STDERR, "mentions légales : fichier illisible ou vide, ou page introuvable ; page inchangée\n");
+            exit(1);
+        }
+        wp_update_post(['ID' => $p->ID, 'post_content' => $html]);
         echo "mentions légales : remplacées (révision conservée)\n";
     }
 }
