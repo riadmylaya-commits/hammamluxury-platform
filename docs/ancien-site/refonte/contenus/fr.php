@@ -3,8 +3,8 @@
 // Textes français (langue de référence). Même structure dans en.php, es.php et ar.php.
 return [
     'nom' => 'Français', 'code' => 'fr', 'dir' => 'ltr', 'prefixe' => '',
-    'slugs' => ['apropos' => 'a-propos', 'soins' => 'services', 'reservation' => 'reservation', 'contact' => 'contact', 'partenaires' => 'partenaires', 'mentions' => 'mentions-legales', 'confidentialite' => 'politique-de-confidentialite'],
-    'titres' => ['accueil' => 'Accueil', 'apropos' => 'À propos', 'soins' => 'Soins', 'reservation' => 'Réservation', 'contact' => 'Contact', 'partenaires' => 'Établissements partenaires', 'mentions' => 'Mentions légales', 'confidentialite' => 'Politique de confidentialité'],
+    'slugs' => ['apropos' => 'a-propos', 'soins' => 'services', 'reservation' => 'reservation', 'contact' => 'contact', 'partenaires' => 'partenaires', 'mentions' => 'mentions-legales', 'confidentialite' => 'politique-de-confidentialite', 'exemple' => 'exemple-de-fiche'],
+    'titres' => ['accueil' => 'Accueil', 'apropos' => 'À propos', 'soins' => 'Soins', 'reservation' => 'Réservation', 'contact' => 'Contact', 'partenaires' => 'Établissements partenaires', 'mentions' => 'Mentions légales', 'confidentialite' => 'Politique de confidentialité', 'exemple' => 'Exemple de fiche'],
     'menu_partenaires' => 'Vous êtes un établissement ?',
     'slogan' => 'Réservez les plus beaux hammams et spas du Maroc',
     'surtitre' => 'Hammams · Spas · Rituels marocains',
@@ -56,7 +56,7 @@ return [
     'contact_email' => 'E-mail', 'contact_lieu' => 'HammamLuxury — Marrakech, Maroc',
     'form' => ['Nom' => 'Nom', 'E-mail' => 'E-mail', 'Sujet' => 'Sujet', 'Message' => 'Message', 'Envoyer' => 'Envoyer', 'Envoi...' => 'Envoi…', 'merci' => 'Merci de nous avoir écrit. Nous vous répondrons par e-mail.'],
     'p_hero_h' => 'Faites découvrir votre hammam ou votre spa',
-    'p_hero_p' => 'HammamLuxury présente une sélection d\'établissements marocains à des clients qui recherchent une expérience de qualité. Vous restez maître de votre établissement.',
+    'p_hero_p' => 'HammamLuxury présente une sélection d\'établissements marocains à des clients qui recherchent une expérience de qualité. Vous gardez vos tarifs, vos horaires, vos encaissements et le dernier mot sur chaque demande.',
     'p_hero_btn' => 'Présenter mon établissement',
     'p_pourquoi_h' => 'Pourquoi rejoindre HammamLuxury',
     'p_pourquoi' => [
@@ -89,6 +89,8 @@ return [
         ['Faut-il un site internet ou un logiciel de réservation ?', 'Non. Un téléphone et une adresse électronique suffisent pour recevoir et confirmer les demandes.'],
         ['Et si je ne peux pas accepter une demande ?', 'Vous la refusez. Le client en est informé et aucune réservation n\'est créée.'],
         ['À qui appartiennent les photographies ?', 'À vous ou à leurs auteurs. Vous nous autorisez seulement à les afficher sur votre fiche, et vous pouvez les faire retirer.'],
+        ['Mes clients habituels sont-ils concernés ?', 'Non. Vous continuez à recevoir vos clients comme aujourd\'hui. HammamLuxury ne s\'occupe que des demandes passées par le site.'],
+        ['Qui prépare ma fiche ?', 'Nous la préparons avec vous, à partir de vos informations et de vos photographies. Rien n\'est publié sans votre validation.'],
     ],
     'p_cta_h' => 'Parlons de votre établissement',
     'p_cta_p' => 'Écrivez-nous en indiquant le nom de votre établissement, sa ville et la personne à contacter. Nous vous répondrons par e-mail.',
@@ -129,6 +131,70 @@ return [
     'pied_editeur' => 'HammamLuxury est édité par JAUNE ET VERT SARL AU, Marrakech.',
     'langues' => 'Langues',
     'a_completer' => 'à compléter',
+    'p_quotidien_h' => 'Ce que cela change au quotidien',
+    'p_quotidien' => [
+        [
+            'Des demandes complètes',
+            'Chaque demande arrive avec le soin, la date, l\'heure, le nombre de personnes et le nom du client. Plus besoin de reconstituer une réservation à partir de plusieurs messages.',
+        ],
+        [
+            'Des clients qui n\'osent pas téléphoner',
+            'Un visiteur de passage peut envoyer sa demande par écrit, sans appeler ni chercher votre numéro.',
+        ],
+        [
+            'Aucun créneau bloqué par erreur',
+            'Une demande n\'engage rien tant que vous ne l\'avez pas confirmée ; sans réponse de votre part, elle expire d\'elle-même.',
+        ],
+        [
+            'Un lieu montré tel qu\'il est',
+            'Vos photographies ouvrent la fiche, en grand format. Nous les choisissons et les ordonnons avec vous.',
+        ],
+    ],
+    'demo' => [
+        'avis' => 'Exemple fictif. « Maison Exemple » n\'existe pas : cette page montre seulement comment la fiche d\'un établissement sera présentée. Photographies d\'illustration, soins et horaires donnés à titre d\'exemple.',
+        'nom' => 'Maison Exemple',
+        'type' => 'Hammam & spa',
+        'lieu' => 'Médina · Marrakech',
+        'puces' => ['Hammam privatif', 'Espace duo', 'Thé offert'],
+        'photos_note' => 'Vos photographies ouvrent la fiche. Le client peut les agrandir et les faire défiler.',
+        'pres_h' => 'Présentation',
+        'pres_p' => 'Quelques lignes rédigées avec vous : l\'esprit du lieu, ce qui le distingue, ce que le client y trouvera. Ici : un hammam en tadelakt dans un riad de la médina, deux cabines de soin et un patio où le thé est servi après le soin.',
+        'soins_h' => 'Soins et tarifs',
+        'soins_note' => 'Chaque soin apparaît avec sa durée et son tarif. Les tarifs affichés sont les vôtres.',
+        'soins' => [
+            ['Hammam traditionnel', '45 min', 'Bain de vapeur, savon noir, gommage au gant de kessa et rinçage.'],
+            ['Hammam et massage', '1 h 45', 'Hammam traditionnel suivi d\'un massage relaxant à l\'huile d\'argan.'],
+            ['Rituel en duo', '2 h', 'Hammam privatif pour deux personnes, enveloppement au rhassoul et massage.'],
+        ],
+        'tarif' => 'Votre tarif',
+        'bouton' => 'Réserver',
+        'bouton_note' => 'Bouton inactif sur cet exemple',
+        'horaires_h' => 'Horaires',
+        'horaires' => [
+            ['Lundi – samedi', '10:00 – 20:00'],
+            ['Dimanche', 'Fermé'],
+        ],
+        'pratique_h' => 'Infos pratiques',
+        'pratique' => [
+            'Mixte ou non, enfants, accessibilité : vous indiquez ce qui s\'applique chez vous.',
+            'Langues parlées par votre équipe.',
+            'Ce que le client doit prévoir.',
+        ],
+        'annul_h' => 'Conditions d\'annulation',
+        'annul_p' => 'Vous choisissez le délai d\'annulation gratuite. Il est rappelé au client avant l\'envoi de sa demande.',
+        'suite_h' => 'Ce qui se passe quand un client clique sur « Réserver »',
+        'suite' => [
+            ['Il choisit', 'Le soin, la date, l\'heure et le nombre de personnes, parmi les créneaux que vous proposez.'],
+            ['Vous recevez la demande', 'Sur votre téléphone, avec toutes les informations utiles.'],
+            [
+                'Vous confirmez ou refusez',
+                'Le client est prévenu par e-mail. Sans confirmation de votre part, aucune réservation n\'existe.',
+            ],
+            ['Il règle chez vous', 'Le jour du soin, directement à votre établissement.'],
+        ],
+        'cta_h' => 'Et votre établissement ?',
+        'cta_p' => 'Écrivez-nous : nous préparons votre fiche avec vous, à partir de vos photographies et de vos soins.',
+    ],
     'meta' => [
         'accueil' => 'HammamLuxury : une sélection de hammams et de spas vérifiés au Maroc, d\'abord à Marrakech. Ouverture prochaine des réservations, sans paiement en ligne.',
         'apropos' => 'HammamLuxury met en relation les voyageurs et les plus beaux hammams et spas du Maroc. Notre mission, nos engagements, notre société.',
@@ -138,6 +204,7 @@ return [
         'partenaires' => 'Hammams et spas du Maroc : rejoignez la sélection HammamLuxury. Vous confirmez chaque demande et encaissez vous-même.',
         'mentions' => 'Mentions légales du site HammamLuxury, édité par JAUNE ET VERT SARL AU, Marrakech.',
         'confidentialite' => 'Politique de confidentialité de HammamLuxury : données recueillies, finalités, durée de conservation et droits (loi n° 09-08).',
+        'exemple' => 'Exemple fictif de fiche d\'établissement sur HammamLuxury, destiné aux hammams et spas qui souhaitent voir comment ils seront présentés.',
     ],
     'alts' => [
         'alcove-tadelakt-lanternes' => 'Alcôve en tadelakt éclairée par des lanternes, avec vasque en laiton et miroir en arc',
@@ -151,7 +218,8 @@ return [
         'plateau-rituel' => 'Plateau en laiton ciselé avec boutons de rose et plantes séchées',
         'arches-zellige' => 'Enfilade d\'arcs outrepassés et sols en zellige',
         'cour-zellige-fes' => 'Fontaine murale en zellige dans une cour de Fès',
-        'lanternes-bougies' => 'Lanternes marocaines et bougie allumée',
+        'vasque-tadelakt-laiton' => 'Vasque en laiton dans une niche en tadelakt, éclairée par des appliques',
+        'bassin-patio-lanternes' => 'Petit bassin dans le patio d\'un riad de Marrakech, entouré de lanternes',
         'bassin-terrasse' => 'Bassin en zellige sur une terrasse éclairée par des lanternes',
     ],
     'mentions' => [

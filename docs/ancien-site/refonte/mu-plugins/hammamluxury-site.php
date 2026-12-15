@@ -69,8 +69,17 @@ add_shortcode('hl_logo', function ($a) {
     return '<a class="hl-logo" href="'.esc_url(hl_url('accueil')).'" rel="home"><img src="'.esc_url(plugins_url('hammamluxury/logo-hammamluxury'.($sombre ? '-dark' : '').'.svg', __FILE__)).'" alt="HammamLuxury" width="917" height="200"'.($sombre ? ' loading="lazy"' : '').' /></a>';
 });
 
-add_shortcode('hl_langues', function () {
+add_shortcode('hl_langues', function ($a) {
     $cle = is_singular('page') ? get_post_meta(get_queried_object_id(), '_hl_cle', true) : '';
+    if (! empty($a['menu'])) {
+        // Téléphone : la langue se change depuis l'en-tête, sans ouvrir le menu ni descendre en bas de page.
+        $out = '<details class="hl-langues-menu"><summary aria-label="'.esc_attr(hl_t('langues')).'"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg><span>'.esc_html(strtoupper(hl_lang())).'</span></summary><ul>';
+        foreach (hl_site()['langues'] ?? [] as $code => $l) {
+            $out .= '<li><a href="'.esc_url(hl_url($cle ?: 'accueil', $code)).'" lang="'.esc_attr($code).'" hreflang="'.esc_attr($code).'" dir="'.esc_attr($l['dir'] ?? 'ltr').'"'.($code === hl_lang() ? ' aria-current="true"' : '').'>'.esc_html($l['nom']).'</a></li>';
+        }
+
+        return $out.'</ul></details>';
+    }
     $out = '<nav class="hl-langues" aria-label="'.esc_attr(hl_t('langues')).'"><ul>';
     foreach (hl_site()['langues'] ?? [] as $code => $l) {
         $cur = $code === hl_lang();
@@ -132,11 +141,37 @@ add_filter('gettext_wpforms-lite', function ($traduit, $texte) {
     return isset($cles[$texte]) && (! is_admin() || wp_doing_ajax()) ? (hl_t('form_err')[$cles[$texte]] ?? $traduit) : $traduit;
 }, 10, 2);
 
+// Adresse du visiteur. Derrière Cloudflare, REMOTE_ADDR est celle de Cloudflare : l'en-tête CF-Connecting-IP n'est cru
+// que si la connexion vient réellement d'une plage Cloudflare (https://www.cloudflare.com/ips/, relevées le 15/12/2026).
+function hl_ip()
+{
+    $ip = (string) ($_SERVER['REMOTE_ADDR'] ?? '');
+    $cf = (string) ($_SERVER['HTTP_CF_CONNECTING_IP'] ?? '');
+    if ($cf === '' || ! filter_var($cf, FILTER_VALIDATE_IP) || ! ($bin = @inet_pton($ip))) {
+        return $ip;
+    }
+    $plages = ['173.245.48.0/20', '103.21.244.0/22', '103.22.200.0/22', '103.31.4.0/22', '141.101.64.0/18', '108.162.192.0/18', '190.93.240.0/20', '188.114.96.0/20', '197.234.240.0/22', '198.41.128.0/17', '162.158.0.0/15', '104.16.0.0/13', '104.24.0.0/14', '172.64.0.0/13', '131.0.72.0/22', '2400:cb00::/32', '2606:4700::/32', '2803:f800::/32', '2405:b500::/32', '2405:8100::/32', '2a06:98c0::/29', '2c0f:f248::/32'];
+    foreach ($plages as $plage) {
+        [$net, $bits] = explode('/', $plage);
+        $net = inet_pton($net);
+        if (strlen($net) !== strlen($bin)) {
+            continue;
+        }
+        $octets = intdiv((int) $bits, 8);
+        $reste = (int) $bits % 8;
+        if (strncmp($bin, $net, $octets) === 0 && ($reste === 0 || (ord($bin[$octets]) >> (8 - $reste)) === (ord($net[$octets]) >> (8 - $reste)))) {
+            return $cf;
+        }
+    }
+
+    return $ip;
+}
+
 // Protection contre les envois abusifs, en plus du jeton et du délai minimal de WPForms :
 // cinq envois par heure et par adresse IP (seule une empreinte est conservée), deux liens au plus par message.
 add_action('wpforms_process_before', function ($entry, $form_data) {
     $err = hl_t('form_err');
-    $cle = 'hl_f_'.md5(wp_salt().($_SERVER['REMOTE_ADDR'] ?? ''));
+    $cle = 'hl_f_'.md5(wp_salt().hl_ip());
     $n = (int) get_transient($cle);
     $texte = implode(' ', array_map(fn ($v) => is_array($v) ? implode(' ', $v) : (string) $v, $entry['fields'] ?? []));
     $refus = $n >= 5 ? 'limite' : (preg_match_all('#https?://|(?<![/\w.])www\.#i', $texte) > 2 ? 'liens' : '');
@@ -173,9 +208,44 @@ add_action('send_headers', function () {
     if (is_ssl()) {
         header('Strict-Transport-Security: max-age=15552000');
     }
-    if (defined('HL_APERCU') && HL_APERCU) {
+    if ((defined('HL_APERCU') && HL_APERCU) || hl_page_privee()) {
         header('X-Robots-Tag: noindex, nofollow, noarchive');
     }
+    // Politique de sécurité du contenu : le site ne charge rien d'un autre domaine. Les scripts et styles en ligne de
+    // WordPress et de WPForms imposent 'unsafe-inline' ; l'administration n'est pas concernée.
+    if (! is_admin() && ! is_user_logged_in()) {
+        header("Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self' data:; connect-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'");
+    }
+});
+
+// Fiche de démonstration : accessible par son adresse seulement, jamais indexée, absente du plan du site.
+function hl_page_privee()
+{
+    return is_singular('page') && get_post_meta(get_queried_object_id(), '_hl_cle', true) === 'exemple';
+}
+add_filter('wp_robots', fn ($r) => hl_page_privee() ? ['noindex' => true, 'nofollow' => true, 'noarchive' => true] : $r, 998);
+add_filter('aioseo_robots_meta', fn ($r) => hl_page_privee() ? ['noindex' => 'noindex', 'nofollow' => 'nofollow', 'noarchive' => 'noarchive'] : $r);
+add_filter('aioseo_sitemap_exclude_posts', fn ($ids) => array_map('intval', array_merge((array) $ids, array_values(hl_site()['pages']['exemple'] ?? []))));
+
+// Données structurées : langue réelle de la page, logo, adresse et contact de l'éditeur.
+add_filter('aioseo_schema_output', function ($graph) {
+    $loc = ['fr' => 'fr-FR', 'en' => 'en-US', 'es' => 'es-ES', 'ar' => 'ar-MA'][hl_lang()] ?? 'fr-FR';
+    foreach ($graph as &$n) {
+        if (isset($n['inLanguage'])) {
+            $n['inLanguage'] = $loc;
+        }
+        if (($n['@type'] ?? '') === 'Organization') {
+            $n += [
+                'legalName' => 'JAUNE ET VERT SARL AU',
+                'logo' => ['@type' => 'ImageObject', 'url' => plugins_url('hammamluxury/logo-hammamluxury.svg', __FILE__)],
+                'email' => hl_site()['email'] ?? '',
+                'address' => ['@type' => 'PostalAddress', 'streetAddress' => '117 Derb Jdid, Bab Doukkala', 'postalCode' => '40032', 'addressLocality' => 'Marrakech', 'addressCountry' => 'MA'],
+                'areaServed' => ['@type' => 'Country', 'name' => 'Morocco'],
+            ];
+        }
+    }
+
+    return $graph;
 });
 
 // Aperçu privé : jamais indexé (constante HL_APERCU dans wp-config.php de l'aperçu uniquement).
