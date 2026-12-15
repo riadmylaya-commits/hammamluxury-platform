@@ -25,6 +25,15 @@ Route::get('/', function (Request $request) {
     return redirect("/$locale");
 });
 
+// Langue préparée mais désactivée (HL_LOCALES) : les liens déjà envoyés (suivi de réservation, avis) restent valables.
+if ($inactive = array_diff(config('hl.prepared_locales'), config('hl.locales'))) {
+    Route::get('/{locale}/{rest?}', function (Request $request, string $locale, string $rest = '') {
+        $query = $request->getQueryString();
+
+        return redirect('/'.config('hl.locales')[0].($rest === '' ? '' : "/$rest").($query ? "?$query" : ''));
+    })->where(['locale' => implode('|', $inactive), 'rest' => '.*']);
+}
+
 Route::prefix('{locale}')->where(['locale' => implode('|', config('hl.locales'))])->middleware(SetLocale::class)->group(function () {
     Route::get('/', Home::class)->name('home');
     Route::get('/recherche', Search::class)->name('search');

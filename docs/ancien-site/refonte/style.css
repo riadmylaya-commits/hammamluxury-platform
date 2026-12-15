@@ -124,3 +124,63 @@ a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible,
 div.wpforms-container-full .wpforms-form label.wpforms-error,div.wpforms-container-full .wpforms-form em.wpforms-error{color:#a3271f;font-size:.9375rem;font-weight:500}
 div.wpforms-container-full .wpforms-error-container{background:#fbeceb;border:1px solid #e3b3af;border-radius:.6rem;color:#7d1d17;padding:.8rem 1rem;margin-block-end:1rem}
 @media (max-width:600px){.hl-section p,.hl-section li{font-size:1.0625rem}.hl-soins p,.hl-cartes p,.hl-etapes p:not(.hl-num),.hl-section details p{font-size:1.03rem}.hl-annonce{font-size:.9rem;padding:.55rem .75rem}}
+/* Changement de langue sur téléphone : menu dans l'en-tête, cibles de 44 px. */
+.hl-langues-menu{display:none;position:relative;font-family:Inter,system-ui,sans-serif}
+.hl-langues-menu summary{display:flex;align-items:center;gap:.35rem;min-height:44px;padding:0 .7rem;border:1px solid var(--hl-trait);border-radius:999px;color:var(--hl-vert);font-size:.85rem;font-weight:600;letter-spacing:.05em;cursor:pointer;list-style:none}
+.hl-langues-menu summary::-webkit-details-marker{display:none}
+.hl-langues-menu[open] summary{background:var(--hl-sable)}
+.hl-langues-menu ul{position:absolute;inset-inline-end:0;top:calc(100% + .4rem);z-index:60;min-width:11rem;margin:0;padding:.4rem;list-style:none;background:#fff;border:1px solid var(--hl-trait);border-radius:.75rem;box-shadow:0 12px 30px rgba(22,58,47,.16)}
+.hl-langues-menu a{display:flex;align-items:center;min-height:44px;padding:0 .8rem;border-radius:.5rem;color:var(--hl-vert);text-decoration:none;font-size:1rem}
+.hl-langues-menu a[aria-current]{background:var(--hl-vert);color:var(--hl-ivoire)}
+.hl-langues-menu a:hover:not([aria-current]){background:var(--hl-sable)}
+@media (max-width:781px){.hl-langues-menu{display:block}}
+/* Accueil sur téléphone : soins et étapes plus compacts, boutons pleine largeur. */
+@media (max-width:600px){
+.hl-soins{flex-wrap:wrap!important;gap:.9rem!important}
+.hl-soins>.wp-block-column{flex-basis:calc(50% - .45rem)!important;flex-grow:0!important}
+.hl-soins .wp-block-image img{aspect-ratio:1/1!important}
+.hl-soins h3{font-size:1.05rem;margin-block:.6rem .25rem}
+.hl-soins p{font-size:.95rem!important;line-height:1.45}
+.hl-etapes{gap:1.1rem!important}
+.hl-etapes>.wp-block-column{display:grid;grid-template-columns:2.6rem 1fr;column-gap:.9rem;align-items:start;text-align:start}
+.hl-etapes>.wp-block-column>.hl-num{grid-row:1/3;margin:0!important}
+.hl-etapes>.wp-block-column>h3{margin:0 0 .2rem!important}
+.hl-etapes>.wp-block-column>p:not(.hl-num){margin:0!important}
+.hl-hero .wp-block-buttons,.hl-ton-vert .wp-block-buttons{flex-direction:column;align-items:stretch}
+.hl-hero .wp-block-button,.hl-ton-vert .wp-block-button{width:100%}
+.hl-hero .wp-block-button__link,.hl-ton-vert .wp-block-button__link{display:block;text-align:center}
+.hl-cartes{gap:.9rem!important}.hl-cartes .wp-block-column{padding:1.25rem 1.1rem}
+}
+.hl-cartes-2>.wp-block-column{flex-basis:50%}
+/* Fiche de démonstration (établissement fictif). */
+.hl-fiche{max-width:1100px;margin:0 auto;font-family:Inter,system-ui,sans-serif;color:var(--hl-texte)}
+.hl-fiche-avis{margin:0 0 1.25rem;padding:.9rem 1.1rem;background:#fff6e9;border:1px solid var(--hl-cuivre-clair);border-inline-start:4px solid var(--hl-cuivre);border-radius:.6rem;font-size:.98rem;line-height:1.55;color:var(--hl-vert-fonce)}
+.hl-fiche-galerie{display:grid;grid-template-columns:2fr 1fr;grid-template-rows:1fr 1fr;gap:.5rem;height:clamp(260px,46vw,480px);border-radius:1rem;overflow:hidden}
+.hl-fiche-galerie img{width:100%;height:100%;object-fit:cover;display:block}
+.hl-fiche-galerie .hl-fiche-une{grid-row:1/3}
+.hl-fiche-legende{margin:.6rem 0 0;font-size:.9rem!important;font-style:italic;color:#6a756f}
+.hl-fiche-tete{margin-block:1.5rem 0;padding-block-end:1.25rem;border-bottom:1px solid var(--hl-trait)}
+.hl-fiche-tete h2{margin:0;font-size:clamp(1.7rem,4vw,2.4rem)}
+.hl-fiche-lieu{margin:.3rem 0 0;color:#6a756f}
+.hl-fiche-puces{display:flex;flex-wrap:wrap;gap:.5rem;list-style:none;margin:.9rem 0 0;padding:0}
+.hl-fiche-puces li{padding:.3rem .8rem;border-radius:999px;background:var(--hl-sable);color:var(--hl-vert);font-size:.9rem!important;font-weight:500}
+.hl-fiche-corps{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:2.5rem;margin-block-start:1.5rem}
+.hl-fiche h3{font-size:1.3rem;margin:1.5rem 0 .6rem}
+.hl-fiche-corps>div>h3:first-child,.hl-fiche aside>h3:first-child{margin-block-start:0}
+.hl-fiche p{margin:0 0 .5rem;line-height:1.6}
+.hl-fiche-soins{list-style:none;margin:.9rem 0 0;padding:0;display:grid;gap:.75rem}
+.hl-fiche-soins li{display:flex;justify-content:space-between;gap:1rem;align-items:center;padding:1rem 1.1rem;background:#fff;border:1px solid var(--hl-trait);border-radius:.75rem}
+.hl-fiche-soins strong{display:block;color:var(--hl-vert);font-size:1.05rem}
+.hl-fiche-soins span{font-size:.9rem;color:#6a756f}
+.hl-fiche-soins p{margin:.3rem 0 0;font-size:.95rem!important}
+.hl-fiche-prix{display:flex;flex-direction:column;align-items:flex-end;gap:.45rem;flex:none;text-align:end}
+.hl-fiche-prix b{font-size:.9rem;font-weight:600;color:var(--hl-cuivre-fonce,#9a5524);border:1px dashed var(--hl-cuivre);border-radius:.4rem;padding:.15rem .5rem;white-space:nowrap}
+.hl-fiche-bouton{display:inline-block;padding:.55rem 1.2rem;border-radius:999px;background:var(--hl-vert);color:var(--hl-ivoire)!important;font-weight:600;font-size:.95rem!important;opacity:.55;cursor:not-allowed}
+.hl-fiche aside{align-self:start;padding:1.4rem 1.3rem;background:#fff;border:1px solid var(--hl-trait);border-radius:.9rem}
+.hl-fiche aside dl{margin:0}.hl-fiche aside dl div{display:flex;justify-content:space-between;gap:1rem;padding:.35rem 0;border-bottom:1px solid var(--hl-trait)}
+.hl-fiche aside dd{margin:0;font-weight:500;color:var(--hl-vert)}
+.hl-fiche aside ul{margin:0;padding-inline-start:1.1rem}.hl-fiche aside li{margin-block-end:.3rem;font-size:.98rem!important}
+@media (max-width:781px){.hl-fiche-corps{grid-template-columns:1fr;gap:1.5rem}.hl-fiche-galerie{grid-template-columns:1fr 1fr;grid-template-rows:2fr 1fr;height:auto;aspect-ratio:1/1}.hl-fiche-galerie .hl-fiche-une{grid-row:auto;grid-column:1/3}}
+@media (max-width:600px){.wp-block-columns.hl-soins>.wp-block-column{flex-basis:calc(50% - .45rem)!important;flex-grow:0!important}}
+@media (max-width:781px){.hl-fiche-galerie{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:auto;height:auto;aspect-ratio:auto}.hl-fiche-galerie img{height:auto;aspect-ratio:1/1}.hl-fiche-galerie .hl-fiche-une{grid-column:1/3;grid-row:auto;aspect-ratio:4/3}}
+.hl-annonce a{display:inline-block;padding-block:.65rem;margin-block:-.4rem}

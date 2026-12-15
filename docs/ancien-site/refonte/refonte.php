@@ -131,7 +131,7 @@ function hl_legal($sections, $t, $rempl)
 }
 
 // 3. Pages : mêmes clés dans les quatre langues ; le français garde ses adresses actuelles.
-$cles = ['accueil', 'apropos', 'soins', 'reservation', 'contact', 'partenaires', 'mentions', 'confidentialite'];
+$cles = ['accueil', 'apropos', 'soins', 'reservation', 'contact', 'partenaires', 'mentions', 'confidentialite', 'exemple'];
 $ids = [];
 foreach ($T as $l => $t) {
     $parent = 0;
@@ -162,7 +162,7 @@ foreach ($T as $l => $t) {
 foreach ($T as $l => $t) {
     $u = fn ($cle) => get_permalink($ids[$cle][$l]);
     $a = $t['alts'];
-    $photos = ['arches-zellige', 'cour-zellige-fes', 'huiles-hammam', 'plateau-rituel'];
+    $photos = ['salle-de-bain-tadelakt', 'vasque-tadelakt-laiton', 'huiles-hammam', 'plateau-rituel'];
     $cartes = fn ($ph) => hl_cols(array_map(fn ($c, $k) => hl_img($k, $a[$k], '4/5').hl_h(3, $c[0]).hl_p($c[1]), $t['cartes'], $ph), 'hl-soins');
     $rempl = ['{email}' => '<a href="mailto:'.$email.'">'.$email.'</a>', '{confidentialite}' => $u('confidentialite')];
     $pages = [];
@@ -191,7 +191,7 @@ foreach ($T as $l => $t) {
         .hl_section(hl_h(2, $t['engagements_h'], 'hl-centre').hl_cartes($t['engagements']), 'sable')
         .hl_section(hl_h(2, $t['qui_h']).hl_p(sprintf($t['qui_p'], $u('mentions'))).hl_btns(hl_btn($t['cta_ecrire'], $u('contact'))), 'ivoire', 'hl-etroit');
 
-    $pages['soins'] = hl_section(hl_h(2, $t['soins_h'], 'hl-centre').hl_p($t['soins_p'], 'hl-centre hl-chapo').$cartes(['salle-de-bain-tadelakt', 'cour-zellige-fes', 'huiles-hammam', 'plateau-rituel']))
+    $pages['soins'] = hl_section(hl_h(2, $t['soins_h'], 'hl-centre').hl_p($t['soins_p'], 'hl-centre hl-chapo').$cartes($photos))
         .hl_section(hl_h(2, $t['etapes_h'], 'hl-centre').hl_etapes($t['etapes']).hl_p($t['ouverture'], 'hl-centre hl-note').hl_btns(hl_btn($t['cta_info'], $u('contact'))), 'sable', 'hl-btn-centre');
 
     $pages['reservation'] = hl_section(hl_cols([
@@ -215,18 +215,41 @@ foreach ($T as $l => $t) {
     $pages['partenaires'] = hl_cover('bassin-riad-marrakech',
         hl_h(2, $t['p_hero_h'], 'hl-hero-title').hl_p($t['p_hero_p']).hl_btns(hl_btn($t['p_hero_btn'], $mailto)), 'hl-hero hl-hero-pro')
         .hl_section(hl_h(2, $t['p_pourquoi_h'], 'hl-centre').hl_cartes(array_slice($t['p_pourquoi'], 0, 3)).hl_cartes(array_slice($t['p_pourquoi'], 3)))
-        .hl_section(hl_h(2, $t['p_fiche_h'], 'hl-centre').hl_cartes($t['p_fiche']), 'sable')
+        .hl_section(hl_h(2, $t['p_quotidien_h'], 'hl-centre').hl_cartes(array_slice($t['p_quotidien'], 0, 2), 'hl-cartes hl-cartes-2').hl_cartes(array_slice($t['p_quotidien'], 2), 'hl-cartes hl-cartes-2'), 'sable')
+        .hl_section(hl_h(2, $t['p_fiche_h'], 'hl-centre').hl_cartes($t['p_fiche']))
         .hl_section(hl_cols([
             hl_h(2, $t['p_garde_h']).$liste($t['p_garde']),
-            hl_img('lanternes-bougies', $a['lanternes-bougies'], '4/5', 'hl-arche'),
-        ], 'hl-duo'))
-        .hl_section(hl_h(2, $t['p_etapes_h'], 'hl-centre').hl_etapes($t['p_etapes']), 'sable')
+            hl_img('bassin-patio-lanternes', $a['bassin-patio-lanternes'], '4/5', 'hl-arche'),
+        ], 'hl-duo'), 'sable')
+        .hl_section(hl_h(2, $t['p_etapes_h'], 'hl-centre').hl_etapes($t['p_etapes']))
         .hl_section(hl_cols([
             hl_h(2, $t['p_besoin_h']).$liste($t['p_besoin']),
             hl_h(2, $t['p_non_h']).$liste($t['p_non'], 'hl-liste hl-liste-non'),
-        ], 'hl-deux'))
-        .hl_section(hl_h(2, $t['p_faq_h'], 'hl-centre').$faq, 'sable', 'hl-etroit')
+        ], 'hl-deux'), 'sable')
+        .hl_section(hl_h(2, $t['p_faq_h'], 'hl-centre').$faq, 'ivoire', 'hl-etroit')
         .hl_section(hl_h(2, $t['p_cta_h'], 'hl-centre').hl_p($t['p_cta_p'], 'hl-centre hl-chapo').hl_btns(hl_btn($t['p_hero_btn'], $mailto), hl_btn($email, 'mailto:'.$email, true)), 'vert', 'hl-btn-centre');
+
+    // Fiche de démonstration : établissement fictif, hors menu, hors plan du site, jamais indexée (voir l'extension indispensable).
+    $d = $t['demo'];
+    $e = 'esc_html';
+    $ph = fn ($k, $cl = '') => '<img'.($cl ? ' class="'.$cl.'"' : '').' src="'.esc_url($img[$k]['url']).'" alt="'.esc_attr($a[$k]).'" loading="lazy" decoding="async"/>';
+    $fiche = '<div class="hl-fiche">'
+        .'<p class="hl-fiche-avis" role="note">'.$e($d['avis']).'</p>'
+        .'<div class="hl-fiche-galerie">'.$ph('cour-zellige-fes', 'hl-fiche-une').$ph('arches-zellige').$ph('vasque-tadelakt-laiton').'</div>'
+        .'<p class="hl-fiche-legende">'.$e($d['photos_note']).'</p>'
+        .'<div class="hl-fiche-tete"><h2>'.$e($d['nom']).'</h2><p class="hl-fiche-lieu">'.$e($d['type']).' · '.$e($d['lieu']).'</p><ul class="hl-fiche-puces">'.implode('', array_map(fn ($x) => '<li>'.$e($x).'</li>', $d['puces'])).'</ul></div>'
+        .'<div class="hl-fiche-corps"><div>'
+        .'<h3>'.$e($d['pres_h']).'</h3><p>'.$e($d['pres_p']).'</p>'
+        .'<h3>'.$e($d['soins_h']).'</h3><p class="hl-fiche-legende">'.$e($d['soins_note']).'</p><ul class="hl-fiche-soins">'
+        .implode('', array_map(fn ($x) => '<li><div><strong>'.$e($x[0]).'</strong><span>'.$e($x[1]).'</span><p>'.$e($x[2]).'</p></div><div class="hl-fiche-prix"><b>'.$e($d['tarif']).'</b><span class="hl-fiche-bouton" aria-disabled="true" title="'.esc_attr($d['bouton_note']).'">'.$e($d['bouton']).'</span></div></li>', $d['soins'])).'</ul>'
+        .'</div><aside>'
+        .'<h3>'.$e($d['horaires_h']).'</h3><dl>'.implode('', array_map(fn ($x) => '<div><dt>'.$e($x[0]).'</dt><dd>'.$e($x[1]).'</dd></div>', $d['horaires'])).'</dl>'
+        .'<h3>'.$e($d['pratique_h']).'</h3><ul>'.implode('', array_map(fn ($x) => '<li>'.$e($x).'</li>', $d['pratique'])).'</ul>'
+        .'<h3>'.$e($d['annul_h']).'</h3><p>'.$e($d['annul_p']).'</p>'
+        .'</aside></div></div>';
+    $pages['exemple'] = hl_section("<!-- wp:html -->\n$fiche\n<!-- /wp:html -->", 'ivoire', 'hl-fiche-section')
+        .hl_section(hl_h(2, $d['suite_h'], 'hl-centre').hl_etapes($d['suite']), 'sable')
+        .hl_section(hl_h(2, $d['cta_h'], 'hl-centre').hl_p($d['cta_p'], 'hl-centre hl-chapo').hl_btns(hl_btn($t['p_hero_btn'], $mailto), hl_btn($t['titres']['partenaires'], $u('partenaires'), true)), 'vert', 'hl-btn-centre');
 
     $pages['mentions'] = hl_legal($t['mentions'], $t, $rempl);
     $pages['confidentialite'] = hl_legal($t['confidentialite'], $t, $rempl);
@@ -268,7 +291,7 @@ foreach ($T as $l => $t) {
 // 6. En-tête (logo de la plateforme, menu, langues), pied de page, bandeau de titre.
 $parts = [
     'header' => '<!-- wp:group {"align":"full","className":"hl-entete","layout":{"type":"constrained"}} -->'."\n".'<div class="wp-block-group alignfull hl-entete"><!-- wp:group {"align":"wide","layout":{"type":"flex","flexWrap":"nowrap","justifyContent":"space-between"}} -->'."\n".'<div class="wp-block-group alignwide"><!-- wp:shortcode -->'."\n".'[hl_logo]'."\n".'<!-- /wp:shortcode -->'."\n"
-        .'<!-- wp:group {"className":"hl-entete-droite","layout":{"type":"flex","flexWrap":"nowrap"}} -->'."\n".'<div class="wp-block-group hl-entete-droite"><!-- wp:navigation {"icon":"menu","overlayBackgroundColor":"background","overlayTextColor":"foreground","layout":{"type":"flex","setCascadingProperties":true,"justifyContent":"right"},"ref":'.$menus['fr'].'} /-->'."\n".'<!-- wp:shortcode -->'."\n".'[hl_langues]'."\n".'<!-- /wp:shortcode --></div>'."\n".'<!-- /wp:group --></div>'."\n".'<!-- /wp:group --></div>'."\n".'<!-- /wp:group -->',
+        .'<!-- wp:group {"className":"hl-entete-droite","layout":{"type":"flex","flexWrap":"nowrap"}} -->'."\n".'<div class="wp-block-group hl-entete-droite"><!-- wp:navigation {"icon":"menu","overlayBackgroundColor":"background","overlayTextColor":"foreground","layout":{"type":"flex","setCascadingProperties":true,"justifyContent":"right"},"ref":'.$menus['fr'].'} /-->'."\n".'<!-- wp:shortcode -->'."\n".'[hl_langues]'."\n".'<!-- /wp:shortcode -->'."\n".'<!-- wp:shortcode -->'."\n".'[hl_langues menu="1"]'."\n".'<!-- /wp:shortcode --></div>'."\n".'<!-- /wp:group --></div>'."\n".'<!-- /wp:group --></div>'."\n".'<!-- /wp:group -->',
     'footer' => '<!-- wp:shortcode -->'."\n".'[hl_pied]'."\n".'<!-- /wp:shortcode -->',
 ];
 foreach ($parts as $name => $content) {

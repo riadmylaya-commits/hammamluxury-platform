@@ -3,7 +3,15 @@
 return [
     'currency' => env('HL_CURRENCY', 'MAD'),
     'timezone' => env('HL_TIMEZONE', 'Africa/Casablanca'),
-    'locales' => ['fr', 'en'],
+    // Langues actives du site et des espaces. L'espagnol (es) et l'arabe (ar) sont préparés dans lang/ mais
+    // ne s'activent que par HL_LOCALES=fr,en,es,ar, après relecture par des personnes dont c'est la langue.
+    'locales' => array_values(array_intersect(['fr', 'en', 'es', 'ar'], array_map('trim', explode(',', (string) env('HL_LOCALES', 'fr,en'))))) ?: ['fr', 'en'],
+    // Espaces Admin et partenaire : français et anglais seulement (catalogues admin, partner, billing non traduits).
+    'panel_locales' => ['fr', 'en'],
+    // Langues dont les catalogues existent : une adresse dans une langue préparée mais inactive est redirigée (routes/web.php).
+    'prepared_locales' => ['fr', 'en', 'es', 'ar'],
+    'rtl_locales' => ['ar'],
+    'locale_names' => ['fr' => 'Français', 'en' => 'English', 'es' => 'Español', 'ar' => 'العربية'],
 
     // Durée de vie d'une intention de réservation signée (ne bloque aucune capacité).
     'intent_ttl_minutes' => (int) env('HL_INTENT_TTL_MINUTES', 15),
@@ -44,9 +52,10 @@ return [
     'csp_extra' => env('HL_CSP_EXTRA', ''),
     'hsts' => env('HL_HSTS', true),
 
-    'contact_email' => env('HL_CONTACT_EMAIL', 'admin@hammamluxury.com'),
-    // Alertes techniques (sauvegardes, surveillance).
-    'alert_email' => env('HL_ALERT_EMAIL', env('HL_CONTACT_EMAIL', 'admin@hammamluxury.com')),
+    // Adresse publique : demandes d'assistance et réponses aux clients, propriétaires et partenaires.
+    'contact_email' => env('HL_CONTACT_EMAIL', 'contact@hammamluxury.com'),
+    // Administration et alertes techniques (sauvegardes, surveillance, facturation) ; jamais publiée.
+    'alert_email' => env('HL_ALERT_EMAIL', 'admin@hammamluxury.com'),
     // Date de dernière mise à jour affichée sur CGU / confidentialité / FAQ.
     'legal_updated_at' => env('HL_LEGAL_UPDATED_AT', '2026-12-02'),
 

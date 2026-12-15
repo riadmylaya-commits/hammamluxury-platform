@@ -20,7 +20,7 @@
     </aside>
     <div>
         <div class="row wrapg" style="margin:6px 0 12px;align-items:flex-end">
-            <h2 class="sp" style="font-size:20px">{{ $q ? __('ui.results_for', ['q' => $q]) : __('ui.all_results') }} <span class="muted small">— {{ trans_choice('ui.spas', $spas->count()) }}</span></h2>
+            <h1 class="sp" style="font-size:20px">{{ $q ? __('ui.results_for', ['q' => $q]) : __('ui.all_results') }} <span class="muted small">— {{ trans_choice('ui.spas', $spas->count()) }}</span></h1>
             <label class="sortsel small"><span class="muted">{{ __('ui.sort_by') }}</span>
                 <select class="inp" wire:model.live="sort">@foreach (__('ui.sort') as $k => $v)<option value="{{ $k }}">{{ $v }}</option>@endforeach</select></label>
         </div>

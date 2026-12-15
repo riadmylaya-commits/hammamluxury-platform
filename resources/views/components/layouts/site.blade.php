@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="{{ app()->getLocale() }}">
+<html lang="{{ app()->getLocale() }}" dir="{{ in_array(app()->getLocale(), config('hl.rtl_locales'), true) ? 'rtl' : 'ltr' }}">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -50,8 +50,20 @@
                 <a class="pbtn login" href="{{ route('filament.partner.auth.login') }}" title="{{ __('ui.nav_partner_hint') }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/></svg><span>{{ __('ui.nav_partner') }}</span></a>
             </div>
             @endif
-            @php($other = app()->getLocale() === 'fr' ? 'en' : 'fr')
-            <a class="lang" href="{{ preg_replace('#^'.preg_quote(url('/'), '#').'/[a-z]{2}#', url('/'.$other), url()->full()) }}" hreflang="{{ $other }}">{{ strtoupper($other) }}</a>
+            @php($others = array_values(array_diff(config('hl.locales'), [app()->getLocale()])))
+            @php($switch = fn ($l) => preg_replace('#^'.preg_quote(url('/'), '#').'/[a-z]{2}#', url('/'.$l), url()->full()))
+            @if (count($others) === 1)
+            <a class="lang" href="{{ $switch($others[0]) }}" hreflang="{{ $others[0] }}" lang="{{ $others[0] }}" title="{{ config('hl.locale_names')[$others[0]] }}">{{ strtoupper($others[0]) }}</a>
+            @else
+            <details class="navmenu langmenu">
+                <summary aria-label="{{ config('hl.locale_names')[app()->getLocale()] }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg><span>{{ strtoupper(app()->getLocale()) }}</span></summary>
+                <div class="navmenu-list">
+                @foreach ($others as $l)
+                <a class="pbtn" href="{{ $switch($l) }}" hreflang="{{ $l }}" lang="{{ $l }}" dir="{{ in_array($l, config('hl.rtl_locales'), true) ? 'rtl' : 'ltr' }}">{{ config('hl.locale_names')[$l] }}</a>
+                @endforeach
+                </div>
+            </details>
+            @endif
         </nav>
         {{ $hero ?? '' }}
     </div>
