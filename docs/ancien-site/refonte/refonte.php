@@ -265,7 +265,7 @@ foreach ($T as $l => $t) {
     // HL_DEMO_PASSWORD absent : rien ne change ; vide : protection retirée. Le mot de passe n'est jamais écrit dans le dépôt.
     $mdp = getenv('HL_DEMO_PASSWORD');
     if ($mdp !== false && get_post($ids['exemple'][$l])->post_password !== $mdp) {
-        wp_update_post(['ID' => $ids['exemple'][$l], 'post_password' => $mdp]);
+        wp_update_post(['ID' => $ids['exemple'][$l], 'post_password' => wp_slash($mdp)]);
         echo "$l/exemple : ".($mdp === '' ? 'protection par mot de passe retirée' : 'protégée par mot de passe')."\n";
     }
 }

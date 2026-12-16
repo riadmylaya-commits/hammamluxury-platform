@@ -6,6 +6,7 @@ use App\Models\BookingNotification;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\Cache;
 
 /**
  * Retours du service d'envoi (Resend ou Brevo) : message rejeté par le serveur du destinataire ou signalé comme spam.
@@ -30,6 +31,12 @@ class MailWebhookController extends Controller
         if (! in_array($type, self::REJECTED[$provider], true) || ! is_string($email) || $email === '') {
             return response()->noContent();
         }
+        // Un même retour redélivré par le service ne doit pas atteindre une autre notification du même destinataire.
+        $delivery = $provider === 'resend' ? $request->header('svix-id') : $request->input('message-id');
+        if ($delivery && ! Cache::add('hl:mail-webhook:'.$provider.':'.sha1($delivery.'|'.$type), 1, now()->addDays(7))) {
+            return response()->noContent();
+        }
+
         $reason = mb_substr($type.' : '.(string) ($request->input('data.bounce.message') ?? $request->input('reason') ?? ''), 0, 500);
 
         $n = BookingNotification::where('recipient', $email)->where('status', 'sent')->latest('sent_at')->first();

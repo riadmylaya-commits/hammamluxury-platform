@@ -89,12 +89,12 @@ class ReviewInvitationResource extends Resource
             ->where('b.status', 'completed')
             ->select('b.*')
             ->selectRaw('r.id as review_id, r.status as review_status, r.invited_at as invited_at, r.submitted_at as submitted_at')
-            ->selectRaw('n.status as notif_status, n.sent_at as notif_sent_at, n.failed_at as notif_failed_at, n.error as notif_error')
+            ->selectRaw('n.status as notif_status, n.sent_at as notif_sent_at, COALESCE(n.failed_at, n.bounced_at) as notif_failed_at, n.error as notif_error')
             ->selectRaw("CASE
                 WHEN EXISTS ({$notApplicable->toSql()}) THEN 'not_applicable'
                 WHEN r.status IN ('pending', 'published', 'rejected') THEN r.status
                 WHEN r.status = 'invited' AND n.status = 'sent' THEN 'sent'
-                WHEN r.status = 'invited' AND n.status = 'failed' THEN 'send_failed'
+                WHEN r.status = 'invited' AND n.status IN ('failed', 'bounced') THEN 'send_failed'
                 WHEN r.status = 'invited' AND n.id IS NOT NULL THEN 'queued'
                 WHEN r.status = 'invited' THEN 'invited_untracked'
                 WHEN b.end_at >= ? THEN 'not_due'

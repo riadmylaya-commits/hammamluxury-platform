@@ -63,7 +63,10 @@ class MailWebhookTest extends BookingFlowTestCase
         $this->assertStringContainsString('550 mailbox unavailable', $n->fresh()->error);
         $this->assertSame($before + 1, $this->alerts());
 
+        $other = $n->replicate()->fill(['event' => 'autre', 'status' => 'sent', 'sent_at' => now(), 'error' => null, 'alerted_at' => null]);
+        $other->save();
         $this->resend($body)->assertNoContent();
+        $this->assertSame('sent', $other->fresh()->status, 'un retour redélivré ne touche pas une autre notification du même destinataire');
         $this->assertSame($before + 1, $this->alerts(), 'un second retour pour le même message n’alerte pas de nouveau');
         $this->assertSame(0, SendBookingNotifications::retry(), 'un rejet définitif n’est pas renvoyé');
 
