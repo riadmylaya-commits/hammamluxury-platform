@@ -121,7 +121,10 @@ Les coûts indiqués sont ceux que je connais ; « non connu » signifie que je 
 | 2 | Fatima | Approuver le rappel de surveillance affiché dans la conversation | A2 ter | à votre charge |
 | 3 | Fatima | Saisir la phrase secrète dans le champ sécurisé, puis télécharger et ranger l'archive | A2 bis | à votre charge |
 | 4 | Fatima | Essais réels d'envoi et de réception | A2 | fait le 16/12/2026 : réceptions `contact@`, `admin@` et alias `no-reply@` réussies ; envoi `admin@` vers Gmail reçu ; envoi `contact@` vers Gmail classé en spam (voir § 6) |
-| 4 bis | Fatima | Transmettre les en-têtes des deux messages reçus dans Gmail (⋮ → « Afficher l'original » → « Copier dans le presse-papiers »), puis appliquer les gestes du § 6 | § 6 | à votre charge |
+| 4 bis | Fatima | Gmail : « Signaler comme non-spam » sur le message de `contact@`, ajouter l'adresse aux contacts, y répondre ; renvoyer un vrai message (objet, quelques phrases, signature) vers Gmail, Outlook, Yahoo, iCloud ; me donner le résultat | `docs/delivrabilite.md`, § 2 | à votre charge — gratuit — priorité 1 |
+| 4 ter | Fatima | Me coller les en-têtes du message de `admin@` reçu dans Gmail (⋮ → « Afficher l'original » → « Copier dans le presse-papiers ») | § 6 | à votre charge — gratuit — priorité 2 |
+| 4 quater | Fatima | Si le spam persiste : envoyer à l'[assistance Namecheap](https://www.namecheap.com/help-center/) le message préparé, avec les en-têtes en pièce jointe | `docs/delivrabilite.md`, § 3 | à votre charge — gratuit — priorité 2 |
+| 4 quinquies | Fatima puis Devin | [Google Postmaster Tools](https://postmaster.google.com) : relever le TXT de vérification, puis autoriser son ajout dans Cloudflare | `docs/delivrabilite.md`, § 4 | facultatif — gratuit — priorité 3 — accord écrit requis |
 | 5 | Fatima | Configurer téléphone et ordinateur (`docs/messagerie-dns.md`, § 7) | A2 | à votre charge |
 | 6 | Devin | Surveillance de l'ancienne messagerie et du SPF, DKIM, DMARC jusqu'au 19/12/2026 à 13 h 13 UTC, puis contrôle final et bilan (`~/livrables/dns/surveillance.sh`, lecture seule) | — | en cours ; contrôles du 16/12 à 13 h 40 et 16 h 05 UTC : aucun nouveau message, enregistrements conformes |
 | 7 | Devin | Lecture des premiers rapports DMARC reçus dans `admin@` (transmis par Fatima) ; recompte du SPF | D3 | après l'étape 4 |
@@ -147,23 +150,34 @@ Reste à vérifier : résultats SPF, DKIM et DMARC dans les en-têtes des messag
 | Réputation des serveurs Namecheap | 180 adresses d'envoi déclarées, contrôlées sur 9 listes noires publiques : 1 seule adresse listée, sur 1 liste (`198.54.118.223`, Barracuda). Spamhaus n'a pas pu être interrogé depuis cette machine. Serveurs mutualisés : leur réputation dépend aussi des autres clients |
 | Réputation du domaine | Non listé sur SURBL ni URIBL. Mais il n'avait jamais envoyé depuis Namecheap avant le 16/12/2026 : Gmail n'a aucun historique pour ce couple domaine / serveurs |
 
-### Ce qui n'est pas établi
+### En-têtes transmis par Fatima (message de `contact@`)
 
-Sans les en-têtes du message, la cause exacte reste une hypothèse. Le fait que `admin@` arrive en boîte de réception avec la même configuration rend une erreur SPF, DKIM ou DMARC peu probable. Causes plausibles, par ordre de vraisemblance : absence d'historique d'envoi du domaine ; message d'essai très court ou sans objet ; adresse d'envoi différente d'un message à l'autre dans le parc mutualisé ; `contact@` était jusqu'au 16/12 redirigée vers ce même compte Gmail.
+SPF PASS, DKIM PASS, DMARC PASS, TLS, adresse d'envoi `198.54.127.74` (`out-zbxj-a74.jellyfish.systems`), 17 secondes. Motif Gmail : « semblable à des messages identifiés comme spam par le passé ».
 
-### Corrections proposées
+| Vérification | Résultat |
+|---|---|
+| Adresse déjà contrôlée ? | Non : elle appartient au parc `spf.jellyfish.systems`, couvert par le SPF mais absent du premier contrôle (180 adresses `ips1` et `fbrelay`) |
+| Réputation de cette adresse | Absente de 18 listes noires interrogeables ; nom de serveur cohérent ; présente sur la liste blanche DNSWL (niveau de confiance le plus bas). Spamhaus, Sender Score et la réputation interne de Gmail ne sont pas vérifiables depuis la machine de Devin |
+| Reste du parc | 460 adresses sur 10 listes : 1 adresse listée sur 1 liste |
+| Conclusion | Ni la configuration ni une liste noire ne sont en cause. Le classement vient du filtre de Gmail (contenu, domaine sans historique). Non démontrable de l'extérieur ; la comparaison avec les en-têtes de `admin@` reste à faire |
 
-| N° | Correction | Qui | Coût | Autorisation |
-|---|---|---|---|---|
-| 1 | Dans Gmail : ouvrir le message → « Signaler comme non-spam » ; ajouter `contact@hammamluxury.com` aux contacts ; y répondre | Fatima | aucun | — |
-| 2 | Transmettre les en-têtes des deux messages (étape 4 bis) : Devin lit les lignes `spf=`, `dkim=`, `dmarc=` et l'adresse du serveur d'envoi | Fatima, puis Devin | aucun | — |
-| 3 | Refaire un essai depuis `contact@` avec un vrai message : objet, quelques phrases, signature, sans lien ni pièce jointe ; vers Gmail et, si possible, une adresse Outlook | Fatima | aucun | — |
-| 4 | Si les en-têtes montrent un échec DKIM ou SPF : vérifier dans l'interface Namecheap que la signature DKIM est active pour le domaine ; correction DNS éventuelle | Fatima, puis Devin | aucun | accord écrit pour toute modification DNS |
-| 5 | Si le serveur d'envoi est une adresse listée : le signaler à l'assistance Namecheap | Fatima | aucun | — |
-| 6 | [Google Postmaster Tools](https://postmaster.google.com) : suivi de la réputation du domaine chez Gmail. Demande un enregistrement TXT de vérification | Fatima, puis Devin | gratuit | accord écrit (ajout DNS) |
-| 7 | Après deux à quatre semaines de rapports DMARC sans échec : passer à `p=quarantine` (D3) | Devin | aucun | accord écrit (modification DNS) |
+Détail, message à Namecheap, procédure Postmaster Tools, comparaison des voies d'envoi et protocole d'essais : `docs/delivrabilite.md`.
 
-Aucune modification DNS n'est proposée à ce stade : les enregistrements publiés sont cohérents.
+### Corrections
+
+| N° | Correction | Qui | Coût | Autorisation | Statut |
+|---|---|---|---|---|---|
+| 1 | Gestes Gmail et nouvel essai avec un vrai message | Fatima | aucun | — | à votre charge |
+| 2 | En-têtes de `admin@` pour comparaison | Fatima, puis Devin | aucun | — | à votre charge |
+| 3 | Message à l'assistance Namecheap, si le spam persiste | Fatima | aucun | — | préparé |
+| 4 | Google Postmaster Tools (un TXT) | Fatima, puis Devin | gratuit | accord écrit (ajout DNS) | préparé |
+| 5 | Adresse de réponse `contact@` sur les neuf e-mails automatiques qui n'en avaient pas ; expéditeur `no-reply@` conservé | Devin | aucun | fusion de la PR | fait dans le code, non déployé |
+| 6 | Mention « vérifiez vos courriers indésirables » sur la page de confirmation | — | — | — | déjà présente dans les quatre langues |
+| 7 | Durcir DMARC après deux à quatre semaines de rapports sans échec (D3) | Devin | aucun | accord écrit (modification DNS) | plus tard |
+| 8 | Essais des e-mails automatiques vers Gmail, Outlook, Yahoo, iCloud | Fatima | aucun | accord de déploiement sur la staging (B7) | protocole préparé |
+| 9 | Service d'envoi transactionnel gratuit, seulement si l'essai 8 échoue | Fatima, puis Devin | gratuit dans les offres relevées | accord écrit (compte, DNS, réglage) | comparaison préparée |
+
+Aucune modification DNS n'est proposée à ce stade.
 
 ### Risques pour les futurs e-mails automatiques de réservation et de confirmation
 
@@ -172,5 +186,5 @@ Aucune modification DNS n'est proposée à ce stade : les enregistrements publi�
 | Envoi par l'hébergement mutualisé | Les envois automatiques partent aujourd'hui de l'hébergement (expéditeur `no-reply@`), couverts par le SPF et la clé DKIM `default`. Adresses partagées avec d'autres sites : réputation non maîtrisée, même cause possible de classement en spam | Avant le lancement commercial, comparer trois voies : hébergement actuel, envoi authentifié par Private Email, service d'envoi transactionnel dédié. Les deux dernières sont à chiffrer et à vérifier (plafonds d'envoi, envoi depuis un alias) ; aucune dépense sans accord |
 | Domaine sans historique | Les premiers e-mails de confirmation subiront le même manque d'historique | Volume faible et progressif (six établissements) ; essais réels vers Gmail, Outlook, Yahoo et iCloud lors de l'étape B7 |
 | `p=none` | Ne protège pas contre l'usurpation du domaine et n'améliore pas la réputation | Durcissement progressif (correction 7) |
-| Confirmation non vue par le client | Un e-mail en spam = une réservation crue non confirmée | Le lien de suivi de réservation existe déjà ; ajouter sur la page de confirmation la mention « vérifiez vos courriers indésirables » (modification de code, sur demande) |
-| Adresse `no-reply@` | Certains filtres pénalisent les expéditeurs sans réponse possible | Seuls les e-mails du formulaire de contact et de l'assistance portent une adresse de réponse ; les e-mails de réservation (`BookingMail`) n'en ont pas. Ajouter `contact@` comme adresse de réponse (modification de code, sur demande) |
+| Confirmation non vue par le client | Un e-mail en spam = une réservation crue non confirmée | Le lien de suivi de réservation existe déjà ; la page de confirmation invite déjà à vérifier les courriers indésirables, dans les quatre langues |
+| Adresse `no-reply@` | Certains filtres pénalisent les expéditeurs sans réponse possible | Corrigé dans le code : réponse vers `contact@` sur tous les e-mails automatiques |

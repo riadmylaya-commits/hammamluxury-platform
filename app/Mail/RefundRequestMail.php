@@ -6,6 +6,7 @@ use App\Models\BookingRefundRequest;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Mail\Mailable;
+use Illuminate\Mail\Mailables\Address;
 use Illuminate\Mail\Mailables\Content;
 use Illuminate\Mail\Mailables\Envelope;
 use Illuminate\Queue\SerializesModels;
@@ -25,7 +26,7 @@ class RefundRequestMail extends Mailable implements ShouldQueue
     {
         $b = $this->request->booking;
 
-        return new Envelope(subject: __("emails.refund_request.{$this->event}.subject", ['ref' => $b->reference, 'spa' => $b->spa->name]));
+        return new Envelope(subject: __("emails.refund_request.{$this->event}.subject", ['ref' => $b->reference, 'spa' => $b->spa->name]), replyTo: [new Address(config('hl.contact_email'))]);
     }
 
     public function content(): Content

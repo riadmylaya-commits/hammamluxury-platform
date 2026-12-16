@@ -6,6 +6,7 @@ use App\Models\Spa;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Mail\Mailable;
+use Illuminate\Mail\Mailables\Address;
 use Illuminate\Mail\Mailables\Content;
 use Illuminate\Mail\Mailables\Envelope;
 use Illuminate\Queue\SerializesModels;
@@ -23,7 +24,7 @@ class SpaStatusMail extends Mailable implements ShouldQueue
 
     public function envelope(): Envelope
     {
-        return new Envelope(subject: __('emails.spa.'.$this->event.'.subject', ['spa' => $this->spa->name]));
+        return new Envelope(subject: __('emails.spa.'.$this->event.'.subject', ['spa' => $this->spa->name]), replyTo: [new Address(config('hl.contact_email'))]);
     }
 
     public function content(): Content
