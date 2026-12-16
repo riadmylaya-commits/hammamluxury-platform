@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\CspReportController;
+use App\Http\Controllers\MailWebhookController;
 use App\Http\Middleware\SetLocale;
 use App\Livewire\Site\BookingFlow;
 use App\Livewire\Site\BookingShow;
@@ -18,6 +19,9 @@ use Illuminate\Support\Facades\Storage;
 
 // Pas de « throttle » : un 429 serait compté comme une erreur par fail2ban ; le contrôleur ignore lui-même les rapports en excès.
 Route::post('/csp-report', CspReportController::class)->name('csp.report');
+
+// Retours du service d'envoi (rejets, signalements) : répond 404 tant que HL_MAIL_WEBHOOK_SECRET est vide.
+Route::post('/webhooks/mail/{provider}', MailWebhookController::class)->whereIn('provider', ['resend', 'brevo'])->name('webhooks.mail');
 
 Route::get('/', function (Request $request) {
     $locale = $request->getPreferredLanguage(config('hl.locales')) ?: config('app.locale');

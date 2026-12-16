@@ -174,6 +174,7 @@ return [
     'done_title_instant' => 'Booking confirmed!',
     'timeline_instant' => ['sent' => 'Booking recorded', 'confirm' => 'Instant confirmation'],
     'done_sub' => 'You will receive a summary e-mail at :email with your tracking link. Please also check your spam folder.',
+    'done_keep_link' => 'Keep the address of this page: it lets you follow your booking, even without the e-mail.',
     'timeline' => ['sent' => 'Request sent', 'confirm' => 'Confirmation by the venue', 'visit' => 'Your treatment'],
     'spa_contact' => 'Address & contact',
     'cancel_booking' => 'Cancel my booking',

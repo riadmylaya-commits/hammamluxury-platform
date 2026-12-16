@@ -225,6 +225,31 @@ function hl_page_privee()
 }
 add_filter('wp_robots', fn ($r) => hl_page_privee() ? ['noindex' => true, 'nofollow' => true, 'noarchive' => true] : $r, 998);
 add_filter('aioseo_robots_meta', fn ($r) => hl_page_privee() ? ['noindex' => 'noindex', 'nofollow' => 'nofollow', 'noarchive' => 'noarchive'] : $r);
+// La recherche interne ne révèle pas l'adresse de la fiche de démonstration.
+add_action('pre_get_posts', function ($q) {
+    if (! is_admin() && $q->is_main_query() && $q->is_search()) {
+        $q->set('post__not_in', array_merge((array) $q->get('post__not_in'), array_map('intval', array_values(hl_site()['pages']['exemple'] ?? []))));
+    }
+});
+
+// Fiche de démonstration protégée par mot de passe : un seul champ, consigne dans la langue de la page, titre sans préfixe « Protégé : ».
+add_filter('protected_title_format', fn () => '%s');
+add_filter('the_password_form', function ($html, $post = null) {
+    $t = [
+        'fr' => ['Cette page est réservée aux établissements invités. Saisissez le mot de passe indiqué dans notre message.', 'Mot de passe', 'Voir la fiche', 'Vous ne l’avez pas ? Écrivez-nous :'],
+        'en' => ['This page is reserved for invited establishments. Enter the password given in our message.', 'Password', 'View the listing', 'No password? Write to us:'],
+        'es' => ['Esta página está reservada a los establecimientos invitados. Introduzca la contraseña indicada en nuestro mensaje.', 'Contraseña', 'Ver la ficha', '¿No la tiene? Escríbanos:'],
+        'ar' => ['هذه الصفحة مخصّصة للمؤسسات المدعوّة. أدخلوا كلمة المرور الواردة في رسالتنا.', 'كلمة المرور', 'عرض الصفحة', 'لم تصلكم؟ راسلونا:'],
+    ][hl_lang()];
+    $email = hl_site()['email'] ?? '';
+
+    return '<form class="post-password-form hl-acces" action="'.esc_url(site_url('wp-login.php?action=postpass', 'login_post')).'" method="post">'
+        .'<p>'.esc_html($t[0]).'</p>'
+        .'<p><label for="hl-mdp">'.esc_html($t[1]).'</label><input id="hl-mdp" name="post_password" type="password" required autocomplete="off" spellcheck="false"/>'
+        .'<button type="submit">'.esc_html($t[2]).'</button></p>'
+        .($email ? '<p class="hl-acces-aide">'.esc_html($t[3]).' <a href="mailto:'.esc_attr($email).'">'.esc_html($email).'</a></p>' : '')
+        .'</form>';
+}, 10, 2);
 add_filter('aioseo_sitemap_exclude_posts', fn ($ids) => array_map('intval', array_merge((array) $ids, array_values(hl_site()['pages']['exemple'] ?? []))));
 
 // Données structurées : langue réelle de la page, logo, adresse et contact de l'éditeur.
