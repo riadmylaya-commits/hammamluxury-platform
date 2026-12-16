@@ -3,7 +3,7 @@
 return [
     'nom' => 'Español', 'code' => 'es', 'dir' => 'ltr', 'prefixe' => 'es',
     'slugs' => ['apropos' => 'sobre-nosotros', 'soins' => 'tratamientos', 'reservation' => 'reserva', 'contact' => 'contacto', 'partenaires' => 'establecimientos', 'mentions' => 'aviso-legal', 'confidentialite' => 'politica-de-privacidad', 'exemple' => 'ficha-de-ejemplo'],
-    'titres' => ['accueil' => 'Inicio', 'apropos' => 'Sobre nosotros', 'soins' => 'Tratamientos', 'reservation' => 'Reserva', 'contact' => 'Contacto', 'partenaires' => 'Establecimientos asociados', 'mentions' => 'Aviso legal', 'confidentialite' => 'Política de privacidad', 'exemple' => 'Ficha de ejemplo'],
+    'titres' => ['accueil' => 'Inicio', 'apropos' => 'Sobre nosotros', 'soins' => 'Tratamientos', 'reservation' => 'Reserva', 'contact' => 'Contacto', 'partenaires' => 'Establecimientos asociados', 'mentions' => 'Aviso legal', 'confidentialite' => 'Política de privacidad', 'exemple' => 'Su establecimiento en HammamLuxury'],
     'menu_partenaires' => '¿Dirige un establecimiento?',
     'slogan' => 'Reserve los hammams y spas más bellos de Marruecos',
     'surtitre' => 'Hammams · Spas · Rituales marroquíes',
@@ -150,6 +150,7 @@ return [
         ],
     ],
     'demo' => [
+        'intro' => 'Esta es, con un ejemplo ficticio, la página que verían sus futuros clientes: primero sus fotografías, después sus tratamientos, horarios y condiciones. Así ve el resultado antes de comprometerse, y lo que necesitaríamos de usted.',
         'avis' => 'Ejemplo ficticio. «Maison Exemple» no existe: esta página solo muestra cómo se presentará la ficha de un establecimiento. Fotografías ilustrativas; tratamientos y horarios indicados a modo de ejemplo.',
         'nom' => 'Maison Exemple',
         'type' => 'Hammam y spa',

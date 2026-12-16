@@ -4,7 +4,7 @@
 return [
     'nom' => 'Français', 'code' => 'fr', 'dir' => 'ltr', 'prefixe' => '',
     'slugs' => ['apropos' => 'a-propos', 'soins' => 'services', 'reservation' => 'reservation', 'contact' => 'contact', 'partenaires' => 'partenaires', 'mentions' => 'mentions-legales', 'confidentialite' => 'politique-de-confidentialite', 'exemple' => 'exemple-de-fiche'],
-    'titres' => ['accueil' => 'Accueil', 'apropos' => 'À propos', 'soins' => 'Soins', 'reservation' => 'Réservation', 'contact' => 'Contact', 'partenaires' => 'Établissements partenaires', 'mentions' => 'Mentions légales', 'confidentialite' => 'Politique de confidentialité', 'exemple' => 'Exemple de fiche'],
+    'titres' => ['accueil' => 'Accueil', 'apropos' => 'À propos', 'soins' => 'Soins', 'reservation' => 'Réservation', 'contact' => 'Contact', 'partenaires' => 'Établissements partenaires', 'mentions' => 'Mentions légales', 'confidentialite' => 'Politique de confidentialité', 'exemple' => 'Votre établissement sur HammamLuxury'],
     'menu_partenaires' => 'Vous êtes un établissement ?',
     'slogan' => 'Réservez les plus beaux hammams et spas du Maroc',
     'surtitre' => 'Hammams · Spas · Rituels marocains',
@@ -151,6 +151,7 @@ return [
         ],
     ],
     'demo' => [
+        'intro' => 'Voici, sur un exemple fictif, la page que vos futurs clients consulteraient : vos photographies en premier, vos soins, vos horaires et vos conditions. Vous voyez ainsi le résultat avant de vous engager, et ce qu\'il nous faudrait de votre part.',
         'avis' => 'Exemple fictif. « Maison Exemple » n\'existe pas : cette page montre seulement comment la fiche d\'un établissement sera présentée. Photographies d\'illustration, soins et horaires donnés à titre d\'exemple.',
         'nom' => 'Maison Exemple',
         'type' => 'Hammam & spa',
