@@ -9,6 +9,7 @@
     <div class="check">✓</div>
     <h1 style="text-align:center;font-size:26px">{{ $b->instantConfirmed() ? __('ui.done_title_instant') : __('ui.done_title') }}</h1>
     <p class="muted" style="text-align:center">{{ __('ui.done_sub', ['email' => $b->email]) }}</p>
+    <p class="muted small" style="text-align:center">{{ __('ui.done_keep_link') }}</p>
 @else
     <h1 style="font-size:24px;margin-top:14px">{{ __($b->confirmed_at ? 'ui.booking_ref' : 'ui.request_ref', ['ref' => $b->reference]) }}</h1>
 @endif

@@ -176,6 +176,7 @@ return [
     'done_title_instant' => 'Réservation confirmée !',
     'timeline_instant' => ['sent' => 'Réservation enregistrée', 'confirm' => 'Confirmation immédiate'],
     'done_sub' => 'Vous recevrez à :email un e-mail récapitulatif avec votre lien de suivi. Pensez à vérifier vos courriers indésirables.',
+    'done_keep_link' => 'Conservez l’adresse de cette page : elle vous permet de suivre votre réservation, même sans l’e-mail.',
     'timeline' => ['sent' => 'Demande envoyée', 'confirm' => 'Confirmation par l’établissement', 'visit' => 'Votre soin'],
     'spa_contact' => 'Adresse & contact',
     'cancel_booking' => 'Annuler ma réservation',

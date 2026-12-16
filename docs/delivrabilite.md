@@ -23,7 +23,7 @@ En-têtes relevés par Fatima dans Gmail : SPF PASS, DKIM PASS, DMARC PASS, TLS,
 ## 2. Gestes immédiats (Fatima, gratuits)
 
 1. Gmail : ouvrir le message → « Signaler comme non-spam » ; ajouter `contact@hammamluxury.com` aux contacts ; y répondre.
-2. Renvoyer depuis `contact@` un vrai message : objet clair, trois ou quatre phrases, signature complète (nom, société, téléphone), sans lien ni pièce jointe ni mot « test ».
+2. Renvoyer depuis `contact@` un vrai message : objet clair, trois ou quatre phrases, signature professionnelle (nom, HammamLuxury, `contact@hammamluxury.com`, site ; sans numéro de téléphone personnel), sans lien ni pièce jointe ni mot « test ».
 3. Répéter vers une adresse Outlook, Yahoo et iCloud si disponibles ; noter boîte de réception ou spam.
 
 ## 3. Message à l'assistance Namecheap (à envoyer seulement si le problème persiste après le § 2)
@@ -86,6 +86,8 @@ Volume attendu au lancement : six établissements, soit quelques dizaines d'e-ma
 | [SMTP2GO](https://www.smtp2go.com/pricing/) | Gratuit : 1 000 / mois | — | Idem | Clé SMTP | — |
 | [Postmark](https://postmarkapp.com/pricing) | Gratuit : 100 / mois (essai) ; puis 15 $ / mois | Trop bas pour l'exploitation | Réputé pour le transactionnel | Jeton serveur | Payant dès le lancement |
 | [Amazon SES](https://aws.amazon.com/ses/pricing/) | 0,10 $ / 1 000 | Compte AWS, sortie du « bac à sable » sur demande | Bonne, à configurer soi-même | Clés IAM | Carte bancaire requise ; plus complexe |
+
+Comparaison détaillée de Brevo et Resend, sous-domaine d'envoi et suivi des rejets : `docs/envoi-dedie.md`.
 
 **Recommandation provisoire** : rester sur l'hébergement actuel jusqu'aux essais du § 6. Si un fournisseur classe les confirmations en spam, passer à un service transactionnel gratuit (Resend ou Brevo en premier examen), sur un sous-domaine d'envoi dédié (par exemple `envoi.hammamluxury.com`) pour séparer sa réputation de celle de la correspondance. Cela demande : création d'un compte par Fatima, deux à trois enregistrements DNS, un réglage de la plateforme. Rien n'est souscrit ni modifié sans accord écrit.
 
