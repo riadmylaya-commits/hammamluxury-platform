@@ -14,7 +14,7 @@ function hl_garde_marqueur(string $root): void
     $motif = match (true) {
         $cible === 'reference' => 'cette copie est la référence du site d’origine',
         $cible === 'public' && ! getenv('HL_SITE_PUBLIC') => 'site public sans confirmation HL_SITE_PUBLIC=<hôte> (accord écrit requis)',
-        $cible !== 'public' && ! preg_match('/^test:\w+$/', $cible) => 'fichier .hl-cible absent ou invalide dans la racine WordPress',
+        $cible !== 'public' && ! preg_match('/^test:\S+$/', $cible) => 'fichier .hl-cible absent ou invalide dans la racine WordPress',
         // wp-config.php de la copie de test lit la base dans HLDB : une base étrangère est écartée avant tout chargement.
         $cible !== 'public' && getenv('HLDB') && getenv('HLDB') !== substr($cible, 5) => 'la base demandée (« '.getenv('HLDB').' ») n’est pas celle de cette copie de test',
         default => null,

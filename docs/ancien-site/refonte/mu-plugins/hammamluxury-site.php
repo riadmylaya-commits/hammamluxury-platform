@@ -279,7 +279,11 @@ add_action('login_form_postpass', function () {
     $retour = remove_query_arg('acces', $retour);
     // Verrou par adresse : des essais simultanés sont comptés un par un, pas tous à partir du même compteur.
     global $wpdb;
-    $wpdb->get_var($wpdb->prepare('SELECT GET_LOCK(%s, 5)', hl_acces_cle()));
+    if ((int) $wpdb->get_var($wpdb->prepare('SELECT GET_LOCK(%s, 5)', hl_acces_cle())) !== 1) {
+        // Verrou non obtenu : aucun mot de passe n'est vérifié.
+        wp_safe_redirect(add_query_arg('acces', 'attente', $retour));
+        exit;
+    }
     wp_cache_delete('_transient_'.hl_acces_cle(), 'options');
     wp_cache_delete('_transient_timeout_'.hl_acces_cle(), 'options');
     $essais = (int) get_transient(hl_acces_cle());
