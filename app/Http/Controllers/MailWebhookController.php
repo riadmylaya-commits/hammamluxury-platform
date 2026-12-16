@@ -7,6 +7,8 @@ use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
+use Throwable;
 
 /**
  * Retours du service d'envoi (Resend ou Brevo) : message rejeté par le serveur du destinataire ou signalé comme spam.
@@ -33,21 +35,30 @@ class MailWebhookController extends Controller
         }
         // Un même retour redélivré par le service ne doit pas atteindre une autre notification du même destinataire.
         $delivery = $provider === 'resend' ? $request->header('svix-id') : $request->input('message-id');
-        if ($delivery && ! Cache::add('hl:mail-webhook:'.$provider.':'.sha1($delivery.'|'.$type), 1, now()->addDays(7))) {
+        $seen = 'hl:mail-webhook:'.$provider.':'.sha1($delivery.'|'.$type);
+        if ($delivery && ! Cache::add($seen, 1, now()->addDays(7))) {
             return response()->noContent();
         }
 
         $reason = mb_substr($type.' : '.(string) ($request->input('data.bounce.message') ?? $request->input('reason') ?? ''), 0, 500);
 
-        $n = BookingNotification::where('recipient', $email)->where('status', 'sent')->latest('sent_at')->first();
-        if ($n) {
-            $n->update(['status' => 'bounced', 'bounced_at' => now(), 'error' => $reason, 'alerted_at' => now()]);
-            $n->booking->log('notification_bounced:'.$n->event, 'system');
-            Artisan::call('hl:alert', [
-                'subject' => '[HL] E-mail non distribué — réservation '.$n->booking->reference,
-                'body' => "Destinataire : {$n->recipient} ({$n->audience}), e-mail « {$n->event} ».\nRetour du service d'envoi : {$reason}\n"
-                    .'Le message ne sera pas renvoyé automatiquement : joindre la personne par téléphone.',
-            ]);
+        // Écriture et alerte ensemble : en cas d'échec, le service pourra redélivrer le retour.
+        try {
+            DB::transaction(function () use ($email, $reason) {
+                $n = BookingNotification::where('recipient', $email)->where('status', 'sent')->latest('sent_at')->first();
+                if ($n) {
+                    $n->update(['status' => 'bounced', 'bounced_at' => now(), 'error' => $reason, 'alerted_at' => now()]);
+                    $n->booking->log('notification_bounced:'.$n->event, 'system');
+                    Artisan::call('hl:alert', [
+                        'subject' => '[HL] E-mail non distribué — réservation '.$n->booking->reference,
+                        'body' => "Destinataire : {$n->recipient} ({$n->audience}), e-mail « {$n->event} ».\nRetour du service d'envoi : {$reason}\n"
+                            .'Le message ne sera pas renvoyé automatiquement : joindre la personne par téléphone.',
+                    ]);
+                }
+            });
+        } catch (Throwable $e) {
+            Cache::forget($seen);
+            throw $e;
         }
 
         return response()->noContent();
