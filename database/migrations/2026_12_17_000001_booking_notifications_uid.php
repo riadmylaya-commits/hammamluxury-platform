@@ -15,7 +15,8 @@ return new class extends Migration
             $table->string('provider_message_id')->nullable()->index();
             $table->timestamp('handled_at')->nullable();
         });
-        DB::table('booking_notifications')->whereNull('uid')->orderBy('id')->each(
+        // Parcours par identifiant : la condition « uid vide » rétrécit l'ensemble au fil des mises à jour.
+        DB::table('booking_notifications')->whereNull('uid')->lazyById()->each(
             fn ($n) => DB::table('booking_notifications')->where('id', $n->id)->update(['uid' => (string) Str::uuid()])
         );
     }

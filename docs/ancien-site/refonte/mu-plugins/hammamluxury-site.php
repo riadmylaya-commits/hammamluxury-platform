@@ -277,6 +277,11 @@ add_action('login_form_postpass', function () {
         $retour = get_permalink($page);
     }
     $retour = remove_query_arg('acces', $retour);
+    // Verrou par adresse : des essais simultanés sont comptés un par un, pas tous à partir du même compteur.
+    global $wpdb;
+    $wpdb->get_var($wpdb->prepare('SELECT GET_LOCK(%s, 5)', hl_acces_cle()));
+    wp_cache_delete('_transient_'.hl_acces_cle(), 'options');
+    wp_cache_delete('_transient_timeout_'.hl_acces_cle(), 'options');
     $essais = (int) get_transient(hl_acces_cle());
     $juste = hash_equals((string) $page->post_password, (string) wp_unslash($_POST['post_password'] ?? ''));
     if ($essais >= HL_ACCES_ESSAIS || ! $juste) {

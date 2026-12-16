@@ -136,7 +136,7 @@ Priorité : 1 bloquant, 2 nécessaire, 3 utile. « Non connu » : je n'ai pas de
 | Tests automatiques | 533 réussis |
 | Identifiant unique et administration (17/12) | Trois tests automatiques ajoutés : le rejet du premier de deux e-mails vers la même adresse ne marque pas le second ; l'e-mail envoyé porte l'identifiant dans ses en-têtes ; le compteur de l'administration apparaît au rejet et disparaît une fois « traité » |
 | Fiche de démonstration, accès (17/12) | Essais détaillés : `docs/ancien-site/10-fiche-demonstration-acces.md`, § 2 |
-| Garde-fous d'environnement (17/12) | Script lancé sur la référence : refusé ; avec une autre base : refusé ; sans marqueur : refusé ; sur la copie de test : exécuté. Écriture d'un fichier et modification de la base de la référence : refusées par le système |
+| Garde-fous d'environnement (17/12) | Script lancé sur la référence, avec une autre base ou sans marqueur : refusé avant même le chargement de WordPress (code de sortie 2) ; sur la copie de test : exécuté. Écriture d'un fichier et modification de la base de la référence : refusées par le système |
 | Numéro de téléphone personnel | Aucun numéro dans le code, les pages, les e-mails ni la documentation ; la consigne de signature mentionnait « téléphone » : corrigée |
 
 Sauvegardes conservées sur la machine de travail : zone DNS avant bascule, réglages cPanel, archive des 1 162 messages, sauvegardes du site WordPress d'origine, avec leurs empreintes.

@@ -7,7 +7,7 @@
 | Titre | « Votre établissement sur HammamLuxury » · « Your establishment on HammamLuxury » · « Su establecimiento en HammamLuxury » · « مؤسستكم على HammamLuxury » |
 | Présentation | Une phrase sur le formulaire d'accès et un court paragraphe en tête de fiche, dans les quatre langues ; aucune promesse de résultat |
 | Mot de passe | Un seul champ ; case « Afficher le mot de passe » ; adresse `contact@` pour demander de l'aide |
-| Limitation | Cinq erreurs depuis une même connexion, puis attente de quinze minutes, y compris pour un envoi qui ne passe pas par le formulaire ; pendant l'attente, même le bon mot de passe est refusé |
+| Limitation | Cinq erreurs depuis une même connexion, puis attente de quinze minutes, y compris pour un envoi qui ne passe pas par le formulaire ou pour des essais simultanés (douze envois en parallèle : quatre erreurs, huit attentes) ; pendant l'attente, même le bon mot de passe est refusé |
 | Durée de l'accès | Dix jours sur l'appareil (réglage d'origine de WordPress) |
 | Changement de mot de passe | Les accès déjà enregistrés cessent de fonctionner : l'appareil conserve une empreinte de l'ancien mot de passe, qui ne correspond plus |
 | Référencement | Page hors menu, hors plan du site, hors recherche interne, non indexable |
