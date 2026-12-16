@@ -27,7 +27,7 @@ Détail : `docs/messagerie-dns.md`. Aucun enregistrement DNS n'est modifié.
 |---|---|
 | Achat Namecheap Private Email (Launch, deux boîtes de 5 Go) | terminé, 23,76 $, valable jusqu'au 15 décembre 2027 |
 | Sauvegarde de la zone DNS (30 enregistrements) | faite |
-| Sauvegarde des anciens messages (1 162) et des réglages cPanel | faite ; les originaux restent dans cPanel |
+| Sauvegarde des anciens messages (1 162) et des réglages cPanel | faite ; les originaux restent dans cPanel ; copie chiffrée à remettre à Fatima (A2 bis) |
 | Activation et boîtes | terminé le 16/12/2026 : abonnement activé par l'assistance Namecheap sans TXT ; `contact@` et `admin@` créées (5 Go, ON) |
 | SPF proposé | une seule ligne, 9 résolutions sur 10, couvre l'hébergement et Namecheap ; à recompter après la bascule |
 | DKIM | clé Namecheap contrôlée (RSA 2048 bits) ; clé de l'hébergement conservée |
@@ -44,7 +44,7 @@ Détail : `docs/messagerie-dns.md`. Aucun enregistrement DNS n'est modifié.
 | Contrôle | Résultat |
 |---|---|
 | Vitrine : 36 pages × ordinateur, tablette (iPad), iPhone 13, Pixel 7 | 144 chargements : 0 débordement, 0 image cassée ou sans texte alternatif, 0 erreur, 0 requête externe, un titre principal par page, arabe de droite à gauche, `admin@` absente |
-| Plateforme : 5 pages × 4 langues × 4 appareils (langues activées en local) | 80 chargements : 0 débordement, 0 erreur de page. Les fiches de démonstration locales chargent des images d'exemple externes (`picsum.photos`) et l'une d'elles a une image vide : données de test, absentes des six établissements réels |
+| Plateforme : 5 pages × 4 langues × 4 appareils (langues activées en local) | 80 chargements : 0 débordement, 0 erreur de page. Fiches de démonstration recontrôlées le 16/12/2026 après correction : photographies locales sous licence Pexels, aucune requête vers `picsum.photos`, aucune image cassée (l'image vide signalée était celle de la visionneuse, remplie à l'ouverture) |
 | Tests automatiques de la plateforme | 525 réussis |
 | Traductions | espagnol et arabe : mêmes clés et mêmes paramètres que le français, vérifiés par test |
 | Formulaire de la vitrine | destinataire `contact@`, expéditeur `no-reply@` ; aucun envoi |
@@ -63,6 +63,8 @@ Les coûts indiqués sont ceux que je connais ; « non connu » signifie que je 
 |---|---|---|---|---|---|---|---|---|---|
 | A1 | Parcourir l'aperçu, y compris la fiche de démonstration, sur ordinateur et téléphone | Vous seule validez textes et images | Ouvrir l'aperçu, noter les corrections | bouton d'aperçu de la session | — | aucun | 1 | Fatima | à votre charge |
 | A2 | Mettre en service `contact@` et `admin@` | **Achat, activation, création des deux boîtes et de l'alias `no-reply@` : terminés** (Namecheap Private Email, Launch, valable jusqu'au 15 décembre 2027). Bascule faite le 16/12/2026. Restent vos essais | 1. Tester envoi et réception sur `contact@` et `admin@`. 2. Écrire à `no-reply@` : le message doit arriver dans `admin@`. 3. Configurer le téléphone et l'ordinateur | [privateemail.com](https://privateemail.com) | `docs/messagerie-dns.md` | 23,76 $ par an, déjà payé ; renouvellement avant le 15 décembre 2027 | 1 | Fatima, puis Devin | achat, activation, boîtes, alias et bascule terminés ; essais à votre charge |
+| A2 bis | Récupérer la copie chiffrée de la sauvegarde des 1 162 anciens messages | Elle ne doit pas exister sur la seule machine de Devin | 1. Choisir une phrase secrète et la saisir dans le champ sécurisé de la conversation. 2. Télécharger l'archive `.gpg` jointe. 3. La ranger sur deux supports (ordinateur et disque ou espace personnel). 4. Noter la phrase secrète à part, jamais avec l'archive | conversation Devin | phrase secrète choisie par vous | aucun | 2 | Fatima, puis Devin | à votre charge |
+| A2 ter | Approuver le rappel de surveillance de 72 heures | Contrôle automatique toutes les 12 heures de l'ancienne messagerie et du SPF, DKIM, DMARC | Cliquer sur « Approuver » dans la demande affichée dans la conversation | conversation Devin | — | aucun | 2 | Fatima | à votre charge |
 | A3 | Vérifier qu'aucune réservation n'est en cours dans SimplyBook | L'extension sera désactivée | Se connecter, consulter les réservations à venir | [SimplyBook.me](https://simplybook.me) | vos identifiants | aucun | 2 | Fatima | à votre charge |
 | A4 | Donner le capital social et le numéro de taxe professionnelle | Champs encore vides des mentions légales | Me les écrire | cette session | statuts ou modèle J ; avis de taxe professionnelle | aucun | 1 | Fatima | à votre charge |
 | A5 | Fixer la durée de conservation des messages | Mention obligatoire de la politique de confidentialité | Confirmer ou modifier « douze mois » | cette session | — | aucun | 2 | Fatima | à votre charge |
@@ -113,7 +115,7 @@ Les coûts indiqués sont ceux que je connais ; « non connu » signifie que je 
 ## 5. Prochaines étapes, dans l'ordre
 
 1. Fait le 16/12/2026 : accord de Fatima, puis MX, SPF, DKIM, DMARC, réglage cPanel et contrôles.
-2. Devin : surveillance de l'ancienne messagerie pendant 72 heures.
+2. Devin : surveillance de l'ancienne messagerie pendant 72 heures, jusqu'au 19/12/2026 (`~/livrables/dns/surveillance.sh`, lecture seule), avec contrôle du SPF, du DKIM et du DMARC à chaque passage. Contrôle du 16/12/2026 à 13 h 40 UTC : aucun nouveau message, enregistrements conformes.
 3. Fatima : essais d'envoi et de réception, dont `no-reply@` vers `admin@` ; configuration du téléphone (`docs/messagerie-dns.md`, § 7).
 4. Devin : recompter le SPF ; lecture des premiers rapports DMARC.
 5. Fatima : retours sur l'aperçu (A1), informations manquantes (A4, A5), relectures (A7, A8), CNDP (A6).
