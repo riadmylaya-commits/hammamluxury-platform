@@ -8,6 +8,7 @@ use Filament\Facades\Filament;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Mail\Mailable;
+use Illuminate\Mail\Mailables\Address;
 use Illuminate\Mail\Mailables\Content;
 use Illuminate\Mail\Mailables\Envelope;
 use Illuminate\Queue\SerializesModels;
@@ -25,7 +26,7 @@ class PartnerInviteMail extends Mailable implements ShouldQueue
 
     public function envelope(): Envelope
     {
-        return new Envelope(subject: __('emails.partner_invite.subject', ['spa' => $this->spa->name]));
+        return new Envelope(subject: __('emails.partner_invite.subject', ['spa' => $this->spa->name]), replyTo: [new Address(config('hl.contact_email'))]);
     }
 
     public function content(): Content

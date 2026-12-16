@@ -98,12 +98,12 @@ class DemoSeeder extends Seeder
         $offset = abs(crc32($spa->slug)) % count($files);
         foreach (range(1, 10) as $i) {
             $file = $files[($offset + $i - 1) % count($files)];
-            $path = 'spas/demo/'.basename($file);
+            $path = SpaPhoto::DEMO_PREFIX.basename($file);
             if (! Storage::disk(SpaPhoto::DISK)->exists($path)) {
                 Storage::disk(SpaPhoto::DISK)->put($path, file_get_contents($file));
             }
             $spa->photos()->create(['path' => $path, 'sort_order' => $i, 'is_cover' => $i === 1,
-                'caption_fr' => $spa->name, 'caption_en' => $spa->name]);
+                'caption_fr' => 'Photographie d’illustration', 'caption_en' => 'Illustrative photograph']);
         }
         $typeIds = [];
         foreach ($types as $i => [$slug, $fr, $en, $mode, $kind, $resources]) {

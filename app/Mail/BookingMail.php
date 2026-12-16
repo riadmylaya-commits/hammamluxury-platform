@@ -6,6 +6,7 @@ use App\Models\Booking;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Mail\Mailable;
+use Illuminate\Mail\Mailables\Address;
 use Illuminate\Mail\Mailables\Content;
 use Illuminate\Mail\Mailables\Envelope;
 use Illuminate\Queue\SerializesModels;
@@ -28,7 +29,7 @@ class BookingMail extends Mailable implements ShouldQueue
             $subject = __('emails.created.last_minute_subject').$subject;
         }
 
-        return new Envelope(subject: $subject);
+        return new Envelope(subject: $subject, replyTo: [new Address(config('hl.contact_email'))]);
     }
 
     public function content(): Content

@@ -1,0 +1,55 @@
+HammamLuxury — sauvegarde des anciens messages (hébergement cPanel)
+Relevé du 15 décembre 2026, avant la migration vers Namecheap Private Email.
+
+CONTENU (après ouverture de l'archive)
+  original/sauvegarde-messagerie-cpanel-20261215.tar.gz
+      Copie exacte de la sauvegarde d'origine (format Maildir, réglages cPanel inclus).
+      Son empreinte SHA-256 figure dans EMPREINTES-SHA256.txt.
+  messages-lisibles/admin/...  et  messages-lisibles/no-reply/...
+      Les 1 162 messages, un fichier .eml par message, classés par boîte et par dossier.
+      Nom du fichier : date et heure (UTC), puis numéro d'ordre.
+  EMPREINTES-SHA256.txt
+      Empreinte de chaque fichier, pour contrôler que rien n'a été altéré.
+
+1. OUVRIR L'ARCHIVE CHIFFRÉE (fichier .gpg)
+   L'archive est chiffrée en AES-256 au format OpenPGP, un format ouvert et gratuit.
+   Seule votre phrase secrète permet de l'ouvrir. Personne ne peut la retrouver à votre place.
+
+   Windows
+     a. Installer Gpg4win (gratuit) : https://www.gpg4win.org
+     b. Clic droit sur le fichier .gpg > « Déchiffrer et vérifier » (Kleopatra).
+     c. Saisir la phrase secrète. Vous obtenez un fichier .tar.
+     d. Ouvrir le .tar avec 7-Zip (gratuit, https://www.7-zip.org) ou l'Explorateur de Windows 11 :
+        clic droit > « Extraire tout ».
+   Mac
+     a. Installer GPG Suite (https://gpgtools.org) ou, dans le Terminal, « brew install gnupg ».
+     b. Double-cliquer sur le fichier .gpg, ou dans le Terminal :
+        gpg --output sauvegarde.tar --decrypt hammamluxury-anciens-messages-20261215.tar.gpg
+     c. Double-cliquer sur sauvegarde.tar pour l'extraire.
+   Linux
+        gpg --output sauvegarde.tar --decrypt hammamluxury-anciens-messages-20261215.tar.gpg
+        tar xf sauvegarde.tar
+
+2. CONSULTER UN MESSAGE
+   Ouvrir le dossier messages-lisibles, puis double-cliquer sur un fichier .eml :
+   il s'ouvre dans Outlook, Thunderbird (gratuit, https://www.thunderbird.net), Mail d'Apple
+   ou Courrier de Windows. Aucune connexion ni compte n'est nécessaire.
+
+3. RESTAURER DES MESSAGES DANS UNE BOÎTE (par exemple admin@ chez Namecheap)
+   a. Configurer la boîte dans Thunderbird (IMAP, serveur mail.privateemail.com, port 993, SSL/TLS).
+   b. Dans cette boîte, créer un dossier, par exemple « Anciens messages ».
+   c. Sélectionner les fichiers .eml voulus et les glisser dans ce dossier.
+      Thunderbird les envoie sur le serveur : ils deviennent visibles sur le Webmail et le téléphone.
+   Restauration complète sur un serveur (pour un technicien) : extraire
+   original/sauvegarde-messagerie-cpanel-20261215.tar.gz ; les dossiers cur et new de chaque boîte
+   sont au format Maildir et se recopient tels quels.
+
+4. CONTRÔLER L'INTÉGRITÉ (facultatif)
+   Windows (PowerShell) : Get-FileHash -Algorithm SHA256 nom-du-fichier
+   Mac ou Linux : shasum -a 256 -c EMPREINTES-SHA256.txt
+   Le résultat doit être identique à la ligne correspondante de EMPREINTES-SHA256.txt.
+
+5. CONSERVATION
+   - Garder l'archive .gpg sur deux supports différents (ordinateur et disque externe ou espace personnel).
+   - Noter la phrase secrète ailleurs que sur ces supports. Sans elle, l'archive est définitivement illisible.
+   - Ces messages contiennent des données personnelles : ne pas les transmettre déchiffrés.

@@ -17,6 +17,9 @@ class SpaPhoto extends Model
     /** Disque privé (hors dossier public) : les fichiers ne sont servis que par la route `spa.photo`. */
     public const DISK = 'local';
 
+    /** Photographies d'illustration des fiches fictives : jamais celles d'un établissement réel. */
+    public const DEMO_PREFIX = 'spas/demo/';
+
     protected $guarded = [];
 
     protected $casts = ['is_cover' => 'bool', 'hidden_at' => 'datetime'];

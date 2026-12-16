@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\Spa;
 use App\Models\SpaPhoto;
 use Database\Seeders\DatabaseSeeder;
 use Database\Seeders\DemoSeeder;
@@ -25,6 +26,12 @@ class DemoSeederPhotosTest extends TestCase
             $this->assertStringStartsWith('spas/demo/', $photo->path);
             Storage::disk(SpaPhoto::DISK)->assertExists($photo->path);
         }
+        $spa = Spa::where('slug', 'riad-sara-spa')->firstOrFail();
+        foreach (['fr' => 'Fiche de démonstration', 'en' => 'Demonstration listing'] as $locale => $title) {
+            $this->get("/$locale/spa/{$spa->slug}")->assertOk()->assertSee($title);
+        }
+        $spa->photos()->delete();
+        $this->get("/fr/spa/{$spa->slug}")->assertOk()->assertDontSee('Fiche de démonstration');
         $this->assertStringNotContainsString('picsum', $this->get('/fr')->headers->get('Content-Security-Policy', '').$this->get('/fr')->headers->get('Content-Security-Policy-Report-Only', ''));
     }
 }

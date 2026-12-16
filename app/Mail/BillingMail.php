@@ -8,6 +8,7 @@ use App\Models\CreditNote;
 use App\Models\Invoice;
 use App\Models\Partner;
 use Illuminate\Mail\Mailable;
+use Illuminate\Mail\Mailables\Address;
 use Illuminate\Mail\Mailables\Content;
 use Illuminate\Mail\Mailables\Envelope;
 use Illuminate\Queue\SerializesModels;
@@ -23,7 +24,7 @@ class BillingMail extends Mailable
     {
         $n = $this->notification;
 
-        return new Envelope(subject: __('emails.billing.'.$n->event.'.subject', $this->vars()));
+        return new Envelope(subject: __('emails.billing.'.$n->event.'.subject', $this->vars()), replyTo: [new Address(config('hl.contact_email'))]);
     }
 
     public function content(): Content
