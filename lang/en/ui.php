@@ -128,6 +128,8 @@ return [
     'night_rule' => 'For a request sent between :close:00 and :open:00, this time starts at :open:00.',
     'night_hint' => 'Request sent outside service hours (:open:00 – :close:00): it is handled from :open:00.',
     'last_minute_notice' => 'No online payment: you pay at the venue. The venue replies to your request within :minutes minutes, by :until (Morocco local time) at the latest. Without a reply, the request expires automatically: your booking is only valid once confirmed.',
+    'demo_banner_title' => 'Demonstration listing',
+    'demo_banner_body' => 'fictitious venue. The photographs are illustrations and do not show any partner venue.',
     'referenced_banner_title' => 'Venue listed by HammamLuxury',
     'referenced_banner_body' => 'Information collected from its public channels:date. Your request is forwarded to the venue subject to availability; indicative prices, confirmed before validation.',
     'referenced_banner_date' => ' on :date',

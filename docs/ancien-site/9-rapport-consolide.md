@@ -1,4 +1,4 @@
-# HammamLuxury — rapport consolidé et démarches (15/12/2026)
+# HammamLuxury — rapport consolidé et démarches (mis à jour le 16/12/2026)
 
 Document unique : il remplace `7-vos-demarches.md` et complète `8-finitions-et-audit.md`. Tout a été fait sur la copie de test de l'ancien site et dans le code de la plateforme. Rien n'a été modifié sur le site public, l'hébergement, la staging ni dans les DNS ; rien n'a été déployé, envoyé, payé ni déposé. Les six établissements restent en brouillon ; réservations commerciales, commissions, paiements et facturation désactivés.
 
@@ -12,6 +12,7 @@ Document unique : il remplace `7-vos-demarches.md` et complète `8-finitions-et-
 | Harmonisation vitrine / plateforme | Logo, couleurs, typographie (Inter, Marcellus), slogan, boutons et champs alignés. | En-tête vert sur la plateforme, ivoire sur la vitrine. |
 | Espagnol et arabe sur la plateforme | Parcours client complet : site, pages, réservation, messages d'erreur, validation, connexion, mot de passe, e-mails au client, accusé de réception de l'assistance. Arabe de droite à gauche. Inactifs par défaut (`HL_LOCALES`). | Espaces partenaire et administration en français et anglais seulement (double authentification, facturation, assistance partenaire) ; les textes réservés à ces espaces retombent sur l'anglais. Relecture par une personne native avant activation. |
 | Sécurité et référencement | CSP, adresse réelle du visiteur derrière Cloudflare, données structurées, titre principal ajouté à la page de réservation de la plateforme. | HSTS, cache, blocage de `readme.html`, suppression des extensions désactivées : sur l'hébergement, donc à la mise en ligne et sur accord. |
+| Fiches fictives de la plateforme (PR #85, fusionnée, non déployée) | Photographies locales sous licence Pexels à la place des images externes. Bandeau « Fiche de démonstration — établissement fictif. Les photographies sont des illustrations et ne représentent aucun établissement partenaire » dans les quatre langues ; légende « Photographie d'illustration » dans la visionneuse. Contrôle du 16/12/2026 sur ordinateur, tablette (iPad), Android (Pixel 7) et iPhone 13 émulés : 4 fiches, 0 image cassée, 0 débordement, aucune requête d'image externe. | Fichiers de 1 067 à 2 000 px de large : sur les écrans de téléphone à très haute densité, les images verticales sont légèrement agrandies (non corrigé, sans défaut visible sur les captures). Les cartes de la liste de recherche ne portent pas la mention ; ces fiches n'existent que sur les environnements de test. Appareils émulés, pas réels. |
 | Fiche de démonstration | « Maison Exemple », fictive, quatre langues, hors menu, hors plan du site, non indexée. | Sans mot de passe : visible par qui connaît l'adresse. |
 | Propriétaires | Section « Ce que cela change au quotidien », neuf questions. Aucun chiffre ni promesse. | — |
 | Réservations non ouvertes | Message présent sur l'accueil dans les quatre langues. | — |
@@ -27,7 +28,7 @@ Détail : `docs/messagerie-dns.md`. Aucun enregistrement DNS n'est modifié.
 |---|---|
 | Achat Namecheap Private Email (Launch, deux boîtes de 5 Go) | terminé, 23,76 $, valable jusqu'au 15 décembre 2027 |
 | Sauvegarde de la zone DNS (30 enregistrements) | faite |
-| Sauvegarde des anciens messages (1 162) et des réglages cPanel | faite ; les originaux restent dans cPanel ; copie chiffrée à remettre à Fatima (A2 bis) |
+| Sauvegarde des anciens messages (1 162) et des réglages cPanel | faite ; les originaux restent dans cPanel ; copie chiffrée à remettre à Fatima (A2 bis). Chaîne préparée et essayée le 16/12/2026 avec une phrase jetable : chiffrement AES-256 (OpenPGP), déchiffrement, 1 162 messages restaurés et lisibles, original identique à l'empreinte, mauvaise phrase refusée. La phrase n'est écrite dans aucun fichier, argument de commande, journal ni dépôt. Notice : `docs/messagerie-sauvegarde-lisez-moi.txt` |
 | Activation et boîtes | terminé le 16/12/2026 : abonnement activé par l'assistance Namecheap sans TXT ; `contact@` et `admin@` créées (5 Go, ON) |
 | SPF proposé | une seule ligne, 9 résolutions sur 10, couvre l'hébergement et Namecheap ; à recompter après la bascule |
 | DKIM | clé Namecheap contrôlée (RSA 2048 bits) ; clé de l'hébergement conservée |
@@ -63,7 +64,7 @@ Les coûts indiqués sont ceux que je connais ; « non connu » signifie que je 
 |---|---|---|---|---|---|---|---|---|---|
 | A1 | Parcourir l'aperçu, y compris la fiche de démonstration, sur ordinateur et téléphone | Vous seule validez textes et images | Ouvrir l'aperçu, noter les corrections | bouton d'aperçu de la session | — | aucun | 1 | Fatima | à votre charge |
 | A2 | Mettre en service `contact@` et `admin@` | **Achat, activation, création des deux boîtes et de l'alias `no-reply@` : terminés** (Namecheap Private Email, Launch, valable jusqu'au 15 décembre 2027). Bascule faite le 16/12/2026. Restent vos essais | 1. Tester envoi et réception sur `contact@` et `admin@`. 2. Écrire à `no-reply@` : le message doit arriver dans `admin@`. 3. Configurer le téléphone et l'ordinateur | [privateemail.com](https://privateemail.com) | `docs/messagerie-dns.md` | 23,76 $ par an, déjà payé ; renouvellement avant le 15 décembre 2027 | 1 | Fatima, puis Devin | achat, activation, boîtes, alias et bascule terminés ; essais à votre charge |
-| A2 bis | Récupérer la copie chiffrée de la sauvegarde des 1 162 anciens messages | Elle ne doit pas exister sur la seule machine de Devin | 1. Choisir une phrase secrète et la saisir dans le champ sécurisé de la conversation. 2. Télécharger l'archive `.gpg` jointe. 3. La ranger sur deux supports (ordinateur et disque ou espace personnel). 4. Noter la phrase secrète à part, jamais avec l'archive | conversation Devin | phrase secrète choisie par vous | aucun | 2 | Fatima, puis Devin | à votre charge |
+| A2 bis | Récupérer la copie chiffrée de la sauvegarde des 1 162 anciens messages | Elle ne doit pas exister sur la seule machine de Devin ; vous devez pouvoir la consulter et la restaurer sans Devin | 1. Choisir une phrase secrète d'au moins 16 caractères, utilisée nulle part ailleurs. 2. La saisir dans le champ sécurisé de la conversation (jamais dans un message). 3. Télécharger l'archive `.gpg` que Devin joint ensuite. 4. La ranger sur deux supports. 5. Noter la phrase à part. Ouverture, consultation et restauration : notice incluse dans l'archive | conversation Devin ; [Gpg4win](https://www.gpg4win.org) (Windows), [GPG Suite](https://gpgtools.org) (Mac), [Thunderbird](https://www.thunderbird.net) | `docs/messagerie-sauvegarde-lisez-moi.txt` | aucun (logiciels gratuits) | 2 | Fatima, puis Devin | à votre charge : phrase secrète attendue |
 | A2 ter | Approuver le rappel de surveillance de 72 heures | Contrôle automatique toutes les 12 heures de l'ancienne messagerie et du SPF, DKIM, DMARC | Cliquer sur « Approuver » dans la demande affichée dans la conversation | conversation Devin | — | aucun | 2 | Fatima | à votre charge |
 | A3 | Vérifier qu'aucune réservation n'est en cours dans SimplyBook | L'extension sera désactivée | Se connecter, consulter les réservations à venir | [SimplyBook.me](https://simplybook.me) | vos identifiants | aucun | 2 | Fatima | à votre charge |
 | A4 | Donner le capital social et le numéro de taxe professionnelle | Champs encore vides des mentions légales | Me les écrire | cette session | statuts ou modèle J ; avis de taxe professionnelle | aucun | 1 | Fatima | à votre charge |
@@ -114,11 +115,20 @@ Les coûts indiqués sont ceux que je connais ; « non connu » signifie que je 
 
 ## 5. Prochaines étapes, dans l'ordre
 
-1. Fait le 16/12/2026 : accord de Fatima, puis MX, SPF, DKIM, DMARC, réglage cPanel et contrôles.
-2. Devin : surveillance de l'ancienne messagerie pendant 72 heures, jusqu'au 19/12/2026 (`~/livrables/dns/surveillance.sh`, lecture seule), avec contrôle du SPF, du DKIM et du DMARC à chaque passage. Contrôle du 16/12/2026 à 13 h 40 UTC : aucun nouveau message, enregistrements conformes.
-3. Fatima : essais d'envoi et de réception, dont `no-reply@` vers `admin@` ; configuration du téléphone (`docs/messagerie-dns.md`, § 7).
-4. Devin : recompter le SPF ; lecture des premiers rapports DMARC.
-5. Fatima : retours sur l'aperçu (A1), informations manquantes (A4, A5), relectures (A7, A8), CNDP (A6).
-6. Fatima : accord de mise en ligne de la vitrine (A9) ; Devin : mise en ligne et corrections d'hébergement.
-7. Fatima : autorisations et contenus des six établissements (B1, B2) ; marque (C1 à C10).
-8. Sur accords distincts : déploiement de la plateforme, essais réels, publication des fiches (B7), puis commissions et facturation (B8).
+| N° | Qui | Quoi | Réf. | Statut |
+|---|---|---|---|---|
+| 1 | Fatima puis Devin | Migration de la messagerie : accord, MX, SPF, DKIM, DMARC, réglage cPanel, contrôles | A2 | terminé le 16/12/2026 |
+| 2 | Fatima | Approuver le rappel de surveillance affiché dans la conversation | A2 ter | à votre charge |
+| 3 | Fatima | Saisir la phrase secrète dans le champ sécurisé, puis télécharger et ranger l'archive | A2 bis | à votre charge |
+| 4 | Fatima | Essais réels sur le [Webmail](https://privateemail.com) : Gmail vers `contact@`, vers `admin@`, vers `no-reply@` (arrivée dans `admin@`) ; réponses depuis `contact@` et `admin@` vers Gmail, puis « Afficher l'original » : SPF, DKIM, DMARC « PASS ». Me donner le résultat | A2 | à votre charge |
+| 5 | Fatima | Configurer téléphone et ordinateur (`docs/messagerie-dns.md`, § 7) | A2 | à votre charge |
+| 6 | Devin | Surveillance de l'ancienne messagerie et du SPF, DKIM, DMARC jusqu'au 19/12/2026 à 13 h 13 UTC, puis contrôle final et bilan (`~/livrables/dns/surveillance.sh`, lecture seule) | — | en cours ; contrôles du 16/12 à 13 h 40 et 16 h 05 UTC : aucun nouveau message, enregistrements conformes |
+| 7 | Devin | Lecture des premiers rapports DMARC reçus dans `admin@` (transmis par Fatima) ; recompte du SPF | D3 | après l'étape 4 |
+| 8 | Fatima | Retours sur l'aperçu (A1), capital et taxe professionnelle (A4), durée de conservation (A5), SimplyBook (A3) | A1, A3, A4, A5 | à votre charge |
+| 9 | Fatima | CNDP (A6), relectures native (A7) et juridique (A8) | A6 à A8 | à votre charge |
+| 10 | Fatima puis Devin | Accord écrit de mise en ligne de la vitrine, puis mise en ligne | A9 | sur votre autorisation |
+| 11 | Fatima | Autorisations et contenus des six établissements | B1, B2 | à votre charge |
+| 12 | Fatima | Marque : compte Devin, Cognition, recherches, OMPIC, dépôt | C1 à C10 | à votre charge |
+| 13 | Fatima puis Devin | Accords distincts : déploiement de la plateforme, essais réels, publication des fiches ; puis commissions et facturation | B7, B8 | sur votre autorisation |
+
+Reste à vérifier : réception réelle des deux boîtes et de l'alias, et résultats SPF, DKIM, DMARC dans les en-têtes (étape 4). Depuis la machine de Devin, les ports IMAP 993 et SMTP 465 de `mail.privateemail.com` répondent ; le port 25 des MX n'y est pas joignable et aucun e-mail n'a été envoyé : les boîtes elles-mêmes ne peuvent donc être confirmées que par vos essais.

@@ -148,6 +148,12 @@ class Spa extends Model
         };
     }
 
+    /** Fiche fictive illustrée par des photographies génériques (DemoSeeder) : à signaler au visiteur. */
+    public function hasIllustrativePhotos(): bool
+    {
+        return $this->photos->contains(fn (SpaPhoto $p) => str_starts_with((string) $p->path, SpaPhoto::DEMO_PREFIX));
+    }
+
     /** Établissement référencé (informations publiques, sans accord signé) : demandes sous réserve, aucune capacité modélisée. */
     public function isReferenced(): bool
     {

@@ -130,6 +130,8 @@ return [
     'night_rule' => 'Para una solicitud enviada entre las :close h y las :open h, este plazo empieza a las :open h.',
     'night_hint' => 'Solicitud enviada fuera del horario de servicio (:open h – :close h): se tramita a partir de las :open h.',
     'last_minute_notice' => 'Ningún pago en línea: usted paga en el establecimiento. El establecimiento responde a su solicitud en :minutes minutos, a más tardar a las :until (hora de Marruecos). Sin respuesta, la solicitud caduca automáticamente: su reserva solo es válida tras su confirmación.',
+    'demo_banner_title' => 'Ficha de demostración',
+    'demo_banner_body' => 'establecimiento ficticio. Las fotografías son ilustraciones y no representan a ningún establecimiento asociado.',
     'referenced_banner_title' => 'Establecimiento referenciado por HammamLuxury',
     'referenced_banner_body' => 'Información recogida en sus soportes públicos:date. Su solicitud se transmite al establecimiento a reserva de confirmación de disponibilidad; precios orientativos, confirmados antes de la validación.',
     'referenced_banner_date' => ' el :date',
