@@ -1,4 +1,4 @@
-# HammamLuxury — envoi dédié des e-mails automatiques (préparé le 16/12/2026, non activé)
+# HammamLuxury — envoi dédié des e-mails automatiques (préparé le 16/12/2026, complété le 17/12/2026, non activé)
 
 Rien n'est souscrit, aucun enregistrement DNS n'est créé, aucun e-mail n'est envoyé. Ce document prépare une décision ; l'activation demande un accord écrit de Fatima à chaque étape (§ 6). Tarifs et conditions relevés sur les sites des éditeurs le 16/12/2026, à revérifier avant tout choix.
 
@@ -19,10 +19,10 @@ Avec un sous-domaine d'envoi, la réputation des e-mails automatiques est distin
 |---|---|---|
 | Offre gratuite | 300 e-mails par jour, sans carte bancaire ; compte validé par Brevo avant le premier envoi | 3 000 par mois et 100 par jour ; chaque destinataire compte ; au-delà, l'envoi est refusé, non mis en attente |
 | Réservations couvertes par jour (environ cinq e-mails par réservation : client et établissement à la demande et à la décision, invitation à l'avis) | environ 60 | environ 20, et 600 par mois |
-| Premier palier payant | Starter : 9 $ par mois, « à partir de 5 000 e-mails par mois » (offre présentée avec le marketing ; le tarif du transactionnel seul n'a pas été vérifié) | Pro : 20 $ par mois, 50 000 e-mails, sans limite quotidienne ; au-delà 0,90 $ les 1 000 |
-| Palier suivant | non relevé | Scale : 90 $ par mois, 100 000 e-mails |
+| Premier palier payant | Starter : 75 MAD par mois (9 $, 7 €) pour 5 000 e-mails par mois, sans limite quotidienne. Vérifié le 17/12/2026 : Brevo ne vend pas d'offre transactionnelle séparée ; les e-mails transactionnels utilisent le quota d'e-mails de l'offre choisie (détail au § 2 bis) | Pro : 20 $ par mois, 50 000 e-mails, sans limite quotidienne ; au-delà 0,90 $ les 1 000 |
+| Palier suivant | Starter 10 000 e-mails : 152 MAD par mois ; 20 000 : 303 MAD (§ 2 bis) | Scale : 90 $ par mois, 100 000 e-mails |
 | Coût sur trois ans au volume de lancement (six établissements) | 0 $ tant que le volume reste sous 300 par jour | 0 $ tant que le volume reste sous 100 par jour |
-| Coût sur trois ans au-delà | de l'ordre de 9 $ par mois, à confirmer sur leur grille | 20 $ par mois, soit 720 $ |
+| Coût sur trois ans au-delà | 75 MAD par mois, soit 2 700 MAD (2 430 MAD en paiement annuel) | 20 $ par mois, soit 720 $ |
 | Adresses d'envoi | partagées | partagées ; adresse dédiée à 30 $ par mois, réservée à l'offre Scale au-delà de 3 000 e-mails par jour |
 | Délivrabilité | non mesurable sans essai ; aucune mesure indépendante vérifiée | idem ; l'éditeur impose un taux de rejet inférieur à 4 %, sous peine de suspension |
 | Authentification | DKIM et DMARC sur votre domaine | DKIM, SPF et DMARC sur votre domaine |
@@ -38,6 +38,33 @@ Avec un sous-domaine d'envoi, la réputation des e-mails automatiques est distin
 **Protection des données** : dans les deux cas, l'adresse e-mail et le contenu des confirmations sont confiés à un sous-traitant hors du Maroc. C'est à ajouter à la question posée à la CNDP (démarche 10 du rapport) et à la politique de confidentialité. Je n'ai pas vérifié la position de la CNDP sur un transfert vers la France ou vers les États-Unis.
 
 **Recommandation provisoire** : Brevo en premier examen (plafond gratuit trois fois plus élevé par jour, hébergement européen, interface en français, palier payant moins cher) ; Resend en repli. La décision ne se prend qu'après les essais du § 5 : si les confirmations envoyées par l'hébergement actuel arrivent en boîte de réception chez Gmail, Outlook, Yahoo et iCloud, aucun changement n'est nécessaire au lancement.
+
+## 2 bis. Tarifs de Brevo et estimation selon le nombre d'établissements (relevé du 17/12/2026)
+
+Source : [grille publique de Brevo](https://www.brevo.com/pricing/) et son catalogue lisible par machine (`https://www.brevo.com/pricing.md`, en dirhams). Constat : **il n'existe pas d'offre « transactionnelle » distincte** dans cette grille. Toutes les offres, y compris la gratuite, donnent accès à l'envoi transactionnel (SMTP, API, retours de rejets) ; le prix dépend du nombre d'e-mails par mois. Montants hors taxes éventuelles, non vérifiées.
+
+| Offre | E-mails | Prix par mois | Prix par an (paiement annuel) |
+|---|---|---|---|
+| Gratuite | 300 par jour | 0 | 0 |
+| Starter | 5 000 par mois | 75 MAD | 810 MAD |
+| Starter | 10 000 par mois | 152 MAD | 1 642 MAD |
+| Starter | 15 000 par mois | 227 MAD | 2 451 MAD |
+| Starter | 20 000 par mois | 303 MAD | 3 277 MAD |
+| Starter | 40 000 par mois | 445 MAD | 4 799 MAD |
+| Starter | 80 000 par mois | 673 MAD | 7 267 MAD |
+
+Le logo Brevo en pied d'e-mail concerne les campagnes créées dans leur éditeur ; son effet sur des e-mails envoyés par SMTP n'a pas été vérifié (à observer aux essais).
+
+**Estimation.** Hypothèse : cinq e-mails par réservation (client et établissement à la demande et à la décision, invitation à l'avis). Le nombre de réservations par établissement n'est pas connu ; deux hypothèses sont chiffrées, à remplacer par les chiffres réels après le premier mois.
+
+| Établissements | Hypothèse basse : 30 réservations par mois chacun | Coût Brevo | Hypothèse haute : 150 réservations par mois chacun | Coût Brevo |
+|---|---|---|---|---|
+| 6 | 900 e-mails par mois, 30 par jour | 0 | 4 500 par mois, 150 par jour | 0 (un jour de pointe au-delà de 300 retarderait des envois : Starter 75 MAD par sécurité) |
+| 20 | 3 000 par mois, 100 par jour | 0 | 15 000 par mois, 500 par jour | 227 MAD |
+| 50 | 7 500 par mois, 250 par jour | 152 MAD (la limite gratuite de 300 par jour serait dépassée les jours de pointe) | 37 500 par mois | 445 MAD |
+| 100 | 15 000 par mois | 227 MAD | 75 000 par mois | 673 MAD |
+
+Pour comparaison, Resend : gratuit jusqu'à 100 e-mails par jour (6 établissements en hypothèse basse seulement), puis 20 $ par mois jusqu'à 50 000 e-mails, 90 $ jusqu'à 100 000.
 
 ## 3. Sous-domaine d'envoi (préparé, non créé)
 
@@ -73,7 +100,24 @@ Retour arrière : remettre les valeurs précédentes de `MAIL_*` ; les enregistr
 | Message accepté par le service puis rejeté par la boîte du destinataire, ou signalé comme spam | Le service prévient la plateforme ; la notification passe à « rejetée », l'historique de la réservation le mentionne, `admin@` reçoit une alerte invitant à joindre la personne par téléphone ; pas de renvoi automatique (un rejet définitif se répéterait) | **ajouté, inactif** : fermé tant que `HL_MAIL_WEBHOOK_SECRET` est vide |
 | Quota du service dépassé | Traité comme un refus : relances, puis alerte | en place |
 
-Point de retour : `POST /webhooks/mail/resend` (signature vérifiée, tolérance de cinq minutes) ou `POST /webhooks/mail/brevo` (jeton). Sans secret configuré, il répond « introuvable ». Limite : le rapprochement se fait par adresse du destinataire (dernière notification envoyée), pas par identifiant de message ; les e-mails de facturation ne sont pas rapprochés (facturation désactivée).
+Point de retour : `POST /webhooks/mail/resend` (signature vérifiée, tolérance de cinq minutes) ou `POST /webhooks/mail/brevo` (jeton). Sans secret configuré, il répond « introuvable ».
+
+**Identifiant unique par e-mail (ajouté le 17/12/2026).** Chaque notification de réservation reçoit un identifiant aléatoire propre (`uid`), créé avec elle. Il part dans les en-têtes de l'e-mail (`X-HL-Notification`, et `X-Mailin-custom` que Brevo renvoie tel quel dans ses retours, d'après sa documentation). L'identifiant de message attribué à l'envoi est aussi conservé. Un rejet est rapproché dans cet ordre : identifiant de la notification, identifiant de message, et seulement à défaut dernière notification envoyée à l'adresse — la raison enregistrée porte alors la mention « rapproché par adresse, sans identifiant ».
+
+**Plusieurs e-mails vers la même adresse.** Une réservation envoie au plus un e-mail par événement et par destinataire (contrainte de la base), mais une même adresse en reçoit plusieurs : demande, décision, invitation à l'avis ; un client peut aussi avoir plusieurs réservations ; l'adresse de décision d'un établissement reçoit toutes ses demandes. Risques et réponses :
+
+| Risque | Réponse |
+|---|---|
+| Rejet attribué au mauvais e-mail | Écarté quand le service renvoie l'identifiant (test automatique : le rejet du premier e-mail ne marque pas le second, plus récent) |
+| Même rejet signalé deux fois | Ignoré la seconde fois ; un e-mail déjà « rejeté » n'en fait marquer aucun autre |
+| Deux retours simultanés | Enregistrement sous verrou |
+| Doublon d'envoi | Impossible par construction : une ligne par réservation, événement et destinataire ; un e-mail « envoyé » n'est jamais renvoyé |
+| Adresse d'un établissement en rejet permanent | Chaque demande produit un rejet et une ligne dans l'administration ; les services d'envoi bloquent ensuite eux-mêmes l'adresse (liste de suppression) : à corriger dans la fiche de l'établissement |
+| Volume vers une seule adresse (établissement très demandé) | Compte dans le quota quotidien du service ; pas de limite par destinataire relevée chez Brevo |
+
+Non vérifié sans compte : que Resend renvoie bien l'identifiant de message tel qu'envoyé par SMTP ; les e-mails de facturation ne sont pas rapprochés (facturation désactivée).
+
+**Alerte dans l'administration (ajoutée le 17/12/2026).** Nouvelle page « E-mails non distribués » dans le menu de l'administration, avec un compteur rouge tant qu'un rejet ou un échec définitif n'est pas marqué « traité ». Elle ne dépend pas de l'e-mail envoyé à `admin@` : si cette alerte n'arrive pas, le compteur reste visible. « Marquer comme traité » s'utilise une fois la personne jointe par téléphone et s'inscrit dans l'historique de la réservation.
 
 Avec l'hébergement actuel, ce dernier cas n'est pas détectable : les rejets reviennent dans une boîte, sans lien avec la réservation. C'est l'argument principal en faveur d'un service dédié.
 
@@ -84,7 +128,21 @@ Vérifié dans le code et par test automatique :
 - Après sa demande, le client arrive directement sur la page de suivi de sa réservation ; elle ne dépend pas de l'e-mail.
 - Cette page reste accessible par son adresse (lien secret propre à la réservation), y compris quand l'e-mail est rejeté.
 - Ajouté : la phrase « Conservez l'adresse de cette page : elle vous permet de suivre votre réservation, même sans l'e-mail », dans les quatre langues, sous la mention des courriers indésirables.
-- Limite : un client qui ferme la page sans la conserver et ne trouve pas l'e-mail n'a pas d'autre moyen de la retrouver seul ; il doit écrire à `contact@` ou appeler l'établissement, qui voit la réservation dans son espace.
+- Si le client ferme la page sans la conserver et ne trouve pas l'e-mail : voir l'étude ci-dessous.
+### Retrouver une réservation quand le lien est perdu et l'e-mail non reçu (étude, rien d'activé)
+
+Principe retenu : **aucune information de réservation n'est affichée à partir de données qu'un tiers peut connaître ou deviner** (nom, e-mail, téléphone, date). Le lien de suivi est le seul secret ; toute récupération consiste à remettre un lien à la bonne personne, par un canal qui lui appartient.
+
+| Solution | Fonctionnement | Un tiers peut-il voir la réservation ? | Avis |
+|---|---|---|---|
+| A. Renvoi du lien par e-mail | Le client saisit son adresse ; réponse identique que l'adresse soit connue ou non ; le lien part uniquement vers l'adresse de la réservation | Non : rien ne s'affiche, et il faut lire la boîte du client. Ne révèle pas si une adresse a réservé | Utile si l'e-mail était en spam ou supprimé ; sans effet si l'adresse a été mal saisie |
+| B. Affichage après saisie de la référence, de l'e-mail et du téléphone | La page s'affiche directement | Oui, pour qui connaît ces trois données (proche, personnel d'un établissement, fuite) ; et le client qui a tout perdu n'a pas la référence | **Écartée** |
+| C. Assistance | Le client écrit à `contact@` ou appelle l'établissement. L'administration rappelle le numéro enregistré dans la réservation, puis crée un nouveau lien ; l'ancien cesse aussitôt de fonctionner et l'opération est tracée | Non, si le rappel se fait vers le numéro de la réservation et jamais vers un numéro donné par l'appelant | Existe déjà dans l'administration (« nouveau lien de suivi ») ; couvre l'adresse mal saisie |
+| D. Code par SMS ou WhatsApp vers le numéro de la réservation | Code à usage unique | Non | Service payant : hors périmètre tant qu'aucune dépense n'est autorisée |
+
+Vérifié dans le code existant : un lien inconnu répond « introuvable » sans distinguer une réservation inexistante ; le lien fait 48 caractères aléatoires ; il expire 30 jours après la prestation ; il peut être révoqué ou remplacé depuis l'administration ; l'espace de l'établissement n'affiche que ses propres réservations.
+
+Recommandation : C dès maintenant (procédure, aucun développement), A à développer avant le lancement commercial, avec limitation à trois demandes par heure et par adresse, réponse toujours identique et aucun envoi tant que l'envoi réel n'est pas autorisé. Votre choix est attendu avant tout développement de A.
 
 ## 6. Essais, uniquement sur un environnement isolé
 

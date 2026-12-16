@@ -8,6 +8,7 @@ use App\Models\BookingNotification;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Str;
 use Throwable;
 
 /**
@@ -36,7 +37,12 @@ class SendBookingNotification implements ShouldQueue
         $locale = $n->audience === 'partner' ? ($booking->spa->decisionUser()?->locale ?: 'fr') : ($booking->locale ?: 'fr');
 
         try {
-            Mail::to($n->recipient)->sendNow($this->mailable($n)->locale($locale));
+            // L'identifiant de la notification part dans les en-têtes : le service d'envoi le renvoie avec un rejet (Brevo : X-Mailin-custom).
+            $uid = $n->uid ?? tap((string) Str::uuid(), fn ($u) => $n->update(['uid' => $u]));
+            $sent = Mail::to($n->recipient)->sendNow($this->mailable($n)->locale($locale)->withSymfonyMessage(function ($m) use ($uid) {
+                $m->getHeaders()->addTextHeader('X-HL-Notification', $uid);
+                $m->getHeaders()->addTextHeader('X-Mailin-custom', $uid);
+            }));
         } catch (Throwable $e) {
             $n->update(['status' => 'failed', 'attempts' => $n->attempts + 1, 'failed_at' => now(), 'error' => mb_substr($e->getMessage(), 0, 500)]);
             if (! $booking->events()->where('type', 'notification_failed:'.$n->event)->exists()) {
@@ -45,7 +51,7 @@ class SendBookingNotification implements ShouldQueue
             throw $e;
         }
 
-        $n->update(['status' => 'sent', 'attempts' => $n->attempts + 1, 'sent_at' => now(), 'error' => null]);
+        $n->update(['status' => 'sent', 'attempts' => $n->attempts + 1, 'sent_at' => now(), 'error' => null, 'provider_message_id' => $sent?->getMessageId()]);
         // L'historique n'indique « e-mail envoyé » qu'après remise effective au serveur d'envoi.
         if (! $booking->events()->where('type', 'notified:'.$n->event)->exists()) {
             $booking->log('notified:'.$n->event, 'system');

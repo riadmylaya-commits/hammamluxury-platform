@@ -265,9 +265,16 @@ add_filter('the_password_form', function ($html, $post = null) {
 // Limitation des essais : cinq erreurs par adresse en quinze minutes, puis attente ; un mot de passe erroné n'ouvre aucun accès.
 add_action('login_form_postpass', function () {
     $retour = wp_get_referer() ?: home_url('/');
-    $page = get_post(url_to_postid($retour));
-    if (! $page || get_post_meta($page->ID, '_hl_cle', true) !== 'exemple') {
+    // Toutes les fiches de démonstration sont visées, que la requête indique ou non sa page d'origine :
+    // sinon un envoi direct, sans passer par le formulaire, échapperait à la limitation.
+    $fiches = get_posts(['post_type' => 'page', 'meta_key' => '_hl_cle', 'meta_value' => 'exemple', 'has_password' => true, 'numberposts' => -1, 'suppress_filters' => true]);
+    if (! $fiches) {
         return;
+    }
+    $page = get_post(url_to_postid($retour));
+    if (! $page || ! in_array($page->ID, wp_list_pluck($fiches, 'ID'), true)) {
+        $page = $fiches[0];
+        $retour = get_permalink($page);
     }
     $retour = remove_query_arg('acces', $retour);
     $essais = (int) get_transient(hl_acces_cle());
