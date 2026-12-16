@@ -42,23 +42,33 @@ class MailWebhookController extends Controller
 
         $reason = mb_substr($type.' : '.(string) ($request->input('data.bounce.message') ?? $request->input('reason') ?? ''), 0, 500);
 
-        // Écriture et alerte ensemble : en cas d'échec, le service pourra redélivrer le retour.
+        // Rejet enregistré sous verrou (deux retours simultanés ne visent pas la même notification) ;
+        // en cas d'échec d'écriture, le service pourra redélivrer le retour.
         try {
-            DB::transaction(function () use ($email, $reason) {
-                $n = BookingNotification::where('recipient', $email)->where('status', 'sent')->latest('sent_at')->first();
-                if ($n) {
-                    $n->update(['status' => 'bounced', 'bounced_at' => now(), 'error' => $reason, 'alerted_at' => now()]);
-                    $n->booking->log('notification_bounced:'.$n->event, 'system');
-                    Artisan::call('hl:alert', [
-                        'subject' => '[HL] E-mail non distribué — réservation '.$n->booking->reference,
-                        'body' => "Destinataire : {$n->recipient} ({$n->audience}), e-mail « {$n->event} ».\nRetour du service d'envoi : {$reason}\n"
-                            .'Le message ne sera pas renvoyé automatiquement : joindre la personne par téléphone.',
-                    ]);
-                }
+            $n = DB::transaction(function () use ($email, $reason) {
+                $n = BookingNotification::where('recipient', $email)->where('status', 'sent')->latest('sent_at')->lockForUpdate()->first();
+                $n?->update(['status' => 'bounced', 'bounced_at' => now(), 'error' => $reason]);
+                $n?->booking->log('notification_bounced:'.$n->event, 'system');
+
+                return $n;
             });
         } catch (Throwable $e) {
             Cache::forget($seen);
             throw $e;
+        }
+
+        // L'alerte suit l'enregistrement : son échec ne l'annule pas (le rejet reste visible dans l'historique).
+        if ($n) {
+            try {
+                Artisan::call('hl:alert', [
+                    'subject' => '[HL] E-mail non distribué — réservation '.$n->booking->reference,
+                    'body' => "Destinataire : {$n->recipient} ({$n->audience}), e-mail « {$n->event} ».\nRetour du service d'envoi : {$reason}\n"
+                        .'Le message ne sera pas renvoyé automatiquement : joindre la personne par téléphone.',
+                ]);
+                $n->update(['alerted_at' => now()]);
+            } catch (Throwable $e) {
+                report($e);
+            }
         }
 
         return response()->noContent();
