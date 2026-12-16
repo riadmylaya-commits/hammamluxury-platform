@@ -28,13 +28,13 @@ Détail : `docs/messagerie-dns.md`. Aucun enregistrement DNS n'est modifié.
 | Achat Namecheap Private Email (Launch, deux boîtes de 5 Go) | terminé, 23,76 $, valable jusqu'au 15 décembre 2027 |
 | Sauvegarde de la zone DNS (30 enregistrements) | faite |
 | Sauvegarde des anciens messages (1 162) et des réglages cPanel | faite ; les originaux restent dans cPanel |
-| Ordre des opérations | résolu : vérification par TXT fournie par l'assistance Namecheap, boîtes créées avant la bascule des MX |
+| Activation et boîtes | terminé le 16/12/2026 : abonnement activé par l'assistance Namecheap sans TXT ; `contact@` et `admin@` créées (5 Go, ON) |
 | SPF proposé | une seule ligne, 9 résolutions sur 10, couvre l'hébergement et Namecheap ; à recompter après la bascule |
 | DKIM | clé Namecheap contrôlée (RSA 2048 bits) ; clé de l'hébergement conservée |
 | DMARC | `p=none`, rapports vers `admin@` ; durcissement plus tard, sur accord |
 | Envois automatiques | inchangés : hébergement, `no-reply@` |
 | Redirection de `contact@` vers Gmail | active ; cessera à la bascule |
-| Alias `no-reply@` vers `admin@` | à créer par Fatima ; non vérifié |
+| Alias `no-reply@` vers `admin@` | créé par Fatima le 16/12/2026 ; réception à vérifier après la bascule |
 | cPanel « Remote Mail Exchanger » | nécessaire ; autorisé, à faire à la bascule |
 | Retour arrière | préparé |
 | Propagation et authentification | après la bascule |
@@ -44,7 +44,7 @@ Détail : `docs/messagerie-dns.md`. Aucun enregistrement DNS n'est modifié.
 | Contrôle | Résultat |
 |---|---|
 | Vitrine : 36 pages × ordinateur, tablette (iPad), iPhone 13, Pixel 7 | 144 chargements : 0 débordement, 0 image cassée ou sans texte alternatif, 0 erreur, 0 requête externe, un titre principal par page, arabe de droite à gauche, `admin@` absente |
-| Plateforme : 5 pages × 4 langues × 4 appareils (langues activées en local) | 80 chargements : 0 débordement, 0 erreur |
+| Plateforme : 5 pages × 4 langues × 4 appareils (langues activées en local) | 80 chargements : 0 débordement, 0 erreur de page. Les fiches de démonstration locales chargent des images d'exemple externes (`picsum.photos`) et l'une d'elles a une image vide : données de test, absentes des six établissements réels |
 | Tests automatiques de la plateforme | 525 réussis |
 | Traductions | espagnol et arabe : mêmes clés et mêmes paramètres que le français, vérifiés par test |
 | Formulaire de la vitrine | destinataire `contact@`, expéditeur `no-reply@` ; aucun envoi |
@@ -62,7 +62,7 @@ Les coûts indiqués sont ceux que je connais ; « non connu » signifie que je 
 | N° | Quoi | Pourquoi | Comment | Où | Document | Coût | Priorité | Responsable | Statut |
 |---|---|---|---|---|---|---|---|---|---|
 | A1 | Parcourir l'aperçu, y compris la fiche de démonstration, sur ordinateur et téléphone | Vous seule validez textes et images | Ouvrir l'aperçu, noter les corrections | bouton d'aperçu de la session | — | aucun | 1 | Fatima | à votre charge |
-| A2 | Mettre en service `contact@` et `admin@` | **Achat terminé** (Namecheap Private Email, Launch, deux boîtes de 5 Go, valable jusqu'au 15 décembre 2027). Reste la mise en service sans interruption | 1. Demander à l'assistance Namecheap le « TXT de vérification » de Private Email pour hammamluxury.com et me le transmettre. 2. Après activation, créer les deux boîtes et l'alias `no-reply@` sur `admin@`. 3. Me donner l'accord final de bascule. 4. Tester envoi et réception | [assistance Namecheap](https://www.namecheap.com/help-center/) ; [privateemail.com](https://privateemail.com) | `docs/messagerie-dns.md` | 23,76 $ par an, déjà payé ; renouvellement avant le 15 décembre 2027 | 1 | Fatima, puis Devin | en cours |
+| A2 | Mettre en service `contact@` et `admin@` | **Achat, activation, création des deux boîtes et de l'alias `no-reply@` : terminés** (Namecheap Private Email, Launch, valable jusqu'au 15 décembre 2027). Reste la bascule | 1. Me donner l'accord final écrit de bascule. 2. Après la bascule, tester envoi et réception, dont un message à `no-reply@` qui doit arriver dans `admin@`. 3. Configurer le téléphone | [privateemail.com](https://privateemail.com) | `docs/messagerie-dns.md` | 23,76 $ par an, déjà payé ; renouvellement avant le 15 décembre 2027 | 1 | Fatima, puis Devin | achat, activation, boîtes et alias terminés ; bascule en attente de votre accord |
 | A3 | Vérifier qu'aucune réservation n'est en cours dans SimplyBook | L'extension sera désactivée | Se connecter, consulter les réservations à venir | [SimplyBook.me](https://simplybook.me) | vos identifiants | aucun | 2 | Fatima | à votre charge |
 | A4 | Donner le capital social et le numéro de taxe professionnelle | Champs encore vides des mentions légales | Me les écrire | cette session | statuts ou modèle J ; avis de taxe professionnelle | aucun | 1 | Fatima | à votre charge |
 | A5 | Fixer la durée de conservation des messages | Mention obligatoire de la politique de confidentialité | Confirmer ou modifier « douze mois » | cette session | — | aucun | 2 | Fatima | à votre charge |
@@ -112,10 +112,10 @@ Les coûts indiqués sont ceux que je connais ; « non connu » signifie que je 
 
 ## 5. Prochaines étapes, dans l'ordre
 
-1. Fatima : demander le TXT de vérification à l'assistance Namecheap et le transmettre (A2).
-2. Devin, sur accord : ajouter ce TXT et le DKIM dans Cloudflare ; attendre l'activation.
-3. Fatima : créer les deux boîtes et l'alias ; donner l'accord final de bascule.
-4. Devin : MX, SPF, DMARC, réglage cPanel ; contrôle de la propagation et de l'authentification. Fatima : essais, configuration du téléphone (`docs/messagerie-dns.md`, § 7).
+1. Fatima : accord final écrit de bascule (A2).
+2. Devin : MX, SPF, DKIM, DMARC, réglage cPanel ; contrôle de la propagation et de l'authentification.
+3. Fatima : essais d'envoi et de réception, dont `no-reply@` vers `admin@` ; configuration du téléphone (`docs/messagerie-dns.md`, § 7).
+4. Devin : recompter le SPF ; lecture des premiers rapports DMARC.
 5. Fatima : retours sur l'aperçu (A1), informations manquantes (A4, A5), relectures (A7, A8), CNDP (A6).
 6. Fatima : accord de mise en ligne de la vitrine (A9) ; Devin : mise en ligne et corrections d'hébergement.
 7. Fatima : autorisations et contenus des six établissements (B1, B2) ; marque (C1 à C10).

@@ -45,27 +45,26 @@ Tous en « DNS seul » (sans proxy), durée automatique. Aucun autre enregistrem
 
 ## 5. Ordre
 
-Namecheap active l'abonnement en détectant ses MX sur le domaine. Sa documentation prévoit une autre vérification, par enregistrement TXT, pour ne pas interrompre la messagerie en place avant la création des boîtes ; la valeur s'obtient auprès de son assistance ([article Namecheap, note 1](https://www.namecheap.com/support/knowledgebase/article.aspx/1340/2176/namecheap-private-email-records-for-domains-with-thirdparty-dns/)).
+L'assistance Namecheap a activé l'abonnement directement le 16/12/2026 : aucun TXT de vérification n'a été nécessaire. Fatima a créé `contact@` et `admin@` (5 Go chacune, statut ON) et l'alias `no-reply@` rattaché à `admin@`.
 
-| N° | Qui | Action | Effet sur la messagerie actuelle |
+| N° | Qui | Action | État |
 |---|---|---|---|
-| 0 | Devin | Sauvegardes : zone DNS, anciens messages (1 162), réglages cPanel | fait le 15/12/2026 |
-| 1 | Fatima | Demander à l'assistance Namecheap le « TXT de vérification » de Private Email pour hammamluxury.com (DNS chez Cloudflare) ; transmettre la valeur | aucun |
-| 2 | Devin, sur accord | Ajouter ce TXT et le DKIM (ligne 5 du § 4) | aucun |
-| 3 | Namecheap | Activation (contrôle toutes les 15 minutes, jusqu'à 4 heures) | aucun |
-| 4 | Fatima | Créer `contact@` et `admin@`, puis l'alias `no-reply@` sur `admin@` ; ouvrir chaque boîte sur privateemail.com | aucun |
-| 5 | Devin, sur accord final | Lignes 1 à 4 et 6 du § 4, puis cPanel « Remote Mail Exchanger » ; contrôle de la propagation | bascule |
-| 6 | Fatima | Essais d'envoi et de réception ; lecture des en-têtes d'un message reçu à l'extérieur (`spf=pass`, `dkim=pass`, `dmarc=pass`) | — |
+| 0 | Devin | Sauvegardes : zone DNS, anciens messages (1 162), réglages cPanel | fait le 15/12/2026, recontrôlé le 16/12/2026 |
+| 1 | Namecheap | Activation de l'abonnement | fait |
+| 2 | Fatima | Création de `contact@`, `admin@` et de l'alias `no-reply@` | fait |
+| 3 | Fatima | Accord final écrit de bascule | attendu |
+| 4 | Devin | Lignes 1 à 6 du § 4 en une seule passe, puis cPanel « Remote Mail Exchanger » ; contrôle de la propagation, du SPF, du DKIM et du DMARC | après l'étape 3 |
+| 5 | Fatima | Essais d'envoi et de réception, dont un message adressé à `no-reply@` qui doit arriver dans `admin@` ; lecture des en-têtes d'un message reçu à l'extérieur (`spf=pass`, `dkim=pass`, `dmarc=pass`) | après l'étape 4 |
 
-Si Namecheap refuse le TXT : l'étape 5 passe avant l'étape 4, à une heure creuse. Entre la bascule et la création des boîtes (15 minutes à 4 heures), un message écrit à `contact@` ou `admin@` peut être refusé à son expéditeur.
+Contrôle du 16/12/2026, en lecture seule : zone identique à la sauvegarde (30 enregistrements), Nameservers inchangés, empreintes des sauvegardes conformes, SPF proposé toujours à 9 résolutions, composition de `spf.privateemail.com` inchangée, `162.0.217.21` couvert par `spf.web-hosting.com`. Les serveurs `mx1` et `mx2.privateemail.com` n'ont pas pu être interrogés depuis la machine de contrôle (port 25 fermé en sortie) : l'existence des boîtes repose sur la déclaration de Fatima.
 
 **cPanel « Remote Mail Exchanger »** : nécessaire. Le routage actuel est local : un message émis par l'hébergement vers `@hammamluxury.com` (alertes de la plateforme vers `admin@`, formulaire vers `contact@`) est déposé sur l'hébergement sans consulter les MX. Autorisé par Fatima au moment de la bascule ; contrôle par l'outil de traçage de cPanel, sans envoi.
 
-**Continuité** : la plateforme et le formulaire continuent d'envoyer par l'hébergement avec `no-reply@` ; le SPF de la ligne 4 et le DKIM `default._domainkey` les couvrent. La redirection cPanel de `contact@` vers Gmail cesse à l'étape 5. Les anciens messages restent dans cPanel et dans la sauvegarde ; ils ne sont pas transférés.
+**Continuité** : la plateforme et le formulaire continuent d'envoyer par l'hébergement avec `no-reply@` ; le SPF de la ligne 4 et le DKIM `default._domainkey` les couvrent. La redirection cPanel de `contact@` vers Gmail cesse à l'étape 4. Les anciens messages restent dans cPanel et dans la sauvegarde ; ils ne sont pas transférés.
 
 **Surveillance du SPF** : après la bascule, recompter les résolutions (limite : 10) et comparer `spf.privateemail.com` à sa composition du 15/12/2026 (`ips1.privateemail.com`, `fbrelay.privateemail.com`, `spf.jellyfish.systems`) ; à refaire à chaque lecture des rapports DMARC et avant tout durcissement.
 
-**Retour arrière** : rétablir les trois MX, le SPF et le DMARC de la sauvegarde ; remettre le routage cPanel sur « automatique » ; laisser le TXT de vérification et `privateemail._domainkey`, sans effet sur la distribution. Les messages reçus entre-temps restent dans les boîtes Namecheap.
+**Retour arrière** : rétablir les trois MX, le SPF et le DMARC de la sauvegarde ; remettre le routage cPanel sur « automatique » ; laisser `privateemail._domainkey`, sans effet sur la distribution. Les messages reçus entre-temps restent dans les boîtes Namecheap.
 
 ## 6. Intégration des adresses
 
@@ -77,7 +76,7 @@ Si Namecheap refuse le TXT : l'étape 5 passe avant l'étape 4, à une heure cre
 | Compte administrateur de la plateforme et de WordPress | `admin@` | à régler au déploiement, sur accord |
 | Vitrine : expéditeur des messages du formulaire | `no-reply@` | fait sur la copie de test (auparavant `admin@`) |
 | Expéditeur automatique de la plateforme | `no-reply@` (hébergement) | inchangé |
-| Réception de `no-reply@` (réponses, retours d'erreur) | alias de `admin@` | à créer par Fatima à l'étape 4 ; non vérifié |
+| Réception de `no-reply@` (réponses, retours d'erreur) | alias de `admin@` | créé par Fatima le 16/12/2026 ; réception à vérifier après la bascule |
 
 `admin@` n'apparaît sur aucune page publique.
 
