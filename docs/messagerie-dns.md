@@ -1,6 +1,10 @@
 # Messagerie hammamluxury.com — Namecheap Private Email
 
-État au 15 décembre 2026. **Rien n'est appliqué** : les modifications DNS ci-dessous attendent l'accord écrit de Fatima.
+**Migration appliquée le 16 décembre 2026 vers 13 h 13 UTC**, sur accord écrit de Fatima : les six modifications du § 4 et le réglage cPanel « Remote Mail Exchanger ». Les § 2 et 3 décrivent la situation d'avant la bascule.
+
+Contrôles après application : MX `mx1` et `mx2.privateemail.com` (Cloudflare, 1.1.1.1, 8.8.8.8) ; SPF en une ligne, 9 résolutions ; `privateemail._domainkey` publié et identique à la clé fournie ; `default._domainkey` conservé ; DMARC `p=none` vers `admin@` ; traçage cPanel de `contact@`, `admin@` et `no-reply@` vers les MX Namecheap ; zone toujours à 30 enregistrements, Nameservers inchangés. Aucun e-mail envoyé : la réception, l'alias et les en-têtes sont à confirmer par les essais de Fatima.
+
+Surveillance de l'ancienne messagerie pendant 72 heures (jusqu'au 19 décembre 2026, 13 h 13 UTC) : taille et date de modification des boîtes cPanel `admin@` et `no-reply@` comparées au relevé pris à la bascule ; tout message arrivé entre-temps est signalé à Fatima. Les boîtes cPanel et la sauvegarde des 1 162 messages sont conservées.
 
 ## 1. Sauvegarde
 
@@ -45,13 +49,26 @@ Tous en « DNS seul » (sans proxy), durée automatique. Aucun autre enregistrem
 
 ## 5. Ordre
 
-1. Fatima crée les deux boîtes chez Namecheap.
-2. Accord écrit sur le tableau du § 4.
-3. Application dans Cloudflare, puis contrôle de la propagation (MX, SPF, DKIM, DMARC).
-4. Essais de Fatima : envoi et réception pour chaque boîte ; lecture des en-têtes d'un message reçu sur une adresse extérieure (`spf=pass`, `dkim=pass`, `dmarc=pass`).
-5. Sur accord distinct, car c'est un réglage de l'hébergement : routage du courrier du domaine en « Remote Mail Exchanger » dans cPanel, pour que les messages émis par l'hébergement vers `@hammamluxury.com` partent chez Namecheap au lieu d'être déposés dans les anciennes boîtes locales. Réglage actuel : automatique.
+L'assistance Namecheap a activé l'abonnement directement le 16/12/2026 : aucun TXT de vérification n'a été nécessaire. Fatima a créé `contact@` et `admin@` (5 Go chacune, statut ON) et l'alias `no-reply@` rattaché à `admin@`.
 
-Retour arrière : rétablir les trois MX, le SPF et le DMARC de la sauvegarde ; supprimer le TXT `privateemail._domainkey`.
+| N° | Qui | Action | État |
+|---|---|---|---|
+| 0 | Devin | Sauvegardes : zone DNS, anciens messages (1 162), réglages cPanel | fait le 15/12/2026, recontrôlé le 16/12/2026 |
+| 1 | Namecheap | Activation de l'abonnement | fait |
+| 2 | Fatima | Création de `contact@`, `admin@` et de l'alias `no-reply@` | fait |
+| 3 | Fatima | Accord final écrit de bascule | donné le 16/12/2026 |
+| 4 | Devin | Lignes 1 à 6 du § 4 en une seule passe, puis cPanel « Remote Mail Exchanger » ; contrôle de la propagation, du SPF, du DKIM et du DMARC | fait le 16/12/2026 |
+| 5 | Fatima | Essais d'envoi et de réception, dont un message adressé à `no-reply@` qui doit arriver dans `admin@` ; lecture des en-têtes d'un message reçu à l'extérieur (`spf=pass`, `dkim=pass`, `dmarc=pass`) | à faire |
+
+Contrôle du 16/12/2026, en lecture seule : zone identique à la sauvegarde (30 enregistrements), Nameservers inchangés, empreintes des sauvegardes conformes, SPF proposé toujours à 9 résolutions, composition de `spf.privateemail.com` inchangée, `162.0.217.21` couvert par `spf.web-hosting.com`. Les serveurs `mx1` et `mx2.privateemail.com` n'ont pas pu être interrogés depuis la machine de contrôle (port 25 fermé en sortie) : l'existence des boîtes repose sur la déclaration de Fatima.
+
+**cPanel « Remote Mail Exchanger »** : nécessaire. Le routage actuel est local : un message émis par l'hébergement vers `@hammamluxury.com` (alertes de la plateforme vers `admin@`, formulaire vers `contact@`) est déposé sur l'hébergement sans consulter les MX. Autorisé par Fatima au moment de la bascule ; contrôle par l'outil de traçage de cPanel, sans envoi.
+
+**Continuité** : la plateforme et le formulaire continuent d'envoyer par l'hébergement avec `no-reply@` ; le SPF de la ligne 4 et le DKIM `default._domainkey` les couvrent. La redirection cPanel de `contact@` vers Gmail cesse à l'étape 4. Les anciens messages restent dans cPanel et dans la sauvegarde ; ils ne sont pas transférés.
+
+**Surveillance du SPF** : après la bascule, recompter les résolutions (limite : 10) et comparer `spf.privateemail.com` à sa composition du 15/12/2026 (`ips1.privateemail.com`, `fbrelay.privateemail.com`, `spf.jellyfish.systems`) ; à refaire à chaque lecture des rapports DMARC et avant tout durcissement.
+
+**Retour arrière** : rétablir les trois MX, le SPF et le DMARC de la sauvegarde ; remettre le routage cPanel sur « automatique » ; laisser `privateemail._domainkey`, sans effet sur la distribution. Les messages reçus entre-temps restent dans les boîtes Namecheap.
 
 ## 6. Intégration des adresses
 
@@ -61,11 +78,13 @@ Retour arrière : rétablir les trois MX, le SPF et le DMARC de la sauvegarde ; 
 | Plateforme : demandes d'assistance (`HL_CONTACT_EMAIL`) | `contact@` | valeur par défaut préparée |
 | Plateforme : alertes techniques, facturation, sauvegardes (`HL_ALERT_EMAIL`) | `admin@` | valeur par défaut préparée, indépendante de la précédente |
 | Compte administrateur de la plateforme et de WordPress | `admin@` | à régler au déploiement, sur accord |
-| Expéditeur automatique | `no-reply@` (hébergement) | inchangé ; n'aura plus de boîte de réception |
+| Vitrine : expéditeur des messages du formulaire | `no-reply@` | fait sur la copie de test (auparavant `admin@`) |
+| Expéditeur automatique de la plateforme | `no-reply@` (hébergement) | inchangé |
+| Réception de `no-reply@` (réponses, retours d'erreur) | alias de `admin@` | créé par Fatima le 16/12/2026 ; réception à vérifier après la bascule |
 
-`no-reply@` : la formule Launch compte deux boîtes. Les réponses et retours d'erreur adressés à `no-reply@` seront refusés, sauf si Namecheap permet d'en faire un alias de `admin@` (à vérifier dans l'interface Private Email).
+`admin@` n'apparaît sur aucune page publique.
 
-## 7. Configuration sur téléphone
+## 7. Configuration sur téléphone et ordinateur
 
 Paramètres identiques pour les deux adresses ; l'identifiant est l'adresse complète.
 
@@ -77,3 +96,6 @@ Paramètres identiques pour les deux adresses ; l'identifiant est l'adresse comp
 - **iPhone** : Réglages → Apps → Mail → Comptes de messagerie → Ajouter un compte → Autre → Ajouter un compte Mail. Saisir nom, adresse, mot de passe ; choisir IMAP ; renseigner les deux serveurs avec l'adresse complète et le mot de passe (y compris pour le serveur d'envoi, bien qu'indiqué « facultatif »).
 - **Android (Gmail)** : Gmail → photo de profil → Ajouter un autre compte → Autre → adresse → Personnel (IMAP) → mot de passe → serveurs ci-dessus.
 - **Navigateur** : `https://privateemail.com`.
+- **Ordinateur** : le Webmail suffit. Dans un logiciel (Outlook, Thunderbird, Mail d'Apple) : ajouter un compte, choisir la configuration manuelle, type IMAP, puis les serveurs ci-dessus avec l'adresse complète comme identifiant.
+
+Choisir la configuration manuelle : la détection automatique peut proposer l'ancien hébergement.

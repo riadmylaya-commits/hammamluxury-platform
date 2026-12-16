@@ -56,7 +56,7 @@ Conditions :
 3. S'il n'arrive pas : soit corriger la redirection, soit créer une vraie boîte `contact@` (comprise dans l'hébergement, sans frais). Les deux se font sur l'hébergement, donc avec votre accord écrit.
 4. Pour répondre depuis `contact@` : l'ajouter comme adresse d'envoi dans la messagerie où arrivent les messages.
 
-Retour possible à `admin@` : `php refonte.php <racine> admin@hammamluxury.com` (change aussi l'adresse affichée).
+Mise à jour du 15 décembre 2026 : les étapes ci-dessus sont remplacées par la migration vers Namecheap Private Email (`docs/messagerie-dns.md`). `admin@` n'est jamais affichée ; le formulaire écrit à `contact@` avec `no-reply@` comme expéditeur automatique.
 
 ## 5. Audit sous cinq regards
 

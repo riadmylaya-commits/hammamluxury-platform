@@ -362,10 +362,14 @@ foreach (['hammamluxury-site.php', 'hammamluxury/logo-hammamluxury.svg', 'hammam
 $form = get_post(44);
 if ($form && $form->post_type === 'wpforms') {
     $fd = json_decode($form->post_content, true);
-    if (is_array($fd) && ($fd['settings']['notifications'][1]['email'] ?? '') !== $email) {
+    $expediteur = 'no-reply@'.substr(strrchr($email, '@'), 1);
+    $notif = $fd['settings']['notifications'][1] ?? [];
+    if (is_array($fd) && (($notif['email'] ?? '') !== $email || ($notif['sender_address'] ?? '') !== $expediteur)) {
         $fd['settings']['notifications'][1]['email'] = $email;
+        // Expéditeur automatique : jamais l'adresse d'administration.
+        $fd['settings']['notifications'][1]['sender_address'] = $expediteur;
         wp_update_post(['ID' => 44, 'post_content' => wp_slash(wp_json_encode($fd))]);
-        echo "formulaire : destinataire $email\n";
+        echo "formulaire : destinataire $email, expéditeur $expediteur\n";
     }
 }
 

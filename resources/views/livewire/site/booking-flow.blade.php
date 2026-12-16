@@ -2,6 +2,7 @@
 @php($cur = config('hl.currency'))
 @php($fmt = fn ($n) => number_format($n, fmod((float) $n, 1) ? 2 : 0, ',', "\u{A0}")."\u{A0}".$cur)
 <div class="row" style="margin-top:6px"><a class="lnk small" href="{{ route('spa.show', $spa->slug) }}">← {{ $spa->name }}</a></div>
+<h1 style="font-size:22px;margin:8px 0 12px">{{ __('ui.book') }} — {{ $spa->name }}</h1>
 <div wire:offline class="offline-note" role="alert">{{ __('ui.offline_notice') }}</div>
 <div class="steps">
     @foreach ([1 => 'step_treatment', 2 => 'step_datetime', 3 => 'step_details'] as $n => $label)
