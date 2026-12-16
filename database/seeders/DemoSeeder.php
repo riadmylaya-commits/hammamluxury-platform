@@ -7,9 +7,11 @@ use App\Models\Category;
 use App\Models\City;
 use App\Models\Partner;
 use App\Models\Spa;
+use App\Models\SpaPhoto;
 use App\Models\User;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Storage;
 
 /**
  * Données de démonstration : reprise de la fiche « Hammam Démo Marrakech » (ex-Listeo #32) + 3 établissements fictifs.
@@ -90,8 +92,17 @@ class DemoSeeder extends Seeder
             $spa->hours()->create(['weekday' => $wd, 'opens_min' => $o, 'closes_min' => $c]);
         }
         $spa->photos()->delete();
+        // Photographies locales sous licence Pexels (docs/ancien-site/refonte/photos/CREDITS.md) : aucune requête externe.
+        $files = glob(base_path('docs/ancien-site/refonte/photos/*.webp'));
+        sort($files);
+        $offset = abs(crc32($spa->slug)) % count($files);
         foreach (range(1, 10) as $i) {
-            $spa->photos()->create(['path' => 'https://picsum.photos/seed/'.rawurlencode($spa->slug)."-$i/1200/800", 'sort_order' => $i, 'is_cover' => $i === 1,
+            $file = $files[($offset + $i - 1) % count($files)];
+            $path = 'spas/demo/'.basename($file);
+            if (! Storage::disk(SpaPhoto::DISK)->exists($path)) {
+                Storage::disk(SpaPhoto::DISK)->put($path, file_get_contents($file));
+            }
+            $spa->photos()->create(['path' => $path, 'sort_order' => $i, 'is_cover' => $i === 1,
                 'caption_fr' => $spa->name, 'caption_en' => $spa->name]);
         }
         $typeIds = [];
