@@ -120,7 +120,8 @@ Les coûts indiqués sont ceux que je connais ; « non connu » signifie que je 
 | 1 | Fatima puis Devin | Migration de la messagerie : accord, MX, SPF, DKIM, DMARC, réglage cPanel, contrôles | A2 | terminé le 16/12/2026 |
 | 2 | Fatima | Approuver le rappel de surveillance affiché dans la conversation | A2 ter | à votre charge |
 | 3 | Fatima | Saisir la phrase secrète dans le champ sécurisé, puis télécharger et ranger l'archive | A2 bis | à votre charge |
-| 4 | Fatima | Essais réels sur le [Webmail](https://privateemail.com) : Gmail vers `contact@`, vers `admin@`, vers `no-reply@` (arrivée dans `admin@`) ; réponses depuis `contact@` et `admin@` vers Gmail, puis « Afficher l'original » : SPF, DKIM, DMARC « PASS ». Me donner le résultat | A2 | à votre charge |
+| 4 | Fatima | Essais réels d'envoi et de réception | A2 | fait le 16/12/2026 : réceptions `contact@`, `admin@` et alias `no-reply@` réussies ; envoi `admin@` vers Gmail reçu ; envoi `contact@` vers Gmail classé en spam (voir § 6) |
+| 4 bis | Fatima | Transmettre les en-têtes des deux messages reçus dans Gmail (⋮ → « Afficher l'original » → « Copier dans le presse-papiers »), puis appliquer les gestes du § 6 | § 6 | à votre charge |
 | 5 | Fatima | Configurer téléphone et ordinateur (`docs/messagerie-dns.md`, § 7) | A2 | à votre charge |
 | 6 | Devin | Surveillance de l'ancienne messagerie et du SPF, DKIM, DMARC jusqu'au 19/12/2026 à 13 h 13 UTC, puis contrôle final et bilan (`~/livrables/dns/surveillance.sh`, lecture seule) | — | en cours ; contrôles du 16/12 à 13 h 40 et 16 h 05 UTC : aucun nouveau message, enregistrements conformes |
 | 7 | Devin | Lecture des premiers rapports DMARC reçus dans `admin@` (transmis par Fatima) ; recompte du SPF | D3 | après l'étape 4 |
@@ -131,4 +132,45 @@ Les coûts indiqués sont ceux que je connais ; « non connu » signifie que je 
 | 12 | Fatima | Marque : compte Devin, Cognition, recherches, OMPIC, dépôt | C1 à C10 | à votre charge |
 | 13 | Fatima puis Devin | Accords distincts : déploiement de la plateforme, essais réels, publication des fiches ; puis commissions et facturation | B7, B8 | sur votre autorisation |
 
-Reste à vérifier : réception réelle des deux boîtes et de l'alias, et résultats SPF, DKIM, DMARC dans les en-têtes (étape 4). Depuis la machine de Devin, les ports IMAP 993 et SMTP 465 de `mail.privateemail.com` répondent ; le port 25 des MX n'y est pas joignable et aucun e-mail n'a été envoyé : les boîtes elles-mêmes ne peuvent donc être confirmées que par vos essais.
+Reste à vérifier : résultats SPF, DKIM et DMARC dans les en-têtes des messages reçus (étape 4 bis). Depuis la machine de Devin, le port 25 des MX n'est pas joignable et aucun e-mail n'a été envoyé.
+
+## 6. Délivrabilité : message de `contact@` classé en spam par Gmail (16/12/2026)
+
+### Constats (lecture seule, aucun envoi, aucune modification)
+
+| Point | Résultat |
+|---|---|
+| SPF | Une seule ligne, publiée à l'identique chez Cloudflare et Google. Elle couvre les plages d'envoi de Private Email (`ips1`, `fbrelay`, et `spf.jellyfish.systems` par l'intermédiaire de `spf.web-hosting.com`) |
+| DKIM | Clé `privateemail._domainkey` publiée, 2 048 bits ; clé `default._domainkey` de l'hébergement conservée |
+| DMARC | `p=none`, rapports vers `admin@` : aucun message n'est rejeté ni mis en quarantaine à cause du DMARC |
+| Différence entre les deux boîtes | Aucune dans la configuration visible : même domaine, même SPF, même clé DKIM (propre au domaine, pas à la boîte), mêmes serveurs d'envoi. Les réglages internes de chaque boîte chez Namecheap ne sont pas consultables par Devin |
+| Réputation des serveurs Namecheap | 180 adresses d'envoi déclarées, contrôlées sur 9 listes noires publiques : 1 seule adresse listée, sur 1 liste (`198.54.118.223`, Barracuda). Spamhaus n'a pas pu être interrogé depuis cette machine. Serveurs mutualisés : leur réputation dépend aussi des autres clients |
+| Réputation du domaine | Non listé sur SURBL ni URIBL. Mais il n'avait jamais envoyé depuis Namecheap avant le 16/12/2026 : Gmail n'a aucun historique pour ce couple domaine / serveurs |
+
+### Ce qui n'est pas établi
+
+Sans les en-têtes du message, la cause exacte reste une hypothèse. Le fait que `admin@` arrive en boîte de réception avec la même configuration rend une erreur SPF, DKIM ou DMARC peu probable. Causes plausibles, par ordre de vraisemblance : absence d'historique d'envoi du domaine ; message d'essai très court ou sans objet ; adresse d'envoi différente d'un message à l'autre dans le parc mutualisé ; `contact@` était jusqu'au 16/12 redirigée vers ce même compte Gmail.
+
+### Corrections proposées
+
+| N° | Correction | Qui | Coût | Autorisation |
+|---|---|---|---|---|
+| 1 | Dans Gmail : ouvrir le message → « Signaler comme non-spam » ; ajouter `contact@hammamluxury.com` aux contacts ; y répondre | Fatima | aucun | — |
+| 2 | Transmettre les en-têtes des deux messages (étape 4 bis) : Devin lit les lignes `spf=`, `dkim=`, `dmarc=` et l'adresse du serveur d'envoi | Fatima, puis Devin | aucun | — |
+| 3 | Refaire un essai depuis `contact@` avec un vrai message : objet, quelques phrases, signature, sans lien ni pièce jointe ; vers Gmail et, si possible, une adresse Outlook | Fatima | aucun | — |
+| 4 | Si les en-têtes montrent un échec DKIM ou SPF : vérifier dans l'interface Namecheap que la signature DKIM est active pour le domaine ; correction DNS éventuelle | Fatima, puis Devin | aucun | accord écrit pour toute modification DNS |
+| 5 | Si le serveur d'envoi est une adresse listée : le signaler à l'assistance Namecheap | Fatima | aucun | — |
+| 6 | [Google Postmaster Tools](https://postmaster.google.com) : suivi de la réputation du domaine chez Gmail. Demande un enregistrement TXT de vérification | Fatima, puis Devin | gratuit | accord écrit (ajout DNS) |
+| 7 | Après deux à quatre semaines de rapports DMARC sans échec : passer à `p=quarantine` (D3) | Devin | aucun | accord écrit (modification DNS) |
+
+Aucune modification DNS n'est proposée à ce stade : les enregistrements publiés sont cohérents.
+
+### Risques pour les futurs e-mails automatiques de réservation et de confirmation
+
+| Risque | Détail | Proposition |
+|---|---|---|
+| Envoi par l'hébergement mutualisé | Les envois automatiques partent aujourd'hui de l'hébergement (expéditeur `no-reply@`), couverts par le SPF et la clé DKIM `default`. Adresses partagées avec d'autres sites : réputation non maîtrisée, même cause possible de classement en spam | Avant le lancement commercial, comparer trois voies : hébergement actuel, envoi authentifié par Private Email, service d'envoi transactionnel dédié. Les deux dernières sont à chiffrer et à vérifier (plafonds d'envoi, envoi depuis un alias) ; aucune dépense sans accord |
+| Domaine sans historique | Les premiers e-mails de confirmation subiront le même manque d'historique | Volume faible et progressif (six établissements) ; essais réels vers Gmail, Outlook, Yahoo et iCloud lors de l'étape B7 |
+| `p=none` | Ne protège pas contre l'usurpation du domaine et n'améliore pas la réputation | Durcissement progressif (correction 7) |
+| Confirmation non vue par le client | Un e-mail en spam = une réservation crue non confirmée | Le lien de suivi de réservation existe déjà ; ajouter sur la page de confirmation la mention « vérifiez vos courriers indésirables » (modification de code, sur demande) |
+| Adresse `no-reply@` | Certains filtres pénalisent les expéditeurs sans réponse possible | Seuls les e-mails du formulaire de contact et de l'assistance portent une adresse de réponse ; les e-mails de réservation (`BookingMail`) n'en ont pas. Ajouter `contact@` comme adresse de réponse (modification de code, sur demande) |
