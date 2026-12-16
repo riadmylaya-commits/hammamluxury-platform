@@ -62,7 +62,7 @@ Les coûts indiqués sont ceux que je connais ; « non connu » signifie que je 
 | N° | Quoi | Pourquoi | Comment | Où | Document | Coût | Priorité | Responsable | Statut |
 |---|---|---|---|---|---|---|---|---|---|
 | A1 | Parcourir l'aperçu, y compris la fiche de démonstration, sur ordinateur et téléphone | Vous seule validez textes et images | Ouvrir l'aperçu, noter les corrections | bouton d'aperçu de la session | — | aucun | 1 | Fatima | à votre charge |
-| A2 | Mettre en service `contact@` et `admin@` | **Achat, activation, création des deux boîtes et de l'alias `no-reply@` : terminés** (Namecheap Private Email, Launch, valable jusqu'au 15 décembre 2027). Reste la bascule | 1. Me donner l'accord final écrit de bascule. 2. Après la bascule, tester envoi et réception, dont un message à `no-reply@` qui doit arriver dans `admin@`. 3. Configurer le téléphone | [privateemail.com](https://privateemail.com) | `docs/messagerie-dns.md` | 23,76 $ par an, déjà payé ; renouvellement avant le 15 décembre 2027 | 1 | Fatima, puis Devin | achat, activation, boîtes et alias terminés ; bascule en attente de votre accord |
+| A2 | Mettre en service `contact@` et `admin@` | **Achat, activation, création des deux boîtes et de l'alias `no-reply@` : terminés** (Namecheap Private Email, Launch, valable jusqu'au 15 décembre 2027). Reste la bascule | 1. Me donner l'accord final écrit de bascule. 2. Après la bascule, tester envoi et réception, dont un message à `no-reply@` qui doit arriver dans `admin@`. 3. Configurer le téléphone | [privateemail.com](https://privateemail.com) | `docs/messagerie-dns.md` | 23,76 $ par an, déjà payé ; renouvellement avant le 15 décembre 2027 | 1 | Fatima, puis Devin | achat, activation, boîtes, alias et bascule terminés ; essais à votre charge |
 | A3 | Vérifier qu'aucune réservation n'est en cours dans SimplyBook | L'extension sera désactivée | Se connecter, consulter les réservations à venir | [SimplyBook.me](https://simplybook.me) | vos identifiants | aucun | 2 | Fatima | à votre charge |
 | A4 | Donner le capital social et le numéro de taxe professionnelle | Champs encore vides des mentions légales | Me les écrire | cette session | statuts ou modèle J ; avis de taxe professionnelle | aucun | 1 | Fatima | à votre charge |
 | A5 | Fixer la durée de conservation des messages | Mention obligatoire de la politique de confidentialité | Confirmer ou modifier « douze mois » | cette session | — | aucun | 2 | Fatima | à votre charge |
@@ -112,8 +112,8 @@ Les coûts indiqués sont ceux que je connais ; « non connu » signifie que je 
 
 ## 5. Prochaines étapes, dans l'ordre
 
-1. Fatima : accord final écrit de bascule (A2).
-2. Devin : MX, SPF, DKIM, DMARC, réglage cPanel ; contrôle de la propagation et de l'authentification.
+1. Fait le 16/12/2026 : accord de Fatima, puis MX, SPF, DKIM, DMARC, réglage cPanel et contrôles.
+2. Devin : surveillance de l'ancienne messagerie pendant 72 heures.
 3. Fatima : essais d'envoi et de réception, dont `no-reply@` vers `admin@` ; configuration du téléphone (`docs/messagerie-dns.md`, § 7).
 4. Devin : recompter le SPF ; lecture des premiers rapports DMARC.
 5. Fatima : retours sur l'aperçu (A1), informations manquantes (A4, A5), relectures (A7, A8), CNDP (A6).

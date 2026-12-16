@@ -48,6 +48,11 @@ class BillingF1Test extends BookingFlowTestCase
     protected function setUp(): void
     {
         parent::setUp();
+        // Les relevés sont lus deux jours après la prestation : ce jour doit rester dans le même mois.
+        $day = CarbonImmutable::parse($this->day);
+        if ($day->addDays(2)->month !== $day->month) {
+            $this->day = $day->subWeek()->format('Y-m-d');
+        }
         $this->admin = User::create(['name' => 'Admin', 'email' => 'admin@example.test', 'password' => 'secret-test', 'role' => 'admin', 'email_verified_at' => now()]);
         $this->period = CarbonImmutable::parse($this->day, config('hl.timezone'))->format('Y-m');
         $this->actingAs($this->admin);

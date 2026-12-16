@@ -1,6 +1,10 @@
 # Messagerie hammamluxury.com — Namecheap Private Email
 
-État au 15 décembre 2026. **Rien n'est appliqué** : les modifications DNS ci-dessous attendent l'accord écrit de Fatima.
+**Migration appliquée le 16 décembre 2026 vers 13 h 13 UTC**, sur accord écrit de Fatima : les six modifications du § 4 et le réglage cPanel « Remote Mail Exchanger ». Les § 2 et 3 décrivent la situation d'avant la bascule.
+
+Contrôles après application : MX `mx1` et `mx2.privateemail.com` (Cloudflare, 1.1.1.1, 8.8.8.8) ; SPF en une ligne, 9 résolutions ; `privateemail._domainkey` publié et identique à la clé fournie ; `default._domainkey` conservé ; DMARC `p=none` vers `admin@` ; traçage cPanel de `contact@`, `admin@` et `no-reply@` vers les MX Namecheap ; zone toujours à 30 enregistrements, Nameservers inchangés. Aucun e-mail envoyé : la réception, l'alias et les en-têtes sont à confirmer par les essais de Fatima.
+
+Surveillance de l'ancienne messagerie pendant 72 heures (jusqu'au 19 décembre 2026, 13 h 13 UTC) : taille et date de modification des boîtes cPanel `admin@` et `no-reply@` comparées au relevé pris à la bascule ; tout message arrivé entre-temps est signalé à Fatima. Les boîtes cPanel et la sauvegarde des 1 162 messages sont conservées.
 
 ## 1. Sauvegarde
 
@@ -52,9 +56,9 @@ L'assistance Namecheap a activé l'abonnement directement le 16/12/2026 : aucun 
 | 0 | Devin | Sauvegardes : zone DNS, anciens messages (1 162), réglages cPanel | fait le 15/12/2026, recontrôlé le 16/12/2026 |
 | 1 | Namecheap | Activation de l'abonnement | fait |
 | 2 | Fatima | Création de `contact@`, `admin@` et de l'alias `no-reply@` | fait |
-| 3 | Fatima | Accord final écrit de bascule | attendu |
-| 4 | Devin | Lignes 1 à 6 du § 4 en une seule passe, puis cPanel « Remote Mail Exchanger » ; contrôle de la propagation, du SPF, du DKIM et du DMARC | après l'étape 3 |
-| 5 | Fatima | Essais d'envoi et de réception, dont un message adressé à `no-reply@` qui doit arriver dans `admin@` ; lecture des en-têtes d'un message reçu à l'extérieur (`spf=pass`, `dkim=pass`, `dmarc=pass`) | après l'étape 4 |
+| 3 | Fatima | Accord final écrit de bascule | donné le 16/12/2026 |
+| 4 | Devin | Lignes 1 à 6 du § 4 en une seule passe, puis cPanel « Remote Mail Exchanger » ; contrôle de la propagation, du SPF, du DKIM et du DMARC | fait le 16/12/2026 |
+| 5 | Fatima | Essais d'envoi et de réception, dont un message adressé à `no-reply@` qui doit arriver dans `admin@` ; lecture des en-têtes d'un message reçu à l'extérieur (`spf=pass`, `dkim=pass`, `dmarc=pass`) | à faire |
 
 Contrôle du 16/12/2026, en lecture seule : zone identique à la sauvegarde (30 enregistrements), Nameservers inchangés, empreintes des sauvegardes conformes, SPF proposé toujours à 9 résolutions, composition de `spf.privateemail.com` inchangée, `162.0.217.21` couvert par `spf.web-hosting.com`. Les serveurs `mx1` et `mx2.privateemail.com` n'ont pas pu être interrogés depuis la machine de contrôle (port 25 fermé en sortie) : l'existence des boîtes repose sur la déclaration de Fatima.
 
@@ -80,7 +84,7 @@ Contrôle du 16/12/2026, en lecture seule : zone identique à la sauvegarde (30 
 
 `admin@` n'apparaît sur aucune page publique.
 
-## 7. Configuration sur téléphone
+## 7. Configuration sur téléphone et ordinateur
 
 Paramètres identiques pour les deux adresses ; l'identifiant est l'adresse complète.
 
@@ -92,3 +96,6 @@ Paramètres identiques pour les deux adresses ; l'identifiant est l'adresse comp
 - **iPhone** : Réglages → Apps → Mail → Comptes de messagerie → Ajouter un compte → Autre → Ajouter un compte Mail. Saisir nom, adresse, mot de passe ; choisir IMAP ; renseigner les deux serveurs avec l'adresse complète et le mot de passe (y compris pour le serveur d'envoi, bien qu'indiqué « facultatif »).
 - **Android (Gmail)** : Gmail → photo de profil → Ajouter un autre compte → Autre → adresse → Personnel (IMAP) → mot de passe → serveurs ci-dessus.
 - **Navigateur** : `https://privateemail.com`.
+- **Ordinateur** : le Webmail suffit. Dans un logiciel (Outlook, Thunderbird, Mail d'Apple) : ajouter un compte, choisir la configuration manuelle, type IMAP, puis les serveurs ci-dessus avec l'adresse complète comme identifiant.
+
+Choisir la configuration manuelle : la détection automatique peut proposer l'ancien hébergement.
