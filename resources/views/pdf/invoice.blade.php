@@ -1,5 +1,5 @@
 @php
-    $fmt = fn ($v) => (app()->getLocale() === 'en' ? number_format((float) $v, 2, '.', ',') : number_format((float) $v, 2, ',', ' ')).' '.$invoice->currency;
+    $fmt = fn ($v) => (app()->getLocale() === 'en' ? number_format((float) $v, 2, '.', ',') : number_format((float) $v, 2, ',', "\u{00A0}")).' '.$invoice->currency;
     $issuer = $invoice->issuer_snapshot ?? [];
     $partner = $invoice->partner_snapshot ?? [];
     $period = \Carbon\CarbonImmutable::createFromFormat('Y-m-d', $invoice->period.'-01')->locale(app()->getLocale());

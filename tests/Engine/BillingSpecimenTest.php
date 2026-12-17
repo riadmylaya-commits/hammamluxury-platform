@@ -44,8 +44,8 @@ class BillingSpecimenTest extends TestCase
         $this->assertStringContainsString('HammamLuxury', strip_tags($html));
         $this->assertStringContainsString('Commission HammamLuxury (15 %)', $html);
         $this->assertStringContainsString('Total des commissions à payer', $html);
-        $this->assertStringContainsString('2 760,00 MAD', $html);
-        $this->assertStringContainsString('18 400,00 MAD', $html);
+        $this->assertStringContainsString("2\u{00A0}760,00 MAD", $html);
+        $this->assertStringContainsString("18\u{00A0}400,00 MAD", $html);
         foreach (['TVA (', 'Total HT', 'Total TTC', __('billing.vat_none')] as $vatLine) {
             $this->assertStringNotContainsString($vatLine, strip_tags($html), 'aucune ligne de TVA sur le spécimen');
         }

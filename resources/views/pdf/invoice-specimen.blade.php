@@ -1,5 +1,5 @@
 @php
-    $fmt = fn ($v) => number_format((float) $v, 2, ',', ' ').' '.$currency;
+    $fmt = fn ($v) => number_format((float) $v, 2, ',', "\u{00A0}").' '.$currency;
     $na = fn ($v) => filled($v) ? $v : __('billing.specimen_to_complete');
     $pct = rtrim(\App\Domain\Billing\InvoicePdf::pct($rate), ' %');
 @endphp

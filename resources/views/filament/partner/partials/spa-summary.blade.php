@@ -54,7 +54,7 @@
                         @if ($t->steps->count() > 1)<div class="text-xs text-gray-500">{{ $t->steps->sortBy('position')->map(fn ($s) => $s->displayLabel().' '.$s->duration_min.' min')->implode(' + ') }}</div>@endif
                         @if ($t->included)<div class="text-xs text-gray-500">{{ __('ui.included_title') }} : {{ collect($t->included)->map(fn ($k) => __('ui.included.'.$k))->implode(', ') }}</div>@endif</td>
                     <td class="py-1">{{ \App\Domain\Catalogue\Presentation::duration((int) $t->computedDuration()) }}</td>
-                    <td class="py-1 text-end">{{ number_format((float) $t->price_solo, 0, ',', ' ') }} {{ $cur }}@if ($t->price_couple) · {{ __('partner.price_couple') }} {{ number_format((float) $t->price_couple, 0, ',', ' ') }} {{ $cur }}@endif</td>
+                    <td class="py-1 text-end">{{ number_format((float) $t->price_solo, 0, ',', "\u{00A0}") }} {{ $cur }}@if ($t->price_couple) · {{ __('partner.price_couple') }} {{ number_format((float) $t->price_couple, 0, ',', "\u{00A0}") }} {{ $cur }}@endif</td>
                 </tr>
             @endforeach
         </table>

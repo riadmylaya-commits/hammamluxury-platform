@@ -102,7 +102,7 @@ class CommissionDisputeResource extends Resource
                         ->options(fn () => LedgerEntry::where('booking_id', $d->booking_id)->whereIn('type', ['commission_reversal', 'commission_adjust'])
                             ->where('created_at', '>=', $d->decided_at)->whereNotIn('id', CommissionDispute::whereNotNull('correction_entry_id')->select('correction_entry_id'))
                             ->orderByDesc('id')->get()
-                            ->mapWithKeys(fn (LedgerEntry $e) => [$e->id => '#'.$e->id.' · '.$e->type.' · '.number_format($e->amount, 2, ',', ' ').' '.config('hl.currency').' · '.$e->created_at->format('d/m/Y H:i')])->all()),
+                            ->mapWithKeys(fn (LedgerEntry $e) => [$e->id => '#'.$e->id.' · '.$e->type.' · '.number_format($e->amount, 2, ',', "\u{00A0}").' '.config('hl.currency').' · '.$e->created_at->format('d/m/Y H:i')])->all()),
                     Textarea::make('settlement_note')->label(__('billing.settle_note'))->rows(2)->maxLength(2000),
                 ])
                 ->action(function (CommissionDispute $d, array $data, mixed $livewire): void {

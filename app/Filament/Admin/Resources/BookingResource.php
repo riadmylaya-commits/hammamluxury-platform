@@ -49,7 +49,7 @@ class BookingResource extends Resource
             '<div style="font-weight:700">'.e($b->reference).' '.$badge($b->statusLabel(), BookingActions::statusColor($b->status)).'</div>',
             '<div style="white-space:normal">'.e((string) $b->spa?->name).'</div>',
             '<div>'.e($b->start_at->format('d/m/Y H:i')).' <span '.$muted.'>· '.e($b->customerName()).' · '.$b->party.' '.e(__('partner.pers')).'</span></div>',
-            '<div><strong>'.e(number_format((float) $b->total, 0, ',', ' ')).' '.e(config('hl.currency')).'</strong></div>',
+            '<div><strong>'.e(number_format((float) $b->total, 0, ',', "\u{00A0}")).' '.e(config('hl.currency')).'</strong></div>',
         ]));
     }
 

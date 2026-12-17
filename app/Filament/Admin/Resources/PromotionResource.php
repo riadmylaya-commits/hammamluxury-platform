@@ -57,7 +57,7 @@ class PromotionResource extends Resource
             Tables\Columns\TextColumn::make('label_fr')->label(__('admin.promotion'))->searchable(),
             Tables\Columns\TextColumn::make('code')->label(__('admin.promo_code'))->badge()->color('gray')->placeholder('—'),
             Tables\Columns\TextColumn::make('spa.name')->label(__('admin.spa'))->placeholder(__('admin.all_spas')),
-            Tables\Columns\TextColumn::make('value')->label(__('admin.promo_value'))->formatStateUsing(fn (Promotion $p) => $p->type === 'percent' ? "-$p->value %" : '-'.number_format((float) $p->value, 0, ',', ' ').' '.config('hl.currency')),
+            Tables\Columns\TextColumn::make('value')->label(__('admin.promo_value'))->formatStateUsing(fn (Promotion $p) => $p->type === 'percent' ? "-$p->value %" : '-'.number_format((float) $p->value, 0, ',', "\u{00A0}").' '.config('hl.currency')),
             Tables\Columns\TextColumn::make('starts_on')->label(__('admin.starts_on'))->date('d/m/Y')->placeholder('—'),
             Tables\Columns\TextColumn::make('ends_on')->label(__('admin.ends_on'))->date('d/m/Y')->placeholder('—'),
             Tables\Columns\IconColumn::make('status')->label(__('partner.status'))->getStateUsing(fn ($record) => $record->status === 'active')->boolean(),

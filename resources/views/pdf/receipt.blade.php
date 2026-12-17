@@ -1,5 +1,5 @@
 @php
-    $fmt = fn ($v) => (app()->getLocale() === 'en' ? number_format((float) $v, 2, '.', ',') : number_format((float) $v, 2, ',', ' ')).' '.$payment->currency;
+    $fmt = fn ($v) => (app()->getLocale() === 'en' ? number_format((float) $v, 2, '.', ',') : number_format((float) $v, 2, ',', "\u{00A0}")).' '.$payment->currency;
     $issuer = $invoice->issuer_snapshot ?? [];
     $partner = $invoice->partner_snapshot ?? [];
     $tz = config('hl.timezone');

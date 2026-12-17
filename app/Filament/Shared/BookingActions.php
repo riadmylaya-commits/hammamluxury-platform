@@ -133,7 +133,7 @@ class BookingActions
                 ->modalDescription(fn (Booking $b) => __('partner.no_show_help', ['until' => $b->end_at->copy()->addHours(Booking::NO_SHOW_WINDOW_HOURS)->format('d/m H:i')]))
                 ->form(fn (Booking $b) => [
                     Radio::make('fee')->label(__('partner.no_show_fee_question'))->required()->options([
-                        'apply' => __('partner.no_show_fee_apply', ['amount' => number_format((float) $b->total, 0, ',', ' ').' '.config('hl.currency')]),
+                        'apply' => __('partner.no_show_fee_apply', ['amount' => number_format((float) $b->total, 0, ',', "\u{00A0}").' '.config('hl.currency')]),
                         'waive' => __('partner.no_show_fee_waive'),
                     ])->descriptions([
                         'apply' => __('partner.no_show_fee_apply_help'),
@@ -223,7 +223,7 @@ class BookingActions
                         Hidden::make('token')->required(),
                         TextInput::make('amount')->label(__('partner.partial_refund_amount'))->numeric()->inputMode('decimal')->step('0.01')->minValue(0.01)
                             ->maxValue($max)->suffix($b->currency)->required()
-                            ->helperText(__('partner.partial_refund_remaining', ['amount' => number_format($max, 2, ',', ' ').' '.$b->currency])),
+                            ->helperText(__('partner.partial_refund_remaining', ['amount' => number_format($max, 2, ',', "\u{00A0}").' '.$b->currency])),
                         Textarea::make('reason')->label(__('partner.partial_refund_reason'))->rows(2)->required()->maxLength(500),
                         ...($actor === 'admin' ? [] : [self::evidenceUpload(__('partner.refund_evidence'))->directory(BookingRefundRequest::EVIDENCE_DIR)->required()->helperText(__('partner.refund_evidence_help'))]),
                         Checkbox::make('confirm_duplicate')->label(__('partner.partial_refund_confirm_duplicate'))
@@ -273,7 +273,7 @@ class BookingActions
     public static function reversibleRefunds(Booking $b): array
     {
         return $b->refunds()->whereNull('reverses_id')->whereDoesntHave('reversal')->get()
-            ->mapWithKeys(fn (BookingRefund $r) => [$r->id => $r->created_at->timezone(config('hl.timezone'))->format('d/m/Y H:i').' — '.number_format($r->amount, 2, ',', ' ').' '.$r->currency])->all();
+            ->mapWithKeys(fn (BookingRefund $r) => [$r->id => $r->created_at->timezone(config('hl.timezone'))->format('d/m/Y H:i').' — '.number_format($r->amount, 2, ',', "\u{00A0}").' '.$r->currency])->all();
     }
 
     /** Ajout d'une note interne (jamais visible du client). */
@@ -311,7 +311,7 @@ class BookingActions
     /** Schéma d'infolist d'une réservation. */
     public static function infolist(bool $withCommission = false): array
     {
-        $money = fn ($state) => number_format((float) $state, fmod((float) $state, 1) ? 2 : 0, ',', ' ').' '.config('hl.currency');
+        $money = fn ($state) => number_format((float) $state, fmod((float) $state, 1) ? 2 : 0, ',', "\u{00A0}").' '.config('hl.currency');
 
         return [
             Section::make(fn (Booking $record) => __($record->isRequest() ? 'partner.request' : 'partner.booking'))->schema([
@@ -349,7 +349,7 @@ class BookingActions
             Section::make(__('partner.refunds_history'))->visible(fn (Booking $b) => $b->refunds()->exists())->schema([
                 RepeatableEntry::make('refunds')->label('')->schema([
                     TextEntry::make('created_at')->label('')->dateTime('d/m/Y H:i'),
-                    TextEntry::make('amount')->label('')->formatStateUsing(fn ($state, BookingRefund $r) => number_format((float) $state, 2, ',', ' ').' '.$r->currency)->weight('bold')
+                    TextEntry::make('amount')->label('')->formatStateUsing(fn ($state, BookingRefund $r) => number_format((float) $state, 2, ',', "\u{00A0}").' '.$r->currency)->weight('bold')
                         ->badge(fn (BookingRefund $r) => $r->isReversal())->color(fn (BookingRefund $r) => $r->isReversal() ? 'gray' : null),
                     TextEntry::make('actor')->label('')->formatStateUsing(fn ($state) => __('partner.actors')[$state] ?? $state)
                         ->helperText(fn (BookingRefund $r) => $r->isReversal() ? __('partner.refund_reversal') : ($r->reversal ? __('partner.refund_reversed_badge') : null)),
@@ -361,7 +361,7 @@ class BookingActions
                 ->description(__('partner.refund_requests_help'))->schema([
                     RepeatableEntry::make('refundRequests')->label('')->schema([
                         TextEntry::make('created_at')->label('')->dateTime('d/m/Y H:i'),
-                        TextEntry::make('amount')->label('')->formatStateUsing(fn ($state, BookingRefundRequest $r) => number_format((float) $state, 2, ',', ' ').' '.$r->currency)->weight('bold'),
+                        TextEntry::make('amount')->label('')->formatStateUsing(fn ($state, BookingRefundRequest $r) => number_format((float) $state, 2, ',', "\u{00A0}").' '.$r->currency)->weight('bold'),
                         TextEntry::make('status')->label('')->badge()->formatStateUsing(fn ($state) => __('partner.refund_request_statuses')[$state] ?? $state)
                             ->color(fn ($state) => match ($state) {
                                 'pending' => 'warning', 'accepted' => 'success', default => 'danger'

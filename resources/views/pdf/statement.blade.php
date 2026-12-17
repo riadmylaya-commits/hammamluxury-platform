@@ -1,6 +1,6 @@
 @php
     $en = app()->getLocale() === 'en';
-    $fmt = fn ($v) => ($en ? number_format((float) $v, 2, '.', ',') : number_format((float) $v, 2, ',', ' ')).' '.$currency;
+    $fmt = fn ($v) => ($en ? number_format((float) $v, 2, '.', ',') : number_format((float) $v, 2, ',', "\u{00A0}")).' '.$currency;
     $tz = config('hl.timezone');
     $month = fn (string $ym) => preg_replace('/^(\d{4})-(\d{2})$/', '$2/$1', $ym);
     $number = __('billing.statement_title').' '.$month($statement->periodKey());

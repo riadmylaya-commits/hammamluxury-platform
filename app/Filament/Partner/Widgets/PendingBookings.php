@@ -74,7 +74,7 @@ class PendingBookings extends TableWidget
             $urgent,
             '<div style="white-space:normal">'.e($b->customerName()).' <span '.$muted.'>· '.$b->party.' '.e(__('partner.pers')).'</span></div>',
             '<div style="white-space:normal" '.$muted.'>'.e($b->participants->pluck('treatment_name')->unique()->implode(', ')).'</div>',
-            '<div><strong>'.e(number_format((float) $b->total, 0, ',', ' ')).' '.e(config('hl.currency')).'</strong>'
+            '<div><strong>'.e(number_format((float) $b->total, 0, ',', "\u{00A0}")).' '.e(config('hl.currency')).'</strong>'
                 .($b->expires_at ? ' <span '.$muted.'>· '.e(__('partner.expires_at')).' '.e($b->expires_at->format('d/m').' '.Presentation::clock($b->expires_at)).'</span>' : '').'</div>',
         ]));
     }

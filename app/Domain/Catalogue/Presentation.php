@@ -141,10 +141,9 @@ class Presentation
         if (! $at) {
             return '';
         }
-        $fr = app()->getLocale() === 'fr';
         $date = self::date($at, $weekday);
 
-        return $date.($fr ? ' à ' : ' at ').self::clock($at);
+        return $date.(['fr' => ' à ', 'es' => ' a las ', 'ar' => ' على الساعة '][app()->getLocale()] ?? ' at ').self::clock($at);
     }
 
     /** Date seule : « dimanche 6 décembre 2026 » / « Sunday, December 6, 2026 » ; abrégée : « dim. 6 déc. 2026 » / « Sun, Dec 6, 2026 ». */
@@ -153,11 +152,13 @@ class Presentation
         if (! $at) {
             return '';
         }
-        $fr = app()->getLocale() === 'fr';
         [$d, $m] = $short ? ['ddd', 'MMM'] : ['dddd', 'MMMM'];
-        $format = $fr
-            ? ($weekday ? $d.' ' : '').'D '.$m.($year ? ' YYYY' : '')
-            : ($weekday ? $d.', ' : '').$m.' D'.($year ? ', YYYY' : '');
+        // « mardi 22 décembre 2026 », « Tuesday, December 22, 2026 », « martes, 22 de diciembre de 2026 », « الثلاثاء 22 ديسمبر 2026 ».
+        $format = match (app()->getLocale()) {
+            'en' => ($weekday ? $d.', ' : '').$m.' D'.($year ? ', YYYY' : ''),
+            'es' => ($weekday ? $d.', ' : '').'D [de] '.$m.($year ? ' [de] YYYY' : ''),
+            default => ($weekday ? $d.' ' : '').'D '.$m.($year ? ' YYYY' : ''),
+        };
 
         return $at->locale(app()->getLocale())->isoFormat($format);
     }
@@ -169,7 +170,16 @@ class Presentation
 
         $en = app()->getLocale() === 'en';
 
-        return number_format($amount, fmod($amount, 1) ? 2 : 0, $en ? '.' : ',', $en ? ',' : "\u{A0}")."\u{A0}".($currency ?? config('hl.currency'));
+        return self::ltr(number_format($amount, fmod($amount, 1) ? 2 : 0, $en ? '.' : ',', $en ? ',' : "\u{A0}")."\u{A0}".($currency ?? config('hl.currency')));
+    }
+
+    /**
+     * Montants, horaires et numéros dans une langue écrite de droite à gauche : sans isolement, « 1 200 MAD » s'affiche
+     * « MAD 200 1 ». Les marques d'isolement Unicode gardent l'ordre de lecture, dans une page comme dans un e-mail.
+     */
+    public static function ltr(string $text): string
+    {
+        return in_array(app()->getLocale(), config('hl.rtl_locales', []), true) ? "\u{2066}".$text."\u{2069}" : $text;
     }
 
     public static function duration(int $minutes): string

@@ -66,7 +66,7 @@ class DisputeDisplay
                 TextEntry::make('correction_status')->label(__('billing.correction_status'))->badge()
                     ->formatStateUsing(fn (string $state) => __('billing.correction_'.$state))->color(fn (string $state) => $state === 'pending' ? 'danger' : 'success'),
                 TextEntry::make('correctionEntry.id')->label(__('billing.correction_entry'))->placeholder('—')
-                    ->formatStateUsing(fn ($state, CommissionDispute $d) => '#'.$state.' · '.$d->correctionEntry?->type.' · '.number_format((float) $d->correctionEntry?->amount, 2, ',', ' ').' '.config('hl.currency')),
+                    ->formatStateUsing(fn ($state, CommissionDispute $d) => '#'.$state.' · '.$d->correctionEntry?->type.' · '.number_format((float) $d->correctionEntry?->amount, 2, ',', "\u{00A0}").' '.config('hl.currency')),
                 TextEntry::make('settledBy.name')->label(__('billing.decided_by'))->placeholder('—'),
                 TextEntry::make('settled_at')->label(__('billing.settled_at'))->dateTime('d/m/Y H:i')->placeholder('—'),
                 TextEntry::make('settlement_note')->label(__('billing.settle_note'))->placeholder('—')->columnSpanFull(),

@@ -118,7 +118,7 @@ class TreatmentResource extends Resource
         $f = function ($v) use ($pct) {
             $nr = CancellationPolicy::discounted((float) $v, $pct);
 
-            return number_format($nr, fmod($nr, 1) ? 2 : 0, ',', ' ').' '.config('hl.currency');
+            return number_format($nr, fmod($nr, 1) ? 2 : 0, ',', "\u{00A0}").' '.config('hl.currency');
         };
         $couple = $get('price_couple');
         $group = $get('price_group');
