@@ -5,6 +5,7 @@ namespace App\Domain\Messaging;
 use App\Jobs\SendBookingRecovery;
 use App\Models\BillingNotification;
 use App\Models\BookingEvent;
+use App\Models\BookingMessage;
 use App\Models\BookingNotification;
 
 /**
@@ -23,7 +24,8 @@ class MailQuota
                 continue;
             }
             $sent = BookingNotification::where('sent_at', '>=', $since)->count() + BillingNotification::where('sent_at', '>=', $since)->count()
-                + BookingEvent::where('type', SendBookingRecovery::EVENT)->whereNotNull('payload')->where('created_at', '>=', $since)->count();
+                + BookingEvent::where('type', SendBookingRecovery::EVENT)->whereNotNull('payload')->where('created_at', '>=', $since)->count()
+                + BookingMessage::where('notified_at', '>=', $since)->count();
             $percent = (int) floor($sent * 100 / $limit);
             $level = collect(self::thresholds())->filter(fn (int $t) => $percent >= $t)->max() ?? 0;
             $usage[$period] = ['sent' => $sent, 'limit' => $limit, 'percent' => $percent, 'level' => $level, 'warn' => $level > 0,
