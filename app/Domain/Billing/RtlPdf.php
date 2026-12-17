@@ -37,6 +37,9 @@ class RtlPdf
             'fontDir' => (new ConfigVariables)->getDefaults()['fontDir'],
             'fontdata' => array_intersect_key((new FontVariables)->getDefaults()['fontdata'], ['xbriyaz' => 1, 'dejavusans' => 1]),
             'default_font' => 'xbriyaz',
+            // Caractères absents de la police arabe (tifinagh d'une raison sociale, par exemple) : repris dans DejaVu Sans.
+            'useSubstitutions' => true,
+            'backupSubsFont' => ['dejavusans'],
             'margin_top' => 16, 'margin_bottom' => 22, 'margin_left' => 14, 'margin_right' => 14, 'margin_footer' => 8,
             'shrink_tables_to_fit' => 1,
             'autoScriptToLang' => false,
