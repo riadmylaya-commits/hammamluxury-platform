@@ -408,10 +408,12 @@ add_action('template_redirect', function () {
         wp_safe_redirect(add_query_arg('acces', $etat === 'attente' ? 'attente' : 'invitation', $page));
         exit;
     }
+    // Les consultations sont comptées dans une option distincte : une ouverture ne réécrit jamais la liste des invitations,
+    // et ne peut donc pas effacer une révocation enregistrée au même instant.
     $toutes = hl_invitations();
-    $toutes[$id]['vues'] = (int) ($toutes[$id]['vues'] ?? 0) + 1;
-    $toutes[$id]['derniere'] = time();
-    update_option('hl_invitations', $toutes, false);
+    $vues = (array) get_option('hl_invitations_vues', []);
+    $vues[$id] = ['vues' => (int) ($vues[$id]['vues'] ?? 0) + 1, 'derniere' => time()];
+    update_option('hl_invitations_vues', $vues, false);
     // Le jeton quitte la barre d'adresse : il est gardé dans un cookie inaccessible aux scripts, jusqu'à l'expiration (trente jours au plus).
     $fin = min(time() + 30 * DAY_IN_SECONDS, $toutes[$id]['expire'] ?: PHP_INT_MAX);
     setcookie(HL_INVITATION_COOKIE, $jeton, ['expires' => $fin, 'path' => COOKIEPATH ?: '/', 'secure' => is_ssl(), 'httponly' => true, 'samesite' => 'Lax']);
@@ -469,9 +471,10 @@ function hl_invitations_page()
         .'<p><button class="button button-primary" name="hl_creer" value="1">Créer le lien personnel</button></p></form>';
     echo '<h2>Invitations</h2><form method="post">'.wp_nonce_field('hl_invitations', '_wpnonce', true, false)
         .'<table class="widefat striped"><thead><tr><th>Établissement</th><th>État</th><th>Créée le</th><th>Expire le</th><th>Ouvertures</th><th>Dernière ouverture</th><th></th></tr></thead><tbody>';
+    $vues = (array) get_option('hl_invitations_vues', []);
     foreach (array_reverse($toutes, true) as $id => $i) {
         $etat = hl_invitation_etat($i);
-        echo '<tr><td>'.esc_html($i['nom']).'</td><td>'.esc_html($etats[$etat]).'</td><td>'.esc_html($date($i['cree'])).'</td><td>'.esc_html($date($i['expire'])).'</td><td>'.(int) $i['vues'].'</td><td>'.esc_html($date($i['derniere'])).'</td><td>'
+        echo '<tr><td>'.esc_html($i['nom']).'</td><td>'.esc_html($etats[$etat]).'</td><td>'.esc_html($date($i['cree'])).'</td><td>'.esc_html($date($i['expire'])).'</td><td>'.(int) ($vues[$id]['vues'] ?? 0).'</td><td>'.esc_html($date((int) ($vues[$id]['derniere'] ?? 0))).'</td><td>'
             .($etat === 'active' ? '<button class="button" name="hl_revoquer" value="'.esc_attr($id).'" onclick="return confirm(\'Révoquer ce lien ? L’établissement ne pourra plus ouvrir la fiche avec lui.\')">Révoquer</button>' : '').'</td></tr>';
     }
     echo ($toutes ? '' : '<tr><td colspan="7">Aucune invitation.</td></tr>').'</tbody></table></form></div>';
