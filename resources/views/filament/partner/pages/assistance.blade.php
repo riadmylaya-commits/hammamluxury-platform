@@ -24,7 +24,7 @@
         @php($requests = $this->requests())
         @forelse ($requests as $r)
             <div style="border-top:1px solid #e5e7eb;padding:.6rem 0">
-                <button type="button" wire:click="select({{ $r->id }})" style="display:flex;gap:.5rem;align-items:center;flex-wrap:wrap;width:100%;text-align:left">
+                <button type="button" wire:click="select({{ $r->id }})" style="display:flex;gap:.5rem;align-items:center;flex-wrap:wrap;width:100%;text-align:start">
                     <x-filament::badge :color="\App\Models\SupportRequest::statusColor($r->status)">{{ __('support.statuses.'.$r->status) }}</x-filament::badge>
                     <b class="text-sm">{{ $r->subject }}</b>
                     <span class="text-xs text-gray-500">{{ $r->reference }} · {{ $r->created_at->format('d/m/Y H:i') }}</span>
@@ -33,7 +33,7 @@
                     <div class="text-sm" style="margin-top:.5rem;display:grid;gap:.5rem">
                         <div style="background:#f9fafb;border-radius:.5rem;padding:.6rem;white-space:pre-line">{{ $r->body }}</div>
                         @forelse ($r->messages as $m)
-                            <div style="border-left:3px solid {{ $m->sender === 'admin' ? '#b45309' : '#9ca3af' }};padding-left:.6rem">
+                            <div style="border-inline-start:3px solid {{ $m->sender === 'admin' ? '#b45309' : '#9ca3af' }};padding-inline-start:.6rem">
                                 <div class="text-xs text-gray-500">{{ __('support.senders.'.$m->sender) }} · {{ $m->created_at->format('d/m/Y H:i') }}</div>
                                 <div style="white-space:pre-line">{{ $m->body }}</div>
                             </div>

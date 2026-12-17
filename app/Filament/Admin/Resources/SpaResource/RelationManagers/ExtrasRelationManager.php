@@ -27,7 +27,7 @@ class ExtrasRelationManager extends RelationManager
             ->columns([
                 Tables\Columns\TextColumn::make('name_fr')->label(__('partner.extra'))->description(fn (Extra $e) => $e->treatment?->tr('name')),
                 Tables\Columns\TextColumn::make('price')->label(__('partner.extra_price'))->money(config('hl.currency'), locale: 'fr'),
-                Tables\Columns\TextColumn::make('extra_min')->label(__('partner.extra_min'))->suffix(' min'),
+                Tables\Columns\TextColumn::make('extra_min')->label(__('partner.extra_min'))->suffix(__('ui.min')),
                 Tables\Columns\ToggleColumn::make('commissionable')->label(__('partner.commissionable_extra'))
                     ->afterStateUpdated(fn (Extra $e, bool $state) => ActivityLog::record($state ? 'extra.commissionable' : 'extra.non_commissionable', $e, ['name' => $e->name_fr])),
             ])

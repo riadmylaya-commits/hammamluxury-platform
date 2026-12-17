@@ -26,6 +26,8 @@ use Illuminate\Database\Eloquent\Builder;
  */
 class ReviewResource extends Resource
 {
+    protected static bool $hasTitleCaseModelLabel = false;
+
     protected static ?string $model = Review::class;
 
     protected static ?string $navigationIcon = 'heroicon-o-star';

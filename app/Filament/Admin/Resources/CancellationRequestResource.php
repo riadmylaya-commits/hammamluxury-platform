@@ -24,6 +24,8 @@ use Illuminate\Support\Facades\Storage;
 /** Demandes d'annulation partenaire : information client, réponse, décision finale HammamLuxury, historique. */
 class CancellationRequestResource extends Resource
 {
+    protected static bool $hasTitleCaseModelLabel = false;
+
     protected static ?string $model = CancellationRequest::class;
 
     protected static ?string $navigationIcon = 'heroicon-o-hand-raised';

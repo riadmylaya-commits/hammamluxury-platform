@@ -2,11 +2,15 @@
 
 namespace Tests\Engine;
 
+use App\Domain\Messaging\MailQuota;
+use App\Filament\Admin\Resources\MailReturnResource;
+use App\Filament\Admin\Resources\MailReturnResource\Pages\ListMailReturns;
 use App\Filament\Admin\Resources\UndeliveredEmailResource;
 use App\Filament\Admin\Resources\UndeliveredEmailResource\Pages\ListUndeliveredEmails;
 use App\Jobs\SendBookingNotification;
 use App\Listeners\SendBookingNotifications;
 use App\Models\BookingNotification;
+use App\Models\MailReturn;
 use App\Models\User;
 use Filament\Facades\Filament;
 use Illuminate\Support\Facades\Mail;
@@ -57,7 +61,7 @@ class MailWebhookTest extends BookingFlowTestCase
         $n = $this->sentNotification();
         config(['hl.mail_webhook_secret' => self::SECRET]);
         $before = $this->alerts();
-        $body = json_encode(['type' => 'email.bounced', 'data' => ['to' => [$n->recipient], 'bounce' => ['message' => '550 mailbox unavailable']]]);
+        $body = json_encode(['type' => 'email.bounced', 'data' => ['to' => [$n->recipient], 'headers' => [['name' => 'X-HL-Notification', 'value' => $n->uid]], 'bounce' => ['message' => '550 mailbox unavailable']]]);
 
         $this->resend($body, 'whsec_'.base64_encode('autre-secret'))->assertUnauthorized();
         $this->resend($body, null, time() - 3600)->assertUnauthorized();
@@ -88,7 +92,7 @@ class MailWebhookTest extends BookingFlowTestCase
         $this->postJson('/webhooks/mail/brevo', ['event' => 'hard_bounce', 'email' => $n->recipient])->assertUnauthorized();
         $this->withToken('jeton-brevo')->postJson('/webhooks/mail/brevo', ['event' => 'delivered', 'email' => $n->recipient])->assertNoContent();
         $this->assertSame('sent', $n->fresh()->status);
-        $this->withToken('jeton-brevo')->postJson('/webhooks/mail/brevo', ['event' => 'hard_bounce', 'email' => $n->recipient, 'reason' => 'user unknown'])->assertNoContent();
+        $this->withToken('jeton-brevo')->postJson('/webhooks/mail/brevo', ['event' => 'hard_bounce', 'email' => $n->recipient, 'reason' => 'user unknown', 'X-Mailin-custom' => $n->uid])->assertNoContent();
         $this->assertSame('bounced', $n->fresh()->status);
     }
 
@@ -107,10 +111,54 @@ class MailWebhookTest extends BookingFlowTestCase
         $this->assertSame('sent', $second->fresh()->status);
         $this->assertStringNotContainsString('rapproché par adresse', $first->fresh()->error);
 
-        // Identifiant inconnu du site : rapprochement par adresse, signalé comme tel.
+        // Aucun identifiant reconnu : aucune réservation n'est marquée, le retour attend une vérification manuelle.
+        $alerts = $this->alerts();
         $this->postJson('/webhooks/mail/brevo', ['event' => 'hard_bounce', 'email' => $first->recipient, 'message-id' => '<b@relay>'],
             ['Authorization' => 'Bearer '.self::SECRET])->assertNoContent();
-        $this->assertStringContainsString('rapproché par adresse', $second->fresh()->error);
+        $this->assertSame('sent', $second->fresh()->status);
+        $return = MailReturn::sole();
+        $this->assertSame($first->recipient, $return->recipient);
+        $this->assertSame([$first->booking->reference], $return->candidateReferences());
+        $this->assertSame($alerts + 1, $this->alerts());
+        $this->assertSame('1', MailReturnResource::getNavigationBadge());
+
+        $this->actingAs(User::factory()->create(['role' => 'admin']));
+        Filament::setCurrentPanel(Filament::getPanel('admin'));
+        Livewire::test(ListMailReturns::class)->assertCanSeeTableRecords([$return])->callTableAction('handle', $return);
+        $this->assertNull(MailReturnResource::getNavigationBadge());
+    }
+
+    public function test_interrupted_send_is_never_replayed(): void
+    {
+        $n = $this->sentNotification();
+        // Arrêt du serveur après la remise, avant l'écriture de « envoyé » : la marque d'envoi est restée posée.
+        $n->update(['status' => 'queued', 'sent_at' => null, 'sending_at' => now()->subMinutes(30)]);
+        $before = $this->alerts();
+
+        (new SendBookingNotification($n->id))->handle();
+        $this->assertSame($before, $this->alerts(), 'aucun second e-mail');
+        $this->assertSame('failed', $n->fresh()->status);
+        $this->assertSame(SendBookingNotification::INTERRUPTED, $n->fresh()->error);
+        $this->assertSame(0, SendBookingNotifications::retry());
+        $this->assertSame('1', UndeliveredEmailResource::getNavigationBadge());
+
+        // Envoi en cours dans une autre exécution : laissé à celle-ci.
+        $n->fresh()->update(['status' => 'queued', 'attempts' => 0, 'sending_at' => now()]);
+        (new SendBookingNotification($n->id))->handle();
+        $this->assertSame($before, $this->alerts());
+        $this->assertSame('queued', $n->fresh()->status);
+    }
+
+    public function test_quota_alert_is_sent_once_before_the_limit(): void
+    {
+        $n = $this->sentNotification();
+        $this->artisan('hl:mail-quota --alert')->assertSuccessful();
+        config(['hl.mail_quota.daily' => 1]);
+        $before = $this->alerts();
+        $this->artisan('hl:mail-quota --alert')->assertFailed();
+        $this->artisan('hl:mail-quota --alert')->assertFailed();
+        $this->assertSame($before + 1, $this->alerts());
+        $this->assertTrue(MailQuota::usage()['daily']['warn']);
     }
 
     public function test_sent_email_carries_the_notification_identifier(): void

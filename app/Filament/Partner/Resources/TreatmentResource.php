@@ -20,6 +20,8 @@ use Illuminate\Validation\Rule;
 
 class TreatmentResource extends Resource
 {
+    protected static bool $hasTitleCaseModelLabel = false;
+
     protected static ?string $model = Treatment::class;
 
     protected static ?string $navigationIcon = 'heroicon-o-sparkles';
@@ -92,7 +94,7 @@ class TreatmentResource extends Resource
                                 ->options(fn () => ResourceType::where('spa_id', Filament::getTenant()->id)->orderBy('sort_order')->pluck('name_fr', 'id'))
                                 ->rule(fn () => Rule::exists('resource_types', 'id')->where('spa_id', Filament::getTenant()->id))
                                 ->required(),
-                            Forms\Components\TextInput::make('duration_min')->label(__('partner.duration'))->numeric()->minValue(5)->step(5)->suffix('min')->required()->default(60),
+                            Forms\Components\TextInput::make('duration_min')->label(__('partner.duration'))->numeric()->minValue(5)->step(5)->suffix(__('ui.min'))->required()->default(60),
                             Forms\Components\TextInput::make('label')->label(__('partner.step_label'))->maxLength(120)->placeholder(__('partner.component_label_help')),
                             Forms\Components\TextInput::make('label_en')->label(__('partner.step_label_en'))->maxLength(190),
                             Forms\Components\Select::make('staff_per_person')->label(__('partner.staff_per_person'))->options(__('partner.staff_options_all'))->default(0)->native(false)->dehydrateStateUsing(fn ($state) => (int) $state)
@@ -142,7 +144,7 @@ class TreatmentResource extends Resource
                     ->icon(fn (Treatment $t) => $t->featured_badge ? 'heroicon-s-star' : null)->iconColor('warning')
                     ->description(fn (Treatment $t) => $t->steps->count() > 1 ? __('ui.package').' · '.$t->steps->map(fn ($s) => $s->duration_min.' min')->implode(' → ') : null),
                 Tables\Columns\TextColumn::make('category')->visibleFrom('lg')->label(__('partner.category'))->formatStateUsing(fn ($state) => __('ui.cat')[$state] ?? $state)->badge()->color('gray'),
-                Tables\Columns\TextColumn::make('duration_min')->visibleFrom('sm')->label(__('partner.duration'))->suffix(' min'),
+                Tables\Columns\TextColumn::make('duration_min')->visibleFrom('sm')->label(__('partner.duration'))->suffix(__('ui.min')),
                 Tables\Columns\TextColumn::make('price_solo')->label(__('partner.price_solo'))->money(config('hl.currency'), locale: 'fr'),
                 Tables\Columns\TextColumn::make('price_couple')->visibleFrom('md')->label(__('partner.price_couple'))->money(config('hl.currency'), locale: 'fr')->placeholder('—'),
                 Tables\Columns\TextColumn::make('nr_discount_pct')->visibleFrom('lg')->label(__('ui.policy.non_refundable'))->formatStateUsing(fn ($state) => '−'.$state.' %')->placeholder('—')->badge()->color('success')->visible(fn () => CancellationPolicy::nrEnabled()),

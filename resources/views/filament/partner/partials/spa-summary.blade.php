@@ -47,14 +47,14 @@
 
     <div>
         <div class="font-semibold">{{ __('partner.step_treatments') }}</div>
-        <table class="w-full text-left">
+        <table class="w-full text-start">
             @foreach ($spa->treatments->sortBy('sort_order') as $t)
                 <tr class="border-t dark:border-gray-700">
                     <td class="py-1">@if ($t->featured_badge)<span class="rounded bg-amber-100 px-1.5 py-0.5 text-xs font-semibold text-amber-800">★ {{ __('ui.badge.'.$t->featured_badge) }}</span> @endif{{ $t->name_fr }} <span class="text-gray-500">({{ __('ui.cat')[$t->category] ?? $t->category }})</span>
                         @if ($t->steps->count() > 1)<div class="text-xs text-gray-500">{{ $t->steps->sortBy('position')->map(fn ($s) => $s->displayLabel().' '.$s->duration_min.' min')->implode(' + ') }}</div>@endif
                         @if ($t->included)<div class="text-xs text-gray-500">{{ __('ui.included_title') }} : {{ collect($t->included)->map(fn ($k) => __('ui.included.'.$k))->implode(', ') }}</div>@endif</td>
                     <td class="py-1">{{ \App\Domain\Catalogue\Presentation::duration((int) $t->computedDuration()) }}</td>
-                    <td class="py-1 text-right">{{ number_format((float) $t->price_solo, 0, ',', ' ') }} {{ $cur }}@if ($t->price_couple) · {{ __('partner.price_couple') }} {{ number_format((float) $t->price_couple, 0, ',', ' ') }} {{ $cur }}@endif</td>
+                    <td class="py-1 text-end">{{ number_format((float) $t->price_solo, 0, ',', ' ') }} {{ $cur }}@if ($t->price_couple) · {{ __('partner.price_couple') }} {{ number_format((float) $t->price_couple, 0, ',', ' ') }} {{ $cur }}@endif</td>
                 </tr>
             @endforeach
         </table>
@@ -63,7 +63,7 @@
     @if ($missing)
         <div class="rounded-lg border border-danger-300 bg-danger-50 p-3 text-danger-800">
             <div class="font-semibold">{{ __('partner.submit_blocked') }}</div>
-            <ul class="list-disc pl-5">@foreach ($missing as $m)<li>{{ $m }}</li>@endforeach</ul>
+            <ul class="list-disc ps-5">@foreach ($missing as $m)<li>{{ $m }}</li>@endforeach</ul>
         </div>
     @else
         <div class="rounded-lg border border-success-300 bg-success-50 p-3 text-success-800">{{ __('partner.summary_ready') }}</div>

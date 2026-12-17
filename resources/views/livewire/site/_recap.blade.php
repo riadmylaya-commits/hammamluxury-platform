@@ -14,4 +14,4 @@
     <dt>{{ __('ui.policy.title') }}</dt><dd>@if (($quote['rate'] ?? 'standard') === 'non_refundable')<span class="chip acc xs">{{ __('ui.policy.summary_nr', ['pct' => $quote['nr_discount_pct']]) }}</span><br><span class="xs muted">{{ __('ui.policy.nr_saving', ['amount' => $fmt($quote['standard_total'] - $quote['total'])]) }}</span>@else<span class="xs">{{ ($quote['cancellation_hours'] ?? null) === null ? __('ui.policy.summary_to_confirm') : __('ui.policy.summary_standard', ['label' => \App\Domain\Policy\CancellationPolicy::label($quote['cancellation_hours'])]) }}</span>@endif</dd>
 </dl>
 <div class="tot"><span>{{ __('ui.recap_total') }}</span><span>{{ $fmt($quote['total']) }}</span></div>
-<div class="xs muted" style="text-align:right">{{ __('ui.pay_on_site') }}</div>
+<div class="xs muted" style="text-align:end">{{ __('ui.pay_on_site') }}</div>

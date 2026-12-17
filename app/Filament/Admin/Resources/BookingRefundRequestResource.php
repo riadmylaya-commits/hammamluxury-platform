@@ -18,6 +18,8 @@ use Illuminate\Support\Facades\Storage;
 /** Demandes de remboursement des partenaires : justificatif, acceptation ou refus motivé. La commission ne change qu'à l'acceptation. */
 class BookingRefundRequestResource extends Resource
 {
+    protected static bool $hasTitleCaseModelLabel = false;
+
     protected static ?string $model = BookingRefundRequest::class;
 
     protected static ?string $navigationIcon = 'heroicon-o-receipt-refund';

@@ -23,6 +23,11 @@ return [
     // Délai (minutes) après l'heure de fin avant passage automatique en « terminée ».
     // Durée de validité du lien de suivi client après la fin de la prestation (jours).
     'manage_link_days' => (int) env('HL_MANAGE_LINK_DAYS', 30),
+    // Page « Retrouver ma réservation » : renvoi du lien de suivi à l'adresse de la réservation (false : page fermée, 404).
+    // Fermé tant que l'envoi n'est pas réellement distribué (mailer « log » ou « null ») : le client ne reçoit
+    // jamais de confirmation pour un lien qui ne partira pas.
+    'booking_recovery' => (bool) env('HL_BOOKING_RECOVERY', true)
+        && ! in_array(env('MAIL_MAILER', 'log'), ['log', 'null'], true),
     'auto_complete_after_min' => (int) env('HL_AUTO_COMPLETE_AFTER_MIN', 240),
 
     // Pas de la grille de créneaux et délai minimum avant le début d'une prestation.
@@ -58,6 +63,12 @@ return [
     // Secret des retours du service d'envoi (Resend : « whsec_… » ; Brevo : jeton « bearer »). Vide : point d'entrée fermé.
     'mail_webhook_secret' => env('HL_MAIL_WEBHOOK_SECRET', ''),
     'alert_email' => env('HL_ALERT_EMAIL', 'admin@hammamluxury.com'),
+    // Plafonds du service d'envoi (0 = non suivi ; offre gratuite Brevo : 300 par jour). Alerte dès warn_percent du plafond.
+    'mail_quota' => [
+        'daily' => (int) env('HL_MAIL_DAILY_QUOTA', 0),
+        'monthly' => (int) env('HL_MAIL_MONTHLY_QUOTA', 0),
+        'warn_percent' => (int) env('HL_MAIL_QUOTA_WARN_PERCENT', 80),
+    ],
     // Date de dernière mise à jour affichée sur CGU / confidentialité / FAQ.
     'legal_updated_at' => env('HL_LEGAL_UPDATED_AT', '2026-12-02'),
 

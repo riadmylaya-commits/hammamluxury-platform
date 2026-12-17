@@ -1,6 +1,7 @@
 <?php
 
 return [
+    'photo' => 'Photo',
     'actions_menu' => 'Actions',
     'partner' => 'Partenaire',
     'partners' => 'Partenaires',
@@ -439,4 +440,15 @@ return [
     'undelivered_handle' => 'Marquer comme traité',
     'undelivered_handle_help' => 'À confirmer une fois la personne jointe par un autre moyen (téléphone). L’e-mail n’est pas renvoyé.',
     'undelivered_none' => 'Aucun e-mail non distribué.',
+    'mail_return' => 'Rejet à vérifier',
+    'mail_return_plural' => 'Rejets à vérifier',
+    'mail_return_help' => 'Rejets signalés par le service d’envoi sans identifiant d’e-mail reconnu. Aucune réservation n’a été marquée automatiquement : vérifiez les réservations de cette adresse, puis joignez la personne par téléphone.',
+    'mail_return_candidates' => 'Réservations ayant reçu un e-mail à cette adresse :',
+    'mail_return_handled' => 'Vérifié',
+    'mail_return_handle' => 'Marquer comme vérifié',
+    'mail_return_handle_help' => 'À confirmer une fois les réservations de cette adresse vérifiées et la personne jointe par un autre moyen.',
+    'mail_return_none' => 'Aucun rejet à vérifier.',
+    'mail_quota_daily' => 'E-mails envoyés aujourd’hui : :sent sur :limit (:percent %)',
+    'mail_quota_monthly' => 'E-mails envoyés ce mois-ci : :sent sur :limit (:percent %)',
+    'mail_quota_warn' => 'plafond bientôt atteint',
 ];

@@ -23,4 +23,5 @@ Schedule::command('hl:billing-reminders')->dailyAt('08:00')->timezone('Africa/Ca
 Schedule::command('hl:billing-correction-reminders')->dailyAt('08:00')->timezone('Africa/Casablanca')->withoutOverlapping()->when($billing);
 Schedule::command('hl:commission-alerts')->dailyAt('08:00')->timezone('Africa/Casablanca')->withoutOverlapping()->when($billing);
 Schedule::command('hl:notifications-retry --alert')->everyThirtyMinutes()->withoutOverlapping();
+Schedule::command('hl:mail-quota --alert')->hourly()->withoutOverlapping();
 Schedule::command('hl:demo-guard --alert')->dailyAt('06:00')->environments(['production']);

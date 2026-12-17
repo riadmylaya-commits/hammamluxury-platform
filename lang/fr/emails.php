@@ -238,4 +238,11 @@ return [
         'accepted' => ['subject' => 'Demande de remboursement acceptée — :ref', 'title' => 'Demande de remboursement acceptée — :ref', 'intro' => 'HammamLuxury a accepté votre demande. La commission est recalculée sur le montant restant ; si la réservation est déjà facturée, la différence sera régularisée par un avoir.', 'button' => 'Voir la réservation'],
         'refused' => ['subject' => 'Demande de remboursement refusée — :ref', 'title' => 'Demande de remboursement refusée — :ref', 'intro' => 'HammamLuxury n’a pas accepté votre demande. La commission de cette réservation reste inchangée.', 'button' => 'Voir la réservation'],
     ],
+    'recovery' => [
+        'subject' => 'Votre lien de suivi HammamLuxury',
+        'title' => 'Votre lien de suivi',
+        'intro' => 'Vous avez demandé à retrouver votre réservation. Voici le lien de votre page de suivi : elle indique l’état de la réservation et vous permet d’écrire à l’établissement.',
+        'button' => 'Ouvrir la réservation :ref',
+        'footer' => 'Si vous n’êtes pas à l’origine de cette demande, ignorez cet e-mail : personne d’autre n’a reçu ce lien et votre réservation n’est pas modifiée.',
+    ],
 ];

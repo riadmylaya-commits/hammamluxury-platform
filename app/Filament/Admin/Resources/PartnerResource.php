@@ -19,6 +19,8 @@ use Filament\Tables\Table;
 
 class PartnerResource extends Resource
 {
+    protected static bool $hasTitleCaseModelLabel = false;
+
     protected static ?string $model = Partner::class;
 
     protected static ?string $navigationIcon = 'heroicon-o-briefcase';
@@ -126,7 +128,7 @@ class PartnerResource extends Resource
                     }),
                 Tables\Columns\TextColumn::make('created_at')->visibleFrom('xl')->toggleable(isToggledHiddenByDefault: true)->label(__('admin.registered'))->since(),
             ])
-            ->filters([Tables\Filters\SelectFilter::make('status')->options(self::statuses())])
+            ->filters([Tables\Filters\SelectFilter::make('status')->label(__('partner.status'))->options(self::statuses())])
             ->actions([
                 Tables\Actions\Action::make('approve')->label(__('admin.approve'))->icon('heroicon-o-check')->color('success')->iconButton()->tooltip(__('admin.approve'))
                     ->visible(fn (Partner $p) => $p->status !== 'approved')->requiresConfirmation()

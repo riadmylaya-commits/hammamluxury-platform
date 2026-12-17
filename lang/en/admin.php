@@ -1,6 +1,7 @@
 <?php
 
 return [
+    'photo' => 'Photo',
     'actions_menu' => 'Actions',
     'partner' => 'Partner',
     'partners' => 'Partners',
@@ -603,4 +604,15 @@ return [
     'undelivered_handle' => 'Mark as handled',
     'undelivered_handle_help' => 'Confirm once the person has been reached another way (phone). The email is not sent again.',
     'undelivered_none' => 'No undelivered email.',
+    'mail_return' => 'Bounce to check',
+    'mail_return_plural' => 'Bounces to check',
+    'mail_return_help' => 'Bounces reported by the sending service without a recognised email identifier. No booking was flagged automatically: check the bookings for this address, then reach the person by phone.',
+    'mail_return_candidates' => 'Bookings that received an email at this address:',
+    'mail_return_handled' => 'Checked',
+    'mail_return_handle' => 'Mark as checked',
+    'mail_return_handle_help' => 'Confirm once the bookings for this address have been checked and the person reached by another means.',
+    'mail_return_none' => 'No bounce to check.',
+    'mail_quota_daily' => 'Emails sent today: :sent of :limit (:percent%)',
+    'mail_quota_monthly' => 'Emails sent this month: :sent of :limit (:percent%)',
+    'mail_quota_warn' => 'limit almost reached',
 ];

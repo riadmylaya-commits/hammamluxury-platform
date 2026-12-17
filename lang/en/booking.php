@@ -139,4 +139,14 @@ return [
     'resource_invalid_hours' => 'Opening hours need a valid weekday and a closing time after opening.',
     'resource_archive' => 'Archive',
     'resource_archive_help' => 'The resource will no longer be bookable. Its history will be retained. Current or future commitments must first be rescheduled or cancelled through the authorized procedure.',
+    'recover' => [
+        'title' => 'Find my booking',
+        'intro' => 'Enter the email address you used when booking. We will send the link to your tracking page to that address.',
+        'email' => 'Email address used for the booking',
+        'send' => 'Send me my link',
+        'sent_title' => 'Request received',
+        'sent_body' => 'If a booking matches this address, an email with the tracking link has just been sent to it. Please check your spam folder. For your security, no booking details are shown here.',
+        'help' => 'No email received, or a typo in the address you gave when booking? Write to us: after checking by a call to the phone number on the booking, we will send you a new link.',
+        'link' => 'Lost your tracking link? Find my booking',
+    ],
 ];

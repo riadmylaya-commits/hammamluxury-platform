@@ -248,9 +248,23 @@ add_filter('the_password_form', function ($html, $post = null) {
         'es' => ['Esta página está reservada a los establecimientos invitados. Introduzca la contraseña indicada en nuestro mensaje.', 'Contraseña', 'Ver la ficha', '¿No la tiene? Escríbanos:', 'Mostrar la contraseña', 'Ocultar la contraseña', 'Contraseña incorrecta. Compruebe las mayúsculas e inténtelo de nuevo.', 'Demasiados intentos. Inténtelo de nuevo en %d minutos o escríbanos.', 'Descubra, con un ejemplo ficticio, cómo se presentaría su establecimiento a sus futuros clientes.'],
         'ar' => ['هذه الصفحة مخصّصة للمؤسسات المدعوّة. أدخلوا كلمة المرور الواردة في رسالتنا.', 'كلمة المرور', 'عرض الصفحة', 'لم تصلكم؟ راسلونا:', 'إظهار كلمة المرور', 'إخفاء كلمة المرور', 'كلمة المرور غير صحيحة. تحققوا من الحروف الكبيرة وأعيدوا المحاولة.', 'محاولات كثيرة. أعيدوا المحاولة بعد %d دقيقة أو راسلونا.', 'اكتشفوا، على مثال وهمي، كيف ستُعرض مؤسستكم على زبنائكم.'],
     ][hl_lang()];
+    $u = [
+        'fr' => ['Ce lien d’invitation n’est plus valable. Écrivez-nous pour en recevoir un nouveau.', 'Ouvrez cette page avec le lien personnel reçu dans notre message.'],
+        'en' => ['This invitation link is no longer valid. Write to us to receive a new one.', 'Open this page with the personal link given in our message.'],
+        'es' => ['Este enlace de invitación ya no es válido. Escríbanos para recibir uno nuevo.', 'Abra esta página con el enlace personal incluido en nuestro mensaje.'],
+        'ar' => ['رابط الدعوة هذا لم يعد صالحاً. راسلونا للحصول على رابط جديد.', 'افتحوا هذه الصفحة بالرابط الشخصي الوارد في رسالتنا.'],
+    ][hl_lang()];
     $email = hl_site()['email'] ?? '';
     $etat = (string) ($_GET['acces'] ?? '');
-    $message = $etat === 'attente' ? sprintf($t[7], HL_ACCES_MINUTES) : ($etat === 'erreur' ? $t[6] : '');
+    $message = $etat === 'attente' ? sprintf($t[7], HL_ACCES_MINUTES) : ($etat === 'erreur' ? $t[6] : ($etat === 'invitation' ? $u[0] : ''));
+    $post = get_post($post);
+    $aide = $email ? '<p class="hl-acces-aide">'.esc_html($t[3]).' <a href="mailto:'.esc_attr($email).'">'.esc_html($email).'</a></p>' : '';
+    // Aucun mot de passe commun configuré : pas de champ à remplir, seul un lien personnel ouvre la fiche.
+    if ($post && get_post_meta($post->ID, '_hl_cle', true) === 'exemple' && $post->post_password === '') {
+        return '<div class="post-password-form hl-acces"><p class="hl-acces-intro">'.esc_html($t[8]).'</p>'
+            .($message ? '<p class="hl-acces-erreur" role="alert">'.esc_html($message).'</p>' : '')
+            .'<p>'.esc_html($u[1]).'</p>'.$aide.'</div>';
+    }
 
     return '<form class="post-password-form hl-acces" action="'.esc_url(site_url('wp-login.php?action=postpass', 'login_post')).'" method="post">'
         .'<p class="hl-acces-intro">'.esc_html($t[8]).'</p>'
@@ -259,15 +273,37 @@ add_filter('the_password_form', function ($html, $post = null) {
         .'<p><label for="hl-mdp">'.esc_html($t[1]).'</label><input id="hl-mdp" name="post_password" type="password" required autocomplete="off" autocapitalize="none" spellcheck="false"/>'
         .'<label class="hl-acces-voir"><input type="checkbox" onchange="document.getElementById(\'hl-mdp\').type=this.checked?\'text\':\'password\'"/> '.esc_html($t[4]).'</label>'
         .'<button type="submit">'.esc_html($t[2]).'</button></p>'
-        .($email ? '<p class="hl-acces-aide">'.esc_html($t[3]).' <a href="mailto:'.esc_attr($email).'">'.esc_html($email).'</a></p>' : '')
+        .$aide
         .'</form>';
 }, 10, 2);
-// Limitation des essais : cinq erreurs par adresse en quinze minutes, puis attente ; un mot de passe erroné n'ouvre aucun accès.
+// Limitation des essais (mot de passe ou lien d'invitation) : cinq erreurs par adresse en quinze minutes, puis attente.
+// Retourne '' si l'essai est accepté, sinon 'erreur' ou 'attente'. $juste n'est évalué que sous verrou et hors période d'attente.
+function hl_acces_essai(callable $juste)
+{
+    // Verrou par adresse : des essais simultanés sont comptés un par un, pas tous à partir du même compteur.
+    global $wpdb;
+    if ((int) $wpdb->get_var($wpdb->prepare('SELECT GET_LOCK(%s, 5)', hl_acces_cle())) !== 1) {
+        return 'attente'; // verrou non obtenu : rien n'est vérifié
+    }
+    wp_cache_delete('_transient_'.hl_acces_cle(), 'options');
+    wp_cache_delete('_transient_timeout_'.hl_acces_cle(), 'options');
+    $essais = (int) get_transient(hl_acces_cle());
+    $etat = $essais >= HL_ACCES_ESSAIS ? 'attente' : ($juste() ? '' : 'erreur');
+    if ($etat === 'erreur') {
+        set_transient(hl_acces_cle(), ++$essais, HL_ACCES_MINUTES * MINUTE_IN_SECONDS);
+        $etat = $essais >= HL_ACCES_ESSAIS ? 'attente' : 'erreur';
+    } elseif ($etat === '') {
+        delete_transient(hl_acces_cle());
+    }
+    $wpdb->get_var($wpdb->prepare('SELECT RELEASE_LOCK(%s)', hl_acces_cle()));
+
+    return $etat;
+}
 add_action('login_form_postpass', function () {
     $retour = wp_get_referer() ?: home_url('/');
     // Toutes les fiches de démonstration sont visées, que la requête indique ou non sa page d'origine :
     // sinon un envoi direct, sans passer par le formulaire, échapperait à la limitation.
-    $fiches = get_posts(['post_type' => 'page', 'meta_key' => '_hl_cle', 'meta_value' => 'exemple', 'has_password' => true, 'numberposts' => -1, 'suppress_filters' => true]);
+    $fiches = get_posts(['post_type' => 'page', 'meta_key' => '_hl_cle', 'meta_value' => 'exemple', 'numberposts' => -1, 'suppress_filters' => true]);
     if (! $fiches) {
         return;
     }
@@ -276,27 +312,174 @@ add_action('login_form_postpass', function () {
         $page = $fiches[0];
         $retour = get_permalink($page);
     }
-    $retour = remove_query_arg('acces', $retour);
-    // Verrou par adresse : des essais simultanés sont comptés un par un, pas tous à partir du même compteur.
-    global $wpdb;
-    if ((int) $wpdb->get_var($wpdb->prepare('SELECT GET_LOCK(%s, 5)', hl_acces_cle())) !== 1) {
-        // Verrou non obtenu : aucun mot de passe n'est vérifié.
-        wp_safe_redirect(add_query_arg('acces', 'attente', $retour));
+    $retour = remove_query_arg(['acces', 'invitation'], $retour);
+    // Aucun mot de passe configuré : aucun essai ne peut être juste (l'accès reste fermé).
+    $etat = hl_acces_essai(fn () => $page->post_password !== '' && hash_equals((string) $page->post_password, (string) wp_unslash($_POST['post_password'] ?? '')));
+    if ($etat !== '') {
+        wp_safe_redirect(add_query_arg('acces', $etat, $retour));
         exit;
     }
-    wp_cache_delete('_transient_'.hl_acces_cle(), 'options');
-    wp_cache_delete('_transient_timeout_'.hl_acces_cle(), 'options');
-    $essais = (int) get_transient(hl_acces_cle());
-    $juste = hash_equals((string) $page->post_password, (string) wp_unslash($_POST['post_password'] ?? ''));
-    if ($essais >= HL_ACCES_ESSAIS || ! $juste) {
-        if ($essais < HL_ACCES_ESSAIS) {
-            set_transient(hl_acces_cle(), ++$essais, HL_ACCES_MINUTES * MINUTE_IN_SECONDS);
-        }
-        wp_safe_redirect(add_query_arg('acces', $essais >= HL_ACCES_ESSAIS ? 'attente' : 'erreur', $retour));
-        exit;
-    }
-    delete_transient(hl_acces_cle());
 });
+
+// Invitations personnelles : un lien par établissement, révocable, avec date d'expiration facultative.
+// Seule l'empreinte du jeton est enregistrée ; le lien complet n'est affiché qu'une fois, à sa création.
+const HL_INVITATION_COOKIE = 'hl_invitation';
+function hl_invitations()
+{
+    return (array) get_option('hl_invitations', []);
+}
+function hl_invitation_etat(array $i)
+{
+    return ! empty($i['revoque']) ? 'revoquee' : (! empty($i['expire']) && $i['expire'] < time() ? 'expiree' : 'active');
+}
+// Identifiant de l'invitation valide désignée par ce jeton, sinon ''.
+function hl_invitation_trouver($jeton)
+{
+    if (! is_string($jeton) || ! preg_match('/^[A-Za-z0-9]{40}$/', $jeton)) {
+        return '';
+    }
+    $empreinte = hash('sha256', $jeton);
+    foreach (hl_invitations() as $id => $i) {
+        if (hash_equals((string) $i['empreinte'], $empreinte)) {
+            return hl_invitation_etat($i) === 'active' ? (string) $id : '';
+        }
+    }
+
+    return '';
+}
+// Le cookie est revérifié à chaque affichage : une révocation ou une expiration prend effet immédiatement.
+function hl_invitation_valide()
+{
+    static $valide = null;
+
+    return $valide ??= hl_invitation_trouver(wp_unslash($_COOKIE[HL_INVITATION_COOKIE] ?? '')) !== '';
+}
+// Accès fermé par défaut : sans mot de passe configuré ni invitation valide, la fiche n'est jamais affichée
+// (page, extrait, recherche, API REST, intégration oEmbed passent tous par ce contrôle).
+add_filter('post_password_required', function ($requis, $post) {
+    if (! $post || get_post_meta($post->ID, '_hl_cle', true) !== 'exemple') {
+        return $requis;
+    }
+    if (hl_invitation_valide() || current_user_can('edit_post', $post->ID)) {
+        return false;
+    }
+
+    return $post->post_password === '' ? true : $requis;
+}, 10, 2);
+// La recherche de l'API REST ne révèle pas non plus la fiche par les mots de son contenu.
+add_filter('rest_page_query', function ($args, $requete) {
+    if (! empty($requete['search']) && ! current_user_can('edit_pages')) {
+        $args['post__not_in'] = array_merge((array) ($args['post__not_in'] ?? []), array_map('intval', array_values(hl_site()['pages']['exemple'] ?? [])));
+    }
+
+    return $args;
+}, 10, 2);
+add_filter('rest_prepare_page', function ($reponse, $post) {
+    if (get_post_meta($post->ID, '_hl_cle', true) === 'exemple' && post_password_required($post)) {
+        $d = $reponse->get_data();
+        foreach (['content', 'excerpt'] as $c) {
+            if (isset($d[$c])) {
+                $d[$c] = ['rendered' => '', 'protected' => true];
+            }
+        }
+        $reponse->set_data($d);
+    }
+
+    return $reponse;
+}, 10, 2);
+add_action('template_redirect', function () {
+    if (! hl_page_privee()) {
+        return;
+    }
+    // Jamais conservée par un cache partagé (Cloudflare, hébergeur) ni par le navigateur.
+    nocache_headers();
+    header('Cache-Control: private, no-store, max-age=0');
+    // « same-origin » : l'adresse de la fiche n'est transmise à aucun autre site, mais le formulaire du mot de passe sait où revenir.
+    header('Referrer-Policy: same-origin');
+    if (! isset($_GET['invitation'])) {
+        return;
+    }
+    $jeton = (string) wp_unslash($_GET['invitation']);
+    $page = remove_query_arg(['invitation', 'acces'], get_permalink(get_queried_object_id()));
+    $id = '';
+    $etat = hl_acces_essai(function () use ($jeton, &$id) {
+        return ($id = hl_invitation_trouver($jeton)) !== '';
+    });
+    if ($etat !== '') {
+        wp_safe_redirect(add_query_arg('acces', $etat === 'attente' ? 'attente' : 'invitation', $page));
+        exit;
+    }
+    // Les consultations sont comptées dans une option distincte : une ouverture ne réécrit jamais la liste des invitations,
+    // et ne peut donc pas effacer une révocation enregistrée au même instant.
+    $toutes = hl_invitations();
+    $vues = (array) get_option('hl_invitations_vues', []);
+    $vues[$id] = ['vues' => (int) ($vues[$id]['vues'] ?? 0) + 1, 'derniere' => time()];
+    update_option('hl_invitations_vues', $vues, false);
+    // Le jeton quitte la barre d'adresse : il est gardé dans un cookie inaccessible aux scripts, jusqu'à l'expiration (trente jours au plus).
+    $fin = min(time() + 30 * DAY_IN_SECONDS, $toutes[$id]['expire'] ?: PHP_INT_MAX);
+    setcookie(HL_INVITATION_COOKIE, $jeton, ['expires' => $fin, 'path' => COOKIEPATH ?: '/', 'secure' => is_ssl(), 'httponly' => true, 'samesite' => 'Lax']);
+    wp_safe_redirect($page);
+    exit;
+}, 1);
+// Administration : Outils → Invitations (création, expiration, révocation).
+add_action('admin_menu', function () {
+    add_management_page('Invitations — fiche de démonstration', 'Invitations HammamLuxury', 'manage_options', 'hl-invitations', 'hl_invitations_page');
+});
+function hl_invitations_page()
+{
+    if (! current_user_can('manage_options')) {
+        return;
+    }
+    $toutes = hl_invitations();
+    $liens = [];
+    if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
+        check_admin_referer('hl_invitations');
+        if (isset($_POST['hl_creer'])) {
+            $nom = sanitize_text_field(wp_unslash($_POST['hl_nom'] ?? ''));
+            $jour = sanitize_text_field(wp_unslash($_POST['hl_expire'] ?? ''));
+            $expire = $jour !== '' ? strtotime($jour.' 23:59:59 '.wp_timezone_string()) : 0;
+            if ($nom === '' || $expire === false || ($expire && $expire < time())) {
+                echo '<div class="notice notice-error"><p>Indiquez le nom de l’établissement et, si vous en fixez une, une date d’expiration à venir.</p></div>';
+            } else {
+                $jeton = wp_generate_password(40, false);
+                $toutes[wp_generate_password(12, false)] = ['nom' => $nom, 'empreinte' => hash('sha256', $jeton), 'cree' => time(), 'expire' => (int) $expire, 'revoque' => 0, 'vues' => 0, 'derniere' => 0];
+                update_option('hl_invitations', $toutes, false);
+                foreach ((array) (hl_site()['pages']['exemple'] ?? []) as $langue => $page) {
+                    $liens[$langue] = add_query_arg('invitation', $jeton, get_permalink($page));
+                }
+            }
+        } elseif (isset($_POST['hl_revoquer'], $toutes[$_POST['hl_revoquer']])) {
+            $toutes[sanitize_text_field(wp_unslash($_POST['hl_revoquer']))]['revoque'] = time();
+            update_option('hl_invitations', $toutes, false);
+        }
+    }
+    $date = fn ($t) => $t ? wp_date('d/m/Y H:i', $t) : '—';
+    $etats = ['active' => 'Active', 'expiree' => 'Expirée', 'revoquee' => 'Révoquée'];
+    $fiche = get_post(array_values((array) (hl_site()['pages']['exemple'] ?? []))[0] ?? 0);
+    echo '<div class="wrap"><h1>Invitations — fiche de démonstration</h1>';
+    echo '<p>Chaque établissement reçoit un lien personnel. Vous pouvez le révoquer à tout moment : il cesse aussitôt de fonctionner, sans gêner les autres invités.</p>';
+    echo '<p><strong>Mot de passe commun :</strong> '.($fiche && $fiche->post_password !== '' ? 'configuré' : 'non configuré').'. Sans mot de passe ni invitation valide, la fiche reste fermée.</p>';
+    if ($liens) {
+        echo '<div class="notice notice-success"><p><strong>Invitation créée.</strong> Copiez le lien maintenant : il ne sera plus affiché.</p><ul>';
+        foreach ($liens as $langue => $lien) {
+            echo '<li>'.esc_html(strtoupper($langue)).' : <input type="text" readonly class="large-text code" dir="ltr" onfocus="this.select()" value="'.esc_attr($lien).'"/></li>';
+        }
+        echo '</ul></div>';
+    }
+    echo '<h2>Nouvelle invitation</h2><form method="post">'.wp_nonce_field('hl_invitations', '_wpnonce', true, false)
+        .'<table class="form-table"><tr><th><label for="hl_nom">Établissement</label></th><td><input id="hl_nom" name="hl_nom" type="text" class="regular-text" required maxlength="120"/></td></tr>'
+        .'<tr><th><label for="hl_expire">Date d’expiration</label></th><td><input id="hl_expire" name="hl_expire" type="date" value="'.esc_attr(wp_date('Y-m-d', time() + 30 * DAY_IN_SECONDS)).'"/> <span class="description">Facultative : laissez vide pour un lien sans échéance.</span></td></tr></table>'
+        .'<p><button class="button button-primary" name="hl_creer" value="1">Créer le lien personnel</button></p></form>';
+    echo '<h2>Invitations</h2><form method="post">'.wp_nonce_field('hl_invitations', '_wpnonce', true, false)
+        .'<table class="widefat striped"><thead><tr><th>Établissement</th><th>État</th><th>Créée le</th><th>Expire le</th><th>Ouvertures</th><th>Dernière ouverture</th><th></th></tr></thead><tbody>';
+    $vues = (array) get_option('hl_invitations_vues', []);
+    foreach (array_reverse($toutes, true) as $id => $i) {
+        $etat = hl_invitation_etat($i);
+        echo '<tr><td>'.esc_html($i['nom']).'</td><td>'.esc_html($etats[$etat]).'</td><td>'.esc_html($date($i['cree'])).'</td><td>'.esc_html($date($i['expire'])).'</td><td>'.(int) ($vues[$id]['vues'] ?? 0).'</td><td>'.esc_html($date((int) ($vues[$id]['derniere'] ?? 0))).'</td><td>'
+            .($etat === 'active' ? '<button class="button" name="hl_revoquer" value="'.esc_attr($id).'" onclick="return confirm(\'Révoquer ce lien ? L’établissement ne pourra plus ouvrir la fiche avec lui.\')">Révoquer</button>' : '').'</td></tr>';
+    }
+    echo ($toutes ? '' : '<tr><td colspan="7">Aucune invitation.</td></tr>').'</tbody></table></form></div>';
+}
 add_filter('aioseo_sitemap_exclude_posts', fn ($ids) => array_map('intval', array_merge((array) $ids, array_values(hl_site()['pages']['exemple'] ?? []))));
 
 // Données structurées : langue réelle de la page, logo, adresse et contact de l'éditeur.

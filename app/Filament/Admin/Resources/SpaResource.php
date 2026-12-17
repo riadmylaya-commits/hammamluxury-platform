@@ -25,6 +25,8 @@ use Illuminate\Support\Str;
 
 class SpaResource extends Resource
 {
+    protected static bool $hasTitleCaseModelLabel = false;
+
     protected static ?string $model = Spa::class;
 
     protected static ?string $navigationIcon = 'heroicon-o-building-storefront';
@@ -63,7 +65,7 @@ class SpaResource extends Resource
         return $form->schema([
             Forms\Components\Section::make(__('admin.validation'))->schema([
                 Forms\Components\Select::make('status')->label(__('partner.status'))->options(self::statuses())->required(),
-                Forms\Components\TextInput::make('slug')->label('Slug')->required()->maxLength(120)->unique(ignoreRecord: true),
+                Forms\Components\TextInput::make('slug')->label(__('partner.resource_slug'))->required()->maxLength(120)->unique(ignoreRecord: true),
                 Forms\Components\Textarea::make('status_note')->label(__('admin.status_note'))->rows(3)->helperText(__('admin.status_note_help'))->columnSpanFull(),
             ])->columns(2),
             Forms\Components\Section::make(__('partner.license_section'))->description(__('admin.license_admin_help'))->schema([
@@ -147,7 +149,7 @@ class SpaResource extends Resource
             ->modifyQueryUsing(fn (Builder $query) => $query->with(['partner', 'photos']))
             ->columns([
                 Tables\Columns\TextColumn::make('m_card')->label('')->state(fn (Spa $s) => static::mobileCard($s))->html()->wrap()->hiddenFrom('xl'),
-                Tables\Columns\ImageColumn::make('cover')->visibleFrom('2xl')->label('Photo')->toggleable(isToggledHiddenByDefault: true)->getStateUsing(fn (Spa $s) => $s->coverPhoto()?->url())->circular(),
+                Tables\Columns\ImageColumn::make('cover')->visibleFrom('2xl')->label(__('admin.photo'))->toggleable(isToggledHiddenByDefault: true)->getStateUsing(fn (Spa $s) => $s->coverPhoto()?->url())->circular(),
                 Tables\Columns\TextColumn::make('name')->visibleFrom('xl')->label(__('admin.spa'))->searchable()->weight('bold')->wrap()
                     ->description(fn (Spa $s) => $s->area ? "$s->area · $s->city" : $s->city),
                 Tables\Columns\TextColumn::make('status')->visibleFrom('xl')->label(__('partner.status'))->badge()
@@ -189,7 +191,7 @@ class SpaResource extends Resource
                     ->description(fn (Spa $s) => $s->licenseAuthorityLabel()),
             ])
             ->filters([
-                Tables\Filters\SelectFilter::make('status')->options(self::statuses()),
+                Tables\Filters\SelectFilter::make('status')->label(__('partner.status'))->options(self::statuses()),
                 Tables\Filters\SelectFilter::make('listing_type')->label(__('admin.listing_type'))->options(self::listingTypes()),
                 Tables\Filters\Filter::make('without_license')->label(__('admin.filter_without_license'))->toggle()
                     ->query(fn (Builder $query) => $query->whereNull('license_number')),
@@ -235,7 +237,7 @@ class SpaResource extends Resource
                                 Forms\Components\TextInput::make('first_name')->label(__('partner.first_name'))->required()->maxLength(100),
                                 Forms\Components\TextInput::make('last_name')->label(__('partner.last_name'))->required()->maxLength(100),
                             ]),
-                            Forms\Components\TextInput::make('email')->label('E-mail')->email()->required()->maxLength(190)
+                            Forms\Components\TextInput::make('email')->label(__('ui.email'))->email()->required()->maxLength(190)
                                 ->rules([fn () => function (string $attribute, mixed $value, \Closure $fail) {
                                     $user = User::where('email', Str::lower(trim((string) $value)))->first();
                                     if ($user && ! $user->isPartner()) {
@@ -265,7 +267,7 @@ class SpaResource extends Resource
                                 Forms\Components\TextInput::make('first_name')->label(__('partner.first_name'))->required()->maxLength(100),
                                 Forms\Components\TextInput::make('last_name')->label(__('partner.last_name'))->required()->maxLength(100),
                             ]),
-                            Forms\Components\TextInput::make('email')->label('E-mail')->email()->required()->maxLength(190)
+                            Forms\Components\TextInput::make('email')->label(__('ui.email'))->email()->required()->maxLength(190)
                                 ->rules([
                                     fn (Spa $s) => function (string $attribute, mixed $value, \Closure $fail) use ($s) {
                                         $owner = app(OwnerAssignmentService::class)->ownerOf($s);

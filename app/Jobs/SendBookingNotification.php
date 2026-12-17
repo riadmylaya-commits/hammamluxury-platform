@@ -25,14 +25,37 @@ class SendBookingNotification implements ShouldQueue
 
     public int $backoff = 60;
 
+    /** Minutes pendant lesquelles un envoi marqué « en cours » est laissé à l'exécution qui l'a commencé. */
+    public const SENDING_GRACE = 10;
+
+    public const INTERRUPTED = 'Envoi interrompu avant confirmation : remise incertaine, non renvoyé automatiquement. Vérifier auprès du destinataire.';
+
     public function __construct(public int $notificationId) {}
 
     public function handle(): void
     {
         $n = BookingNotification::with('booking.spa.partner.user', 'booking.review')->find($this->notificationId);
-        if (! $n || $n->status === 'sent') {
+        if (! $n || in_array($n->status, ['sent', 'bounced'], true)) {
             return;
         }
+        // Marque posée avant la remise : si le serveur s'arrête entre la remise et l'écriture de « envoyé », la reprise
+        // trouve la marque et ne renvoie pas (le client ne reçoit jamais deux fois le même e-mail).
+        if (! BookingNotification::whereKey($n->id)->whereNull('sending_at')->whereNotIn('status', ['sent', 'bounced'])->update(['sending_at' => now()])) {
+            $n->refresh();
+            if (in_array($n->status, ['sent', 'bounced'], true)) {
+                return;
+            }
+            if ($n->sending_at?->gt(now()->subMinutes(self::SENDING_GRACE))) {
+                $this->release(self::SENDING_GRACE * 60); // un autre envoi du même e-mail est peut-être en cours
+
+                return;
+            }
+            $n->update(['status' => 'failed', 'attempts' => BookingNotification::MAX_ATTEMPTS, 'failed_at' => now(), 'error' => self::INTERRUPTED]);
+            $n->booking->log('notification_failed:'.$n->event, 'system');
+
+            return;
+        }
+        $n->refresh();
         $booking = $n->booking;
         $locale = $n->audience === 'partner' ? ($booking->spa->decisionUser()?->locale ?: 'fr') : ($booking->locale ?: 'fr');
 
@@ -44,14 +67,15 @@ class SendBookingNotification implements ShouldQueue
                 $m->getHeaders()->addTextHeader('X-Mailin-custom', $uid);
             }));
         } catch (Throwable $e) {
-            $n->update(['status' => 'failed', 'attempts' => $n->attempts + 1, 'failed_at' => now(), 'error' => mb_substr($e->getMessage(), 0, 500)]);
+            // Refus explicite du serveur d'envoi : rien n'est parti, la marque est levée pour permettre la reprise.
+            $n->update(['status' => 'failed', 'attempts' => $n->attempts + 1, 'failed_at' => now(), 'sending_at' => null, 'error' => mb_substr($e->getMessage(), 0, 500)]);
             if (! $booking->events()->where('type', 'notification_failed:'.$n->event)->exists()) {
                 $booking->log('notification_failed:'.$n->event, 'system');
             }
             throw $e;
         }
 
-        $n->update(['status' => 'sent', 'attempts' => $n->attempts + 1, 'sent_at' => now(), 'error' => null, 'provider_message_id' => $sent?->getMessageId()]);
+        $n->update(['status' => 'sent', 'attempts' => $n->attempts + 1, 'sent_at' => now(), 'sending_at' => null, 'error' => null, 'provider_message_id' => $sent?->getMessageId()]);
         // L'historique n'indique « e-mail envoyé » qu'après remise effective au serveur d'envoi.
         if (! $booking->events()->where('type', 'notified:'.$n->event)->exists()) {
             $booking->log('notified:'.$n->event, 'system');

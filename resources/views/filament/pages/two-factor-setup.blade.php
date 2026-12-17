@@ -33,7 +33,7 @@
             </div>
         @endif
 
-        <ol class="list-decimal space-y-2 pl-5 text-sm text-gray-700 dark:text-gray-300">
+        <ol class="list-decimal space-y-2 ps-5 text-sm text-gray-700 dark:text-gray-300">
             <li>{{ __('security.step_app') }}</li>
             <li>{{ __('security.step_scan') }}</li>
             <li>{{ __('security.step_code') }}</li>

@@ -24,6 +24,8 @@ use Illuminate\Database\Eloquent\Builder;
 /** Contestations de commission : décision motivée de HammamLuxury, sans modification du grand livre. */
 class CommissionDisputeResource extends Resource
 {
+    protected static bool $hasTitleCaseModelLabel = false;
+
     protected static ?string $model = CommissionDispute::class;
 
     protected static ?string $navigationIcon = 'heroicon-o-flag';

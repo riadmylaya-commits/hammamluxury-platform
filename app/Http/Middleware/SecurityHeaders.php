@@ -49,7 +49,7 @@ class SecurityHeaders
     /** Pages personnelles (lien de suivi, espaces connectés) : jamais indexées, jamais mises en cache. */
     public static function isPrivatePage(Request $request): bool
     {
-        return $request->is('reservation/*', '*/reservation/*', 'admin', 'admin/*', 'partner', 'partner/*', 'partenaire', 'partenaire/*');
+        return $request->is('reservation/*', '*/reservation/*', '*/retrouver-ma-reservation', 'admin', 'admin/*', 'partner', 'partner/*', 'partenaire', 'partenaire/*');
     }
 
     public static function policy(): string

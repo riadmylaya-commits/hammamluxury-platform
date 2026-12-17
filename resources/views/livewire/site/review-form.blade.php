@@ -17,7 +17,7 @@
             @for ($i = 1; $i <= 5; $i++)
                 <button type="button" wire:click="setRating({{ $i }})" @class(['on' => $i <= $rating]) role="radio" aria-checked="{{ $i === $rating ? 'true' : 'false' }}" aria-label="{{ $i }}">★</button>
             @endfor
-            <span class="small muted" style="margin-left:8px">{{ $rating ? __('ui.review.rating_labels.'.$rating) : '' }}</span>
+            <span class="small muted" style="margin-inline-start:8px">{{ $rating ? __('ui.review.rating_labels.'.$rating) : '' }}</span>
         </div>
         @error('rating')<span class="ferr">{{ $message }}</span>@enderror
 

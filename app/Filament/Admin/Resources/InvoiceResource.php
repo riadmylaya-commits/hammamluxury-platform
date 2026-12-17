@@ -34,6 +34,8 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 /** Factures mensuelles de commissions : brouillons recalculables, émission validée manuellement, PDF privé vérifié. */
 class InvoiceResource extends Resource
 {
+    protected static bool $hasTitleCaseModelLabel = false;
+
     protected static ?string $model = Invoice::class;
 
     protected static ?string $navigationIcon = 'heroicon-o-document-text';
@@ -91,7 +93,7 @@ class InvoiceResource extends Resource
                             [__('billing.balance'), '<strong>'.e($fmt($r->balance, $r)).'</strong>'],
                             [__('billing.due_at'), $r->due_at ? e($r->due_at->format('d/m/Y')) : null],
                         ])->filter(fn (array $l) => $l[1] !== null)
-                            ->map(fn (array $l) => '<span style="color:#6b7280">'.e($l[0]).'</span><span style="text-align:right;white-space:nowrap">'.$l[1].'</span>')->implode('')
+                            ->map(fn (array $l) => '<span style="color:#6b7280">'.e($l[0]).'</span><span style="text-align:end;white-space:nowrap">'.$l[1].'</span>')->implode('')
                         .'</div>'),
                 Tables\Columns\TextColumn::make('number')->visibleFrom('lg')->label(__('billing.invoice_number'))->formatStateUsing(fn (?string $state, Invoice $record) => $record->label())->default('—')->searchable()->sortable(),
                 Tables\Columns\TextColumn::make('partner.company_name')->visibleFrom('lg')->label(__('billing.partner'))->searchable()->sortable(),

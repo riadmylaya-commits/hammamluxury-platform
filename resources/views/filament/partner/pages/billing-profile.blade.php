@@ -6,7 +6,7 @@
     @php($blockers = $this->blockers())
     <x-filament::section :heading="$blockers === [] ? __('billing.billing_ready_yes') : __('billing.billing_ready_no')" icon="heroicon-o-identification">
         @if ($blockers !== [])
-            <ul class="list-disc space-y-1 pl-5 text-sm">
+            <ul class="list-disc space-y-1 ps-5 text-sm">
                 @foreach ($blockers as $code)
                     <li>{{ __('billing.blocker.'.$code) }}</li>
                 @endforeach

@@ -18,6 +18,8 @@ use Illuminate\Database\Eloquent\Builder;
  */
 class BookingDeclineResource extends Resource
 {
+    protected static bool $hasTitleCaseModelLabel = false;
+
     protected static ?string $model = BookingDecline::class;
 
     protected static ?string $navigationIcon = 'heroicon-o-hand-raised';

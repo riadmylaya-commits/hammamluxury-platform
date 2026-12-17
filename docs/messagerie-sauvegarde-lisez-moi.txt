@@ -11,6 +11,14 @@ CONTENU (après ouverture de l'archive)
   EMPREINTES-SHA256.txt
       Empreinte de chaque fichier, pour contrôler que rien n'a été altéré.
 
+0. TÉLÉCHARGER L'ARCHIVE
+   a. Dans la conversation Devin, cliquer sur le fichier joint
+      hammamluxury-anciens-messages-20261215.tar.gpg, puis sur « Télécharger ».
+   b. Le fichier arrive dans le dossier « Téléchargements » de l'ordinateur. Ne pas le renommer.
+   c. Le copier aussitôt sur un second support (voir le point 5).
+   Le fichier est chiffré : il peut être copié ou transmis sans risque tant que la phrase secrète
+   reste connue de vous seule.
+
 1. OUVRIR L'ARCHIVE CHIFFRÉE (fichier .gpg)
    L'archive est chiffrée en AES-256 au format OpenPGP, un format ouvert et gratuit.
    Seule votre phrase secrète permet de l'ouvrir. Personne ne peut la retrouver à votre place.
@@ -52,4 +60,7 @@ CONTENU (après ouverture de l'archive)
 5. CONSERVATION
    - Garder l'archive .gpg sur deux supports différents (ordinateur et disque externe ou espace personnel).
    - Noter la phrase secrète ailleurs que sur ces supports. Sans elle, l'archive est définitivement illisible.
+   - Une fois par an, ouvrir l'archive (point 1) pour vérifier que le support et la phrase fonctionnent encore.
+   - Cette phrase secrète ne sert qu'à l'archive : ne pas la réutiliser ailleurs
+     (notamment pas pour la fiche de démonstration).
    - Ces messages contiennent des données personnelles : ne pas les transmettre déchiffrés.

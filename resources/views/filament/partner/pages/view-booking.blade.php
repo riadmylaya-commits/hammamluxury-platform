@@ -28,7 +28,7 @@
         .hl-big{font-size:1.15rem;font-weight:700}
         .hl-row{display:flex;justify-content:space-between;gap:1rem;padding:.35rem 0;border-bottom:1px dashed #e5e7eb;font-size:.95rem}
         .hl-row:last-child{border-bottom:0}
-        .hl-row .hl-k{color:#6b7280}.hl-row .hl-v{text-align:right;font-weight:500}
+        .hl-row .hl-k{color:#6b7280}.hl-row .hl-v{text-align:end;font-weight:500}
         .hl-muted{color:#6b7280;font-size:.85rem}
         .hl-formula{font-weight:700;font-size:1.05rem}
         .hl-steps{margin:.35rem 0 0;padding:0;list-style:none}
@@ -40,7 +40,7 @@
         .hl-total{display:flex;justify-content:space-between;font-weight:700;font-size:1.1rem;padding-top:.5rem;border-top:2px solid #111827;margin-top:.4rem}
         .dark .hl-total{border-color:#f9fafb}
         .hl-net{color:#166534}.hl-minus{color:#991b1b;white-space:nowrap}
-        .hl-note{border-left:3px solid #d1d5db;padding:.4rem .75rem;margin-bottom:.6rem}
+        .hl-note{border-inline-start:3px solid #d1d5db;padding:.4rem .75rem;margin-bottom:.6rem}
         .hl-note .hl-meta{font-size:.75rem;color:#6b7280;display:flex;justify-content:space-between;gap:.5rem}
         .hl-note p{margin:.15rem 0 0;white-space:pre-line}
         .hl-status-actions{display:flex;flex-wrap:wrap;gap:.5rem}
@@ -55,7 +55,7 @@
         .hl-msg .hl-meta{font-size:.72rem;color:#6b7280}
         .hl-msg p{margin:.15rem 0 0;white-space:pre-line;font-size:.95rem}
         .hl-compose{display:flex;flex-direction:column;gap:.5rem;align-items:flex-end;margin-top:.75rem}
-        .hl-req{border-left:3px solid #f59e0b;padding:.5rem .75rem;margin-bottom:.5rem;background:#fffbeb;border-radius:0 .6rem .6rem 0}
+        .hl-req{border-inline-start:3px solid #f59e0b;padding:.5rem .75rem;margin-bottom:.5rem;background:#fffbeb;border-start-end-radius:.6rem;border-end-end-radius:.6rem}
         .dark .hl-req{background:#3b2a12}
         .hl-req p{margin:.2rem 0 0;white-space:pre-line}
     </style>
@@ -76,7 +76,7 @@
             </div>
 
             @if ($b->decline)
-                <div class="hl-panel open" style="border-left:3px solid #991b1b">
+                <div class="hl-panel open" style="border-inline-start:3px solid #991b1b">
                     <h3>{{ __('partner.declined_block') }}</h3>
                     <div class="hl-row"><span class="hl-k">{{ __('partner.decline_reason') }}</span><span class="hl-v">{{ __('partner.decline_reasons')[$b->decline->reason] ?? $b->decline->reason }}</span></div>
                     <div class="hl-row"><span class="hl-k">{{ __('partner.declined_by') }}</span><span class="hl-v">{{ $b->decline->user?->name ?? (__('admin.decline_actors')[$b->decline->actor] ?? $b->decline->actor) }} · {{ $b->decline->created_at->format('d/m/Y H:i') }}</span></div>
