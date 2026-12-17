@@ -55,6 +55,15 @@ add_filter('render_block_data', function ($b) {
     return $b;
 });
 
+// Langue suspendue (arabe) : son adresse directe renvoie vers l'accueil en français, sans afficher de page.
+add_action('template_redirect', function () {
+    $seg = strtok(trim((string) parse_url((string) ($_SERVER['REQUEST_URI'] ?? '/'), PHP_URL_PATH), '/'), '/');
+    if ($seg !== false && in_array($seg, hl_site()['suspendues'] ?? [], true)) {
+        wp_safe_redirect(home_url('/'), 302);
+        exit;
+    }
+}, 1);
+
 // Balises hreflang et image de partage par langue.
 add_action('wp_head', function () {
     $cle = is_singular('page') ? get_post_meta(get_queried_object_id(), '_hl_cle', true) : '';
@@ -601,7 +610,7 @@ add_filter('aioseo_schema_output', function ($graph) {
                 'legalName' => 'JAUNE ET VERT SARL AU',
                 'logo' => ['@type' => 'ImageObject', 'url' => plugins_url('hammamluxury/logo-hammamluxury.svg', __FILE__)],
                 'email' => hl_site()['email'] ?? '',
-                'address' => ['@type' => 'PostalAddress', 'streetAddress' => '117 Derb Jdid, Bab Doukkala', 'postalCode' => '40032', 'addressLocality' => 'Marrakech', 'addressCountry' => 'MA'],
+                'address' => ['@type' => 'PostalAddress', 'streetAddress' => '117, Derb Jdid, Bab Doukkala', 'addressLocality' => 'Marrakech-Médina', 'addressCountry' => 'MA'],
                 'areaServed' => ['@type' => 'Country', 'name' => 'Morocco'],
             ];
         }

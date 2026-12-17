@@ -36,6 +36,10 @@ final class LegalIdentity
 
         foreach (self::REQUIRED as $key) {
             $value = trim((string) ($cfg[$key] ?? ''));
+            if ($value === '' && $key === 'publication_director') {
+                // Sans nom renseigné : la fonction, comme sur la vitrine (aucun nom de personne affiché).
+                $value = ['le gérant de la société', 'the company\'s manager', 'el gerente de la sociedad', 'مسيّر الشركة'][$locale];
+            }
             if ($value === '') {
                 $out['incomplete'] = true;
                 $value = '<em>['.self::LABELS[$key][$locale].$todo.']</em>';

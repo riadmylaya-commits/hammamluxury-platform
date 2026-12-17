@@ -11,7 +11,13 @@ return [
     'rc_number' => '96347',
     'ice' => '002256350000079',
     'tax_id' => '37507257',
-    'address' => '117 Derb Jdid, Bab Doukkala, 40032 Marrakech, Maroc',
+    'trade_name' => 'HammamLuxury',
+    // Siège confirmé par écrit le 17/12/2026 (fiche de la société). Le code postal n'est pas confirmé : il n'est pas affiché.
+    // Sans le pays : chaque page l'ajoute dans sa langue (Maroc, Morocco, Marruecos).
+    'address' => '117, Derb Jdid, Bab Doukkala, Marrakech-Médina',
+    'postal_code' => null, // à confirmer (document officiel)
+    'email_public' => 'contact@hammamluxury.com',
+    'email_admin' => 'admin@hammamluxury.com', // administrative et technique, non affichée au public
     'capital' => null, // à confirmer (statuts ou modèle J)
     'patente' => null, // taxe professionnelle, à confirmer (avis de taxe)
 ];

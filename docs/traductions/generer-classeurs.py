@@ -2,7 +2,9 @@
 """Fabrique un classeur Excel de relecture par langue à partir de l'export JSON.
 
     php docs/traductions/exporter.php > textes.json
-    python3 docs/traductions/generer-classeurs.py textes.json dossier-de-sortie
+    python3 docs/traductions/generer-classeurs.py textes.json dossier-de-sortie [langues]
+
+Sans liste de langues : les trois langues proposées (fr en es). L'arabe, suspendu, se demande explicitement (… ar).
 """
 import json
 import sys
@@ -112,6 +114,7 @@ if __name__ == '__main__':
     donnees = json.load(open(sys.argv[1], encoding='utf-8'))
     inconnus = set(donnees) - set(GROUPES)
     assert not inconnus, f'Groupes sans rubrique : {inconnus}'
-    for code, nom in LANGUES.items():
+    for code in sys.argv[3:] or ['fr', 'en', 'es']:
+        nom = LANGUES[code]
         chemin = f'{sys.argv[2]}/hammamluxury-textes-{code}-{nom.lower()}.xlsx'
         print(chemin, classeur(donnees, code, chemin))

@@ -39,7 +39,7 @@ Thank you in advance.
 Kind regards,
 
 [Full name]
-[Title] — JAUNE ET VERT SARL AU, 117 Derb Jdid, Bab Doukkala, 40032 Marrakech, Morocco
+[Title] — JAUNE ET VERT SARL AU, 117, Derb Jdid, Bab Doukkala, Marrakech-Médina, Morocco
 [Professional e-mail address]
 
 ---
@@ -71,5 +71,5 @@ Une réponse par e-mail d'un représentant habilité, indiquant son nom et sa fo
 Avec mes remerciements.
 
 [Nom, prénom]
-[Qualité] — JAUNE ET VERT SARL AU, 117 Derb Jdid, Bab Doukkala, 40032 Marrakech, Maroc
+[Qualité] — JAUNE ET VERT SARL AU, 117, Derb Jdid, Bab Doukkala, Marrakech-Médina, Maroc
 [Adresse e-mail professionnelle]

@@ -63,6 +63,7 @@ class BillingSpecimenTest extends TestCase
 
     public function test_unofficial_documents_are_composed_right_to_left_in_arabic(): void
     {
+        config(['hl.offered_locales' => ['fr', 'en', 'es', 'ar']]); // arabe suspendu : rétabli ici pour garder son rendu sous contrôle en vue d'une réactivation
         app()->setLocale('ar');
         $specimen = app(InvoiceSpecimenPdf::class);
         $html = $specimen->html();

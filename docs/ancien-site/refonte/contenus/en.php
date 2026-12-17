@@ -223,7 +223,7 @@ return [
         ['Publisher', [
             'JAUNE ET VERT, a single-member limited liability company (SARL AU) under Moroccan law',
             'Share capital: [[amount in dirhams]]',
-            'Registered office: 117 Derb Jdid, Bab Doukkala, 40032 Marrakech, Morocco',
+            'Registered office: {siege}, Morocco',
             'Marrakech Trade Register: No. {rc}',
             'Common company identifier (ICE): {ice}',
             'Tax identifier (IF): {if}',
@@ -255,7 +255,7 @@ return [
         ['Last updated', ['[[date of publication]]']],
     ],
     'confidentialite' => [
-        ['Data controller', ['JAUNE ET VERT SARL AU, 117 Derb Jdid, Bab Doukkala, 40032 Marrakech, Morocco — {email}']],
+        ['Data controller', ['JAUNE ET VERT SARL AU, {siege}, Morocco — {email}']],
         ['Data collected', [
             'Contact form: name, e-mail address, subject and message.',
             'Technical data: IP address, date, time and pages viewed, recorded in the server logs for the security of the site.',

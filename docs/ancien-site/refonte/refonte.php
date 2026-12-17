@@ -1,14 +1,14 @@
 <?php
 
-// Refonte de l'ancien site WordPress HammamLuxury : design vert profond, cuivre, crème et ivoire ; quatre langues.
+// Refonte de l'ancien site WordPress HammamLuxury : design vert profond, cuivre, crème et ivoire ; français, anglais, espagnol (arabe suspendu).
 // À exécuter APRÈS harmoniser.php (--palette --exemples), UNIQUEMENT sur une copie de test
 // tant que l'application au site public n'est pas autorisée par écrit.
 // Usage : php refonte.php <racine WordPress> [adresse de contact]
 // Le script peut être relancé sans effet supplémentaire. Rien n'est supprimé : pages retirées en brouillon, extensions désactivées.
 
 $root = $argv[1];
-$email = $argv[2] ?? 'contact@hammamluxury.com';
-$_SERVER['HTTP_HOST'] = $_SERVER['HTTP_HOST'] ?? 'localhost:8089';
+$email = $argv[2] ?? (require dirname(__DIR__, 3).'/config/editeur.php')['email_public'];
+$_SERVER['HTTP_HOST'] = $_SERVER['HTTP_HOST'] ?? 'localhost:'.(getenv('HLPORT') ?: '8089');
 $_SERVER['REQUEST_URI'] = '/';
 require dirname(__DIR__).'/garde.php';
 hl_garde_marqueur($root);
@@ -24,9 +24,18 @@ wp_set_current_user((int) $admins[0]);
 
 // Informations communes de l'éditeur : même source que la plateforme.
 $editeur = require dirname(__DIR__, 3).'/config/editeur.php';
+// Langues proposées : français, anglais, espagnol. L'arabe est suspendu (décision du 17/12/2026) : contenus/ar.php est
+// conservé pour une réactivation éventuelle (l'ajouter à $proposees et le retirer de $suspendues), mais ses pages
+// existantes passent en brouillon, sans suppression, et sortent des sélecteurs, des balises hreflang et du plan du site.
+$proposees = ['fr', 'en', 'es'];
+$suspendues = ['ar'];
 $T = [];
-foreach (['fr', 'en', 'es', 'ar'] as $l) {
+foreach ($proposees as $l) {
     $T[$l] = require __DIR__."/contenus/$l.php";
+}
+foreach (get_posts(['post_type' => 'page', 'post_status' => 'publish', 'numberposts' => -1, 'meta_key' => '_hl_langue', 'meta_value' => $suspendues, 'meta_compare' => 'IN']) as $p) {
+    wp_update_post(['ID' => $p->ID, 'post_status' => 'draft']);
+    echo "{$p->post_name} : page d'une langue suspendue passée en brouillon\n";
 }
 
 // 1. Photographies d'illustration (licence Pexels, voir photos/CREDITS.md) : importées dans la médiathèque, servies localement.
@@ -135,7 +144,7 @@ function hl_legal($sections, $t, $rempl)
     return hl_section($out, 'ivoire', 'hl-legal');
 }
 
-// 3. Pages : mêmes clés dans les quatre langues ; le français garde ses adresses actuelles.
+// 3. Pages : mêmes clés dans toutes les langues proposées ; le français garde ses adresses actuelles.
 $cles = ['accueil', 'apropos', 'soins', 'reservation', 'contact', 'partenaires', 'mentions', 'confidentialite', 'exemple'];
 $ids = [];
 foreach ($T as $l => $t) {
@@ -170,7 +179,7 @@ foreach ($T as $l => $t) {
     $photos = ['salle-de-bain-tadelakt', 'vasque-tadelakt-laiton', 'huiles-hammam', 'plateau-rituel'];
     $cartes = fn ($ph) => hl_cols(array_map(fn ($c, $k) => hl_img($k, $a[$k], '4/5').hl_h(3, $c[0]).hl_p($c[1]), $t['cartes'], $ph), 'hl-soins');
     $rempl = ['{email}' => '<a href="mailto:'.$email.'">'.$email.'</a>', '{confidentialite}' => $u('confidentialite'),
-        '{rc}' => $editeur['rc_number'], '{ice}' => $editeur['ice'], '{if}' => $editeur['tax_id']];
+        '{rc}' => $editeur['rc_number'], '{ice}' => $editeur['ice'], '{if}' => $editeur['tax_id'], '{siege}' => $editeur['address']];
     $pages = [];
 
     $pages['accueil'] = hl_cover('alcove-tadelakt-lanternes',
@@ -367,7 +376,7 @@ $langues = [];
 foreach ($T as $l => $t) {
     $langues[$l] = array_intersect_key($t, array_flip(['nom', 'dir', 'slogan', 'titres', 'menu_partenaires', 'form', 'form_err', 'annonce', 'annonce_lien', 'langues', 'pied_illustration', 'pied_decouvrir', 'pied_pro', 'pied_infos', 'pied_editeur']));
 }
-update_option('hl_site', ['langues' => $langues, 'pages' => $ids, 'menus' => $menus, 'email' => $email, 'redirections' => ['temoignages', 'hello-world', 'sample-page']], true);
+update_option('hl_site', ['langues' => $langues, 'suspendues' => $suspendues, 'pages' => $ids, 'menus' => $menus, 'email' => $email, 'redirections' => ['temoignages', 'hello-world', 'sample-page']], true);
 wp_mkdir_p(WPMU_PLUGIN_DIR.'/hammamluxury');
 foreach (['hammamluxury-site.php', 'hammamluxury/logo-hammamluxury.svg', 'hammamluxury/logo-hammamluxury-dark.svg'] as $f) {
     copy(__DIR__."/mu-plugins/$f", WPMU_PLUGIN_DIR."/$f");

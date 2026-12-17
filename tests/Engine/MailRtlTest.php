@@ -10,6 +10,7 @@ class MailRtlTest extends BookingFlowTestCase
     {
         $b = $this->submit($this->intent('17:00', ['treatment' => $this->h->id, 'party' => 1]))['booking'];
 
+        config(['hl.offered_locales' => ['fr', 'en', 'es', 'ar']]); // arabe suspendu : rétabli ici pour garder son rendu sous contrôle en vue d'une réactivation
         $arabic = (new BookingMail($b, 'created', 'client'))->locale('ar')->render();
         $this->assertStringContainsString('lang="ar" dir="rtl"', $arabic);
         $this->assertMatchesRegularExpression('/<h1[^>]*text-align: right/', $arabic, 'Titre aligné à droite');

@@ -227,7 +227,7 @@ return [
         ['Éditeur du site', [
             'JAUNE ET VERT, société à responsabilité limitée à associé unique (SARL AU) de droit marocain',
             'Capital social : [[montant en dirhams]]',
-            'Siège social : 117 Derb Jdid, Bab Doukkala, 40032 Marrakech, Maroc',
+            'Siège social : {siege}, Maroc',
             'Registre du commerce de Marrakech : n° {rc}',
             'Identifiant commun de l\'entreprise (ICE) : {ice}',
             'Identifiant fiscal (IF) : {if}',
@@ -259,7 +259,7 @@ return [
         ['Dernière mise à jour', ['[[date de mise en ligne]]']],
     ],
     'confidentialite' => [
-        ['Responsable du traitement', ['JAUNE ET VERT SARL AU, 117 Derb Jdid, Bab Doukkala, 40032 Marrakech, Maroc — {email}']],
+        ['Responsable du traitement', ['JAUNE ET VERT SARL AU, {siege}, Maroc — {email}']],
         ['Données recueillies', [
             'Formulaire de contact : nom, adresse électronique, sujet et message.',
             'Données techniques : adresse IP, date, heure et pages consultées, enregistrées dans les journaux du serveur pour la sécurité du site.',

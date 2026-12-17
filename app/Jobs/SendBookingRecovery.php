@@ -53,7 +53,7 @@ class SendBookingRecovery implements ShouldQueue
         }
         RateLimiter::hit('booking-recover:global', 3600);
 
-        $locale = in_array($this->locale, config('hl.prepared_locales'), true) ? $this->locale : ($bookings->first()->locale ?: 'fr');
+        $locale = in_array($this->locale, config('hl.offered_locales'), true) ? $this->locale : ($bookings->first()->locale ?: 'fr');
         Mail::to($bookings->first()->email)->sendNow((new BookingRecoveryMail($bookings))->locale($locale));
         // Le premier événement porte la marque de l'e-mail : un seul e-mail compté dans le suivi des plafonds (MailQuota), quel que soit le nombre de liens.
         $bookings->each(fn (Booking $b, int $i) => $b->log(self::EVENT, 'client', $i === 0 ? ['mail' => true] : []));

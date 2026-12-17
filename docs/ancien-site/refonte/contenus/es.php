@@ -226,7 +226,7 @@ return [
         ['Editor del sitio', [
             'JAUNE ET VERT, sociedad de responsabilidad limitada de socio único (SARL AU) de derecho marroquí',
             'Capital social: [[importe en dírhams]]',
-            'Domicilio social: 117 Derb Jdid, Bab Doukkala, 40032 Marrakech, Marruecos',
+            'Domicilio social: {siege}, Marruecos',
             'Registro Mercantil de Marrakech: n.º {rc}',
             'Identificador común de la empresa (ICE): {ice}',
             'Identificador fiscal (IF): {if}',
@@ -258,7 +258,7 @@ return [
         ['Última actualización', ['[[fecha de publicación]]']],
     ],
     'confidentialite' => [
-        ['Responsable del tratamiento', ['JAUNE ET VERT SARL AU, 117 Derb Jdid, Bab Doukkala, 40032 Marrakech, Marruecos — {email}']],
+        ['Responsable del tratamiento', ['JAUNE ET VERT SARL AU, {siege}, Marruecos — {email}']],
         ['Datos recogidos', [
             'Formulario de contacto: nombre, dirección de correo electrónico, asunto y mensaje.',
             'Datos técnicos: dirección IP, fecha, hora y páginas consultadas, registradas en los registros del servidor para la seguridad del sitio.',

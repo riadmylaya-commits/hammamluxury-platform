@@ -82,6 +82,16 @@ class LegalIdentityPagesTest extends TestCase
                 $this->assertStringNotContainsString($ref[$key], (string) file_get_contents(base_path("docs/ancien-site/refonte/contenus/$locale.php")), "vitrine $locale : $key écrit en dur");
             }
         }
+        // Siège de référence : sans code postal (non confirmé), jamais réécrit dans les contenus de la vitrine.
+        $this->assertSame('117, Derb Jdid, Bab Doukkala, Marrakech-Médina', $ref['address']);
+        if (! env('HL_LEGAL_ADDRESS')) {
+            $this->get('/fr/mentions-legales')->assertSee('117, Derb Jdid, Bab Doukkala, Marrakech-Médina, Maroc.')->assertDontSee('Maroc, Maroc')->assertDontSee('40032');
+        }
+        foreach (['fr', 'en', 'es'] as $locale) {
+            $contents = (string) file_get_contents(base_path("docs/ancien-site/refonte/contenus/$locale.php"));
+            $this->assertStringNotContainsString('Derb Jdid', $contents, "vitrine $locale : siège écrit en dur");
+            $this->assertStringNotContainsString('40032', $contents);
+        }
         if (! array_filter(array_map(fn ($k) => env('HL_LEGAL_'.strtoupper($k)), ['rc_number', 'ice', 'tax_id']))) {
             $this->assertSame([$ref['rc_number'], $ref['ice'], $ref['tax_id'], $ref['address']], [config('hl.legal.rc_number'), config('hl.legal.ice'), config('hl.legal.tax_id'), config('hl.legal.address')]);
         }

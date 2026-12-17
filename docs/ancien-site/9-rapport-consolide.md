@@ -1,10 +1,12 @@
 # HammamLuxury — rapport consolidé et démarches (mis à jour le 17/12/2026)
 
-Document unique. Il remplace toutes les versions précédentes et `7-vos-demarches.md`. Le site public, l'hébergement, la staging et la production n'ont pas été modifiés depuis la bascule de la messagerie ; rien n'a été déployé ; Devin n'a envoyé aucun e-mail ; aucune dépense depuis l'achat de Namecheap Private Email. Les six établissements restent en brouillon ; réservations commerciales, commissions, paiements et facturation désactivés.
+Document unique. Il remplace toutes les versions précédentes et `7-vos-demarches.md`. Le site public, l'hébergement, la staging et la production n'ont pas été modifiés depuis la bascule de la messagerie ; rien n'a été déployé ; Devin n'a envoyé aucun e-mail ; aucune dépense depuis l'achat de Namecheap Private Email. **Langues proposées depuis votre décision du 17/12 au soir : français, anglais, espagnol.** L'arabe est suspendu : ses traductions et ses développements restent dans le code, mais il n'est plus proposé ni accessible. Aucune fiche réelle n'est publiée en production ; réservations commerciales, commissions, paiements et facturation désactivés.
 
 Sommaire : 1. Terminé — 2. En cours et restant à développer — 3. Vos démarches (liste unique) — 4. Opérations soumises à votre autorisation écrite — 5. Preuves des vérifications — 6. Limites connues.
 
 ## 1. Travaux terminés
+
+Les lignes antérieures au 17/12 au soir qui parlent de quatre langues ou de l'arabe décrivent des travaux passés, conservés dans le code ; l'état actuel est celui du tableau « Décisions du 17/12 au soir ».
 
 | Sujet | Résultat |
 |---|---|
@@ -29,7 +31,7 @@ Sommaire : 1. Terminé — 2. En cours et restant à développer — 3. Vos dém
 | Limites de « Retrouver ma réservation » (17/12) | Réglables par variable, sans modifier le code (par connexion, par adresse, au total par heure, nombre de liens) |
 | Photographies et documents privés (copie de test, 17/12) | Dossier hors du site ; `fiche/` visible des invités de la fiche de démonstration, `confidentiel/` réservé aux administrateurs ; refus si le dossier est mal placé ; jamais en cache ; les photographies publiables restent dans la médiathèque |
 | Invitations personnelles : sécurité (17/12) | Code de 40 caractères aléatoires ; seule son empreinte SHA-256 est en base ; code placé après le « # » du lien, donc absent des journaux du serveur ; accès revérifié à chaque affichage : une révocation ferme aussi les appareils déjà enregistrés |
-| Fichiers de relecture (17/12) | Quatre classeurs Excel (français, anglais, espagnol, arabe), 3 366 textes chacun, sept colonnes, utilisables sans Devin |
+| Fichiers de relecture (17/12) | Trois classeurs Excel (français, anglais, espagnol), 3 373 textes chacun, sept colonnes, utilisables sans Devin ; le classeur arabe n'est plus produit par défaut |
 | Aperçus privés et contrôle de l'arabe (17/12) | 348 captures locales : quatre langues, ordinateur, tablette, téléphone, parcours client, espace partenaire, administration. Corrections : montants et téléphones dans le bon ordre en arabe, dates rédigées en espagnol et en arabe. Aucune langue activée |
 | Listes de contrôles et croissance (17/12) | Liste avant publication de la vitrine, liste avant lancement commercial, préparation à 6, 20, 50, 100 établissements et plus : `docs/lancement-controles.md` |
 | Fiche de démonstration : liens personnels (copie de test, 17/12) | Un lien par établissement, date d'expiration facultative, révocation immédiate, gestion dans l'administration WordPress (Outils → Invitations) ; mot de passe commun conservé ; sans mot de passe ni invitation valide, la fiche reste fermée ; fiche jamais mise en cache, absente de la recherche et de l'interface de données |
@@ -82,6 +84,19 @@ Sommaire : 1. Terminé — 2. En cours et restant à développer — 3. Vos dém
 | Six établissements sur la staging (lecture seule, rien modifié) | **Écart** : la staging fonctionne encore avec une version antérieure à la règle de publication ; les six fiches (Mythic Oriental Spa, Les Bains de l'Alhambra, Isis Spa, Les Bains du Lotus, Kosy Spa, Marajah Spa) y sont au statut « publié », « référencé », avec 30, 14, 13, 39, 18 et 30 photographies, sans accord écrit ni vérification des droits enregistrés (les champs n'y existent pas encore). Elles ne sont pas accessibles au public : la staging entière est derrière un mot de passe et interdit l'indexation. Elles ne sont donc pas encore des « brouillons privés » au sens demandé. Pour les y mettre : déployer la PR #90 sur la staging puis repasser les six fiches en brouillon — deux opérations soumises à votre autorisation écrite |
 | Sécurité des composants | Audit des 110 avis (24 composants) : 13 de gravité haute, 62 moyenne, 21 faible, 14 non notés. Détail par avis (gravité, composant, version installée, version corrigée, usage réel, risque) dans `docs/securite/audit-avis-2026-12-17.md` de la PR #91, séparée. Mises à jour correctives préparées sur copie isolée, sans changement de version majeure : après mise à jour, plus aucun avis ; 543 tests réussis sur la copie isolée. Rien n'est installé sur un serveur |
 
+### Décisions du 17/12 au soir : trois langues, informations juridiques de référence, sécurité
+
+| Sujet | Résultat |
+|---|---|
+| Arabe suspendu | Retiré des sélecteurs de langue de la vitrine (copie de test), de la plateforme et des espaces partenaire et administrateur. Les adresses directes en `/ar` renvoient vers le français ; un navigateur réglé en arabe reçoit le français ; un réglage du serveur ne peut plus l'activer. Une préférence arabe déjà enregistrée (compte, réservation) donne un écran, un e-mail ou un PDF en français. Les pages arabes de la vitrine de test sont passées en brouillon, sans suppression |
+| Arabe conservé | Traductions (`lang/ar`, `contenus/ar.php`), affichage de droite à gauche, PDF arabes, police Almarai et leurs tests restent dans le code. Réactivation : ajouter `ar` à la liste des langues proposées (`config/hl.php`, `refonte.php`), puis relecture par une personne dont c'est la langue |
+| Français, anglais, espagnol | Aucune régression constatée : suite de tests complète, aperçus et contrôles du § 5 |
+| Informations juridiques de référence | JAUNE ET VERT, SARL à associé unique ; siège « 117, Derb Jdid, Bab Doukkala, Marrakech-Médina, Maroc » (confirmé par vous, avec la fiche de la société) ; RC Marrakech 96347 ; ICE 002256350000079 ; identifiant fiscal 37507257 ; nom commercial HammamLuxury ; `contact@hammamluxury.com` (public) ; `admin@hammamluxury.com` (administratif et technique, non affichée au public). Le code postal n'apparaît plus nulle part tant qu'il n'est pas confirmé. Source unique : `config/editeur.php`, lue par la vitrine, les mentions légales, les CGU, la confidentialité et les contrats |
+| Identité de la société plutôt que nom personnel | Aucun nom de personne sur les deux sites ni sur les documents de facturation. Responsable de la publication : « le gérant de la société » par défaut. À faire confirmer par votre conseil (démarche 12) |
+| Sécurité | PR #91 fusionnée le 17/12 sur votre autorisation, sans déploiement. PR #90 réalignée dessus : aucun avis de sécurité signalé par l'outil d'audit après le rapprochement |
+| Six fiches de la staging | Rien modifié. Leur passage en brouillon est possible **sans déployer la PR #90** : procédure, sauvegarde et retour arrière au § 4 |
+| Commissions et TVA | Inchangé et désactivé : 15 % HT standard, 10 % HT promotionnel, TVA de 20 % sur la seule commission ; régime en attente de la confirmation écrite du comptable |
+
 ### Informations juridiques manquantes
 
 | Site | Information manquante | Qui | Où elle apparaîtra |
@@ -90,9 +105,9 @@ Sommaire : 1. Terminé — 2. En cours et restant à développer — 3. Vos dém
 | Vitrine | Formalité CNDP : déclaration ou autorisation, numéro | Fatima (CNDP) | Confidentialité |
 | Vitrine | Transfert hors du Maroc (hébergement aux États-Unis) : formalité à confirmer | Fatima (CNDP) | Confidentialité |
 | Vitrine | Date de mise à jour | Devin, à la mise en ligne | Mentions légales, confidentialité |
-| Plateforme | Responsable de la publication, adresse de contact (réglés sur le serveur). Les informations communes (dénomination, forme, RC, ICE, identifiant fiscal, siège) viennent désormais du fichier de référence unique | Fatima | Mentions légales, CGU, confidentialité |
+| Plateforme | Responsable de la publication : « le gérant de la société » par défaut ; un nom seulement si votre conseil le juge obligatoire. Les informations communes (dénomination, forme, RC, ICE, identifiant fiscal, siège) viennent désormais du fichier de référence unique | Fatima | Mentions légales, CGU, confidentialité |
 | Les deux | Capital social et numéro de taxe professionnelle : à inscrire une seule fois dans le fichier de référence | Fatima (statuts ou modèle J, avis de taxe) | Mentions légales des deux sites |
-| Les deux | Confirmation du siège : « 117 Derb Jdid, Bab Doukkala, 40032 Marrakech » | Fatima | Mentions légales des deux sites |
+| Les deux | Code postal du siège (le siège lui-même est confirmé : 117, Derb Jdid, Bab Doukkala, Marrakech-Médina, Maroc) | Fatima (modèle J, attestation d'inscription à la taxe professionnelle) | Mentions légales des deux sites, données structurées de la vitrine |
 | Plateforme | Téléphone (facultatif) | Fatima | Mentions légales |
 | Plateforme | Numéro de la formalité CNDP pour les données de réservation (nom, e-mail, téléphone) et transfert vers l'Allemagne (Hetzner) | Fatima (CNDP) | Confidentialité |
 | Plateforme | Régime de TVA et date de validation du comptable | Fatima (comptable) | Paramètres de facturation, factures |
@@ -100,7 +115,7 @@ Sommaire : 1. Terminé — 2. En cours et restant à développer — 3. Vos dém
 | Plateforme | Service d'envoi des e-mails automatiques, à nommer comme sous-traitant une fois choisi | Fatima (décision) | Confidentialité |
 | Les deux | Relecture par un conseil juridique | Fatima | — |
 
-Vos démarches correspondantes : 8, 10 et 12 (vitrine) ; 10, 14, 15, 18 et 20 (plateforme) ; elles sont détaillées au § 3.
+Vos démarches correspondantes : 8, 10 et 12 (vitrine) ; 10, 14, 15, 16 b, 18 et 20 (plateforme) ; elles sont détaillées au § 3.
 
 
 ## 2. Travaux en cours et restant à développer
@@ -112,9 +127,9 @@ Vos démarches correspondantes : 8, 10 et 12 (vitrine) ; 10, 14, 15, 18 et 20 (p
 | Copie chiffrée de la sauvegarde | Chaîne essayée avec une phrase jetable : chiffrement AES-256, 1 162 messages restaurés et lisibles, original identique, mauvaise phrase refusée. Archive définitive non créée | Démarche 2 |
 | Voie d'envoi des e-mails automatiques | Hébergement actuel conservé. Décision après les essais vers Gmail, Outlook, Yahoo et iCloud | § 4 |
 | Mot de passe de la fiche de démonstration | Champ sécurisé ouvert ; valeur non reçue | Démarche 7 |
-| Espagnol et arabe | Rédigés et contrôlés automatiquement ; affichage arabe contrôlé à l'œil sur les captures par Devin, qui ne remplace pas une personne dont c'est la langue. Complétés le 17/12 : plus aucun texte « Non traduit » (règles de validation, FAQ, CGU, mentions légales, confidentialité) ; cohérence des quatre langues contrôlée (§ 5) | Démarche 11 avec les classeurs ; je reporte les corrections |
+| Espagnol | Rédigé et contrôlé automatiquement par Devin ; aucun texte « Non traduit » ; cohérence avec le français et l'anglais contrôlée (§ 5). Inactif tant qu'il n'est pas relu | Démarche 11 avec le classeur espagnol ; je reporte les corrections |
 | Essais de charge | Préparés et lancés une première fois sur une copie locale isolée (§ 5). Mesures de la machine de travail, non du serveur : elles ne donnent pas la capacité réelle | À refaire sur la staging avant le lancement commercial, sur votre accord écrit : `docs/charge/LISEZ-MOI.md` |
-| PDF en arabe | Relevé provisoire et spécimen de facture composés de droite à gauche par un second moteur (mPDF, bibliothèque libre et gratuite, police arabe XB Riyaz incorporée) ; montants, dates et pourcentages gardés de gauche à droite. Contrôlés à l'image au format A4 et à la largeur d'un téléphone. Factures, avoirs et reçus officiels inchangés : français, avec traduction anglaise | Impression sur papier et ouverture sur un vrai téléphone : à faire par vous. Relecture de l'arabe |
+| Arabe | **Suspendu** sur votre décision du 17/12 : plus aucun travail en cours. Traductions, affichage de droite à gauche et PDF conservés dans le code | Aucune ; réactivation seulement sur votre demande écrite |
 | Photographies privées sur la plateforme de réservation | Les photographies non publiées y sont déjà réservées à l'administrateur et au propriétaire ; les photographies publiées sont publiques par nature | Rien à développer ; à recontrôler sur la staging (liste L5) |
 | Rapports DMARC | Deux rapports de Google pour la journée du 16/12, arrivés en boîte de réception de `admin@` selon vous (§ 5). Lu par Devin : n° 5739485701156636762, 2 e-mails, SPF, DKIM (`privateemail`) et DMARC réussis. N° 6947040125508661406, lu par Devin : 1 e-mail parti du serveur de l'hébergement, SPF, DKIM (`default`) et DMARC réussis. Les deux voies d'envoi (messagerie Namecheap et hébergement) sont donc authentifiées chez Google. Il ne dit ni si les e-mails sont arrivés en boîte de réception ou en spam, ni quelle adresse (`contact@`, `admin@`) les a envoyés | Me transmettre les rapports suivants ; essais individuels de `contact@` et `admin@` toujours à faire (démarches 1 et 3). Aucune modification DNS |
 
@@ -138,10 +153,10 @@ Priorité : 1 bloquant, 2 nécessaire, 3 utile. « Non connu » : je n'ai pas de
 | N° | Quoi | Pourquoi | Comment | Où | Coût | Priorité |
 |---|---|---|---|---|---|---|
 | 7 | Parcourir l'aperçu et choisir le mot de passe de la fiche de démonstration | Vous seule validez textes et images ; le mot de passe sera donné aux établissements invités | Noter les corrections ; saisir le mot de passe dans le champ sécurisé déjà ouvert dans la conversation (différent de la phrase secrète de la démarche 2) (simple à dicter, par exemple deux mots et un nombre) | aperçu de la session | aucun | 1 |
-| 8 | Capital social, numéro de taxe professionnelle, durée de conservation des messages (douze mois proposés) | Champs vides des mentions légales et de la politique de confidentialité | Me les écrire | cette session ; statuts ou modèle J, avis de taxe professionnelle | aucun | 1 |
+| 8 | Capital social, numéro de taxe professionnelle, code postal du siège, durée de conservation des messages (douze mois proposés) | Champs vides des mentions légales et de la politique de confidentialité | Me les écrire, d'après vos documents officiels | cette session ; statuts ou modèle J (capital, siège), attestation ou avis de taxe professionnelle | aucun | 1 |
 | 9 | Vérifier qu'aucune réservation n'est en cours dans SimplyBook | L'extension sera désactivée | Consulter les réservations à venir | [SimplyBook.me](https://simplybook.me) | aucun | 2 |
 | 10 | Formalité CNDP | Loi n° 09-08 : le formulaire recueille nom et e-mail sur un hébergement situé à l'étranger ; y ajouter la question d'un futur service d'envoi d'e-mails hors du Maroc | Déclarer le traitement ; demander si le transfert exige une formalité | [CNDP](https://www.cndp.ma) ; RC, ICE, politique de confidentialité | non connu | 1 |
-| 11 | Relecture de l'espagnol et de l'arabe | Rédigés par Devin seulement ; condition de leur activation | Confier à une personne dont c'est la langue, familière du hammam et du spa, le classeur Excel de sa langue (version du 17/12, complète : 3 365 textes, plus aucun « Non traduit ») et les captures d'écran : elle remplit « Correction proposée » et « Statut de validation » ; me renvoyer les fichiers, je reporte les corrections. Faire relire aussi le français et l'anglais si vous le souhaitez | quatre classeurs joints à la conversation | honoraires de relecture non connus | 1 |
+| 11 | Relecture de l'espagnol | Rédigé par Devin seulement ; condition de son activation | Confier à une personne dont c'est la langue, familière du hammam et du spa, le classeur Excel espagnol (version du 17/12 au soir : 3 373 textes, aucun vide) et les captures d'écran : elle remplit « Correction proposée » et « Statut de validation » ; me renvoyer le fichier, je reporte les corrections. Faire relire aussi le français et l'anglais si vous le souhaitez | trois classeurs joints à la conversation | honoraires de relecture non connus | 1 |
 | 12 | Relecture des textes juridiques | Devin n'est pas juriste | Transmettre mentions légales et politique de confidentialité à un conseil | aperçu | honoraires non connus | 2 |
 | 13 | Accord écrit de mise en ligne de la vitrine | Aucune modification du site public sans lui | L'écrire ici | cette session | aucun | 1 |
 
@@ -152,10 +167,56 @@ Priorité : 1 bloquant, 2 nécessaire, 3 utile. « Non connu » : je n'ai pas de
 | 14 | Autorisation écrite des six établissements, et confirmation écrite des droits sur leurs photographies | La plateforme refuse maintenant de publier une fiche sans ces deux éléments ; d'ici là, la fiche reste un brouillon privé | Présenter la page propriétaires et la fiche de démonstration, faire signer | auprès de chaque établissement ; modèle d'accord | aucun | 1 |
 | 15 | Soins, durées, capacités, tarifs, horaires, photographies avec droits | Contenu des fiches | Les recueillir par écrit | auprès de chaque établissement | aucun | 1 |
 | 16 | Conditions commerciales après le premier mois | À communiquer par écrit aux établissements | Les fixer par écrit | — | aucun | 2 |
+| 16 b | Confirmation écrite du comptable : régime de la commission (hors taxes + TVA, ou TVA incluse), date de validation, mentions obligatoires des factures | Condition de l'activation de la facturation ; le taux de 20 % seul ne suffit pas | Voir la fiche « Comptable » ci-dessous | votre comptable | honoraires non connus | 1 |
 | 17 | Sous-compte de sauvegarde du serveur | Sauvegarde externe et test de restauration | Le créer, me transmettre l'identifiant seul | console Hetzner | non connu ; à lire à l'écran avant validation | 2 |
 | 18 | Choix de la voie d'envoi des e-mails automatiques | Éviter des confirmations en spam | Lire la comparaison ; décider après les essais | `docs/envoi-dedie.md` | gratuit au volume de lancement, chez Brevo comme chez Resend | 2 |
 | 19 | Essais des e-mails automatiques vers vos adresses Gmail, Outlook, Yahoo, iCloud, et parcours sur votre iPhone | Les essais de Devin sont émulés et sans envoi | Suivre le protocole, après accord de déploiement sur la staging | staging ; `docs/delivrabilite.md`, § 6 | aucun | 1 |
 | 20 | Accords écrits : déploiement, essais réels, publication de chaque fiche ; accord distinct pour commissions et facturation | Chaque étape est verrouillée | Un accord par étape | cette session | aucun | 1 |
+
+### Fiches détaillées : CNDP, comptable, accords des établissements, OMPIC
+
+Je n'ai pas vérifié en ligne, pour cette mise à jour, les tarifs ni les formulaires de la CNDP ; ce qui est marqué « non connu » est à lire sur le site officiel ou à demander à l'organisme.
+
+**CNDP — démarche 10 (avant la publication de la vitrine, puis avant le lancement commercial pour la plateforme)**
+
+- **Ce que vous faites** : déclarer les traitements de données de la société et demander si l'hébergement à l'étranger exige une formalité de transfert. Deux traitements : formulaire de contact de la vitrine (nom, e-mail, message ; hébergement Namecheap, États-Unis) ; réservations de la plateforme (nom, e-mail, téléphone ; hébergement Hetzner, Allemagne).
+- **Documents et informations** : dénomination, RC 96347, ICE, identifiant fiscal, siège ; identité et qualité du représentant légal ; finalité de chaque traitement, données recueillies, destinataires, durée de conservation, pays d'hébergement ; texte des politiques de confidentialité.
+- **Où les trouver** : modèle J et statuts ; politiques de confidentialité de l'aperçu ; tableau « Informations juridiques manquantes » ci-dessus.
+- **Lien officiel** : [CNDP](https://www.cndp.ma).
+- **Coût** : non connu ; à lire sur le site de la CNDP avant validation.
+- **Étapes** : 1. fixer les durées de conservation (démarche 8) ; 2. remplir la déclaration de la vitrine ; 3. demander par écrit si le transfert hors du Maroc exige une autorisation ; 4. conserver le récépissé et me transmettre le numéro, que j'inscris dans la politique de confidentialité ; 5. même démarche pour la plateforme avant le lancement commercial.
+- **Priorité** : 1 avant la publication de la vitrine (formulaire de contact) ; 1 avant le lancement commercial (réservations).
+
+**Comptable — démarche 16 b (avant le lancement commercial ; sans effet sur la publication de la vitrine)**
+
+- **Ce que vous faites** : obtenir une confirmation écrite, datée et signée.
+- **Questions à poser** : 1. la commission de 15 % (10 % en promotion) s'entend-elle hors taxes, la TVA de 20 % s'y ajoutant ; 2. la TVA porte-t-elle bien sur la seule commission, et non sur le prix payé par le client à l'établissement ; 3. mentions obligatoires et numérotation des factures, avoirs et reçus ; 4. date d'effet ; 5. traitement du premier mois sans commission.
+- **Documents à lui remettre** : spécimen de facture et tableau des quatre cas de calcul (§ 1) ; RC, ICE, identifiant fiscal, attestation de taxe professionnelle.
+- **Où les trouver** : fichiers joints à la conversation ; vos documents de société.
+- **Lien officiel** : [Direction générale des impôts](https://www.tax.gov.ma).
+- **Coût** : honoraires non connus.
+- **Étapes** : 1. lui envoyer les documents ; 2. recevoir sa réponse écrite ; 3. me l'écrire ici avec la date ; 4. je règle le régime sur la copie de test et vous présente une facture d'essai ; 5. activation seulement sur votre accord écrit distinct.
+- **Priorité** : 1 avant le lancement commercial.
+
+**Accords des établissements — démarches 14 et 15 (avant le lancement commercial)**
+
+- **Ce que vous faites** : faire signer à chacun des six établissements l'autorisation de publication et la confirmation des droits sur les photographies.
+- **Documents et informations** : modèle d'accord ; nom et qualité du signataire, dénomination et identifiants de l'établissement ; liste des soins, durées, capacités, tarifs, horaires ; pour chaque photographie, qui en détient les droits et l'autorisation d'usage.
+- **Où les trouver** : auprès du gérant de chaque établissement ; modèle d'accord et page propriétaires de l'aperçu.
+- **Lien officiel** : aucun (contrat privé).
+- **Coût** : aucun.
+- **Étapes** : 1. présenter la fiche de démonstration ; 2. recueillir les informations par écrit ; 3. faire signer et dater ; 4. me transmettre la date et la référence de chaque accord, et la confirmation des droits ; 5. je les inscris sur la fiche, qui reste en brouillon privé ; 6. publication fiche par fiche sur votre accord écrit.
+- **Priorité** : sans effet sur la publication de la vitrine ; 1 avant le lancement commercial.
+
+**OMPIC — démarches 23 à 28 (calendrier propre)**
+
+- **Ce que vous faites** : recherches d'antériorité, question sur la classe 44, création du compte, saisie, validation et paiement des deux demandes (marque verbale et logo). Vous seule déposez et payez.
+- **Documents et informations** : modèle J récent (dénomination, siège, représentant) ; les deux dossiers préparés ; logo aux formats demandés ; attestation de création et de cession du logo signée ; libellés des classes.
+- **Où les trouver** : dossier `docs/marque/` (guide pas à pas, dossiers 1 et 2, attestation) ; modèle J auprès du registre du commerce ou de [DirectInfo](https://www.directinfo.ma).
+- **Liens officiels** : [recherche de marques OMPIC](http://search.ompic.ma/web/pages/rechercheMarque.do) · [base de l'OMPI](https://branddb.wipo.int/en/similarlogo) · [portail de dépôt](https://edemarche.directompic.ma/ms/) · [tarifs](https://www.ompic.ma/fr/marques/tarifs).
+- **Coût** : 3 500 ou 5 218 MAD TTC pour les deux demandes ; 3 000 ou 4 474 MAD sans la classe 44 ; coût du modèle J non connu.
+- **Étapes** : démarches 23 à 28, dans l'ordre.
+- **Priorité** : indépendante de la vitrine ; à engager avant le lancement commercial pour protéger le nom.
 
 ### Marque (calendrier propre, indépendant de la vitrine)
 
@@ -182,8 +243,10 @@ Priorité : 1 bloquant, 2 nécessaire, 3 utile. « Non connu » : je n'ai pas de
 
 | Opération | Ce que cela change | État |
 |---|---|---|
-| Fusion de la pull request ouverte après la n° 89 | Code et documentation seulement, sans déploiement | en attente |
-| Activation de l'espagnol et de l'arabe (parcours client, espaces partenaire et administrateur) | Rend ces langues sélectionnables | après la démarche 11 et le contrôle visuel de l'arabe |
+| Fusion de la PR #90 | Code et documentation seulement, sans déploiement | en attente de votre validation finale ; PR #91 (sécurité) fusionnée le 17/12 sur votre autorisation, sans déploiement |
+| Activation de l'espagnol (parcours client, espaces partenaire et administrateur) | Rend cette langue sélectionnable | après la démarche 11 |
+| Réactivation de l'arabe | Remet l'arabe dans les sélecteurs et rouvre ses adresses | non prévue ; seulement sur votre demande écrite, après relecture |
+| Passage des six fiches de la staging en brouillon, sans déploiement | Staging seulement. **Procédure** : dans l'administration, ouvrir chaque fiche, « Modifier », statut « Brouillon », enregistrer (ce réglage existe dans la version installée ; il n'envoie aucun e-mail et ne supprime ni fiche ni photographie). **Sauvegarde** : avant, export de la base de la staging et relevé du statut et de la date de publication des six fiches. **Retour arrière** : remettre le statut « Publié » sur les six fiches, ou restaurer l'export. Vous pouvez aussi le faire vous-même depuis l'administration | en attente de votre accord écrit ; procédure non essayée sur la staging |
 | Activation du mot de passe de la fiche de démonstration | Copie de test d'abord ; site public à la mise en ligne | après la démarche 7 |
 | Enregistrement TXT de Google Postmaster Tools | Un ajout DNS | après la démarche 29 |
 | Sous-domaine d'envoi `envoi.hammamluxury.com` et compte Brevo ou Resend | Deux à quatre ajouts DNS sous `envoi.` ; compte gratuit créé par vous | après la démarche 18 |
@@ -202,6 +265,7 @@ Priorité : 1 bloquant, 2 nécessaire, 3 utile. « Non connu » : je n'ai pas de
 | Ancienne messagerie, 22 h 04 UTC | `admin@` : taille 5 050 848, dernière modification 1797206768, identique à la référence ; `no-reply@` : 2 784 609, 1797331552, identique ; routage cPanel `remote` (`~/livrables/dns/surveillance.sh`, lecture seule) |
 | DNS, 22 h 04 UTC, résolveurs Cloudflare et Google | MX `mx1` et `mx2.privateemail.com` ; SPF `v=spf1 include:spf.web-hosting.com include:ips1.privateemail.com include:fbrelay.privateemail.com ~all` ; DMARC `p=none`, rapports vers `admin@` ; deux clés DKIM identiques chez les deux résolveurs ; Nameservers `carol` et `dax.ns.cloudflare.com` |
 | Contrôle du 17/12 à 7 h 34 UTC | `admin@` 5 050 848 / 1797206768 et `no-reply@` 2 784 609 / 1797331552, identiques à la référence ; routage `remote` ; MX, SPF, DMARC et les deux clés DKIM inchangés chez Cloudflare (1.1.1.1) et Google (8.8.8.8) |
+| Contrôle du 17/12 à 19 h 34 UTC | `admin@` 5 050 848 / 1797206768 et `no-reply@` 2 784 609 / 1797331552, identiques à la référence ; routage `remote` ; MX, SPF, DMARC et les deux clés DKIM inchangés chez Cloudflare (1.1.1.1) et Google (8.8.8.8) |
 | Sauvegarde des messages | Empreinte SHA-256 de l'archive recalculée, identique à `SHA256-messagerie.txt` (`737a8838…e45c6e`) ; 1 162 fichiers de messages dans l'archive |
 | Restauration sans Devin | Format ouvert : archive OpenPGP (GnuPG, gratuit, Windows, Mac, Linux), messages au format `.eml` lisibles par tout logiciel de messagerie ; notice jointe à l'archive ; essai complet réussi avec une phrase jetable |
 | Adresse `198.54.127.74` | Nom `out-zbxj-a74.jellyfish.systems` dans les deux sens ; couverte par le SPF ; absente de 18 listes noires ; 460 adresses du même parc : 1 listée sur 1 liste |
@@ -228,12 +292,26 @@ Priorité : 1 bloquant, 2 nécessaire, 3 utile. « Non connu » : je n'ai pas de
 
 Sauvegardes conservées sur la machine de travail : zone DNS avant bascule, réglages cPanel, archive des 1 162 messages, sauvegardes du site WordPress d'origine, avec leurs empreintes.
 
+| **Vérifications finales en trois langues (17/12 au soir)** | Machine de travail uniquement ; aucun site réel touché |
+| Suite de tests complète | 556 tests réussis, aucun échec : réservation, calendriers et capacités, réservations simultanées sans surréservation, états d'une réservation, notifications (sans envoi), commissions, factures, avoirs, reçus, remboursements, droits d'accès des trois espaces, garde contre les données de démonstration en production |
+| Avis de sécurité | Outil d'audit des composants après le rapprochement des PR #91 et #90 : aucun avis |
+| Arabe suspendu | `/ar` et ses sous-adresses → français ; navigateur réglé en arabe → français ; serveur de test réglé pour proposer l'arabe (`fr,en,es,ar`) : l'arabe reste refusé ; aucune lettre arabe ni lien de langue arabe sur les 210 adresses de la plateforme et les 24 pages de la vitrine parcourues ; e-mail et PDF demandés en arabe rendus en français (test) |
+| Plateforme : parcours des pages publiques | 210 adresses suivies de lien en lien en français, anglais et espagnol : toutes en réponse 200, aucun lien cassé, aucune image manquante, aucune erreur de script, aucun débordement, un titre principal par page, description présente (sauf trois pages de connexion partenaire), liens de langue fr / en / es. Temps de chargement local : 0,19 s en moyenne, 0,44 s au plus. 60 pages reprises en émulation Android (Chrome) et iPhone (moteur de Safari) : aucun défaut |
+| Plateforme : aperçus | 504 captures (3 langues × ordinateur, tablette, téléphone × 56 écrans : parcours client de la recherche au suivi, espaces partenaire et administrateur, calendriers, e-mails, écrans financiers) : aucune erreur ni débordement |
+| Vitrine (copie de test) | 24 pages (8 par langue) × ordinateur, tablette, Android, iPhone = 96 contrôles : réponse 200, aucune image manquante, aucune erreur de script, aucun débordement, un titre principal et une description par page, tous les champs de formulaire étiquetés, menu de téléphone ouvert sur les deux appareils, 48 liens internes valides. Chargement local : 0,43 s en moyenne. 72 captures |
+| Défauts trouvés pendant ces contrôles et corrigés | Plateforme : les champs « Où ? » et « Quoi ? » de la recherche n'étaient pas reliés à leur libellé pour les lecteurs d'écran. Copie de test de la vitrine : après la dernière régénération, le menu pointait vers l'autre copie locale (défaut de ma copie de test, sans effet sur un site réel) ; script corrigé |
+| Données fictives | Le chargement des données de démonstration est refusé en production par le code ; une commande quotidienne y signale tout compte ou établissement de démonstration (testé). Non contrôlé sur la production elle-même pendant cette phase (aucune intervention autorisée) |
+| Classeurs | Trois classeurs (français, anglais, espagnol), 3 373 textes chacun, aucune traduction vide, aucune lettre arabe |
+| Staging (lecture seule) | Six fiches toujours « publiées » ; le réglage « Brouillon » existe dans la fiche de l'administration de la version installée ; rien modifié |
+
 ## 6. Limites connues
 
 - Cause du classement en spam : non établie (§ 2).
-- Contrôles d'affichage sur appareils émulés, pas réels.
+- Contrôles d'affichage sur appareils émulés, pas réels (Android et iPhone compris) ; temps de chargement mesurés sur la machine de travail, pas sur un serveur réel.
+- Référencement : la plateforme n'a pas de plan du site (sitemap) ; non ajouté, puisque vous ne souhaitez plus de nouvelle fonctionnalité.
+- Délivrabilité : aucun e-mail réel envoyé pendant cette phase ; seuls les enregistrements DNS et le rendu des e-mails sont contrôlés.
 - Photographies : décors seulement ; images verticales légèrement agrandies sur les écrans de téléphone à très haute densité ; les cartes de la liste de recherche des fiches fictives ne portent pas la mention d'illustration (environnements de test uniquement).
-- Espagnol et arabe : complets, rédigés par Devin, non relus par une personne dont c'est la langue ; inactifs partout. Révision de l'arabe du 17/12 (338 textes modifiés, liste « avant / après » remise) à confirmer par un relecteur. PDF en arabe : relevé et spécimen seulement, non imprimés sur papier (§ 2).
+- Espagnol : complet, rédigé par Devin, non relu par une personne dont c'est la langue ; inactif jusqu'à la démarche 11. Arabe : suspendu, conservé dans le code, non relu.
 - Photographies privées : protection essayée sur la copie de test seulement ; sur l'hébergement public, le dossier privé devra être créé hors du site à la mise en ligne. Les photographies d'illustration actuelles de la fiche restent dans la médiathèque publique.
 - Plafonds d'envoi : à 100 %, la plateforme alerte mais ne bloque pas elle-même les e-mails de réservation ; le comportement du service d'envoi au plafond n'est pas essayé. Essais de charge : faits sur la machine de travail seulement (deux processeurs, serveur de développement) ; ils montrent l'absence d'erreur et de surréservation, pas la capacité du serveur réel.
 - Retrouver ma réservation : non essayé avec un envoi réel.

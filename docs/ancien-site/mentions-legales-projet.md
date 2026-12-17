@@ -6,7 +6,7 @@ Projet préparé pour la page `/mentions-legales/` de l'ancien site (adresse inc
 
 - **JAUNE ET VERT**, société à responsabilité limitée à associé unique (SARL AU) de droit marocain
 - Capital social : [à compléter : montant en dirhams]
-- Siège social : 117 Derb Jdid, Bab Doukkala, 40032 Marrakech, Maroc
+- Siège social : 117, Derb Jdid, Bab Doukkala, Marrakech-Médina, Maroc
 - Registre du commerce de Marrakech : n° 96347
 - Identifiant commun de l'entreprise (ICE) : 002256350000079
 - Identifiant fiscal (IF) : 37507257

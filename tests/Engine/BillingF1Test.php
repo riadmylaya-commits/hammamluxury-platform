@@ -486,6 +486,7 @@ class BillingF1Test extends BookingFlowTestCase
         app()->setLocale('fr');
         $this->assertStringStartsWith('%PDF', $pdf->render($mine));
         // Arabe : document composé de droite à gauche, montants gardés de gauche à droite.
+        config(['hl.offered_locales' => ['fr', 'en', 'es', 'ar']]); // arabe suspendu : rétabli ici pour garder son rendu sous contrôle en vue d'une réactivation
         app()->setLocale('ar');
         $ar = $pdf->html($mine);
         $this->assertStringContainsString('<body dir="rtl">', $ar);

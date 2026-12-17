@@ -2,7 +2,7 @@
 
 *Projet à relire, compléter et signer. Les mentions entre crochets sont à renseigner.*
 
-Je soussigné(e) **[Nom et prénom]**, titulaire de la CIN n° **[numéro]**, agissant en qualité de **[gérant(e)]** de la société **Jaune et Vert SARL AU**, dont le siège est situé 117 Derb Jdid, Bab Doukkala, 40032 Marrakech, immatriculée au registre du commerce de **[ville du tribunal]** sous le n° 96347, ICE 002256350000079, IF 37507257 (ci-après « la Société »),
+Je soussigné(e) **[Nom et prénom]**, titulaire de la CIN n° **[numéro]**, agissant en qualité de **[gérant(e)]** de la société **Jaune et Vert SARL AU**, dont le siège est situé 117, Derb Jdid, Bab Doukkala, Marrakech-Médina, immatriculée au registre du commerce de **[ville du tribunal]** sous le n° 96347, ICE 002256350000079, IF 37507257 (ci-après « la Société »),
 
 atteste ce qui suit.
 

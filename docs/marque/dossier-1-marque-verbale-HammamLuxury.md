@@ -8,7 +8,7 @@ Préparé le 13/12/2026, relu le 14/12/2026. **Aucun dépôt ni paiement effectu
 |---|---|
 | Dénomination | JAUNE ET VERT (forme : SARL à associé unique) — *à recopier telle qu'elle figure sur le modèle J* |
 | Forme juridique | Société à responsabilité limitée à associé unique — *à recopier du modèle J* |
-| Siège | 117 Derb Jdid, Bab Doukkala, 40032 Marrakech, Maroc |
+| Siège | 117, Derb Jdid, Bab Doukkala, Marrakech-Médina, Maroc |
 | Registre du commerce | Marrakech, n° 96347 — *tribunal à confirmer* |
 | ICE | 002256350000079 |
 | Identifiant fiscal | 37507257 |

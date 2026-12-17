@@ -3,11 +3,14 @@
 return [
     'currency' => env('HL_CURRENCY', 'MAD'),
     'timezone' => env('HL_TIMEZONE', 'Africa/Casablanca'),
-    // Langues actives du site et des espaces. L'espagnol (es) et l'arabe (ar) sont préparés dans lang/ mais
-    // ne s'activent que par HL_LOCALES=fr,en,es,ar, après relecture par des personnes dont c'est la langue.
-    'locales' => array_values(array_intersect(['fr', 'en', 'es', 'ar'], array_map('trim', explode(',', (string) env('HL_LOCALES', 'fr,en'))))) ?: ['fr', 'en'],
-    // Espaces Admin et partenaire : français et anglais seulement (catalogues admin, partner, billing non traduits).
-    'panel_locales' => array_values(array_intersect(['fr', 'en', 'es', 'ar'], array_map('trim', explode(',', (string) env('HL_PANEL_LOCALES', 'fr,en'))))) ?: ['fr', 'en'],
+    // Langues proposées : français, anglais, espagnol. L'arabe est suspendu (décision du 17/12/2026) : ses catalogues
+    // restent dans lang/ar et ses développements (droite à gauche, PDF) dans le code, mais HL_LOCALES et
+    // HL_PANEL_LOCALES ne peuvent plus l'activer. Pour le réactiver un jour : l'ajouter à offered_locales.
+    'offered_locales' => $offered = ['fr', 'en', 'es'],
+    // Langues actives du site et des espaces. L'espagnol (es) ne s'active que par HL_LOCALES=fr,en,es, après relecture
+    // par une personne dont c'est la langue.
+    'locales' => array_values(array_intersect($offered, array_map('trim', explode(',', (string) env('HL_LOCALES', 'fr,en'))))) ?: ['fr', 'en'],
+    'panel_locales' => array_values(array_intersect($offered, array_map('trim', explode(',', (string) env('HL_PANEL_LOCALES', 'fr,en'))))) ?: ['fr', 'en'],
     // Langues dont les catalogues existent : une adresse dans une langue préparée mais inactive est redirigée (routes/web.php).
     'prepared_locales' => ['fr', 'en', 'es', 'ar'],
     'rtl_locales' => ['ar'],
@@ -151,7 +154,7 @@ return [
         'patente' => env('HL_LEGAL_PATENTE') ?: (require __DIR__.'/editeur.php')['patente'],
         'address' => env('HL_LEGAL_ADDRESS') ?: (require __DIR__.'/editeur.php')['address'],
         'publication_director' => env('HL_LEGAL_PUBLICATION_DIRECTOR'),
-        'email' => env('HL_LEGAL_EMAIL', env('HL_CONTACT_EMAIL')),
+        'email' => env('HL_LEGAL_EMAIL') ?: env('HL_CONTACT_EMAIL') ?: (require __DIR__.'/editeur.php')['email_public'],
         'phone' => env('HL_LEGAL_PHONE'),
         'cndp' => env('HL_LEGAL_CNDP'),
         'court_city' => env('HL_LEGAL_COURT_CITY') ?: env('HL_LEGAL_RC_CITY') ?: (require __DIR__.'/editeur.php')['rc_city'],
