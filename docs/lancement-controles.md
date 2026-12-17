@@ -48,10 +48,11 @@ Deux listes à cocher, puis la préparation à la croissance. « Vous » : Fatim
 | L18 | Factures PDF : modèle validé par vous et par votre comptable | Vous | à faire |
 | L19 | Marque : dépôt OMPIC effectué ou risque accepté par écrit | Vous | à décider |
 | L20 | Accord écrit distinct pour chaque étape : déploiement, essais réels, publication de chaque fiche | Vous | à donner |
+| L21 | Essai de charge sur la staging (`docs/charge/LISEZ-MOI.md`) : aucune erreur, aucune surréservation, temps de réponse relevés | Devin, sur accord écrit | fait sur copie locale seulement |
 
 ## 3. Préparation à 6, 20, 50, 100 établissements et plus
 
-Aucun essai de charge n'a été fait : les colonnes ci-dessous indiquent ce qui se règle sans refaire les fonctions, pas des capacités mesurées.
+Un premier essai de charge a été fait le 17/12 sur une copie locale isolée, jusqu'à 300 établissements fictifs : aucune erreur, aucune surréservation (`docs/charge/LISEZ-MOI.md`). Il ne mesure pas le serveur réel : l'essai sur la staging reste à faire avant le lancement commercial, sur accord écrit. Les colonnes ci-dessous indiquent ce qui se règle sans refaire les fonctions.
 
 | Sujet | Déjà en place | 6 | 20 | 50 | 100 et plus |
 |---|---|---|---|---|---|

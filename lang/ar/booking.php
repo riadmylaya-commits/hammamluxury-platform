@@ -120,7 +120,7 @@ return array_replace_recursive(require __DIR__.'/../en/booking.php', [
     'finance_payment_declaration' => 'حالة صرّحت بها المؤسسة. لا تثبت استخلاصاً ولا استرجاعاً ولا تغيّر إنجاز الخدمة.',
     'finance_commission_estimate' => 'العمولة التقديرية',
     'finance_net_estimate' => 'الصافي التقديري للشريك',
-    'finance_heading_period' => 'التتبع المالي — :period',
+    'finance_heading_period' => 'المتابعة المالية — :period',
     'finance_filter_period' => 'الشهر',
     'finance_filter_spa' => 'المؤسسة',
     'finance_filter_all_spas' => 'كل المؤسسات',
