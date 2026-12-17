@@ -17,10 +17,6 @@ use Livewire\Component;
 #[Layout('components.layouts.site')]
 class BookingRecover extends Component
 {
-    public const PER_IP = 5;
-
-    public const PER_EMAIL = 2;
-
     public string $email = '';
 
     public string $hp_website = '';
@@ -51,7 +47,7 @@ class BookingRecover extends Component
         // essayer des adresses en série, ni faire envoyer des e-mails répétés à quelqu'un.
         $ip = 'booking-recover:ip:'.request()->ip();
         $address = 'booking-recover:email:'.sha1($email);
-        if (RateLimiter::tooManyAttempts($ip, self::PER_IP) || RateLimiter::tooManyAttempts($address, self::PER_EMAIL)) {
+        if (RateLimiter::tooManyAttempts($ip, SendBookingRecovery::limit('per_ip_hour')) || RateLimiter::tooManyAttempts($address, SendBookingRecovery::limit('per_email_day'))) {
             return;
         }
         RateLimiter::hit($ip, 3600);

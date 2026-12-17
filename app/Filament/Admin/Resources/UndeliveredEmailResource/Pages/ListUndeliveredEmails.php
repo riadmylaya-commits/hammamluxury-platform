@@ -16,7 +16,12 @@ class ListUndeliveredEmails extends ListRecords
         $lines = [];
         foreach (MailQuota::usage() as $period => $u) {
             $lines[] = __('admin.mail_quota_'.$period, ['sent' => $u['sent'], 'limit' => $u['limit'], 'percent' => $u['percent']])
-                .($u['warn'] ? ' — '.__('admin.mail_quota_warn') : '');
+                .match (true) {
+                    $u['reached'] => ' — '.__('admin.mail_quota_reached'),
+                    $u['reserved'] => ' — '.__('admin.mail_quota_reserved'),
+                    $u['warn'] => ' — '.__('admin.mail_quota_warn'),
+                    default => '',
+                };
         }
 
         return $lines ? implode(' · ', $lines) : null;

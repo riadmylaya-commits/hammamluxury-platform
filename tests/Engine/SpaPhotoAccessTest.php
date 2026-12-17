@@ -37,7 +37,7 @@ class SpaPhotoAccessTest extends EngineTestCase
         $this->assertStringNotContainsString('/storage/', $photo->url());
 
         config(['hl.noindex' => true]);
-        $this->get($photo->url())->assertOk()->assertHeader('Cache-Control', 'immutable, max-age=31536000, public')
+        $this->get($photo->url())->assertOk()->assertHeader('Cache-Control', 'max-age=3600, public')
             ->assertHeader('Content-Type', 'image/jpeg');
         $this->assertContains($this->get('/storage/'.$photo->path)->status(), [403, 404], 'plus aucun accès direct au fichier');
         $this->get('/fr/spa/'.$this->spa->slug)->assertOk()->assertSee($photo->url(), false);

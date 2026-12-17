@@ -449,6 +449,7 @@ return [
         'contact:revealed' => 'Guest phone / WhatsApp made available to the venue',
         'guest:reported' => 'Guest behaviour reported to HammamLuxury', 'guest:report_reviewed' => 'Report reviewed by HammamLuxury', 'guest:report_dismissed' => 'Report dismissed',
         'rescheduled' => 'Booking moved to a new date', 'cancellation:proposed' => 'New date proposed to the guest by HammamLuxury', 'cancellation:proposal_refused' => 'New date refused by the guest', 'cancellation:rescheduled' => 'New date accepted by the guest — request closed',
+        'notification_resent' => 'E-mail sent again on the administration’s decision', 'notification_handled' => 'Undelivered e-mail: followed up by the administration',
         'notification_failed:created' => 'E-mail sending failed (request) — details in Admin', 'notification_failed:confirmed' => 'E-mail sending failed (confirmation)', 'notification_failed:declined' => 'E-mail sending failed (decline)', 'notification_failed:cancelled' => 'E-mail sending failed (cancellation)', 'notification_failed:expired' => 'E-mail sending failed (expiry)', 'notification_failed:review_invite' => 'Review invitation sending failed',
         'notified:created' => 'E-mails sent (request)', 'notified:confirmed' => 'E-mails sent (confirmation)', 'notified:declined' => 'E-mails sent (decline)',
         'notified:cancelled' => 'E-mails sent (cancellation)', 'notified:expired' => 'E-mails sent (expiry)', 'notified:review_invite' => 'Review invitation e-mailed to the client',

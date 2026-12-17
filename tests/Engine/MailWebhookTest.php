@@ -137,7 +137,7 @@ class MailWebhookTest extends BookingFlowTestCase
 
         (new SendBookingNotification($n->id))->handle();
         $this->assertSame($before, $this->alerts(), 'aucun second e-mail');
-        $this->assertSame('failed', $n->fresh()->status);
+        $this->assertSame('uncertain', $n->fresh()->status);
         $this->assertSame(SendBookingNotification::INTERRUPTED, $n->fresh()->error);
         $this->assertSame(0, SendBookingNotifications::retry());
         $this->assertSame('1', UndeliveredEmailResource::getNavigationBadge());
@@ -147,6 +147,95 @@ class MailWebhookTest extends BookingFlowTestCase
         (new SendBookingNotification($n->id))->handle();
         $this->assertSame($before, $this->alerts());
         $this->assertSame('queued', $n->fresh()->status);
+    }
+
+    public function test_admin_authorises_one_resend_of_an_uncertain_email(): void
+    {
+        $n = $this->sentNotification();
+        $n->update(['status' => 'queued', 'sent_at' => null, 'sending_at' => now()->subMinutes(30)]);
+        (new SendBookingNotification($n->id))->handle();
+        $n->refresh();
+        $this->assertSame('uncertain', $n->status);
+        $uid = $n->uid;
+        $before = $this->alerts();
+
+        // Rien ne repart sans décision : ni la relance automatique, ni une nouvelle exécution du job.
+        $this->assertSame(0, SendBookingNotifications::retry());
+        (new SendBookingNotification($n->id))->handle();
+        $this->assertSame($before, $this->alerts());
+
+        $admin = User::factory()->create(['role' => 'admin']);
+        $this->actingAs($admin);
+        Filament::setCurrentPanel(Filament::getPanel('admin'));
+        Livewire::test(ListUndeliveredEmails::class)->assertCanSeeTableRecords([$n])
+            ->assertTableActionVisible('resend', $n)->callTableAction('resend', $n);
+
+        $n->refresh();
+        $this->assertSame('sent', $n->status, 'le renvoi autorisé est parti (file synchrone en test)');
+        $this->assertSame($before + 1, $this->alerts(), 'un seul e-mail');
+        $this->assertNotSame($uid, $n->uid, 'nouvel identifiant pour le nouvel envoi');
+        $this->assertSame($admin->id, $n->resent_by);
+        $event = $n->booking->events()->where('type', 'notification_resent:'.$n->event)->sole();
+        $this->assertSame($admin->id, $event->payload['admin_id']);
+
+        // Protection contre les doublons : une seconde autorisation est refusée, même si l'envoi redevient incertain.
+        $this->assertFalse($n->authorizeResend($admin));
+        $n->update(['status' => 'uncertain']);
+        $this->assertFalse($n->fresh()->canBeResent());
+        $this->assertFalse($n->fresh()->authorizeResend($admin));
+        $this->assertSame($before + 1, $this->alerts());
+
+        // Une adresse rejetée par la messagerie du destinataire n'est jamais renvoyée.
+        $n->update(['status' => 'bounced', 'resent_at' => null]);
+        $this->assertFalse($n->fresh()->authorizeResend($admin));
+    }
+
+    public function test_quota_alerts_at_each_threshold_and_defers_non_priority_emails(): void
+    {
+        $n = $this->sentNotification();
+        config(['hl.mail_quota.daily' => 100]);
+        // Complète le nombre d'e-mails envoyés aujourd'hui jusqu'à $total.
+        $fill = function (int $total) use ($n) {
+            for ($i = MailQuota::usage()['daily']['sent']; $i < $total; $i++) {
+                BookingNotification::create(['booking_id' => $n->booking_id, 'event' => 'essai'.$i, 'audience' => 'client', 'recipient' => $n->recipient, 'status' => 'sent', 'sent_at' => now()]);
+            }
+        };
+        $fill(79);
+        $before = $this->alerts();
+        $this->artisan('hl:mail-quota --alert')->assertSuccessful();
+        $this->assertSame($before, $this->alerts(), 'aucune alerte sous 80 %');
+
+        $fill(80);
+        $this->assertSame(80, MailQuota::usage()['daily']['level']);
+        $this->assertFalse(MailQuota::reserved());
+        $this->artisan('hl:mail-quota --alert')->assertFailed();
+        $this->artisan('hl:mail-quota --alert')->assertFailed();
+        $this->assertSame($before + 1, $this->alerts(), 'une alerte à 80 %');
+
+        $fill(90);
+        $this->assertSame(90, MailQuota::usage()['daily']['level']);
+        $this->assertTrue(MailQuota::reserved());
+        $this->artisan('hl:mail-quota --alert')->assertFailed();
+        $this->artisan('hl:mail-quota --alert')->assertFailed();
+        $this->assertSame($before + 2, $this->alerts(), 'une alerte à 90 %');
+
+        // Réserve entamée : l'invitation à l'avis attend, l'e-mail de réservation part.
+        $invite = BookingNotification::create(['booking_id' => $n->booking_id, 'event' => SendBookingNotification::REVIEW_INVITE, 'audience' => 'client', 'recipient' => $n->recipient, 'status' => 'queued']);
+        (new SendBookingNotification($invite->id))->handle();
+        $this->assertSame('planned', $invite->fresh()->status);
+        $this->assertSame(SendBookingNotification::DEFERRED, $invite->fresh()->error);
+        $n->update(['status' => 'queued', 'sent_at' => null]);
+        (new SendBookingNotification($n->id))->handle();
+        $this->assertSame('sent', $n->fresh()->status);
+        $this->assertSame($before + 3, $this->alerts(), 'e-mail prioritaire envoyé');
+
+        $fill(100);
+        $u = MailQuota::usage()['daily'];
+        $this->assertSame(100, $u['level']);
+        $this->assertTrue($u['reached']);
+        $this->artisan('hl:mail-quota --alert')->assertFailed();
+        $this->artisan('hl:mail-quota --alert')->assertFailed();
+        $this->assertSame($before + 4, $this->alerts(), 'une alerte à 100 %');
     }
 
     public function test_quota_alert_is_sent_once_before_the_limit(): void

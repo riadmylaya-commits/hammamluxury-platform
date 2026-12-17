@@ -2,6 +2,7 @@
 
 namespace App\Jobs;
 
+use App\Domain\Messaging\MailQuota;
 use App\Mail\BookingRecoveryMail;
 use App\Models\Booking;
 use Illuminate\Contracts\Queue\ShouldQueue;
@@ -22,10 +23,11 @@ class SendBookingRecovery implements ShouldQueue
 
     public const EVENT = 'manage_link:resent';
 
-    public const MAX_BOOKINGS = 5;
-
-    /** Plafond global par heure : une attaque répartie ne peut pas épuiser le quota du service d'envoi. */
-    public const MAX_PER_HOUR = 30;
+    /** Limites réglables (hl.booking_recovery_limits) ; le plafond global par heure empêche une attaque répartie d'épuiser le quota d'envoi. */
+    public static function limit(string $key): int
+    {
+        return max(1, (int) config("hl.booking_recovery_limits.$key"));
+    }
 
     public function __construct(public string $email, public string $locale) {}
 
@@ -34,11 +36,17 @@ class SendBookingRecovery implements ShouldQueue
         $bookings = Booking::where('email', $this->email)->whereNull('manage_token_revoked_at')->with('spa:id,name')
             ->latest('start_at')->limit(20)->get()
             // Comparaison stricte en PHP : la base peut tenir pour égales deux adresses distinctes (accents, selon l'interclassement).
-            ->filter(fn (Booking $b) => mb_strtolower(trim((string) $b->email)) === $this->email && $b->manageLinkIsValid())->take(self::MAX_BOOKINGS)->values();
+            ->filter(fn (Booking $b) => mb_strtolower(trim((string) $b->email)) === $this->email && $b->manageLinkIsValid())->take(self::limit('max_links'))->values();
         if ($bookings->isEmpty()) {
             return;
         }
-        if (RateLimiter::tooManyAttempts('booking-recover:global', self::MAX_PER_HOUR)) {
+        // Réserve du plafond d'envoi entamée : la marge restante est gardée pour les e-mails de réservation.
+        if (MailQuota::reserved()) {
+            report(new \RuntimeException('Renvoi des liens de suivi : réserve du plafond d’envoi entamée, demande ignorée.'));
+
+            return;
+        }
+        if (RateLimiter::tooManyAttempts('booking-recover:global', self::limit('global_hour'))) {
             report(new \RuntimeException('Renvoi des liens de suivi : plafond horaire atteint, demande ignorée.'));
 
             return;

@@ -4,6 +4,7 @@ namespace App\Filament\Admin\Resources;
 
 use App\Filament\Admin\Resources\UndeliveredEmailResource\Pages;
 use App\Models\BookingNotification;
+use Filament\Notifications\Notification;
 use Filament\Resources\Resource;
 use Filament\Tables;
 use Filament\Tables\Table;
@@ -74,9 +75,10 @@ class UndeliveredEmailResource extends Resource
                 Tables\Columns\TextColumn::make('recipient')->label(__('admin.undelivered_recipient'))->searchable()
                     ->description(fn (BookingNotification $n) => __('admin.undelivered_audiences')[$n->audience] ?? $n->audience),
                 Tables\Columns\TextColumn::make('event')->label(__('admin.undelivered_event')),
-                Tables\Columns\TextColumn::make('status')->label(__('admin.undelivered_status'))->badge()->color('danger')
+                Tables\Columns\TextColumn::make('status')->label(__('admin.undelivered_status'))->badge()->color(fn ($state) => $state === 'uncertain' ? 'warning' : 'danger')
                     ->formatStateUsing(fn ($state) => __('admin.undelivered_statuses')[$state] ?? $state),
                 Tables\Columns\TextColumn::make('error')->label(__('admin.undelivered_error'))->limit(60)->tooltip(fn ($state) => $state)->placeholder('—'),
+                Tables\Columns\TextColumn::make('resent_at')->label(__('admin.undelivered_resent_at'))->dateTime('d/m/Y H:i')->placeholder('—'),
                 Tables\Columns\IconColumn::make('handled_at')->label(__('admin.undelivered_handled'))->boolean()
                     ->getStateUsing(fn (BookingNotification $n) => $n->handled_at !== null),
             ])
@@ -85,6 +87,13 @@ class UndeliveredEmailResource extends Resource
                     ->query(fn (Builder $query) => $query->whereNull('handled_at')),
             ])
             ->actions([
+                // Renvoi sur décision d'un administrateur, une seule fois : jamais automatique, jamais pour une adresse rejetée.
+                Tables\Actions\Action::make('resend')->label(__('admin.undelivered_resend'))->icon('heroicon-o-paper-airplane')->color('warning')
+                    ->visible(fn (BookingNotification $n) => $n->canBeResent())
+                    ->requiresConfirmation()->modalDescription(__('admin.undelivered_resend_help'))
+                    ->action(fn (BookingNotification $n) => $n->authorizeResend(auth()->user())
+                        ? Notification::make()->title(__('admin.undelivered_resend_done'))->success()->send()
+                        : Notification::make()->title(__('admin.undelivered_resend_refused'))->danger()->send()),
                 Tables\Actions\Action::make('handle')->label(__('admin.undelivered_handle'))->icon('heroicon-o-check')
                     ->visible(fn (BookingNotification $n) => $n->handled_at === null)
                     ->requiresConfirmation()->modalDescription(__('admin.undelivered_handle_help'))

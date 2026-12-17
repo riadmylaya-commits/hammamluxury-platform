@@ -63,11 +63,24 @@ return [
     // Secret des retours du service d'envoi (Resend : « whsec_… » ; Brevo : jeton « bearer »). Vide : point d'entrée fermé.
     'mail_webhook_secret' => env('HL_MAIL_WEBHOOK_SECRET', ''),
     'alert_email' => env('HL_ALERT_EMAIL', 'admin@hammamluxury.com'),
-    // Plafonds du service d'envoi (0 = non suivi ; offre gratuite Brevo : 300 par jour). Alerte dès warn_percent du plafond.
+    // Plafonds du service d'envoi (0 = non suivi ; offre gratuite Brevo : 300 par jour). Alertes à chaque seuil de warn_percents.
     'mail_quota' => [
         'daily' => (int) env('HL_MAIL_DAILY_QUOTA', 0),
         'monthly' => (int) env('HL_MAIL_MONTHLY_QUOTA', 0),
-        'warn_percent' => (int) env('HL_MAIL_QUOTA_WARN_PERCENT', 80),
+        // Une alerte par seuil et par période (jour, mois).
+        'warn_percents' => array_map('intval', explode(',', (string) env('HL_MAIL_QUOTA_WARN_PERCENTS', '80,90,100'))),
+        // À partir de ce pourcentage, les e-mails non prioritaires (invitation à l'avis, renvoi du lien de suivi) attendent :
+        // la marge restante est gardée pour les e-mails de réservation (demande, confirmation, refus, annulation, expiration).
+        'reserve_percent' => (int) env('HL_MAIL_QUOTA_RESERVE_PERCENT', 90),
+    ],
+    // Durée de conservation des photographies publiées dans les caches (navigateur, Cloudflare).
+    'photo_cache_seconds' => (int) env('HL_PHOTO_CACHE_SECONDS', 3600),
+    // « Retrouver ma réservation » : limites réglables sans modifier le code, à relever avec la fréquentation.
+    'booking_recovery_limits' => [
+        'per_ip_hour' => (int) env('HL_RECOVERY_PER_IP_HOUR', 5),
+        'per_email_day' => (int) env('HL_RECOVERY_PER_EMAIL_DAY', 2),
+        'global_hour' => (int) env('HL_RECOVERY_GLOBAL_HOUR', 30),
+        'max_links' => (int) env('HL_RECOVERY_MAX_LINKS', 5),
     ],
     // Date de dernière mise à jour affichée sur CGU / confidentialité / FAQ.
     'legal_updated_at' => env('HL_LEGAL_UPDATED_AT', '2026-12-02'),
