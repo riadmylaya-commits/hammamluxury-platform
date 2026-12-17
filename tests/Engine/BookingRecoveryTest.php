@@ -26,6 +26,8 @@ class BookingRecoveryTest extends BookingFlowTestCase
     {
         $b = $this->submit($this->intent('10:00', ['treatment' => $this->m->id, 'party' => 1]))['booking'];
         Mail::fake();
+        config(['hl.mail_quota.daily' => 10]);
+        $before = MailQuota::usage()['daily']['sent'];
 
         $known = $this->ask(' Client@Example.test ')->assertHasNoErrors()->html();
         $unknown = $this->ask('inconnu@example.test')->assertHasNoErrors()->html();
@@ -40,8 +42,7 @@ class BookingRecoveryTest extends BookingFlowTestCase
         Mail::assertSent(BookingRecoveryMail::class, fn ($m) => $m->hasTo($b->email)
             && str_contains($m->render(), $b->manage_token) && $m->bookings->count() === 1);
         $this->assertTrue($b->events()->where('type', 'manage_link:resent')->exists());
-        config(['hl.mail_quota.daily' => 10]);
-        $this->assertSame(1, MailQuota::usage()['daily']['sent'], 'Le renvoi compte pour un e-mail dans le suivi des plafonds');
+        $this->assertSame($before + 1, MailQuota::usage()['daily']['sent'], 'Le renvoi compte pour un e-mail dans le suivi des plafonds');
     }
 
     public function test_revoked_or_expired_links_are_not_resent(): void
