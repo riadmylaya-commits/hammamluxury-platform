@@ -38,7 +38,7 @@
 {{ __('emails.created.client_last_minute'.(\App\Domain\Booking\BookingService::outsideServiceHours($booking->created_at->toImmutable()) ? '_night' : ''), ['minutes' => config('hl.last_minute.response_minutes'), 'open' => config('hl.admin_hours')[0]]) }}
 
 @endif
-{{ __('emails.created.client_deadline', ['until' => $booking->expires_at->locale($booking->locale)->translatedFormat(__('emails.deadline_format'))]) }}
+{{ __('emails.created.client_deadline', ['until' => $booking->expires_at->locale(app()->getLocale())->translatedFormat(__('emails.deadline_format'))]) }}
 @endif
 @if($audience === 'client' && in_array($event, ['declined', 'expired'], true))
 <x-mail::button :url="route('search', ['locale' => $booking->locale])">

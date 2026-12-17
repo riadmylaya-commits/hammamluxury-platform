@@ -20,4 +20,14 @@ class MailRtlTest extends BookingFlowTestCase
         $this->assertStringContainsString('lang="fr" dir="ltr"', $french);
         $this->assertStringNotContainsString('text-align: right', $french, 'Le français garde la présentation habituelle');
     }
+
+    public function test_a_booking_saved_in_arabic_gets_a_fully_french_email_while_arabic_is_suspended(): void
+    {
+        $b = $this->submit($this->intent('17:00', ['treatment' => $this->h->id, 'party' => 1]))['booking'];
+        $b->forceFill(['locale' => 'ar'])->save();
+
+        $mail = (new BookingMail($b->fresh(), 'created', 'client'))->locale('ar')->render();
+        $this->assertStringContainsString('lang="fr" dir="ltr"', $mail);
+        $this->assertDoesNotMatchRegularExpression('/\p{Arabic}/u', strip_tags($mail), 'Aucune lettre arabe, date limite comprise');
+    }
 }
