@@ -92,7 +92,6 @@ Sommaire : 1. Terminé — 2. En cours et restant à développer — 3. Vos dém
 | Vitrine | Date de mise à jour | Devin, à la mise en ligne | Mentions légales, confidentialité |
 | Plateforme | Responsable de la publication, adresse de contact (réglés sur le serveur). Les informations communes (dénomination, forme, RC, ICE, identifiant fiscal, siège) viennent désormais du fichier de référence unique | Fatima | Mentions légales, CGU, confidentialité |
 | Les deux | Capital social et numéro de taxe professionnelle : à inscrire une seule fois dans le fichier de référence | Fatima (statuts ou modèle J, avis de taxe) | Mentions légales des deux sites |
-| Les deux | Confirmation du siège : « 117 Derb Jdid, Bab Doukkala, 40032 Marrakech » | Fatima | Mentions légales des deux sites |
 | Plateforme | Téléphone (facultatif) | Fatima | Mentions légales |
 | Plateforme | Numéro de la formalité CNDP pour les données de réservation (nom, e-mail, téléphone) et transfert vers l'Allemagne (Hetzner) | Fatima (CNDP) | Confidentialité |
 | Plateforme | Régime de TVA et date de validation du comptable | Fatima (comptable) | Paramètres de facturation, factures |
