@@ -5,6 +5,8 @@ set -euo pipefail
 cd "$(dirname "$0")/../.."
 # Cache et sessions dans la base isolée : rien n'est partagé avec une autre installation, et rien n'est vidé ailleurs.
 export APP_ENV=local DB_HOST=127.0.0.1 DB_DATABASE=hl_charge MAIL_MAILER=array QUEUE_CONNECTION=sync APP_DEBUG=false CACHE_STORE=database SESSION_DRIVER=database
+# Une configuration mise en cache ignorerait les réglages ci-dessus (file d'attente, e-mails, base) : refus.
+[ ! -e bootstrap/cache/config.php ] || { echo "Refusé : configuration en cache (bootstrap/cache/config.php). Lancer « php artisan config:clear » sur cette copie."; exit 1; }
 PORT=8097; OUT=${HL_CHARGE_OUT:-storage/app/charge}; mkdir -p "$OUT"
 [ "$(php artisan tinker --execute='echo DB::connection()->getDatabaseName();' 2>/dev/null | tail -1)" = hl_charge ] \
   || { echo "Refusé : la base active n'est pas hl_charge."; exit 1; }

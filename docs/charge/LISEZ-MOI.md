@@ -25,7 +25,7 @@ Chaque établissement fictif a deux types de ressources, quatre ressources, troi
 ## Garde-fous
 
 - `hl:load-seed` refuse toute base dont le nom ne finit pas par `_charge`, et tout environnement autre que local ou test (test automatique `LoadSeedGuardTest`).
-- `essai-charge.sh` vérifie que la base active est `hl_charge` avant toute écriture.
+- `essai-charge.sh` vérifie que la base active est `hl_charge` avant toute écriture, et refuse de partir si la configuration est mise en cache (ses réglages d'isolement seraient ignorés).
 - `charge.py` refuse toute adresse autre que `127.0.0.1`.
 - Les e-mails sont rendus en mémoire puis jetés ; aucune file d'attente n'est alimentée.
 - Cache et sessions sont placés dans la base isolée ; le script ne vide aucun cache.
