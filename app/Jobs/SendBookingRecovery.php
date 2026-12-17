@@ -31,7 +31,8 @@ class SendBookingRecovery implements ShouldQueue
     {
         $bookings = Booking::where('email', $this->email)->whereNull('manage_token_revoked_at')->with('spa:id,name')
             ->latest('start_at')->limit(20)->get()
-            ->filter(fn (Booking $b) => $b->manageLinkIsValid())->take(self::MAX_BOOKINGS)->values();
+            // Comparaison stricte en PHP : la base peut tenir pour égales deux adresses distinctes (accents, selon l'interclassement).
+            ->filter(fn (Booking $b) => mb_strtolower(trim((string) $b->email)) === $this->email && $b->manageLinkIsValid())->take(self::MAX_BOOKINGS)->values();
         if ($bookings->isEmpty()) {
             return;
         }
