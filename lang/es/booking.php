@@ -61,4 +61,14 @@ return array_replace_recursive(require __DIR__.'/../en/booking.php', [
     'review_rating_required' => 'Elija una nota de 1 a 5 estrellas.',
     'review_body_required' => 'Escriba un comentario de al menos :min caracteres.',
     'review_too_many_photos' => 'Puede adjuntar como máximo :max fotos.',
+    'recover' => [
+        'title' => 'Recuperar mi reserva',
+        'intro' => 'Introduzca la dirección de correo electrónico que utilizó al reservar. Le reenviaremos a esa dirección el enlace de su página de seguimiento.',
+        'email' => 'Correo electrónico de la reserva',
+        'send' => 'Recibir mi enlace',
+        'sent_title' => 'Solicitud registrada',
+        'sent_body' => 'Si existe una reserva asociada a esta dirección, acabamos de enviarle un correo con el enlace de seguimiento. Revise también su carpeta de correo no deseado. Por su seguridad, aquí no se muestra ningún dato de la reserva.',
+        'help' => '¿No ha recibido ningún correo o escribió mal su dirección al reservar? Escríbanos: tras una verificación mediante una llamada al número de teléfono de la reserva, le enviaremos un nuevo enlace.',
+        'link' => '¿Ha perdido su enlace de seguimiento? Recuperar mi reserva',
+    ],
 ]);

@@ -71,4 +71,11 @@ return array_replace_recursive(require __DIR__.'/../en/emails.php', [
         'button' => 'Dar mi opinión',
         'footer' => 'Este enlace es personal y está vinculado a su reserva. HammamLuxury verifica las opiniones antes de publicarlas.',
     ],
+    'recovery' => [
+        'subject' => 'Su enlace de seguimiento de HammamLuxury',
+        'title' => 'Su enlace de seguimiento',
+        'intro' => 'Ha solicitado recuperar su reserva. Este es el enlace de su página de seguimiento: indica el estado de la reserva y le permite escribir al establecimiento.',
+        'button' => 'Abrir la reserva :ref',
+        'footer' => 'Si usted no ha realizado esta solicitud, ignore este correo: nadie más ha recibido este enlace y su reserva no ha cambiado.',
+    ],
 ]);

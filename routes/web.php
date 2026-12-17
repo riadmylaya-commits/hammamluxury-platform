@@ -4,6 +4,7 @@ use App\Http\Controllers\CspReportController;
 use App\Http\Controllers\MailWebhookController;
 use App\Http\Middleware\SetLocale;
 use App\Livewire\Site\BookingFlow;
+use App\Livewire\Site\BookingRecover;
 use App\Livewire\Site\BookingShow;
 use App\Livewire\Site\Contact;
 use App\Livewire\Site\Home;
@@ -43,6 +44,7 @@ Route::prefix('{locale}')->where(['locale' => implode('|', config('hl.locales'))
     Route::get('/recherche', Search::class)->name('search');
     Route::get('/spa/{spa:slug}', SpaShow::class)->name('spa.show');
     Route::get('/spa/{spa:slug}/reserver', BookingFlow::class)->name('spa.book');
+    Route::get('/retrouver-ma-reservation', BookingRecover::class)->name('booking.recover');
     Route::get('/reservation/{token}', BookingShow::class)->name('booking.show');
     Route::get('/avis/{token}', ReviewForm::class)->name('review.form');
     Route::get('/contact', Contact::class)->name('contact');

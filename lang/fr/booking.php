@@ -139,4 +139,14 @@ return [
     'resource_invalid_hours' => 'Les horaires doivent avoir un jour valide et une fermeture après l’ouverture.',
     'resource_archive' => 'Archiver',
     'resource_archive_help' => 'La ressource ne sera plus réservable. Son historique sera conservé. Les engagements en cours ou futurs doivent d’abord être replanifiés ou annulés selon la procédure autorisée.',
+    'recover' => [
+        'title' => 'Retrouver ma réservation',
+        'intro' => 'Saisissez l’adresse e-mail utilisée lors de votre réservation. Nous y renvoyons le lien de votre page de suivi.',
+        'email' => 'Adresse e-mail de la réservation',
+        'send' => 'Recevoir mon lien',
+        'sent_title' => 'Demande enregistrée',
+        'sent_body' => 'Si une réservation correspond à cette adresse, un e-mail contenant le lien de suivi vient de lui être envoyé. Pensez à vérifier vos courriers indésirables. Pour votre sécurité, aucune information de réservation n’est affichée ici.',
+        'help' => 'Aucun e-mail reçu, ou adresse mal saisie lors de la réservation ? Écrivez-nous : après vérification par un appel au numéro de téléphone de la réservation, nous vous transmettons un nouveau lien.',
+        'link' => 'Lien de suivi perdu ? Retrouver ma réservation',
+    ],
 ];

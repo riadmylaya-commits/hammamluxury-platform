@@ -23,6 +23,8 @@ return [
     // Délai (minutes) après l'heure de fin avant passage automatique en « terminée ».
     // Durée de validité du lien de suivi client après la fin de la prestation (jours).
     'manage_link_days' => (int) env('HL_MANAGE_LINK_DAYS', 30),
+    // Page « Retrouver ma réservation » : renvoi du lien de suivi à l'adresse de la réservation (false : page fermée, 404).
+    'booking_recovery' => (bool) env('HL_BOOKING_RECOVERY', true),
     'auto_complete_after_min' => (int) env('HL_AUTO_COMPLETE_AFTER_MIN', 240),
 
     // Pas de la grille de créneaux et délai minimum avant le début d'une prestation.

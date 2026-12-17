@@ -238,4 +238,11 @@ return [
         'accepted' => ['subject' => 'Refund request accepted — :ref', 'title' => 'Refund request accepted — :ref', 'intro' => 'HammamLuxury has accepted your request. The commission is recalculated on the remaining amount; if the booking is already invoiced, the difference will be settled by a credit note.', 'button' => 'View booking'],
         'refused' => ['subject' => 'Refund request refused — :ref', 'title' => 'Refund request refused — :ref', 'intro' => 'HammamLuxury did not accept your request. The commission for this booking stays unchanged.', 'button' => 'View booking'],
     ],
+    'recovery' => [
+        'subject' => 'Your HammamLuxury tracking link',
+        'title' => 'Your tracking link',
+        'intro' => 'You asked to find your booking. Here is the link to your tracking page: it shows the status of the booking and lets you write to the venue.',
+        'button' => 'Open booking :ref',
+        'footer' => 'If you did not make this request, simply ignore this email: nobody else received this link and your booking is unchanged.',
+    ],
 ];
