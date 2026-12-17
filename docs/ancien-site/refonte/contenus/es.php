@@ -100,7 +100,7 @@ return [
     'exigence' => [
         ['El lugar', 'Cada establecimiento se presenta con sus propias fotografías: lo que ve es lo que le espera.'],
         ['Los tratamientos', 'Los tratamientos, las duraciones y los precios los facilita y actualiza el propio establecimiento.'],
-        ['El acuerdo', 'Ningún establecimiento se publica sin comprobar sus datos y sin su acuerdo por escrito.'],
+        ['El acuerdo', 'Ningún establecimiento se publica sin su acuerdo por escrito, sin comprobar sus datos ni sin verificar los derechos de uso de sus fotografías. Mientras tanto, su ficha permanece como borrador privado, invisible para el público y los buscadores.'],
     ],
     'p_fiche_h' => 'Lo que los clientes ven de usted',
     'p_fiche' => [

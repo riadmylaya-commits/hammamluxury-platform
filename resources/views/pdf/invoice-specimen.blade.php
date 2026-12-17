@@ -47,7 +47,8 @@
 <table class="head">
     <tr>
         <td>
-            <p class="brand">Hammam<span style="color:#b8743a">Luxury</span></p>
+            @php($logo = \App\Support\DocumentLogo::dataUri())
+            <p class="brand">@if ($logo)<img src="{{ $logo }}" alt="HammamLuxury" style="height:46px">@else Hammam<span style="color:#b8743a">Luxury</span>@endif</p>
             <div style="font-weight:bold;margin-top:6px">{{ $na($issuer['company_name'] ?? null) }}</div>
             <div>{{ $na($issuer['legal_form'] ?? null) }}</div>
             <div>{!! nl2br(e($na($issuer['address'] ?? null))) !!}</div>

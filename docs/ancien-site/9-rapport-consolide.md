@@ -49,9 +49,43 @@ Sommaire : 1. Terminé — 2. En cours et restant à développer — 3. Vos dém
 |---|---|
 | Arabe | Vouvoiement au pluriel partout (« احجزوا », « راسلونا »), « المرجو » comme formule unique de demande, un seul mot par notion : soin « علاج », prestation « خدمة », avis « رأي », suivi « متابعة », spa « منتجع صحي », connexion « الولوج », client « زبون / زبناء » ; pourcentages collés au nombre. 338 textes modifiés, listés avant / après dans `changements-du-17-12-a-relire.xlsx` |
 | Lignes signalées | AR 25 : carte du hammam reformulée. ES 346 : « en un plazo de 2 h… recibirá un aviso ». EN 1478 : phrase réécrite. EN 2596 : l'e-mail de confirmation d'adresse disait moins que le français (activation du compte partenaire absente) ; le classeur affichait en outre l'identifiant à la place du texte. EN 2627 : dimensions minimales 800×600 ajoutées, comme dans les trois autres langues |
-| Cohérence vitrine / plateforme | Identité de l'éditeur, paiement à l'établissement, droit applicable, loi 09-08 : concordants. Hébergement : Namecheap (États-Unis) pour la vitrine, Hetzner (Allemagne) pour la plateforme, chacun exact pour son site. **Écart non corrigé, à décider par Fatima** : la vitrine affirme qu'aucun établissement n'est publié sans accord écrit ; la plateforme décrit des établissements « référencés » présentés à partir de leurs informations publiques, sans accord signé (FAQ, CGU art. 1 et propriété intellectuelle, mentions légales § 4, bandeau de la fiche, administration). Durées de conservation et formalité CNDP encore « à compléter » sur la vitrine |
+| Cohérence vitrine / plateforme | Identité de l'éditeur, paiement à l'établissement, droit applicable, loi 09-08 : concordants. Hébergement : Namecheap (États-Unis) pour la vitrine, Hetzner (Allemagne) pour la plateforme, chacun exact pour son site. **Écart relevé alors, corrigé depuis (voir « Dernières corrections »)** : la vitrine affirme qu'aucun établissement n'est publié sans accord écrit ; la plateforme décrit des établissements « référencés » présentés à partir de leurs informations publiques, sans accord signé (FAQ, CGU art. 1 et propriété intellectuelle, mentions légales § 4, bandeau de la fiche, administration). Durées de conservation et formalité CNDP encore « à compléter » sur la vitrine |
 | Captures | 42 captures refaites : FAQ, CGU, mentions légales et confidentialité de la plateforme, mentions légales, confidentialité et questions des établissements de la vitrine (copie de test), en espagnol et en arabe, ordinateur, tablette, téléphone ; aucune erreur ni débordement |
 | Classeurs | Quatre classeurs régénérés : 3 365 textes, sept colonnes, aucune traduction vide |
+
+
+### Dernières corrections du 17/12 (après la vérification des classeurs, des PDF et des captures)
+
+| Sujet | Résultat |
+|---|---|
+| Vocabulaire arabe | Mots du bien-être à la place des mots médicaux : soin et prestation « خدمة » (au lieu de « علاج », traitement médical), spa « سبا / مركز سبا » (au lieu de « منتجع صحي »), avis « تقييم », connexion « تسجيل الدخول / الدخول إلى الحساب », praticiens « الأخصائيون » (au lieu de « المعالجون »), heures de réponse « أوقات الرد على الطلبات ». Gardés volontairement : « معالجة » pour le traitement des données et des demandes, « حق الولوج » pour le droit d'accès de la loi 09-08. Accords de genre repris après le changement de mot. À confirmer par un relecteur dont c'est la langue : liste avant / après dans `changements-arabe-a-relire.xlsx` |
+| Référence 09-08, dates, numéros | Défaut reproduit : après un mot arabe, « 09-08 » ou « 2026-11 » s'affichait « 08-09 » ou « 11-2026 ». Corrigé : la référence de la loi est isolée dans les pages juridiques de la plateforme et de la vitrine ; dans les 298 emplacements de textes arabes qui reçoivent une référence, un numéro, une date, une période, un montant ou un taux, la valeur est isolée et se lit de gauche à droite. Pourcentages collés au nombre et isolés avec lui (« 15% », et non « %15 » comme sur le spécimen précédent) |
+| Spécimen de facture | Logo officiel à l'arche en tête, comme sur le relevé |
+| Texte copié depuis les PDF arabes | Les lettres arabes copiées ou extraites sont maintenant les lettres normales, dans le bon ordre, y compris « لا » (essayé avec MuPDF et avec PDFium, le moteur de Chrome). Avec un troisième outil, pypdf, « لا » sort encore en « ال » : les lecteurs ne traitent pas cette ligature de la même façon et j'ai privilégié Chrome. Les signes de vocalisation sont retirés des PDF. Limite : dans Chrome, les mots latins et les montants d'une ligne arabe peuvent sortir dans l'ordre inverse à la copie (« MAD 760,00 2 ») ; l'affichage et l'impression sont exacts |
+| TVA sur la commission | Calcul vérifié à 20 % par les tests dans les deux régimes prévus : commission hors taxes + TVA (2 760,00 → TVA 552,00, total 3 312,00 MAD) ou TVA incluse (2 760,00 → hors taxes 2 300,00, TVA 460,00). **Rien n'est activé** : le régime est toujours « en attente de validation comptable », le taux n'est pas saisi, la facturation est désactivée et verrouillée. Le régime exact (hors taxes + TVA, ou TVA incluse) reste à m'indiquer par écrit avec la date de la validation du comptable |
+| Fiches sans accord écrit | Une fiche ne peut plus être publiée, ni depuis l'administration ni par l'import, sans deux éléments enregistrés par l'administrateur : la date et la référence de l'accord écrit de l'établissement, et la date de vérification des droits des photographies. Sans eux, la fiche reste un brouillon privé : page introuvable pour le public, visible de l'administrateur connecté seulement, avec interdiction d'indexation. Textes des deux sites alignés dans les quatre langues (FAQ, CGU, mentions légales, bandeau de la fiche, administration ; page d'accueil de la vitrine de test) : les établissements « référencés » sont désormais décrits comme publiés avec leur accord écrit, sans contrat commercial |
+| mPDF | Licence GPL version 2 : libre et gratuite ; le code de la plateforme n'étant pas distribué à des tiers, elle n'impose pas d'en publier le code. Compatible avec PHP 8.2 à 8.6 et avec le projet (les deux moteurs PDF cohabitent ; 4 dépendances ajoutées). Aucune faille connue dans mPDF ni dans ses dépendances à ce jour. Version fixée à 8.3.1 (mars 2026) plutôt qu'à la 8.3.2 parue il y a deux semaines. Deux réserves : la police arabe XB Riyaz est elle aussi sous licence GPL, sans exception écrite pour l'incorporation dans un document — à faire confirmer par votre conseil, ou à remplacer par une police sous licence OFL ; l'outil signale par ailleurs 110 avis de sécurité sur 24 composants déjà présents avant mPDF (Laravel, Filament, Livewire, Symfony…), dont 13 de gravité haute : mise à jour à planifier séparément |
+| Versions finales régénérées | Quatre classeurs (3 373 textes chacun, aucune traduction vide), liste de 240 textes arabes modifiés à relire, relevé et spécimen PDF en arabe avec images A4 et largeur de téléphone, 48 captures en espagnol et en arabe (FAQ, CGU, mentions légales, confidentialité de la plateforme ; mentions légales, confidentialité, page des établissements et accueil de la vitrine de test) sans erreur ni débordement |
+
+### Informations juridiques manquantes
+
+| Site | Information manquante | Qui | Où elle apparaîtra |
+|---|---|---|---|
+| Vitrine | Capital social | Fatima (statuts ou modèle J) | Mentions légales |
+| Vitrine | Numéro de taxe professionnelle | Fatima (avis de taxe) | Mentions légales |
+| Vitrine | Durée de conservation des messages du formulaire (douze mois proposés) et des journaux de l'hébergeur | Fatima ; Devin lit la durée de l'hébergeur | Confidentialité |
+| Vitrine | Formalité CNDP : déclaration ou autorisation, numéro | Fatima (CNDP) | Confidentialité |
+| Vitrine | Transfert hors du Maroc (hébergement aux États-Unis) : formalité à confirmer | Fatima (CNDP) | Confidentialité |
+| Vitrine | Date de mise à jour | Devin, à la mise en ligne | Mentions légales, confidentialité |
+| Plateforme | Identité de l'éditeur : dénomination, forme, ville et numéro du RC, ICE, identifiant fiscal, siège, responsable de la publication, e-mail. Champs obligatoires réglés sur le serveur ; je ne les ai pas lus sur la staging ni en production. Tant qu'un champ manque, la page affiche « à compléter » | Devin les reporte, sur accord de déploiement ; mêmes valeurs que la vitrine | Mentions légales, CGU, confidentialité |
+| Plateforme | Capital, taxe professionnelle, téléphone (facultatifs) | Fatima | Mentions légales |
+| Plateforme | Numéro de la formalité CNDP pour les données de réservation (nom, e-mail, téléphone) et transfert vers l'Allemagne (Hetzner) | Fatima (CNDP) | Confidentialité |
+| Plateforme | Régime de TVA et date de validation du comptable | Fatima (comptable) | Paramètres de facturation, factures |
+| Plateforme | Accord écrit et droits des photographies de chaque établissement | Fatima (établissements) | Dossier de chaque fiche |
+| Plateforme | Service d'envoi des e-mails automatiques, à nommer comme sous-traitant une fois choisi | Fatima (décision) | Confidentialité |
+| Les deux | Relecture par un conseil juridique | Fatima | — |
+
+Vos démarches correspondantes : 8, 10 et 12 (vitrine) ; 10, 14, 15, 18 et 20 (plateforme) ; elles sont détaillées au § 3.
 
 
 ## 2. Travaux en cours et restant à développer
@@ -100,7 +134,7 @@ Priorité : 1 bloquant, 2 nécessaire, 3 utile. « Non connu » : je n'ai pas de
 
 | N° | Quoi | Pourquoi | Comment | Où | Coût | Priorité |
 |---|---|---|---|---|---|---|
-| 14 | Autorisation écrite des six établissements | Aucune fiche publiée sans elle | Présenter la page propriétaires et la fiche de démonstration, faire signer | auprès de chaque établissement ; modèle d'accord | aucun | 1 |
+| 14 | Autorisation écrite des six établissements, et confirmation écrite des droits sur leurs photographies | La plateforme refuse maintenant de publier une fiche sans ces deux éléments ; d'ici là, la fiche reste un brouillon privé | Présenter la page propriétaires et la fiche de démonstration, faire signer | auprès de chaque établissement ; modèle d'accord | aucun | 1 |
 | 15 | Soins, durées, capacités, tarifs, horaires, photographies avec droits | Contenu des fiches | Les recueillir par écrit | auprès de chaque établissement | aucun | 1 |
 | 16 | Conditions commerciales après le premier mois | À communiquer par écrit aux établissements | Les fixer par écrit | — | aucun | 2 |
 | 17 | Sous-compte de sauvegarde du serveur | Sauvegarde externe et test de restauration | Le créer, me transmettre l'identifiant seul | console Hetzner | non connu ; à lire à l'écran avant validation | 2 |

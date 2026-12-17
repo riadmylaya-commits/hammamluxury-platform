@@ -44,6 +44,7 @@ Deux listes à cocher, puis la préparation à la croissance. « Vous » : Fatim
 | L14 | Sauvegarde externe du serveur et restauration isolée réussie | Devin, après le sous-compte | à faire |
 | L15 | Surveillance du serveur, rotation des journaux, heure du Maroc | Devin, sur accord | à faire |
 | L16 | Aucune donnée fictive en production ; les six fiches en brouillon jusqu'à l'accord de chacune | Devin | à contrôler |
+| L16 bis | Pour chaque fiche : date et référence de l'accord écrit, date de vérification des droits des photographies, saisies dans l'administration ; sans elles la publication est refusée et la fiche reste un brouillon privé non indexé | Vous (accords), Devin (saisie) | à faire |
 | L17 | Commissions, paiements et facturation désactivés tant que vous ne les autorisez pas séparément | Devin | désactivés |
 | L18 | Factures PDF : modèle validé par vous et par votre comptable | Vous | à faire |
 | L19 | Marque : dépôt OMPIC effectué ou risque accepté par écrit | Vous | à décider |

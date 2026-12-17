@@ -101,7 +101,7 @@ return [
     'exigence' => [
         ['Le lieu', 'Chaque établissement est présenté par ses propres photographies : ce que vous voyez est ce qui vous attend.'],
         ['Les soins', 'Soins, durées et tarifs sont fournis et tenus à jour par l\'établissement lui-même.'],
-        ['L\'accord', 'Aucun établissement n\'est publié sans vérification de ses informations ni sans son accord écrit.'],
+        ['L\'accord', 'Aucun établissement n\'est publié sans son accord écrit, sans vérification de ses informations ni sans vérification des droits d\'utilisation de ses photographies. Tant que ces conditions ne sont pas réunies, sa fiche reste un brouillon privé, invisible du public et des moteurs de recherche.'],
     ],
     'p_fiche_h' => 'Ce que les clients voient de vous',
     'p_fiche' => [

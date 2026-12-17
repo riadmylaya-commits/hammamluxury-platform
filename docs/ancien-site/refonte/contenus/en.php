@@ -100,7 +100,7 @@ return [
     'exigence' => [
         ['The place', 'Each venue is shown through its own photographs: what you see is what awaits you.'],
         ['The treatments', 'Treatments, durations and prices are provided and kept up to date by the venue itself.'],
-        ['The agreement', 'No venue is published without its information being checked and without its written agreement.'],
+        ['The agreement', 'No venue is published without its written agreement, without its information being checked and without the usage rights of its photographs being checked. Until then, its page remains a private draft, invisible to the public and to search engines.'],
     ],
     'p_fiche_h' => 'What guests see of you',
     'p_fiche' => [

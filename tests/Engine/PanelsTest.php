@@ -257,7 +257,7 @@ class PanelsTest extends BookingFlowTestCase
         $this->otherSpa->update(['status' => 'pending']);
 
         $this->assertFalse(PublicationChecklist::passes($this->otherSpa));
-        $this->assertCount(6, PublicationChecklist::failures($this->otherSpa));
+        $this->assertCount(8, PublicationChecklist::failures($this->otherSpa));
 
         Livewire::test(ListSpas::class)->callTableAction('publish', $this->otherSpa)->assertNotified();
         $this->assertSame('pending', $this->otherSpa->refresh()->status);
@@ -284,11 +284,20 @@ class PanelsTest extends BookingFlowTestCase
         foreach (range(1, 9) as $i) {
             $fixturePhoto($i);
         }
-        $this->assertSame([__('admin.chk_photos', ['min' => 10, 'n' => 9])], PublicationChecklist::failures($spa));
+        $this->assertSame([__('admin.chk_photos', ['min' => 10, 'n' => 9]), __('admin.chk_agreement'), __('admin.chk_photo_rights')], PublicationChecklist::failures($spa));
         Livewire::test(ListSpas::class)->callTableAction('publish', $spa);
         $this->assertSame('pending', $spa->refresh()->status);
 
         $fixturePhoto(10);
+        $this->assertSame([__('admin.chk_agreement'), __('admin.chk_photo_rights')], PublicationChecklist::failures($spa), 'Sans accord écrit ni droits photos : brouillon privé');
+        Livewire::test(ListSpas::class)->callTableAction('publish', $spa);
+        $this->assertSame('pending', $spa->refresh()->status);
+        $this->get('/fr/spa/'.$spa->slug)->assertOk()->assertHeader('X-Robots-Tag', 'noindex, nofollow, noarchive');
+        auth()->logout();
+        $this->get('/fr/spa/'.$spa->slug)->assertNotFound();
+        $this->actingAs($this->admin);
+
+        $spa->update(['written_agreement_at' => now(), 'written_agreement_ref' => 'E-mail du gérant, test', 'photo_rights_verified_at' => now()]);
         $this->assertTrue(PublicationChecklist::passes($spa));
         Livewire::test(ListSpas::class)->assertCanSeeTableRecords([$spa, $this->otherSpa])
             ->callTableAction('publish', $spa)->assertHasNoTableActionErrors();

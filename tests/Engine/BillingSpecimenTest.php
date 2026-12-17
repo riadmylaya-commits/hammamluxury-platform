@@ -72,6 +72,22 @@ class BillingSpecimenTest extends TestCase
         $bytes = $specimen->render();
         $this->assertStringStartsWith('%PDF', $bytes);
         $this->assertStringContainsString('XBRiyaz', $bytes, 'Police arabe incorporée');
+        $this->assertStringContainsString('<img src="data:image/png;base64,', $html, 'Logo officiel');
+
+        // Texte copiable : la table de correspondance générique de mPDF est remplacée, le lam-alif renvoie à ses deux lettres, le fichier reste cohérent.
+        preg_match_all('/stream\n(.*?)\nendstream/s', $bytes, $streams);
+        $maps = array_filter(array_map(fn ($raw) => str_contains($raw, 'begincmap') ? $raw : (string) @gzuncompress($raw), $streams[1]), fn ($text) => str_contains($text, 'begincmap'));
+        $this->assertNotEmpty($maps);
+        foreach ($maps as $map) {
+            $this->assertStringNotContainsString('<0000> <FFFF> <0000>', $map);
+            $this->assertStringContainsString('<FEFB> <06270644>', $map);
+        }
+        preg_match('/startxref\n(\d+)/', $bytes, $start);
+        $this->assertSame('xref', substr($bytes, (int) $start[1], 4));
+        preg_match_all('/^(\d{10}) 00000 n/m', $bytes, $offsets);
+        foreach ($offsets[1] as $offset) {
+            $this->assertMatchesRegularExpression('/^\d+ 0 obj/', substr($bytes, (int) $offset, 12));
+        }
         app()->setLocale('es');
         $this->assertStringNotContainsString('dir="rtl"', $specimen->html());
         $this->assertStringStartsWith('%PDF', $specimen->render());

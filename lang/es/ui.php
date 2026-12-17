@@ -133,7 +133,7 @@ return [
     'demo_banner_title' => 'Ficha de demostración',
     'demo_banner_body' => 'establecimiento ficticio. Las fotografías son ilustraciones y no representan a ningún establecimiento asociado.',
     'referenced_banner_title' => 'Establecimiento referenciado por HammamLuxury',
-    'referenced_banner_body' => 'Información recogida en sus soportes públicos:date. Su solicitud se transmite al establecimiento a reserva de confirmación de disponibilidad; precios orientativos, confirmados antes de la validación.',
+    'referenced_banner_body' => 'Información verificada con el establecimiento:date y publicada con su acuerdo. Su solicitud se le transmite a reserva de confirmación de disponibilidad; precios orientativos, confirmados antes de la validación.',
     'referenced_banner_date' => ' el :date',
     'status_referenced' => ['waiting' => 'Solicitud en proceso de verificación', 'declined' => 'Solicitud no confirmada'],
     'status_hint_referenced' => ['waiting' => 'HammamLuxury comprueba la disponibilidad con el establecimiento y le responde antes del :deadline (hora de Marruecos). Recibirá un correo electrónico.', 'declined' => 'El establecimiento no ha podido confirmar esta solicitud. Puede elegir otro horario u otro establecimiento.'],
