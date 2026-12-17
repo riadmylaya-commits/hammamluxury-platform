@@ -51,7 +51,14 @@ class BookingNotification extends Model
     /** Un renvoi manuel n'est possible qu'une fois, et jamais pour une adresse rejetée par la messagerie du destinataire. */
     public function canBeResent(): bool
     {
-        return $this->resent_at === null && ($this->status === 'uncertain' || ($this->status === 'failed' && $this->attempts >= self::MAX_ATTEMPTS));
+        return $this->resent_at === null && ! $this->superseded()
+            && ($this->status === 'uncertain' || ($this->status === 'failed' && $this->attempts >= self::MAX_ATTEMPTS));
+    }
+
+    /** Un e-mail plus récent existe pour le même destinataire : la réservation a changé d'état, renvoyer celui-ci annoncerait une situation périmée. */
+    public function superseded(): bool
+    {
+        return static::where('booking_id', $this->booking_id)->where('audience', $this->audience)->where('id', '>', $this->id)->exists();
     }
 
     /**
@@ -60,6 +67,9 @@ class BookingNotification extends Model
      */
     public function authorizeResend(User $admin): bool
     {
+        if ($this->superseded()) {
+            return false;
+        }
         $claimed = static::whereKey($this->id)->whereNull('resent_at')
             ->where(fn ($q) => $q->where('status', 'uncertain')->orWhere(fn ($q) => $q->where('status', 'failed')->where('attempts', '>=', self::MAX_ATTEMPTS)))
             ->update([

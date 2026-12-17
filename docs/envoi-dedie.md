@@ -168,7 +168,8 @@ Aucune étape ne touche une réservation réelle : les essais portent sur les fi
 - deux administrateurs qui cliquent en même temps : un seul renvoi part (test automatique) ;
 - le renvoi reçoit un nouvel identifiant, pour que ses rejets éventuels ne soient pas confondus avec ceux du premier envoi ;
 - la date, l'auteur et l'événement sont inscrits dans l'historique de la réservation ;
-- un e-mail définitivement rejeté par le destinataire (adresse inexistante) ne peut pas être renvoyé : il faut corriger l'adresse.
+- un e-mail définitivement rejeté par le destinataire (adresse inexistante) ne peut pas être renvoyé : il faut corriger l'adresse ; si le service d'envoi signale ce rejet pour un e-mail à remise incertaine, celui-ci devient « rejeté » ;
+- un e-mail dépassé n'est pas renvoyable : si un e-mail plus récent existe pour le même destinataire et la même réservation (par exemple une annulation après la confirmation), l'ancien ne peut plus repartir.
 
 **Plafonds d'envoi.** Réglages : `HL_MAIL_QUOTA_WARN_PERCENTS` (80,90,100 par défaut) et `HL_MAIL_QUOTA_RESERVE_PERCENT` (90).
 
