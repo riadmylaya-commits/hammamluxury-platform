@@ -42,7 +42,7 @@ class SendBookingNotification implements ShouldQueue
             return;
         }
         // Réserve du plafond entamée : les e-mails non prioritaires attendent, la marge restante sert aux e-mails de réservation.
-        if (in_array($n->event, BookingNotification::DEFERRABLE, true) && MailQuota::reserved()) {
+        if ($n->sending_at === null && in_array($n->event, BookingNotification::DEFERRABLE, true) && MailQuota::reserved()) {
             $n->update(['status' => 'planned', 'error' => self::DEFERRED]); // repris par hl:notifications-retry
 
             return;

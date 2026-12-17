@@ -190,6 +190,27 @@ class MailWebhookTest extends BookingFlowTestCase
         $this->assertFalse($n->fresh()->authorizeResend($admin));
     }
 
+    public function test_uncertain_email_is_not_resent_once_bounced_or_superseded(): void
+    {
+        $admin = User::factory()->create(['role' => 'admin']);
+
+        // Le service d'envoi signale un rejet pour un envoi à remise incertaine : il devient « rejeté », non renvoyable.
+        $n = $this->sentNotification();
+        config(['hl.mail_webhook_secret' => self::SECRET]);
+        $n->update(['status' => 'uncertain', 'sent_at' => null]);
+        $this->resend(json_encode(['type' => 'email.bounced', 'data' => ['to' => [$n->recipient], 'headers' => [['name' => 'X-HL-Notification', 'value' => $n->uid]], 'bounce' => ['message' => '550']]]))->assertNoContent();
+        $this->assertSame('bounced', $n->fresh()->status);
+        $this->assertFalse($n->fresh()->authorizeResend($admin));
+
+        // Un e-mail plus récent au même destinataire (la réservation a changé d'état) : l'ancien n'est plus renvoyable.
+        $n->refresh()->update(['status' => 'uncertain']);
+        $this->assertTrue($n->fresh()->canBeResent());
+        $n->replicate()->fill(['event' => 'cancelled', 'uid' => null, 'provider_message_id' => null, 'status' => 'sent'])->save();
+        $this->assertFalse($n->fresh()->canBeResent());
+        $this->assertFalse($n->fresh()->authorizeResend($admin));
+        $this->assertSame('uncertain', $n->fresh()->status);
+    }
+
     public function test_quota_alerts_at_each_threshold_and_defers_non_priority_emails(): void
     {
         $n = $this->sentNotification();

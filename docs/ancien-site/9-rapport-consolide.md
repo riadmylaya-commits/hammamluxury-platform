@@ -41,7 +41,7 @@ Sommaire : 1. Terminé — 2. En cours et restant à développer — 3. Vos dém
 
 **Pull requests** du dépôt `hammamluxury-platform` : les n° 87, 88 et 89 sont fusionnées (16 et 17/12, sur votre autorisation, contrôles réussis) ; la n° 21 fermée sans fusion. Les travaux postérieurs à la n° 89 sont dans une nouvelle pull request, non fusionnée (voir § 4). Aucune fusion n'a entraîné de déploiement.
 
-**Tests automatiques de la plateforme** : 545 réussis sur la machine de travail, branche de travail du 17/12.
+**Tests automatiques de la plateforme** : 546 réussis sur la machine de travail, branche de travail du 17/12.
 
 ## 2. Travaux en cours et restant à développer
 
@@ -145,7 +145,7 @@ Priorité : 1 bloquant, 2 nécessaire, 3 utile. « Non connu » : je n'ai pas de
 | Suivi des rejets | Trois tests automatiques : point de retour fermé sans secret ; signature fausse ou trop ancienne refusée ; rejet → notification « rejetée », une seule alerte, pas de renvoi ; jeton exigé pour Brevo |
 | Réservation consultable sans e-mail | Test automatique : après un rejet, la page de suivi répond et affiche la référence |
 | Mot de passe de la fiche de démonstration (copie de test, mot de passe jetable, retiré ensuite) | Quatre langues : contenu masqué, formulaire affiché ; mauvais mot de passe refusé ; bon mot de passe : fiche visible dans les quatre langues ; contenu absent de l'interface de données, du plan du site et de la recherche interne (qui révélait jusqu'ici l'adresse de la fiche : corrigé) ; en-tête de non-indexation présent ; iPhone 13 et ordinateur émulés : aucun débordement |
-| Tests automatiques | 545 réussis |
+| Tests automatiques | 546 réussis |
 | Remise incertaine, renvoi, plafonds (17/12) | Tests automatiques : panne pendant l'envoi → « remise incertaine », aucun renvoi ; renvoi après décision de l'administrateur, nouvel identifiant ; seconde autorisation refusée ; e-mail rejeté non renvoyable ; une alerte par seuil à 80, 90 et 100 % ; invitation à l'avis différée à 90 %, confirmation de réservation envoyée |
 | Photographies privées et invitations (copie de test, 17/12) | Sans accès : photographie, document confidentiel, chemin direct, tentative de remontée de dossier, cookie inventé → refus (404), sans cache. Invité valide : photographie de la fiche servie (200), document confidentiel refusé. Après révocation, même appareil : refus. Code absent de la base (empreinte seule) et du journal du serveur de test |
 | Aperçus (17/12) | 348 captures, toutes en réponse 200, sans débordement horizontal ni erreur de script ; arabe de droite à gauche sur toutes les pages. Machine de travail uniquement |
