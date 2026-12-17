@@ -396,10 +396,17 @@ add_action('template_redirect', function () {
     header('Cache-Control: private, no-store, max-age=0');
     // « same-origin » : l'adresse de la fiche n'est transmise à aucun autre site, mais le formulaire du mot de passe sait où revenir.
     header('Referrer-Policy: same-origin');
-    if (! isset($_GET['invitation'])) {
+    // Le lien personnel porte son code après le « # » : cette partie n'est jamais transmise au serveur, donc jamais écrite
+    // dans ses journaux d'accès. Le script de la page l'envoie ensuite par formulaire (POST), puis l'efface de la barre d'adresse.
+    if (! isset($_POST['hl_invitation'])) {
+        if (isset($_GET['invitation'])) { // ancien format de lien : refusé sans lecture du code, et retiré de l'adresse
+            wp_safe_redirect(add_query_arg('acces', 'invitation', remove_query_arg(['invitation', 'acces'], get_permalink(get_queried_object_id()))));
+            exit;
+        }
+
         return;
     }
-    $jeton = (string) wp_unslash($_GET['invitation']);
+    $jeton = (string) wp_unslash($_POST['hl_invitation']);
     $page = remove_query_arg(['invitation', 'acces'], get_permalink(get_queried_object_id()));
     $id = '';
     $etat = hl_acces_essai(function () use ($jeton, &$id) {
@@ -421,6 +428,97 @@ add_action('template_redirect', function () {
     wp_safe_redirect($page);
     exit;
 }, 1);
+// Envoi du code d'invitation placé après le « # » du lien personnel.
+add_action('wp_head', function () {
+    if (! hl_page_privee()) {
+        return;
+    }
+    echo '<script>(function(){var m=/^#invitation=([A-Za-z0-9]{40})$/.exec(location.hash);if(!m)return;'
+        .'history.replaceState(null,"",location.pathname);var f=document.createElement("form");f.method="post";f.action=location.pathname;'
+        .'var i=document.createElement("input");i.type="hidden";i.name="hl_invitation";i.value=m[1];f.appendChild(i);'
+        .'document.documentElement.appendChild(f);f.submit();})();</script>'."\n";
+}, 1);
+
+// Photographies et documents privés : rangés hors du dossier servi par le site, donc sans adresse directe.
+//   fiche/         → visibles des personnes qui ont accès à la fiche de démonstration (invitation valide ou mot de passe) ;
+//   confidentiel/  → administrateurs seulement (autorisations écrites, contrats, pièces d'identité).
+// Les photographies destinées à être publiées restent dans la médiathèque habituelle.
+function hl_prive_dossier()
+{
+    return defined('HL_PRIVE_DIR') ? rtrim((string) HL_PRIVE_DIR, '/') : dirname(untrailingslashit(ABSPATH)).'/hl-prive';
+}
+// Un dossier placé dans le site serait lisible par son adresse : il est refusé.
+function hl_prive_dossier_sur()
+{
+    $d = realpath(hl_prive_dossier());
+    $site = realpath(ABSPATH);
+
+    return $d !== false && $site !== false && is_dir($d) && ! str_starts_with($d.'/', rtrim($site, '/').'/');
+}
+function hl_prive_autorise($classe)
+{
+    if (current_user_can('manage_options')) {
+        return true;
+    }
+    if ($classe !== 'fiche') {
+        return false;
+    }
+    // Même contrôle que la fiche, refait à chaque fichier : une révocation, une expiration ou un changement de mot de passe ferme aussi les images.
+    foreach (get_posts(['post_type' => 'page', 'meta_key' => '_hl_cle', 'meta_value' => 'exemple', 'numberposts' => -1, 'suppress_filters' => true]) as $fiche) {
+        if (! post_password_required($fiche)) {
+            return true;
+        }
+    }
+
+    return false;
+}
+function hl_prive_url($fichier)
+{
+    return add_query_arg('hl_prive', rawurlencode($fichier), home_url('/'));
+}
+add_action('init', function () {
+    if (! isset($_GET['hl_prive'])) {
+        return;
+    }
+    $types = ['jpg' => 'image/jpeg', 'jpeg' => 'image/jpeg', 'png' => 'image/png', 'webp' => 'image/webp', 'pdf' => 'application/pdf'];
+    $demande = (string) wp_unslash($_GET['hl_prive']);
+    nocache_headers();
+    header('Cache-Control: private, no-store, max-age=0');
+    header('X-Robots-Tag: noindex, nofollow, noarchive');
+    header('X-Content-Type-Options: nosniff');
+    header('Referrer-Policy: same-origin');
+    // Même réponse (introuvable) pour un fichier absent, un nom invalide ou un accès refusé : rien n'indique qu'un fichier existe.
+    $refus = function () {
+        status_header(404);
+        header('Content-Type: text/plain; charset=utf-8');
+        exit('Introuvable.');
+    };
+    if (! preg_match('#^(fiche|confidentiel)/([A-Za-z0-9][A-Za-z0-9_-]*(?:\.[A-Za-z0-9_-]+)*)\.(jpe?g|png|webp|pdf)$#i', $demande, $m)
+        || ! hl_prive_dossier_sur() || ! hl_prive_autorise($m[1])) {
+        $refus();
+    }
+    $racine = realpath(hl_prive_dossier());
+    $chemin = realpath($racine.'/'.$demande);
+    if ($chemin === false || ! is_file($chemin) || ! str_starts_with($chemin, $racine.'/'.$m[1].'/')) {
+        $refus();
+    }
+    $type = $types[strtolower($m[3])];
+    header('Content-Type: '.$type);
+    header('Content-Length: '.filesize($chemin));
+    header('Content-Disposition: '.($type === 'application/pdf' ? 'attachment' : 'inline').'; filename="'.basename($chemin).'"');
+    readfile($chemin);
+    exit;
+}, 1);
+// [hl_photo_privee fichier="hammam.jpg" alt="Salle chaude"] : image de la fiche servie sous contrôle d'accès.
+add_shortcode('hl_photo_privee', function ($a) {
+    $a = shortcode_atts(['fichier' => '', 'alt' => ''], $a);
+    if (! preg_match('#^[A-Za-z0-9][A-Za-z0-9._-]*\.(jpe?g|png|webp)$#i', (string) $a['fichier']) || ! hl_prive_autorise('fiche')) {
+        return '';
+    }
+
+    return '<img class="hl-photo-privee" src="'.esc_url(hl_prive_url('fiche/'.$a['fichier'])).'" alt="'.esc_attr($a['alt']).'" loading="lazy" decoding="async"/>';
+});
+
 // Administration : Outils → Invitations (création, expiration, révocation).
 add_action('admin_menu', function () {
     add_management_page('Invitations — fiche de démonstration', 'Invitations HammamLuxury', 'manage_options', 'hl-invitations', 'hl_invitations_page');
@@ -445,7 +543,7 @@ function hl_invitations_page()
                 $toutes[wp_generate_password(12, false)] = ['nom' => $nom, 'empreinte' => hash('sha256', $jeton), 'cree' => time(), 'expire' => (int) $expire, 'revoque' => 0, 'vues' => 0, 'derniere' => 0];
                 update_option('hl_invitations', $toutes, false);
                 foreach ((array) (hl_site()['pages']['exemple'] ?? []) as $langue => $page) {
-                    $liens[$langue] = add_query_arg('invitation', $jeton, get_permalink($page));
+                    $liens[$langue] = get_permalink($page).'#invitation='.$jeton; // après le « # » : jamais envoyé au serveur ni journalisé
                 }
             }
         } elseif (isset($_POST['hl_revoquer'], $toutes[$_POST['hl_revoquer']])) {
@@ -466,6 +564,11 @@ function hl_invitations_page()
         }
         echo '</ul></div>';
     }
+    $prive = hl_prive_dossier();
+    $compte = fn ($c) => hl_prive_dossier_sur() && is_dir($prive.'/'.$c) ? count(array_filter(scandir($prive.'/'.$c), fn ($f) => is_file($prive.'/'.$c.'/'.$f))) : 0;
+    echo '<p><strong>Photographies et documents privés :</strong> '.(hl_prive_dossier_sur()
+        ? 'dossier protégé en place, hors du site ('.esc_html($compte('fiche')).' fichier(s) visibles des invités, '.esc_html($compte('confidentiel')).' fichier(s) réservés aux administrateurs).'
+        : 'dossier protégé absent ou mal placé : aucun fichier privé n’est servi.').'</p>';
     echo '<h2>Nouvelle invitation</h2><form method="post">'.wp_nonce_field('hl_invitations', '_wpnonce', true, false)
         .'<table class="form-table"><tr><th><label for="hl_nom">Établissement</label></th><td><input id="hl_nom" name="hl_nom" type="text" class="regular-text" required maxlength="120"/></td></tr>'
         .'<tr><th><label for="hl_expire">Date d’expiration</label></th><td><input id="hl_expire" name="hl_expire" type="date" value="'.esc_attr(wp_date('Y-m-d', time() + 30 * DAY_IN_SECONDS)).'"/> <span class="description">Facultative : laissez vide pour un lien sans échéance.</span></td></tr></table>'
