@@ -16,7 +16,7 @@
 @include('pdf.partials.style')
 .banner { border: 1px solid #7c2d12; color: #7c2d12; font-weight: bold; text-align: center; padding: 5px; margin-bottom: 12px; }
 @if ($rtl)
-    body { font-family: xbriyaz, dejavusans; font-size: 11px; }
+    body { font-family: almarai, dejavusans; font-size: 11px; }
     .lines th { text-align: right; font-size: 10px; }
     .r { text-align: left; }
     .foot, .wm { display: none; }

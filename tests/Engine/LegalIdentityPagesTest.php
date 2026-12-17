@@ -72,4 +72,18 @@ class LegalIdentityPagesTest extends TestCase
 
         $this->get('/fr/mentions-legales')->assertOk()->assertDontSee('<script>alert(1)</script>', false)->assertSee('&lt;script&gt;alert(1)&lt;/script&gt;', false);
     }
+
+    public function test_common_publisher_details_come_from_a_single_reference_file(): void
+    {
+        $ref = require config_path('editeur.php');
+        foreach (['rc_number', 'ice', 'tax_id'] as $key) {
+            $this->assertNotEmpty($ref[$key]);
+            foreach (['fr', 'en', 'es', 'ar'] as $locale) {
+                $this->assertStringNotContainsString($ref[$key], (string) file_get_contents(base_path("docs/ancien-site/refonte/contenus/$locale.php")), "vitrine $locale : $key écrit en dur");
+            }
+        }
+        if (! array_filter(array_map(fn ($k) => env('HL_LEGAL_'.strtoupper($k)), ['rc_number', 'ice', 'tax_id']))) {
+            $this->assertSame([$ref['rc_number'], $ref['ice'], $ref['tax_id'], $ref['address']], [config('hl.legal.rc_number'), config('hl.legal.ice'), config('hl.legal.tax_id'), config('hl.legal.address')]);
+        }
+    }
 }

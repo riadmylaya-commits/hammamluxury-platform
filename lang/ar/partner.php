@@ -59,7 +59,7 @@ return array_replace_recursive(require __DIR__.'/../en/partner.php', [
 
     // الخدمات
     'treatment' => 'خدمة',
-    'treatments' => 'الخدمات والباقات',
+    'treatments' => 'خدمات العناية والباقات',
     'add_treatment' => 'إضافة خدمة أو باقة',
     'section_treatment' => 'الخدمة',
     'name_fr' => 'الاسم (بالفرنسية)',
@@ -275,7 +275,7 @@ return array_replace_recursive(require __DIR__.'/../en/partner.php', [
     'step_photos_help' => 'بين :min و:max صورة. هي أساسية لإقناع الزبون.',
     'step_services' => 'الخدمات والتجهيزات',
     'step_services_help' => 'أنواع التجارب المقترحة والتجهيزات المتوفرة.',
-    'step_treatments' => 'الباقات والخدمات والأسعار',
+    'step_treatments' => 'الباقات وخدمات العناية والأسعار',
     'step_treatments_help' => 'خدماتكم الرئيسية مع المدة والسعر. يمكنكم لاحقاً إضافة خدمات أخرى وخيارات.',
     'step_hours' => 'أوقات العمل والتوفر',
     'step_hours_help' => 'أيام وساعات العمل، ثم الطاقة الاستيعابية: كم زبوناً في الوقت نفسه؟',

@@ -22,6 +22,8 @@ global $wpdb;
 $admins = get_users(['role' => 'administrator', 'number' => 1, 'fields' => 'ID']);
 wp_set_current_user((int) $admins[0]);
 
+// Informations communes de l'éditeur : même source que la plateforme.
+$editeur = require dirname(__DIR__, 3).'/config/editeur.php';
 $T = [];
 foreach (['fr', 'en', 'es', 'ar'] as $l) {
     $T[$l] = require __DIR__."/contenus/$l.php";
@@ -167,7 +169,8 @@ foreach ($T as $l => $t) {
     $a = $t['alts'];
     $photos = ['salle-de-bain-tadelakt', 'vasque-tadelakt-laiton', 'huiles-hammam', 'plateau-rituel'];
     $cartes = fn ($ph) => hl_cols(array_map(fn ($c, $k) => hl_img($k, $a[$k], '4/5').hl_h(3, $c[0]).hl_p($c[1]), $t['cartes'], $ph), 'hl-soins');
-    $rempl = ['{email}' => '<a href="mailto:'.$email.'">'.$email.'</a>', '{confidentialite}' => $u('confidentialite')];
+    $rempl = ['{email}' => '<a href="mailto:'.$email.'">'.$email.'</a>', '{confidentialite}' => $u('confidentialite'),
+        '{rc}' => $editeur['rc_number'], '{ice}' => $editeur['ice'], '{if}' => $editeur['tax_id']];
     $pages = [];
 
     $pages['accueil'] = hl_cover('alcove-tadelakt-lanternes',

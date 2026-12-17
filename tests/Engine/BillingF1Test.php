@@ -492,7 +492,7 @@ class BillingF1Test extends BookingFlowTestCase
         $this->assertMatchesRegularExpression('/<span dir="ltr">[\d\x{00A0},]+ MAD<\/span>/u', $ar);
         $bytes = $pdf->render($mine);
         $this->assertStringStartsWith('%PDF', $bytes);
-        $this->assertStringContainsString('XBRiyaz', $bytes);
+        $this->assertStringContainsString('Almarai', $bytes);
         if (getenv('HL_PDF_DUMP')) {
             file_put_contents(getenv('HL_PDF_DUMP'), $bytes);
         }

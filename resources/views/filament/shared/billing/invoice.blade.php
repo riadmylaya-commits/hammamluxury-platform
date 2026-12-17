@@ -1,5 +1,5 @@
 @php
-    $fmt = fn ($v) => (app()->getLocale() === 'en' ? number_format((float) $v, 2, '.', ',') : number_format((float) $v, 2, ',', "\u{00A0}"))."\u{00A0}".$invoice->currency;
+    $fmt = fn ($v) => \App\Domain\Catalogue\Presentation::ltr((app()->getLocale() === 'en' ? number_format((float) $v, 2, '.', ',') : number_format((float) $v, 2, ',', "\u{00A0}"))."\u{00A0}".$invoice->currency);
     $tz = config('hl.timezone');
 @endphp
 <div class="space-y-6">

@@ -8,11 +8,15 @@ use Mpdf\Mpdf;
 
 /**
  * Rendu PDF des documents non officiels dans une langue écrite de droite à gauche : dompdf ne lie pas les lettres
- * arabes, mPDF les compose (police XB Riyaz fournie avec mPDF, aucun téléchargement). Les factures, avoirs et reçus
+ * arabes, mPDF les compose (police Almarai, licence OFL, fournie dans resources/fonts ;
+ * Noto Sans Arabic n'est pas lue par mPDF 8.3). Les factures, avoirs et reçus
  * officiels restent en français et sur dompdf.
  */
 class RtlPdf
 {
+    /** Almarai, licence SIL Open Font License 1.1 (resources/fonts/Almarai-OFL.txt). */
+    public const FONT = 'almarai';
+
     public static function applies(): bool
     {
         return in_array(app()->getLocale(), config('hl.rtl_locales', []), true);
@@ -37,9 +41,11 @@ class RtlPdf
             'mode' => 'utf-8',
             'format' => 'A4',
             'tempDir' => $dir,
-            'fontDir' => (new ConfigVariables)->getDefaults()['fontDir'],
-            'fontdata' => array_intersect_key((new FontVariables)->getDefaults()['fontdata'], ['xbriyaz' => 1, 'dejavusans' => 1]),
-            'default_font' => 'xbriyaz',
+            'fontDir' => array_merge([resource_path('fonts')], (new ConfigVariables)->getDefaults()['fontDir']),
+            'fontdata' => array_intersect_key((new FontVariables)->getDefaults()['fontdata'], ['dejavusans' => 1]) + [
+                self::FONT => ['R' => 'Almarai-Regular.ttf', 'B' => 'Almarai-Bold.ttf', 'useOTL' => 0xFF],
+            ],
+            'default_font' => self::FONT,
             // Caractères absents de la police arabe (tifinagh d'une raison sociale, par exemple) : repris dans DejaVu Sans.
             'useSubstitutions' => true,
             'backupSubsFont' => ['dejavusans'],
@@ -76,14 +82,14 @@ class RtlPdf
             return $pdf;
         }
 
-        // Formes de présentation Unicode, puis variantes propres à XB Riyaz (table établie à partir de la police fournie avec mPDF 8).
+        // Formes de présentation Unicode, puis variantes sans code Unicode d'Almarai (table établie à partir des deux fichiers de police).
         $letters = [];
         foreach ([[0xFB50, 0xFDFF], [0xFE70, 0xFEFC]] as [$from, $to]) {
             for ($code = $from; $code <= $to; $code++) {
                 $letters[$code] = trim(\Normalizer::normalize(mb_chr($code, 'UTF-8'), \Normalizer::FORM_KC), ' ');
             }
         }
-        foreach (json_decode((string) file_get_contents(resource_path('pdf/xbriyaz-pua.json')), true) ?: [] as $code => $text) {
+        foreach (json_decode((string) file_get_contents(resource_path('pdf/almarai-pua.json')), true) ?: [] as $code => $text) {
             $letters[hexdec($code)] = $text;
         }
         $map = "4 beginbfrange\n<0000> <DFFF> <0000>\n<F900> <FB4F> <F900>\n<FE00> <FE6F> <FE00>\n<FEFD> <FFFF> <FEFD>\nendbfrange\n";

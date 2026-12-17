@@ -137,23 +137,24 @@ return [
         ],
     ],
     // Identité juridique de l'éditeur (Jaune et Vert SARLAU) affichée sur les pages Mentions légales / CGU /
-    // Confidentialité. Renseignée dans le .env du serveur (HL_LEGAL_*) ; tant qu'un champ obligatoire manque, la page
+    // Identité de l'éditeur. Informations communes : config/editeur.php (source unique, partagée avec la vitrine) ; le .env
+    // du serveur (HL_LEGAL_*) les remplace et porte ce qui est propre à la plateforme ; tant qu'un champ obligatoire manque, la page
     // affiche un repère entre crochets et un bandeau « à compléter » (voir App\Support\LegalIdentity).
     'legal' => [
-        'company_name' => env('HL_LEGAL_COMPANY_NAME'),
-        'legal_form' => env('HL_LEGAL_FORM'),
-        'capital' => env('HL_LEGAL_CAPITAL'),
-        'rc_city' => env('HL_LEGAL_RC_CITY'),
-        'rc_number' => env('HL_LEGAL_RC_NUMBER'),
-        'ice' => env('HL_LEGAL_ICE'),
-        'tax_id' => env('HL_LEGAL_TAX_ID'),
-        'patente' => env('HL_LEGAL_PATENTE'),
-        'address' => env('HL_LEGAL_ADDRESS'),
+        'company_name' => env('HL_LEGAL_COMPANY_NAME') ?: (require __DIR__.'/editeur.php')['company_name'],
+        'legal_form' => env('HL_LEGAL_FORM') ?: (require __DIR__.'/editeur.php')['legal_form'],
+        'capital' => env('HL_LEGAL_CAPITAL') ?: (require __DIR__.'/editeur.php')['capital'],
+        'rc_city' => env('HL_LEGAL_RC_CITY') ?: (require __DIR__.'/editeur.php')['rc_city'],
+        'rc_number' => env('HL_LEGAL_RC_NUMBER') ?: (require __DIR__.'/editeur.php')['rc_number'],
+        'ice' => env('HL_LEGAL_ICE') ?: (require __DIR__.'/editeur.php')['ice'],
+        'tax_id' => env('HL_LEGAL_TAX_ID') ?: (require __DIR__.'/editeur.php')['tax_id'],
+        'patente' => env('HL_LEGAL_PATENTE') ?: (require __DIR__.'/editeur.php')['patente'],
+        'address' => env('HL_LEGAL_ADDRESS') ?: (require __DIR__.'/editeur.php')['address'],
         'publication_director' => env('HL_LEGAL_PUBLICATION_DIRECTOR'),
         'email' => env('HL_LEGAL_EMAIL', env('HL_CONTACT_EMAIL')),
         'phone' => env('HL_LEGAL_PHONE'),
         'cndp' => env('HL_LEGAL_CNDP'),
-        'court_city' => env('HL_LEGAL_COURT_CITY', env('HL_LEGAL_RC_CITY')),
+        'court_city' => env('HL_LEGAL_COURT_CITY') ?: env('HL_LEGAL_RC_CITY') ?: (require __DIR__.'/editeur.php')['rc_city'],
         'retention_years' => (int) env('HL_LEGAL_RETENTION_YEARS', 5),
     ],
 

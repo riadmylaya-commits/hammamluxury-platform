@@ -33,7 +33,7 @@
     .totals .grand td { font-weight: bold; font-size: 12.5px; border-top: 2px solid #7c2d12; padding-top: 7px; }
     .foot { position: fixed; bottom: 0; left: 0; right: 0; font-size: 8.5px; color: #6b7280; border-top: 1px solid #e5e7eb; padding-top: 4px; }
 @if ($rtl)
-    body { font-family: xbriyaz, dejavusans; font-size: 11px; }
+    body { font-family: almarai, dejavusans; font-size: 11px; }
     .lines th { text-align: right; font-size: 10px; }
     .r { text-align: left; }
     .foot, .wm { display: none; }
@@ -48,7 +48,7 @@
     <tr>
         <td>
             @php($logo = \App\Support\DocumentLogo::dataUri())
-            <p class="brand">@if ($logo)<img src="{{ $logo }}" alt="HammamLuxury" style="height:46px">@else Hammam<span style="color:#b8743a">Luxury</span>@endif</p>
+            <p class="brand">@if ($logo)<img src="{{ $logo }}" alt="HammamLuxury" style="height:62px">@else Hammam<span style="color:#b8743a">Luxury</span>@endif</p>
             <div style="font-weight:bold;margin-top:6px">{{ $na($issuer['company_name'] ?? null) }}</div>
             <div>{{ $na($issuer['legal_form'] ?? null) }}</div>
             <div>{!! nl2br(e($na($issuer['address'] ?? null))) !!}</div>

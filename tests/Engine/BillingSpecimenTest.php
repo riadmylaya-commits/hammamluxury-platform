@@ -71,7 +71,7 @@ class BillingSpecimenTest extends TestCase
         $this->assertStringContainsString("<span dir=\"ltr\">2\u{00A0}760,00 MAD</span>", $html);
         $bytes = $specimen->render();
         $this->assertStringStartsWith('%PDF', $bytes);
-        $this->assertStringContainsString('XBRiyaz', $bytes, 'Police arabe incorporée');
+        $this->assertStringContainsString('Almarai', $bytes, 'Police arabe incorporée');
         $this->assertStringContainsString('<img src="data:image/png;base64,', $html, 'Logo officiel');
 
         // Texte copiable : la table de correspondance générique de mPDF est remplacée, le lam-alif renvoie à ses deux lettres, le fichier reste cohérent.

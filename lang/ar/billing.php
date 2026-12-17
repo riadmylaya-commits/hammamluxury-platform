@@ -464,7 +464,7 @@ return array_replace_recursive(require __DIR__.'/../en/billing.php', [
     'specimen_action' => 'تحميل نموذج فاتورة (PDF)',
     'specimen_action_help' => 'نموذج للعرض بمعطيات وهمية: لا تُنشأ أي فاتورة ولا أي أداء ولا أي قيد.',
     'specimen_title' => 'فاتورة عمولة',
-    'specimen_banner' => 'نموذج – لا يصلح فاتورةً',
+    'specimen_banner' => 'نموذج توضيحي — لا يُعدّ فاتورة',
     'specimen_watermark' => 'نموذج',
     'specimen_to_complete' => '[يُستكمل]',
     'specimen_to_define' => 'يُحدَّد لاحقاً',

@@ -1,6 +1,6 @@
 {{-- Relevé provisoire : $statement (Statement), $canDispute (bool), $bookingUrl (Closure|null) --}}
 @php($cur = config('hl.currency'))
-@php($fmt = fn ($v) => (app()->getLocale() === 'en' ? number_format((float) $v, 2, '.', ',') : number_format((float) $v, 2, ',', "\u{00A0}"))."\u{00A0}".$cur)
+@php($fmt = fn ($v) => \App\Domain\Catalogue\Presentation::ltr((app()->getLocale() === 'en' ? number_format((float) $v, 2, '.', ',') : number_format((float) $v, 2, ',', "\u{00A0}"))."\u{00A0}".$cur))
 <div class="space-y-6">
     @include('filament.shared.billing.responsive')
     <x-filament::section icon="heroicon-o-information-circle">
@@ -31,7 +31,7 @@
                                 <td data-label="{{ __('billing.service_date') }}" class="py-2 pe-3" style="padding-block:.5rem;padding-inline:0 .75rem">{{ $line['service_at']?->translatedFormat('d/m/Y H:i') ?? '—' }}</td>
                                 <td data-label="{{ __('partner.status') }}" class="py-2 pe-3" style="padding-block:.5rem;padding-inline:0 .75rem">{{ $line['status'] ? (__('ui.status')[$line['status']] ?? $line['status']) : '—' }}</td>
                                 <td data-label="{{ __('billing.base') }}" class="py-2 pe-3 text-end" style="padding-block:.5rem;padding-inline:0 .75rem">{{ $line['base'] !== null ? $fmt($line['base']) : '—' }}</td>
-                                <td data-label="{{ __('billing.rate') }}" class="py-2 pe-3 text-end" style="padding-block:.5rem;padding-inline:0 .75rem">{{ $line['rate'] !== null ? rtrim(rtrim(number_format((float) $line['rate'], 2, '.', ''), '0'), '.').' %' : '—' }}</td>
+                                <td data-label="{{ __('billing.rate') }}" class="py-2 pe-3 text-end" style="padding-block:.5rem;padding-inline:0 .75rem">{{ $line['rate'] !== null ? \App\Domain\Catalogue\Presentation::ltr(rtrim(rtrim(number_format((float) $line['rate'], 2, '.', ''), '0'), '.').' %') : '—' }}</td>
                                 <td data-label="{{ __('billing.commission') }}" class="py-2 pe-3 text-end font-semibold" style="padding-block:.5rem;padding-inline:0 .75rem">{{ $fmt($line['amount']) }}@if (count($line['entries']) > 1)<span class="block text-xs font-normal text-gray-500">{{ __('billing.with_corrections', ['n' => count($line['entries']) - 1]) }}</span>@endif</td>
                                 <td data-label="{{ __('billing.origin_period') }}" class="py-2 ps-4 pe-3" style="padding-block:.5rem;padding-inline:1rem .75rem"><span class="hl-nw">{{ $line['origin_period'] }}</span>@if ($line['carried'])<span class="block text-xs text-warning-600">{{ __('billing.carried_over') }}</span>@endif</td>
                                 @if ($canDispute)

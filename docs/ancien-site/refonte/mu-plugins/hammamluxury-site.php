@@ -37,6 +37,10 @@ function hl_url($cle, $lang = null)
     return $id ? get_permalink($id) : home_url('/');
 }
 
+// Sans « sizes=auto », le navigateur choisit la taille d'image d'après la largeur d'écran et non d'après la vignette :
+// les photographies recadrées en hauteur (cartes des soins) ne sont plus servies dans une taille trop petite, donc floue.
+add_filter('wp_img_tag_add_auto_sizes', '__return_false');
+
 add_filter('language_attributes', fn () => 'lang="'.hl_lang().'" dir="'.(hl_t('dir') ?: 'ltr').'"');
 add_filter('body_class', fn ($c) => array_merge($c, ['hl-lang-'.hl_lang()], hl_t('dir') === 'rtl' ? ['rtl'] : []));
 add_filter('aioseo_og_locale', fn ($l) => ['fr' => 'fr_FR', 'en' => 'en_US', 'es' => 'es_ES', 'ar' => 'ar_AR'][hl_lang()] ?? $l);
