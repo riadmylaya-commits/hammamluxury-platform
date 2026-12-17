@@ -24,7 +24,10 @@ return [
     // Durée de validité du lien de suivi client après la fin de la prestation (jours).
     'manage_link_days' => (int) env('HL_MANAGE_LINK_DAYS', 30),
     // Page « Retrouver ma réservation » : renvoi du lien de suivi à l'adresse de la réservation (false : page fermée, 404).
-    'booking_recovery' => (bool) env('HL_BOOKING_RECOVERY', true),
+    // Fermé tant que l'envoi n'est pas réellement distribué (mailer « log » ou « null ») : le client ne reçoit
+    // jamais de confirmation pour un lien qui ne partira pas.
+    'booking_recovery' => (bool) env('HL_BOOKING_RECOVERY', true)
+        && ! in_array(env('MAIL_MAILER', 'log'), ['log', 'null'], true),
     'auto_complete_after_min' => (int) env('HL_AUTO_COMPLETE_AFTER_MIN', 240),
 
     // Pas de la grille de créneaux et délai minimum avant le début d'une prestation.

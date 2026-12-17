@@ -90,4 +90,36 @@ class BookingRecoveryTest extends BookingFlowTestCase
         $this->get('/fr/retrouver-ma-reservation')->assertNotFound();
         $this->get('/fr/contact')->assertOk()->assertDontSee('retrouver-ma-reservation');
     }
+
+    public function test_recovery_stays_closed_while_mail_is_not_really_delivered(): void
+    {
+        $read = function (?string $mailer, ?string $flag) {
+            $old = [$_ENV['MAIL_MAILER'] ?? null, $_ENV['HL_BOOKING_RECOVERY'] ?? null, $_SERVER['MAIL_MAILER'] ?? null];
+            foreach (['MAIL_MAILER' => $mailer, 'HL_BOOKING_RECOVERY' => $flag] as $k => $v) {
+                if ($v === null) {
+                    unset($_ENV[$k], $_SERVER[$k]);
+                    putenv($k);
+                } else {
+                    $_ENV[$k] = $_SERVER[$k] = $v;
+                    putenv("$k=$v");
+                }
+            }
+            try {
+                return (require base_path('config/hl.php'))['booking_recovery'];
+            } finally {
+                $_ENV['MAIL_MAILER'] = $_SERVER['MAIL_MAILER'] = $old[0] ?? 'array';
+                putenv('MAIL_MAILER='.($old[0] ?? 'array'));
+                if ($old[1] === null) {
+                    unset($_ENV['HL_BOOKING_RECOVERY'], $_SERVER['HL_BOOKING_RECOVERY']);
+                    putenv('HL_BOOKING_RECOVERY');
+                }
+            }
+        };
+
+        $this->assertFalse($read('log', null), 'Mailer « log » : page fermée');
+        $this->assertFalse($read('log', 'true'), 'Mailer « log » : fermée même si demandée');
+        $this->assertFalse($read(null, null), 'Sans mailer défini : fermée');
+        $this->assertTrue($read('smtp', null));
+        $this->assertFalse($read('smtp', 'false'));
+    }
 }
