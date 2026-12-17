@@ -1,0 +1,15 @@
+{
+    "Hello!": "مرحباً،",
+    "Regards": "مع أطيب التحيات",
+    "Whoops!": "عذراً!",
+    "All rights reserved.": "جميع الحقوق محفوظة.",
+    "If you're having trouble clicking the \":actionText\" button, copy and paste the URL below\ninto your web browser:": "إذا لم يعمل الزر «:actionText»، انسخوا العنوان أدناه والصقوه في متصفحكم:",
+    "Verify Email Address": "أكّدوا عنوان بريدكم الإلكتروني",
+    "Please click the button below to verify your email address.": "المرجو النقر على الزر أدناه لتأكيد عنوان بريدكم الإلكتروني وتفعيل حساب مؤسستكم الشريكة على HammamLuxury.",
+    "If you did not create an account, no further action is required.": "إذا لم تقوموا بإنشاء حساب، يكفي تجاهل هذه الرسالة.",
+    "Reset Password Notification": "إعادة تعيين كلمة المرور",
+    "You are receiving this email because we received a password reset request for your account.": "توصلتم بهذه الرسالة لأننا تلقينا طلباً لإعادة تعيين كلمة المرور الخاصة بحسابكم.",
+    "Reset Password": "إعادة تعيين كلمة المرور",
+    "This password reset link will expire in :count minutes.": "تنتهي صلاحية هذا الرابط بعد :count دقيقة.",
+    "If you did not request a password reset, no further action is required.": "إذا لم تكونوا أصحاب هذا الطلب، يكفي تجاهل هذه الرسالة."
+}
