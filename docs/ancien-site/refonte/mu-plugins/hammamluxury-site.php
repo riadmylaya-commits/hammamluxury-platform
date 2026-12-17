@@ -394,7 +394,8 @@ add_action('template_redirect', function () {
     // Jamais conservée par un cache partagé (Cloudflare, hébergeur) ni par le navigateur.
     nocache_headers();
     header('Cache-Control: private, no-store, max-age=0');
-    header('Referrer-Policy: no-referrer');
+    // « same-origin » : l'adresse de la fiche n'est transmise à aucun autre site, mais le formulaire du mot de passe sait où revenir.
+    header('Referrer-Policy: same-origin');
     if (! isset($_GET['invitation'])) {
         return;
     }
