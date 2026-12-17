@@ -485,6 +485,18 @@ class BillingF1Test extends BookingFlowTestCase
         $this->assertSame('provisional-statement-'.$this->period.'.pdf', $pdf->filename($mine));
         app()->setLocale('fr');
         $this->assertStringStartsWith('%PDF', $pdf->render($mine));
+        // Arabe : document composé de droite à gauche, montants gardés de gauche à droite.
+        app()->setLocale('ar');
+        $ar = $pdf->html($mine);
+        $this->assertStringContainsString('<body dir="rtl">', $ar);
+        $this->assertMatchesRegularExpression('/<span dir="ltr">[\d\x{00A0},]+ MAD<\/span>/u', $ar);
+        $bytes = $pdf->render($mine);
+        $this->assertStringStartsWith('%PDF', $bytes);
+        $this->assertStringContainsString('XBRiyaz', $bytes);
+        if (getenv('HL_PDF_DUMP')) {
+            file_put_contents(getenv('HL_PDF_DUMP'), $bytes);
+        }
+        app()->setLocale('fr');
         $this->assertSame($before, [Invoice::count(), LedgerEntry::count()]);
 
         Filament::setTenant($this->spa, true);

@@ -41,7 +41,18 @@ Sommaire : 1. Terminé — 2. En cours et restant à développer — 3. Vos dém
 
 **Pull requests** du dépôt `hammamluxury-platform` : les n° 87, 88 et 89 sont fusionnées (16 et 17/12, sur votre autorisation, contrôles réussis) ; la n° 21 fermée sans fusion. Les travaux postérieurs à la n° 89 sont dans une nouvelle pull request, non fusionnée (voir § 4). Aucune fusion n'a entraîné de déploiement.
 
-**Tests automatiques de la plateforme** : 546 réussis sur la machine de travail, branche de travail du 17/12.
+**Tests automatiques de la plateforme** : 548 réussis sur la machine de travail, branche de travail du 17/12.
+
+### Révision du 17/12 après l'analyse des classeurs
+
+| Sujet | Résultat |
+|---|---|
+| Arabe | Vouvoiement au pluriel partout (« احجزوا », « راسلونا »), « المرجو » comme formule unique de demande, un seul mot par notion : soin « علاج », prestation « خدمة », avis « رأي », suivi « متابعة », spa « منتجع صحي », connexion « الولوج », client « زبون / زبناء » ; pourcentages collés au nombre. 338 textes modifiés, listés avant / après dans `changements-du-17-12-a-relire.xlsx` |
+| Lignes signalées | AR 25 : carte du hammam reformulée. ES 346 : « en un plazo de 2 h… recibirá un aviso ». EN 1478 : phrase réécrite. EN 2596 : l'e-mail de confirmation d'adresse disait moins que le français (activation du compte partenaire absente) ; le classeur affichait en outre l'identifiant à la place du texte. EN 2627 : dimensions minimales 800×600 ajoutées, comme dans les trois autres langues |
+| Cohérence vitrine / plateforme | Identité de l'éditeur, paiement à l'établissement, droit applicable, loi 09-08 : concordants. Hébergement : Namecheap (États-Unis) pour la vitrine, Hetzner (Allemagne) pour la plateforme, chacun exact pour son site. **Écart non corrigé, à décider par Fatima** : la vitrine affirme qu'aucun établissement n'est publié sans accord écrit ; la plateforme décrit des établissements « référencés » présentés à partir de leurs informations publiques, sans accord signé (FAQ, CGU art. 1 et propriété intellectuelle, mentions légales § 4, bandeau de la fiche, administration). Durées de conservation et formalité CNDP encore « à compléter » sur la vitrine |
+| Captures | 42 captures refaites : FAQ, CGU, mentions légales et confidentialité de la plateforme, mentions légales, confidentialité et questions des établissements de la vitrine (copie de test), en espagnol et en arabe, ordinateur, tablette, téléphone ; aucune erreur ni débordement |
+| Classeurs | Quatre classeurs régénérés : 3 365 textes, sept colonnes, aucune traduction vide |
+
 
 ## 2. Travaux en cours et restant à développer
 
@@ -54,7 +65,7 @@ Sommaire : 1. Terminé — 2. En cours et restant à développer — 3. Vos dém
 | Mot de passe de la fiche de démonstration | Champ sécurisé ouvert ; valeur non reçue | Démarche 7 |
 | Espagnol et arabe | Rédigés et contrôlés automatiquement ; affichage arabe contrôlé à l'œil sur les captures par Devin, qui ne remplace pas une personne dont c'est la langue. Complétés le 17/12 : plus aucun texte « Non traduit » (règles de validation, FAQ, CGU, mentions légales, confidentialité) ; cohérence des quatre langues contrôlée (§ 5) | Démarche 11 avec les classeurs ; je reporte les corrections |
 | Essais de charge | Préparés et lancés une première fois sur une copie locale isolée (§ 5). Mesures de la machine de travail, non du serveur : elles ne donnent pas la capacité réelle | À refaire sur la staging avant le lancement commercial, sur votre accord écrit : `docs/charge/LISEZ-MOI.md` |
-| PDF en arabe | Le moteur PDF ne compose pas l'écriture arabe : relevé provisoire et spécimen sortent en français pour un utilisateur arabophone ; factures officielles en français avec traduction anglaise | À décider avant d'activer l'arabe : garder le français, ou développer un autre moteur PDF |
+| PDF en arabe | Relevé provisoire et spécimen de facture composés de droite à gauche par un second moteur (mPDF, bibliothèque libre et gratuite, police arabe XB Riyaz incorporée) ; montants, dates et pourcentages gardés de gauche à droite. Contrôlés à l'image au format A4 et à la largeur d'un téléphone. Factures, avoirs et reçus officiels inchangés : français, avec traduction anglaise | Impression sur papier et ouverture sur un vrai téléphone : à faire par vous. Relecture de l'arabe |
 | Photographies privées sur la plateforme de réservation | Les photographies non publiées y sont déjà réservées à l'administrateur et au propriétaire ; les photographies publiées sont publiques par nature | Rien à développer ; à recontrôler sur la staging (liste L5) |
 | Rapports DMARC | Deux rapports de Google pour la journée du 16/12, arrivés en boîte de réception de `admin@` selon vous (§ 5). Lu par Devin : n° 5739485701156636762, 2 e-mails, SPF, DKIM (`privateemail`) et DMARC réussis. N° 6947040125508661406, lu par Devin : 1 e-mail parti du serveur de l'hébergement, SPF, DKIM (`default`) et DMARC réussis. Les deux voies d'envoi (messagerie Namecheap et hébergement) sont donc authentifiées chez Google. Il ne dit ni si les e-mails sont arrivés en boîte de réception ou en spam, ni quelle adresse (`contact@`, `admin@`) les a envoyés | Me transmettre les rapports suivants ; essais individuels de `contact@` et `admin@` toujours à faire (démarches 1 et 3). Aucune modification DNS |
 
@@ -173,7 +184,7 @@ Sauvegardes conservées sur la machine de travail : zone DNS avant bascule, rég
 - Cause du classement en spam : non établie (§ 2).
 - Contrôles d'affichage sur appareils émulés, pas réels.
 - Photographies : décors seulement ; images verticales légèrement agrandies sur les écrans de téléphone à très haute densité ; les cartes de la liste de recherche des fiches fictives ne portent pas la mention d'illustration (environnements de test uniquement).
-- Espagnol et arabe : complets, rédigés par Devin, non relus par une personne dont c'est la langue ; inactifs partout. PDF non composés en arabe (§ 2). Ordre d'affichage des montants en arabe à faire confirmer (`docs/lancement-controles.md`, § 4).
+- Espagnol et arabe : complets, rédigés par Devin, non relus par une personne dont c'est la langue ; inactifs partout. Révision de l'arabe du 17/12 (338 textes modifiés, liste « avant / après » remise) à confirmer par un relecteur. PDF en arabe : relevé et spécimen seulement, non imprimés sur papier (§ 2).
 - Photographies privées : protection essayée sur la copie de test seulement ; sur l'hébergement public, le dossier privé devra être créé hors du site à la mise en ligne. Les photographies d'illustration actuelles de la fiche restent dans la médiathèque publique.
 - Plafonds d'envoi : à 100 %, la plateforme alerte mais ne bloque pas elle-même les e-mails de réservation ; le comportement du service d'envoi au plafond n'est pas essayé. Essais de charge : faits sur la machine de travail seulement (deux processeurs, serveur de développement) ; ils montrent l'absence d'erreur et de surréservation, pas la capacité du serveur réel.
 - Retrouver ma réservation : non essayé avec un envoi réel.

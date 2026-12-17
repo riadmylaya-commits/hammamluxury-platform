@@ -2,7 +2,6 @@
 
 namespace App\Domain\Billing;
 
-use Barryvdh\DomPDF\Facade\Pdf;
 use Carbon\CarbonImmutable;
 
 /** Relevé provisoire en PDF, produit à la demande : jamais stocké, aucun numéro, aucune écriture — ce n'est pas un document comptable. */
@@ -28,6 +27,6 @@ class StatementPdf
 
     public function render(Statement $statement, ?CarbonImmutable $now = null): string
     {
-        return InvoicePdf::inLocale(InvoicePdf::documentLocale(), fn () => Pdf::loadHTML($this->html($statement, $now))->setPaper('a4')->output());
+        return InvoicePdf::inLocale(InvoicePdf::documentLocale(), fn () => InvoicePdf::renderUnofficial($this->html($statement, $now), 'HammamLuxury · '.__('billing.statement_pdf_footer')));
     }
 }

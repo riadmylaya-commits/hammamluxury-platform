@@ -3,7 +3,6 @@
 namespace Tests\Engine;
 
 use App\Domain\Billing\BillingSettings;
-use App\Domain\Billing\InvoicePdf;
 use App\Domain\Billing\InvoiceSpecimenPdf;
 use App\Filament\Admin\Pages\BillingSettingsPage;
 use App\Models\Invoice;
@@ -62,14 +61,19 @@ class BillingSpecimenTest extends TestCase
         $this->actingAs($partner)->get(BillingSettingsPage::getUrl(panel: 'admin'))->assertForbidden();
     }
 
-    public function test_documents_fall_back_to_french_in_a_right_to_left_language(): void
+    public function test_unofficial_documents_are_composed_right_to_left_in_arabic(): void
     {
         app()->setLocale('ar');
-        $this->assertSame('fr', InvoicePdf::documentLocale());
-        $html = InvoicePdf::inLocale(InvoicePdf::documentLocale(), fn () => app(InvoiceSpecimenPdf::class)->html());
-        $this->assertStringContainsString('Total des commissions à payer', $html);
-        $this->assertSame('ar', app()->getLocale());
+        $specimen = app(InvoiceSpecimenPdf::class);
+        $html = $specimen->html();
+        $this->assertStringContainsString('<body dir="rtl">', $html);
+        $this->assertStringContainsString(__('billing.specimen_total_due'), $html);
+        $this->assertStringContainsString("<span dir=\"ltr\">2\u{00A0}760,00 MAD</span>", $html);
+        $bytes = $specimen->render();
+        $this->assertStringStartsWith('%PDF', $bytes);
+        $this->assertStringContainsString('XBRiyaz', $bytes, 'Police arabe incorporée');
         app()->setLocale('es');
-        $this->assertSame('es', InvoicePdf::documentLocale());
+        $this->assertStringNotContainsString('dir="rtl"', $specimen->html());
+        $this->assertStringStartsWith('%PDF', $specimen->render());
     }
 }

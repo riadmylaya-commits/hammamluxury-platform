@@ -1,4 +1,4 @@
-<div class="box">
+<div class="{{ \App\Domain\Billing\RtlPdf::applies() ? '' : 'box' }}">
     <div class="muted">{{ $label }}</div>
     <div style="font-weight:bold">{{ $partner['company_name'] ?? '' }}</div>
     @php($form = trim((string) ($partner['legal_form'] ?? '')))

@@ -1,4 +1,6 @@
 @php
+    $rtl = \App\Domain\Billing\RtlPdf::applies();
+    $end = $rtl ? 'left' : 'right';
     $en = app()->getLocale() === 'en';
     $fmt = fn ($v) => ($en ? number_format((float) $v, 2, '.', ',') : number_format((float) $v, 2, ',', "\u{00A0}")).' '.$currency;
     $tz = config('hl.timezone');
@@ -6,23 +8,30 @@
     $number = __('billing.statement_title').' '.$month($statement->periodKey());
 @endphp
 <!DOCTYPE html>
-<html lang="{{ app()->getLocale() }}">
+<html lang="{{ app()->getLocale() }}"@if ($rtl) dir="rtl"@endif>
 <head>
 <meta charset="utf-8">
 <title>{{ $number }}</title>
 <style>
 @include('pdf.partials.style')
 .banner { border: 1px solid #7c2d12; color: #7c2d12; font-weight: bold; text-align: center; padding: 5px; margin-bottom: 12px; }
+@if ($rtl)
+    body { font-family: xbriyaz, dejavusans; font-size: 11px; }
+    .lines th { text-align: right; font-size: 10px; }
+    .r { text-align: left; }
+    .foot, .wm { display: none; }
+    img { height: 62px; }
+@endif
 </style>
 </head>
-<body>
+<body{!! $rtl ? ' dir="rtl"' : '' !!}>
 <div class="banner">{{ __('billing.statement_pdf_banner') }}</div>
 <table class="head">
     <tr>
         <td>
             @include('pdf.partials.issuer')
         </td>
-        <td style="text-align:right">
+        <td style="text-align:{{ $end }}">
             <div class="doc-title">{{ __('billing.statement_pdf_title') }}</div>
             <div>{{ __('billing.statement_pdf_period') }}{{ __('emails.colon') }} <strong>{{ ucfirst($statement->period->locale(app()->getLocale())->translatedFormat('F Y')) }}</strong></div>
             <div>{{ __('billing.statement_pdf_date') }}{{ __('emails.colon') }} {{ $now->setTimezone($tz)->format('d/m/Y H:i') }}</div>
@@ -66,19 +75,19 @@
                 <td>{{ $line['reference'] }}</td>
                 <td>{{ $line['service_at']?->setTimezone($tz)->format('d/m/Y H:i') ?? '—' }}</td>
                 <td>{{ $line['status'] ? (__('ui.status')[$line['status']] ?? $line['status']) : '—' }}</td>
-                <td class="r">{{ $line['base'] !== null ? $fmt($line['base']) : '—' }}</td>
+                <td class="r">{!! $line['base'] !== null ? \App\Domain\Billing\RtlPdf::ltr($fmt($line['base'])) : '—' !!}</td>
                 <td class="r">{{ $line['rate'] !== null ? \App\Domain\Billing\InvoicePdf::pct($line['rate']) : '—' }}</td>
-                <td class="r">{{ $fmt($line['amount']) }}@if (count($line['entries']) > 1)<br><span class="muted">{{ __('billing.with_corrections', ['n' => count($line['entries']) - 1]) }}</span>@endif</td>
+                <td class="r">{!! \App\Domain\Billing\RtlPdf::ltr($fmt($line['amount'])) !!}@if (count($line['entries']) > 1)<br><span class="muted">{{ __('billing.with_corrections', ['n' => count($line['entries']) - 1]) }}</span>@endif</td>
                 <td>{{ $month($line['origin_period']) }}@if ($line['carried']) <span class="muted">({{ __('billing.carried_over') }})</span>@endif</td>
             </tr>
         @endforeach
-        <tr class="section"><td colspan="5" class="r">{{ __('billing.statement_pdf_spa_subtotal') }}</td><td class="r">{{ $fmt($section['total']) }}</td><td></td></tr>
+        <tr class="section"><td colspan="5" class="r">{{ __('billing.statement_pdf_spa_subtotal') }}</td><td class="r">{!! \App\Domain\Billing\RtlPdf::ltr($fmt($section['total'])) !!}</td><td></td></tr>
     @endforeach
     </tbody>
 </table>
 
-<table class="totals" style="width:55%;margin:14px 0 0 auto">
-    <tr class="grand"><td>{{ __('billing.total_billable') }}</td><td class="r">{{ $fmt($statement->total) }}</td></tr>
+<table class="totals" style="width:55%;margin:14px 0 0 {{ $rtl ? '0' : 'auto' }}">
+    <tr class="grand"><td>{{ __('billing.total_billable') }}</td><td class="r">{!! \App\Domain\Billing\RtlPdf::ltr($fmt($statement->total)) !!}</td></tr>
 @php($vt = app(\App\Domain\Billing\InvoiceDrafter::class)->totals((float) $statement->total))
     <tr><td colspan="2" class="muted">{{ $vt['vat_mode'] === 'ht_plus_vat' && $vt['vat_rate'] !== null ? __('billing.total_help_vat', ['rate' => rtrim(rtrim(number_format($vt['vat_rate'], 2, app()->getLocale() === 'en' ? '.' : ',', ''), '0'), ',.'), 'vat' => $fmt($vt['vat_amount']), 'ttc' => $fmt($vt['total_ttc'])]) : ($vt['vat_mode'] === 'none' ? __('billing.total_help_no_vat') : __('billing.total_help')) }}</td></tr>
 </table>
@@ -103,7 +112,7 @@
             <td>{{ $line['reference'] }}</td>
             <td>{{ $line['spa_name'] ?? '—' }}</td>
             <td>{{ $line['service_at']?->setTimezone($tz)->format('d/m/Y') ?? '—' }}</td>
-            <td class="r">{{ $fmt($line['amount']) }}</td>
+            <td class="r">{!! \App\Domain\Billing\RtlPdf::ltr($fmt($line['amount'])) !!}</td>
             <td>{{ __('billing.exclusion_'.$line['exclusion']) }}</td>
         </tr>
     @endforeach

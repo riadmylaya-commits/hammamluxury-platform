@@ -70,6 +70,6 @@ Coûts d'envoi estimés par palier : `docs/envoi-dedie.md`, § 2 bis. Toute dép
 
 ## 4. Limites connues à lever avant d'activer l'arabe
 
-- Relevé provisoire et spécimen de facture en PDF : le moteur PDF ne compose pas l'écriture arabe (lettres non liées). En arabe, ces documents sortent donc en français. Les factures, avoirs et reçus officiels sont de toute façon émis en français, avec une traduction anglaise.
+- Relevé provisoire et spécimen de facture en PDF : en arabe, ils sont composés de droite à gauche par mPDF (police XB Riyaz incorporée), montants et dates de gauche à droite ; à imprimer et à ouvrir sur un téléphone avant d'activer l'arabe. Les factures, avoirs et reçus officiels restent émis en français, avec une traduction anglaise.
 - Dans une phrase arabe, un montant s'affiche « MAD 280 » (le nombre se lit en premier, de droite à gauche). À faire confirmer par la personne qui relira l'arabe.
 - Les noms d'établissement, de soins et les descriptions saisis par les partenaires restent dans leur langue de saisie.

@@ -27,7 +27,7 @@ foreach ($langues as $l) {
     }
     $json = is_file("$racine/lang/$l.json") ? json_decode(file_get_contents("$racine/lang/$l.json"), true) : [];
     foreach (json_decode(file_get_contents("$racine/lang/fr.json"), true) as $k => $_) {
-        $sortie['plateforme:json'][$k][$l] = $l === 'en' ? $k : ($json[$k] ?? '');
+        $sortie['plateforme:json'][$k][$l] = $json[$k] ?? ($l === 'en' ? $k : '');
     }
     foreach ($plat(require "$racine/docs/ancien-site/refonte/contenus/$l.php") as $id => $v) {
         $sortie['vitrine:contenus'][$id][$l] = $v;
