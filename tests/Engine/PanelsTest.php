@@ -297,7 +297,20 @@ class PanelsTest extends BookingFlowTestCase
         $this->get('/fr/spa/'.$spa->slug)->assertNotFound();
         $this->actingAs($this->admin);
 
+        // Le formulaire contrôle les preuves saisies dans le même enregistrement, pas les anciennes.
+        Livewire::test(EditSpa::class, ['record' => $spa->getRouteKey()])
+            ->fillForm(['status' => 'published', 'written_agreement_at' => now()->toDateString(), 'written_agreement_ref' => 'E-mail du gérant, test', 'photo_rights_verified_at' => null])->call('save');
+        $this->assertSame('pending', $spa->refresh()->status, 'Droits photos manquants dans la saisie : publication refusée');
         $spa->update(['written_agreement_at' => now(), 'written_agreement_ref' => 'E-mail du gérant, test', 'photo_rights_verified_at' => now()]);
+        Livewire::test(EditSpa::class, ['record' => $spa->getRouteKey()])->fillForm(['status' => 'published', 'written_agreement_ref' => ''])->call('save');
+        $this->assertSame('pending', $spa->refresh()->status, 'Accord retiré dans la même saisie : publication refusée');
+
+        // Photographie ajoutée par un autre que l'Admin après la vérification : droits à revérifier.
+        auth()->logout();
+        $fixturePhoto(11);
+        $this->assertNull($spa->refresh()->photo_rights_verified_at);
+        $this->actingAs($this->admin);
+        $spa->update(['photo_rights_verified_at' => now()]);
         $this->assertTrue(PublicationChecklist::passes($spa));
         Livewire::test(ListSpas::class)->assertCanSeeTableRecords([$spa, $this->otherSpa])
             ->callTableAction('publish', $spa)->assertHasNoTableActionErrors();
