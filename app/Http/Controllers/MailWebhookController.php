@@ -54,8 +54,9 @@ class MailWebhookController extends Controller
                     return MailReturn::create(['provider' => $provider, 'recipient' => mb_substr($email, 0, 255), 'type' => mb_substr($type, 0, 60),
                         'reason' => $reason, 'provider_ref' => is_string($delivery) ? mb_substr($delivery, 0, 255) : null]);
                 }
-                if ($n->status !== 'sent') {
-                    // Rejet déjà enregistré pour cet e-mail (ou e-mail pas encore marqué envoyé) : aucun autre n'est touché.
+                if (! in_array($n->status, ['sent', 'uncertain'], true)) {
+                    // Rejet déjà enregistré pour cet e-mail (ou e-mail pas encore parti) : aucun autre n'est touché.
+                    // Un envoi à remise incertaine est tranché par le rejet : il devient « rejeté », non renvoyable.
                     return null;
                 }
                 $n->update(['status' => 'bounced', 'bounced_at' => now(), 'handled_at' => null, 'error' => $reason]);
