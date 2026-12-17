@@ -11,6 +11,8 @@ bash docs/charge/essai-charge.sh 6 20       # paliers choisis
 
 Résultats dans `storage/app/charge/` (`lecture.jsonl`, `ecriture.jsonl`), non versionnés.
 
+Les paliers s'ajoutent : la base garde les établissements du plus grand palier déjà lancé. Pour remesurer un palier plus petit, vider d'abord la base `hl_charge` (`php artisan migrate:fresh` avec `DB_DATABASE=hl_charge`).
+
 ## Ce qui est mesuré
 
 | Essai | Contenu |
@@ -26,6 +28,7 @@ Chaque établissement fictif a deux types de ressources, quatre ressources, troi
 - `essai-charge.sh` vérifie que la base active est `hl_charge` avant toute écriture.
 - `charge.py` refuse toute adresse autre que `127.0.0.1`.
 - Les e-mails sont rendus en mémoire puis jetés ; aucune file d'attente n'est alimentée.
+- Cache et sessions sont placés dans la base isolée ; le script ne vide aucun cache.
 
 ## Résultats du 17/12/2026 (machine de travail : 2 processeurs, serveur de développement PHP à 4 processus)
 

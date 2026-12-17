@@ -3,7 +3,8 @@
 # Usage : bash docs/charge/essai-charge.sh [paliers...]   (par défaut : 6 20 50 100 300)
 set -euo pipefail
 cd "$(dirname "$0")/../.."
-export APP_ENV=local DB_HOST=127.0.0.1 DB_DATABASE=hl_charge MAIL_MAILER=array QUEUE_CONNECTION=sync APP_DEBUG=false
+# Cache et sessions dans la base isolée : rien n'est partagé avec une autre installation, et rien n'est vidé ailleurs.
+export APP_ENV=local DB_HOST=127.0.0.1 DB_DATABASE=hl_charge MAIL_MAILER=array QUEUE_CONNECTION=sync APP_DEBUG=false CACHE_STORE=database SESSION_DRIVER=database
 PORT=8097; OUT=${HL_CHARGE_OUT:-storage/app/charge}; mkdir -p "$OUT"
 [ "$(php artisan tinker --execute='echo DB::connection()->getDatabaseName();' 2>/dev/null | tail -1)" = hl_charge ] \
   || { echo "Refusé : la base active n'est pas hl_charge."; exit 1; }
@@ -13,7 +14,6 @@ PHP_CLI_SERVER_WORKERS=${HL_CHARGE_WORKERS:-4} php -S 127.0.0.1:$PORT -t public 
 SRV=$!; trap 'kill $SRV 2>/dev/null' EXIT; sleep 2
 for N in "${@:-6 20 50 100 300}"; do for n in $N; do
   php artisan hl:load-seed --spas="$n" | tail -1
-  php artisan optimize:clear >/dev/null
   for u in 5 20; do python3 docs/charge/charge.py --spas="$n" --users=$u --seconds="${HL_CHARGE_SECONDS:-30}" | tee -a "$OUT/lecture.jsonl"; done
   # Écriture : 12 demandes simultanées sur le même créneau ; trois cabines existent, donc trois acceptées exactement.
   P=; D=$(date -d "+$((40 + RANDOM % 300)) days" +%F)" $((9 + RANDOM % 12)):00"; S=$(printf 'charge-%04d' "$n")
