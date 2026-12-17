@@ -4,7 +4,7 @@
 return [
     'nom' => 'العربية', 'code' => 'ar', 'dir' => 'rtl', 'prefixe' => 'ar',
     'slugs' => ['apropos' => 'about', 'soins' => 'treatments', 'reservation' => 'booking', 'contact' => 'contact', 'partenaires' => 'partners', 'mentions' => 'legal-notice', 'confidentialite' => 'privacy-policy', 'exemple' => 'sample-listing'],
-    'titres' => ['accueil' => 'الرئيسية', 'apropos' => 'من نحن', 'soins' => 'العلاجات', 'reservation' => 'الحجز', 'contact' => 'اتصل بنا', 'partenaires' => 'المؤسسات الشريكة', 'mentions' => 'البيانات القانونية', 'confidentialite' => 'سياسة الخصوصية', 'exemple' => 'نموذج صفحة مؤسسة'],
+    'titres' => ['accueil' => 'الرئيسية', 'apropos' => 'من نحن', 'soins' => 'العلاجات', 'reservation' => 'الحجز', 'contact' => 'اتصل بنا', 'partenaires' => 'المؤسسات الشريكة', 'mentions' => 'البيانات القانونية', 'confidentialite' => 'سياسة الخصوصية', 'exemple' => 'مؤسستكم على HammamLuxury'],
     'menu_partenaires' => 'هل تدير مؤسسة؟',
     'slogan' => 'احجز أجمل الحمّامات والمنتجعات الصحية في المغرب',
     'surtitre' => 'حمّامات · سبا · طقوس مغربية',
@@ -142,6 +142,7 @@ return [
         ['مؤسستك كما هي', 'تتصدّر صورك الصفحة بحجم كبير. نختارها ونرتّبها معك.'],
     ],
     'demo' => [
+        'intro' => 'هذه، على مثال وهمي، الصفحة التي سيطّلع عليها زبناؤكم: صوركم أولاً، ثم علاجاتكم وأوقات العمل والشروط. هكذا ترون النتيجة قبل أي التزام، وما نحتاجه منكم.',
         'avis' => 'نموذج افتراضي. «Maison Exemple» غير موجودة: هذه الصفحة تبيّن فقط كيف ستُعرض صفحة المؤسسة. الصور توضيحية، والعلاجات وأوقات العمل مذكورة على سبيل المثال.',
         'nom' => 'Maison Exemple',
         'type' => 'حمّام ومنتجع صحي',

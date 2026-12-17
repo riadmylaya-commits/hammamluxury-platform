@@ -1,4 +1,4 @@
-# HammamLuxury — rapport consolidé et démarches (mis à jour le 16/12/2026 à 22 h 30 UTC)
+# HammamLuxury — rapport consolidé et démarches (mis à jour le 17/12/2026)
 
 Document unique. Il remplace toutes les versions précédentes et `7-vos-demarches.md`. Le site public, l'hébergement, la staging et la production n'ont pas été modifiés depuis la bascule de la messagerie ; rien n'a été déployé ; Devin n'a envoyé aucun e-mail ; aucune dépense depuis l'achat de Namecheap Private Email. Les six établissements restent en brouillon ; réservations commerciales, commissions, paiements et facturation désactivés.
 
@@ -19,12 +19,18 @@ Sommaire : 1. Terminé — 2. En cours — 3. Vos démarches (liste unique) — 
 | Fiches fictives de la plateforme | Photographies locales sous licence Pexels ; bandeau « Fiche de démonstration — établissement fictif… » et légende « Photographie d'illustration », quatre langues (PR #85, #86) |
 | Fiche de démonstration de la vitrine (copie de test) | « Maison Exemple », quatre langues, hors menu, hors plan du site, non indexée. Protection par mot de passe préparée et essayée (PR #87) : un seul champ, consigne dans la langue de la page, accès conservé dix jours sur l'appareil. Non activée : le mot de passe reste à choisir (démarche 7) |
 | Vitrine (copie de test) | Photographies marocaines sous licence, accueil sur téléphone, changement de langue, page propriétaires, message « réservations non ouvertes », adresses `contact@` / `no-reply@`, en-têtes de sécurité |
+| Fiche de démonstration : accès (copie de test, 17/12) | Titre « Votre établissement sur HammamLuxury » et présentation dans les quatre langues ; case « Afficher le mot de passe » ; cinq erreurs puis quinze minutes d'attente ; un changement de mot de passe annule les accès enregistrés (essayé) ; étude de l'accès individuel révocable : `docs/ancien-site/10-fiche-demonstration-acces.md` |
+| E-mails automatiques : identifiant unique (17/12, inactif) | Chaque notification porte un identifiant propre, envoyé dans ses en-têtes ; un rejet est rapproché par cet identifiant, et par l'adresse seulement à défaut (signalé) : `docs/envoi-dedie.md`, § 4 |
+| Administration : e-mails non distribués (17/12) | Nouvelle page avec compteur rouge tant qu'un rejet ou un échec définitif n'est pas marqué « traité », indépendante de l'e-mail à `admin@` |
+| Réservation perdue (étude, 17/12) | Quatre solutions comparées ; aucune n'affiche une réservation à partir de données devinables : `docs/envoi-dedie.md`, § 5 |
+| Tarifs Brevo (17/12) | Pas d'offre transactionnelle séparée ; gratuit jusqu'à 300 e-mails par jour, puis 75 MAD par mois pour 5 000 ; estimation pour 6, 20, 50 et 100 établissements : `docs/envoi-dedie.md`, § 2 bis |
+| Copie de référence du site d'origine (17/12) | Fichiers en lecture seule, base en lecture seule, marqueur d'environnement ; les scripts refusent de s'exécuter sur la référence, sur une base qui n'est pas celle de la copie de test, sans marqueur, ou sur un site public sans confirmation explicite |
 | Plateforme | Espagnol et arabe préparés pour le parcours client, inactifs ; harmonisation avec la vitrine |
 | Marque | Dossier OMPIC, guide de dépôt, message à Cognition, attestation : prêts (dépôt à votre charge) |
 
-**Pull requests** du dépôt `hammamluxury-platform` : 84 fusionnées, la dernière étant la n° 86 ; la n° 21 fermée sans fusion. PR #87 : ouverte, non fusionnée (voir § 4). Aucune fusion n'a entraîné de déploiement.
+**Pull requests** du dépôt `hammamluxury-platform` : 85 fusionnées, la dernière étant la n° 87 (fusionnée le 16/12 sur votre autorisation, contrôles réussis) ; la n° 21 fermée sans fusion. Les travaux du 17/12 sont dans une nouvelle pull request, non fusionnée (voir § 4). Aucune fusion n'a entraîné de déploiement.
 
-**Tests automatiques de la plateforme** : 530 réussis sur la machine de travail, branche de la PR #87 (527 sur la branche principale après la PR #86).
+**Tests automatiques de la plateforme** : 533 réussis sur la machine de travail, branche du 17/12 (530 sur la branche principale après la PR #87).
 
 ## 2. Travaux en cours
 
@@ -34,13 +40,15 @@ Sommaire : 1. Terminé — 2. En cours — 3. Vos démarches (liste unique) — 
 | Message de `contact@` classé en spam par Gmail | **Cause non établie.** Constaté : SPF, DKIM, DMARC réussis, TLS, adresse `198.54.127.74` absente de 18 listes noires. Non vérifiable d'ici : Spamhaus, Sender Score, réputation interne de Gmail. Hypothèses, sans preuve : contenu du message d'essai, domaine sans historique d'envoi | Démarches 1 et 3 ; comparaison avec les en-têtes de `admin@` ; message à Namecheap si le classement persiste (`docs/delivrabilite.md`) |
 | Copie chiffrée de la sauvegarde | Chaîne essayée avec une phrase jetable : chiffrement AES-256, 1 162 messages restaurés et lisibles, original identique, mauvaise phrase refusée. Archive définitive non créée | Démarche 2 |
 | Voie d'envoi des e-mails automatiques | Hébergement actuel conservé. Décision après les essais vers Gmail, Outlook, Yahoo et iCloud | § 4 |
+| Mot de passe de la fiche de démonstration | Champ sécurisé ouvert ; valeur non reçue | Démarche 7 |
+| Récupération d'une réservation perdue | Étude remise ; renvoi du lien par e-mail non développé | Votre choix (§ 4) |
 | Rapports DMARC | Aucun encore lu | Me transmettre les premiers rapports reçus dans `admin@` |
 
 ## 3. Vos démarches — liste unique, dans l'ordre
 
 Priorité : 1 bloquant, 2 nécessaire, 3 utile. « Non connu » : je n'ai pas de source pour le coût.
 
-### Maintenant : messagerie
+### Maintenant : messagerie et sauvegarde
 
 | N° | Quoi | Pourquoi | Comment | Où | Coût | Priorité |
 |---|---|---|---|---|---|---|
@@ -51,11 +59,11 @@ Priorité : 1 bloquant, 2 nécessaire, 3 utile. « Non connu » : je n'ai pas de
 | 5 | Essais vers Outlook, Yahoo, iCloud depuis `contact@` et `admin@` | Savoir si le classement en spam est propre à Gmail | Envoyer un vrai message à une adresse de chaque service ; noter boîte de réception ou spam | [Webmail](https://privateemail.com) | aucun | 2 |
 | 6 | Si le spam persiste : message à Namecheap | Faire vérifier l'adresse d'envoi | Copier le message préparé, joindre les en-têtes | [Assistance Namecheap](https://www.namecheap.com/help-center/) ; `docs/delivrabilite.md`, § 3 | aucun | 2 |
 
-### Avant la publication de la vitrine
+### Obligatoire avant la publication de la vitrine
 
 | N° | Quoi | Pourquoi | Comment | Où | Coût | Priorité |
 |---|---|---|---|---|---|---|
-| 7 | Parcourir l'aperçu et choisir le mot de passe de la fiche de démonstration | Vous seule validez textes et images ; le mot de passe sera donné aux établissements invités | Noter les corrections ; saisir le mot de passe dans un champ sécurisé que j'ouvrirai à votre demande (un mot simple à dicter, par exemple deux mots et un nombre) | aperçu de la session | aucun | 1 |
+| 7 | Parcourir l'aperçu et choisir le mot de passe de la fiche de démonstration | Vous seule validez textes et images ; le mot de passe sera donné aux établissements invités | Noter les corrections ; saisir le mot de passe dans le champ sécurisé déjà ouvert dans la conversation (différent de la phrase secrète de la démarche 2) (simple à dicter, par exemple deux mots et un nombre) | aperçu de la session | aucun | 1 |
 | 8 | Capital social, numéro de taxe professionnelle, durée de conservation des messages (douze mois proposés) | Champs vides des mentions légales et de la politique de confidentialité | Me les écrire | cette session ; statuts ou modèle J, avis de taxe professionnelle | aucun | 1 |
 | 9 | Vérifier qu'aucune réservation n'est en cours dans SimplyBook | L'extension sera désactivée | Consulter les réservations à venir | [SimplyBook.me](https://simplybook.me) | aucun | 2 |
 | 10 | Formalité CNDP | Loi n° 09-08 : le formulaire recueille nom et e-mail sur un hébergement situé à l'étranger ; y ajouter la question d'un futur service d'envoi d'e-mails hors du Maroc | Déclarer le traitement ; demander si le transfert exige une formalité | [CNDP](https://www.cndp.ma) ; RC, ICE, politique de confidentialité | non connu | 1 |
@@ -63,7 +71,7 @@ Priorité : 1 bloquant, 2 nécessaire, 3 utile. « Non connu » : je n'ai pas de
 | 12 | Relecture des textes juridiques | Devin n'est pas juriste | Transmettre mentions légales et politique de confidentialité à un conseil | aperçu | honoraires non connus | 2 |
 | 13 | Accord écrit de mise en ligne de la vitrine | Aucune modification du site public sans lui | L'écrire ici | cette session | aucun | 1 |
 
-### Avant le lancement commercial
+### Nécessaire avant le lancement commercial
 
 | N° | Quoi | Pourquoi | Comment | Où | Coût | Priorité |
 |---|---|---|---|---|---|---|
@@ -75,7 +83,7 @@ Priorité : 1 bloquant, 2 nécessaire, 3 utile. « Non connu » : je n'ai pas de
 | 19 | Essais des e-mails automatiques vers vos adresses Gmail, Outlook, Yahoo, iCloud, et parcours sur votre iPhone | Les essais de Devin sont émulés et sans envoi | Suivre le protocole, après accord de déploiement sur la staging | staging ; `docs/delivrabilite.md`, § 6 | aucun | 1 |
 | 20 | Accords écrits : déploiement, essais réels, publication de chaque fiche ; accord distinct pour commissions et facturation | Chaque étape est verrouillée | Un accord par étape | cette session | aucun | 1 |
 
-### Marque
+### Marque (calendrier propre, indépendant de la vitrine)
 
 | N° | Quoi | Pourquoi | Comment | Où | Coût | Priorité |
 |---|---|---|---|---|---|---|
@@ -88,7 +96,7 @@ Priorité : 1 bloquant, 2 nécessaire, 3 utile. « Non connu » : je n'ai pas de
 | 27 | Créer le compte OMPIC, puis saisir, valider et payer les deux demandes | Dépôt officiel, par vous seule | Suivre le guide pas à pas | [DirectInfo](https://www.directinfo.ma) · [Portail de dépôt](https://edemarche.directompic.ma/ms/) | 3 500 ou 5 218 MAD TTC ; 3 000 ou 4 474 MAD sans la classe 44 ([tarifs](https://www.ompic.ma/fr/marques/tarifs)) | 1 |
 | 28 | Récépissés et suivi jusqu'aux certificats | Preuve et délais d'opposition | Télécharger, tenir le tableau de suivi | portail de dépôt | aucun | 2 |
 
-### Facultatif, plus tard
+### Améliorations facultatives
 
 | N° | Quoi | Pourquoi | Comment | Où | Coût | Priorité |
 |---|---|---|---|---|---|---|
@@ -100,7 +108,9 @@ Priorité : 1 bloquant, 2 nécessaire, 3 utile. « Non connu » : je n'ai pas de
 
 | Opération | Ce que cela change | État |
 |---|---|---|
-| Fusion de la PR #87 | Code et documentation seulement, sans déploiement | en attente |
+| Fusion de la pull request du 17/12 | Code et documentation seulement, sans déploiement | en attente |
+| Renvoi du lien de suivi par e-mail (solution A) | Développement sur copie isolée, inactif tant que l'envoi réel n'est pas autorisé | votre choix attendu |
+| Liens personnels révocables pour la fiche de démonstration (solution B) | Développement sur la copie de test | votre choix attendu, facultatif |
 | Activation du mot de passe de la fiche de démonstration | Copie de test d'abord ; site public à la mise en ligne | après la démarche 7 |
 | Enregistrement TXT de Google Postmaster Tools | Un ajout DNS | après la démarche 29 |
 | Sous-domaine d'envoi `envoi.hammamluxury.com` et compte Brevo ou Resend | Deux à quatre ajouts DNS sous `envoi.` ; compte gratuit créé par vous | après la démarche 18 |
@@ -111,7 +121,7 @@ Priorité : 1 bloquant, 2 nécessaire, 3 utile. « Non connu » : je n'ai pas de
 | Retour arrière de la messagerie | Rétablit les anciens MX, SPF, DMARC et le routage cPanel | seulement sur votre demande, en cas d'anomalie importante |
 | Suppression des anciens messages dans cPanel | Irréversible | non proposée |
 
-## 5. Preuves des vérifications (16/12/2026)
+## 5. Preuves des vérifications (16 et 17/12/2026)
 
 | Vérification | Preuve |
 |---|---|
@@ -123,7 +133,10 @@ Priorité : 1 bloquant, 2 nécessaire, 3 utile. « Non connu » : je n'ai pas de
 | Suivi des rejets | Trois tests automatiques : point de retour fermé sans secret ; signature fausse ou trop ancienne refusée ; rejet → notification « rejetée », une seule alerte, pas de renvoi ; jeton exigé pour Brevo |
 | Réservation consultable sans e-mail | Test automatique : après un rejet, la page de suivi répond et affiche la référence |
 | Mot de passe de la fiche de démonstration (copie de test, mot de passe jetable, retiré ensuite) | Quatre langues : contenu masqué, formulaire affiché ; mauvais mot de passe refusé ; bon mot de passe : fiche visible dans les quatre langues ; contenu absent de l'interface de données, du plan du site et de la recherche interne (qui révélait jusqu'ici l'adresse de la fiche : corrigé) ; en-tête de non-indexation présent ; iPhone 13 et ordinateur émulés : aucun débordement |
-| Tests automatiques | 530 réussis, 8 475 vérifications |
+| Tests automatiques | 533 réussis |
+| Identifiant unique et administration (17/12) | Trois tests automatiques ajoutés : le rejet du premier de deux e-mails vers la même adresse ne marque pas le second ; l'e-mail envoyé porte l'identifiant dans ses en-têtes ; le compteur de l'administration apparaît au rejet et disparaît une fois « traité » |
+| Fiche de démonstration, accès (17/12) | Essais détaillés : `docs/ancien-site/10-fiche-demonstration-acces.md`, § 2 |
+| Garde-fous d'environnement (17/12) | Script lancé sur la référence, avec une autre base ou sans marqueur : refusé avant même le chargement de WordPress (code de sortie 2) ; sur la copie de test : exécuté. Écriture d'un fichier et modification de la base de la référence : refusées par le système |
 | Numéro de téléphone personnel | Aucun numéro dans le code, les pages, les e-mails ni la documentation ; la consigne de signature mentionnait « téléphone » : corrigée |
 
 Sauvegardes conservées sur la machine de travail : zone DNS avant bascule, réglages cPanel, archive des 1 162 messages, sauvegardes du site WordPress d'origine, avec leurs empreintes.
@@ -134,7 +147,8 @@ Sauvegardes conservées sur la machine de travail : zone DNS avant bascule, rég
 - Contrôles d'affichage sur appareils émulés, pas réels.
 - Photographies : décors seulement ; images verticales légèrement agrandies sur les écrans de téléphone à très haute densité ; les cartes de la liste de recherche des fiches fictives ne portent pas la mention d'illustration (environnements de test uniquement).
 - Espagnol et arabe : non relus ; espaces partenaire et administration en français et anglais seulement.
-- Suivi des rejets : rapprochement par adresse du destinataire ; non essayé avec un vrai service.
-- Mot de passe de la fiche de démonstration : un seul mot de passe pour tous les invités ; à changer si un établissement ne doit plus y accéder.
+- Suivi des rejets : non essayé avec un vrai service ; le renvoi de l'identifiant par Resend en SMTP n'est pas vérifié ; e-mails de facturation non rapprochés.
+- Mot de passe de la fiche de démonstration : un seul mot de passe pour tous les invités ; le changer retire l'accès à tous. La limitation des essais compte par adresse de connexion.
+- Estimation des coûts d'envoi : fondée sur deux hypothèses de fréquentation, pas sur des chiffres réels.
 - Corrections d'hébergement de la vitrine (HSTS, cache, fichiers inutiles) : à la mise en ligne, sur accord.
 - Incident du 16/12 sans effet hors de la machine de travail : en préparant le mot de passe, le script de refonte a été lancé par erreur sur la copie locale du site d'origine (celle qui sert de référence « avant »). Elle a été rétablie à partir de la sauvegarde d'origine, dont l'empreinte est conforme ; l'état intermédiaire est conservé.

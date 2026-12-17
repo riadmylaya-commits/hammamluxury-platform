@@ -2,9 +2,15 @@
 
 namespace Tests\Engine;
 
+use App\Filament\Admin\Resources\UndeliveredEmailResource;
+use App\Filament\Admin\Resources\UndeliveredEmailResource\Pages\ListUndeliveredEmails;
+use App\Jobs\SendBookingNotification;
 use App\Listeners\SendBookingNotifications;
 use App\Models\BookingNotification;
+use App\Models\User;
+use Filament\Facades\Filament;
 use Illuminate\Support\Facades\Mail;
+use Livewire\Livewire;
 
 /** Retours du service d'envoi : fermé sans secret, authentifié, rejet → « bounced », une alerte, réservation toujours consultable. */
 class MailWebhookTest extends BookingFlowTestCase
@@ -63,7 +69,7 @@ class MailWebhookTest extends BookingFlowTestCase
         $this->assertStringContainsString('550 mailbox unavailable', $n->fresh()->error);
         $this->assertSame($before + 1, $this->alerts());
 
-        $other = $n->replicate()->fill(['event' => 'autre', 'status' => 'sent', 'sent_at' => now(), 'error' => null, 'alerted_at' => null]);
+        $other = $n->replicate()->fill(['event' => 'autre', 'uid' => null, 'provider_message_id' => null, 'status' => 'sent', 'sent_at' => now(), 'error' => null, 'alerted_at' => null]);
         $other->save();
         $this->resend($body)->assertNoContent();
         $this->assertSame('sent', $other->fresh()->status, 'un retour redélivré ne touche pas une autre notification du même destinataire');
@@ -84,5 +90,57 @@ class MailWebhookTest extends BookingFlowTestCase
         $this->assertSame('sent', $n->fresh()->status);
         $this->withToken('jeton-brevo')->postJson('/webhooks/mail/brevo', ['event' => 'hard_bounce', 'email' => $n->recipient, 'reason' => 'user unknown'])->assertNoContent();
         $this->assertSame('bounced', $n->fresh()->status);
+    }
+
+    public function test_bounce_is_matched_by_notification_identifier_not_by_address(): void
+    {
+        $first = $this->sentNotification();
+        $second = $first->replicate()->fill(['event' => 'autre', 'uid' => null, 'provider_message_id' => null, 'sent_at' => now()->addMinute()]);
+        $second->save();
+        $this->assertNotSame($first->uid, $second->uid);
+        config(['hl.mail_webhook_secret' => self::SECRET]);
+
+        // Deux e-mails vers la même adresse : le rejet du premier ne marque pas le second, pourtant plus récent.
+        $this->postJson('/webhooks/mail/brevo', ['event' => 'hard_bounce', 'email' => $first->recipient, 'message-id' => '<a@relay>', 'X-Mailin-custom' => $first->uid],
+            ['Authorization' => 'Bearer '.self::SECRET])->assertNoContent();
+        $this->assertSame('bounced', $first->fresh()->status);
+        $this->assertSame('sent', $second->fresh()->status);
+        $this->assertStringNotContainsString('rapproché par adresse', $first->fresh()->error);
+
+        // Identifiant inconnu du site : rapprochement par adresse, signalé comme tel.
+        $this->postJson('/webhooks/mail/brevo', ['event' => 'hard_bounce', 'email' => $first->recipient, 'message-id' => '<b@relay>'],
+            ['Authorization' => 'Bearer '.self::SECRET])->assertNoContent();
+        $this->assertStringContainsString('rapproché par adresse', $second->fresh()->error);
+    }
+
+    public function test_sent_email_carries_the_notification_identifier(): void
+    {
+        $n = $this->sentNotification();
+        $n->update(['status' => 'queued', 'sent_at' => null]);
+        $before = $this->alerts();
+        (new SendBookingNotification($n->id))->handle();
+
+        $messages = app('mail.manager')->mailer('array')->getSymfonyTransport()->messages()->all();
+        $headers = end($messages)->getOriginalMessage()->getHeaders();
+        $this->assertSame($before + 1, count($messages));
+        $this->assertSame($n->uid, $headers->get('X-Mailin-custom')->getBodyAsString());
+        $this->assertSame($n->uid, $headers->get('X-HL-Notification')->getBodyAsString());
+        $this->assertNotNull($n->fresh()->provider_message_id);
+    }
+
+    public function test_admin_sees_undelivered_emails_until_handled(): void
+    {
+        $n = $this->sentNotification();
+        $this->assertNull(UndeliveredEmailResource::getNavigationBadge());
+        $n->update(['status' => 'bounced', 'bounced_at' => now(), 'error' => '550']);
+        $this->assertSame('1', UndeliveredEmailResource::getNavigationBadge());
+
+        $admin = User::factory()->create(['role' => 'admin']);
+        $this->actingAs($admin);
+        Filament::setCurrentPanel(Filament::getPanel('admin'));
+        Livewire::test(ListUndeliveredEmails::class)
+            ->assertCanSeeTableRecords([$n])->callTableAction('handle', $n);
+        $this->assertNotNull($n->fresh()->handled_at);
+        $this->assertNull(UndeliveredEmailResource::getNavigationBadge());
     }
 }

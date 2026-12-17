@@ -233,23 +233,70 @@ add_action('pre_get_posts', function ($q) {
 });
 
 // Fiche de démonstration protégée par mot de passe : un seul champ, consigne dans la langue de la page, titre sans préfixe « Protégé : ».
+// Le cookie d'accès de WordPress contient une empreinte du mot de passe : en changer invalide les accès déjà enregistrés.
+const HL_ACCES_ESSAIS = 5;
+const HL_ACCES_MINUTES = 15;
+function hl_acces_cle()
+{
+    return 'hl_acces_'.md5(hl_ip());
+}
 add_filter('protected_title_format', fn () => '%s');
 add_filter('the_password_form', function ($html, $post = null) {
     $t = [
-        'fr' => ['Cette page est réservée aux établissements invités. Saisissez le mot de passe indiqué dans notre message.', 'Mot de passe', 'Voir la fiche', 'Vous ne l’avez pas ? Écrivez-nous :'],
-        'en' => ['This page is reserved for invited establishments. Enter the password given in our message.', 'Password', 'View the listing', 'No password? Write to us:'],
-        'es' => ['Esta página está reservada a los establecimientos invitados. Introduzca la contraseña indicada en nuestro mensaje.', 'Contraseña', 'Ver la ficha', '¿No la tiene? Escríbanos:'],
-        'ar' => ['هذه الصفحة مخصّصة للمؤسسات المدعوّة. أدخلوا كلمة المرور الواردة في رسالتنا.', 'كلمة المرور', 'عرض الصفحة', 'لم تصلكم؟ راسلونا:'],
+        'fr' => ['Cette page est réservée aux établissements invités. Saisissez le mot de passe indiqué dans notre message.', 'Mot de passe', 'Voir la fiche', 'Vous ne l’avez pas ? Écrivez-nous :', 'Afficher le mot de passe', 'Masquer le mot de passe', 'Mot de passe incorrect. Vérifiez les majuscules et réessayez.', 'Trop d’essais. Réessayez dans %d minutes ou écrivez-nous.', 'Découvrez, sur un exemple fictif, comment votre établissement serait présenté à vos futurs clients.'],
+        'en' => ['This page is reserved for invited establishments. Enter the password given in our message.', 'Password', 'View the listing', 'No password? Write to us:', 'Show password', 'Hide password', 'Incorrect password. Check the capital letters and try again.', 'Too many attempts. Try again in %d minutes or write to us.', 'See, on a fictitious example, how your establishment would be presented to your future guests.'],
+        'es' => ['Esta página está reservada a los establecimientos invitados. Introduzca la contraseña indicada en nuestro mensaje.', 'Contraseña', 'Ver la ficha', '¿No la tiene? Escríbanos:', 'Mostrar la contraseña', 'Ocultar la contraseña', 'Contraseña incorrecta. Compruebe las mayúsculas e inténtelo de nuevo.', 'Demasiados intentos. Inténtelo de nuevo en %d minutos o escríbanos.', 'Descubra, con un ejemplo ficticio, cómo se presentaría su establecimiento a sus futuros clientes.'],
+        'ar' => ['هذه الصفحة مخصّصة للمؤسسات المدعوّة. أدخلوا كلمة المرور الواردة في رسالتنا.', 'كلمة المرور', 'عرض الصفحة', 'لم تصلكم؟ راسلونا:', 'إظهار كلمة المرور', 'إخفاء كلمة المرور', 'كلمة المرور غير صحيحة. تحققوا من الحروف الكبيرة وأعيدوا المحاولة.', 'محاولات كثيرة. أعيدوا المحاولة بعد %d دقيقة أو راسلونا.', 'اكتشفوا، على مثال وهمي، كيف ستُعرض مؤسستكم على زبنائكم.'],
     ][hl_lang()];
     $email = hl_site()['email'] ?? '';
+    $etat = (string) ($_GET['acces'] ?? '');
+    $message = $etat === 'attente' ? sprintf($t[7], HL_ACCES_MINUTES) : ($etat === 'erreur' ? $t[6] : '');
 
     return '<form class="post-password-form hl-acces" action="'.esc_url(site_url('wp-login.php?action=postpass', 'login_post')).'" method="post">'
+        .'<p class="hl-acces-intro">'.esc_html($t[8]).'</p>'
         .'<p>'.esc_html($t[0]).'</p>'
-        .'<p><label for="hl-mdp">'.esc_html($t[1]).'</label><input id="hl-mdp" name="post_password" type="password" required autocomplete="off" spellcheck="false"/>'
+        .($message ? '<p class="hl-acces-erreur" role="alert">'.esc_html($message).'</p>' : '')
+        .'<p><label for="hl-mdp">'.esc_html($t[1]).'</label><input id="hl-mdp" name="post_password" type="password" required autocomplete="off" autocapitalize="none" spellcheck="false"/>'
+        .'<label class="hl-acces-voir"><input type="checkbox" onchange="document.getElementById(\'hl-mdp\').type=this.checked?\'text\':\'password\'"/> '.esc_html($t[4]).'</label>'
         .'<button type="submit">'.esc_html($t[2]).'</button></p>'
         .($email ? '<p class="hl-acces-aide">'.esc_html($t[3]).' <a href="mailto:'.esc_attr($email).'">'.esc_html($email).'</a></p>' : '')
         .'</form>';
 }, 10, 2);
+// Limitation des essais : cinq erreurs par adresse en quinze minutes, puis attente ; un mot de passe erroné n'ouvre aucun accès.
+add_action('login_form_postpass', function () {
+    $retour = wp_get_referer() ?: home_url('/');
+    // Toutes les fiches de démonstration sont visées, que la requête indique ou non sa page d'origine :
+    // sinon un envoi direct, sans passer par le formulaire, échapperait à la limitation.
+    $fiches = get_posts(['post_type' => 'page', 'meta_key' => '_hl_cle', 'meta_value' => 'exemple', 'has_password' => true, 'numberposts' => -1, 'suppress_filters' => true]);
+    if (! $fiches) {
+        return;
+    }
+    $page = get_post(url_to_postid($retour));
+    if (! $page || ! in_array($page->ID, wp_list_pluck($fiches, 'ID'), true)) {
+        $page = $fiches[0];
+        $retour = get_permalink($page);
+    }
+    $retour = remove_query_arg('acces', $retour);
+    // Verrou par adresse : des essais simultanés sont comptés un par un, pas tous à partir du même compteur.
+    global $wpdb;
+    if ((int) $wpdb->get_var($wpdb->prepare('SELECT GET_LOCK(%s, 5)', hl_acces_cle())) !== 1) {
+        // Verrou non obtenu : aucun mot de passe n'est vérifié.
+        wp_safe_redirect(add_query_arg('acces', 'attente', $retour));
+        exit;
+    }
+    wp_cache_delete('_transient_'.hl_acces_cle(), 'options');
+    wp_cache_delete('_transient_timeout_'.hl_acces_cle(), 'options');
+    $essais = (int) get_transient(hl_acces_cle());
+    $juste = hash_equals((string) $page->post_password, (string) wp_unslash($_POST['post_password'] ?? ''));
+    if ($essais >= HL_ACCES_ESSAIS || ! $juste) {
+        if ($essais < HL_ACCES_ESSAIS) {
+            set_transient(hl_acces_cle(), ++$essais, HL_ACCES_MINUTES * MINUTE_IN_SECONDS);
+        }
+        wp_safe_redirect(add_query_arg('acces', $essais >= HL_ACCES_ESSAIS ? 'attente' : 'erreur', $retour));
+        exit;
+    }
+    delete_transient(hl_acces_cle());
+});
 add_filter('aioseo_sitemap_exclude_posts', fn ($ids) => array_map('intval', array_merge((array) $ids, array_values(hl_site()['pages']['exemple'] ?? []))));
 
 // Données structurées : langue réelle de la page, logo, adresse et contact de l'éditeur.

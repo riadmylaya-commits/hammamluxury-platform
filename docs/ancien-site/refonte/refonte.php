@@ -10,7 +10,10 @@ $root = $argv[1];
 $email = $argv[2] ?? 'contact@hammamluxury.com';
 $_SERVER['HTTP_HOST'] = $_SERVER['HTTP_HOST'] ?? 'localhost:8089';
 $_SERVER['REQUEST_URI'] = '/';
+require dirname(__DIR__).'/garde.php';
+hl_garde_marqueur($root);
 require "$root/wp-load.php";
+hl_garde($root);
 require_once ABSPATH.'wp-admin/includes/image.php';
 require_once ABSPATH.'wp-admin/includes/file.php';
 require_once ABSPATH.'wp-admin/includes/plugin.php';
@@ -247,7 +250,8 @@ foreach ($T as $l => $t) {
         .'<h3>'.$e($d['pratique_h']).'</h3><ul>'.implode('', array_map(fn ($x) => '<li>'.$e($x).'</li>', $d['pratique'])).'</ul>'
         .'<h3>'.$e($d['annul_h']).'</h3><p>'.$e($d['annul_p']).'</p>'
         .'</aside></div></div>';
-    $pages['exemple'] = hl_section("<!-- wp:html -->\n$fiche\n<!-- /wp:html -->", 'ivoire', 'hl-fiche-section')
+    $pages['exemple'] = hl_section(hl_p($d['intro'], 'hl-centre hl-chapo'), 'ivoire', 'hl-etroit')
+        .hl_section("<!-- wp:html -->\n$fiche\n<!-- /wp:html -->", 'ivoire', 'hl-fiche-section')
         .hl_section(hl_h(2, $d['suite_h'], 'hl-centre').hl_etapes($d['suite']), 'sable')
         .hl_section(hl_h(2, $d['cta_h'], 'hl-centre').hl_p($d['cta_p'], 'hl-centre hl-chapo').hl_btns(hl_btn($t['p_hero_btn'], $mailto), hl_btn($t['titres']['partenaires'], $u('partenaires'), true)), 'vert', 'hl-btn-centre');
 

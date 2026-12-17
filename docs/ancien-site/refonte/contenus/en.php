@@ -3,7 +3,7 @@
 return [
     'nom' => 'English', 'code' => 'en', 'dir' => 'ltr', 'prefixe' => 'en',
     'slugs' => ['apropos' => 'about', 'soins' => 'treatments', 'reservation' => 'booking', 'contact' => 'contact', 'partenaires' => 'partners', 'mentions' => 'legal-notice', 'confidentialite' => 'privacy-policy', 'exemple' => 'sample-listing'],
-    'titres' => ['accueil' => 'Home', 'apropos' => 'About', 'soins' => 'Treatments', 'reservation' => 'Booking', 'contact' => 'Contact', 'partenaires' => 'Partner venues', 'mentions' => 'Legal notice', 'confidentialite' => 'Privacy policy', 'exemple' => 'Sample listing'],
+    'titres' => ['accueil' => 'Home', 'apropos' => 'About', 'soins' => 'Treatments', 'reservation' => 'Booking', 'contact' => 'Contact', 'partenaires' => 'Partner venues', 'mentions' => 'Legal notice', 'confidentialite' => 'Privacy policy', 'exemple' => 'Your establishment on HammamLuxury'],
     'menu_partenaires' => 'Do you run a venue?',
     'slogan' => 'Book the most beautiful hammams and spas in Morocco',
     'surtitre' => 'Hammams · Spas · Moroccan rituals',
@@ -150,6 +150,7 @@ return [
         ],
     ],
     'demo' => [
+        'intro' => 'Here, on a fictitious example, is the page your future guests would see: your photographs first, then your treatments, opening hours and conditions. You can see the result before committing to anything, and what we would need from you.',
         'avis' => 'Fictional example. "Maison Exemple" does not exist: this page only shows how a venue listing will be presented. Illustrative photographs; treatments and opening hours are given as examples.',
         'nom' => 'Maison Exemple',
         'type' => 'Hammam & spa',
