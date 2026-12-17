@@ -28,6 +28,6 @@ class StatementPdf
 
     public function render(Statement $statement, ?CarbonImmutable $now = null): string
     {
-        return Pdf::loadHTML($this->html($statement, $now))->setPaper('a4')->output();
+        return InvoicePdf::inLocale(InvoicePdf::documentLocale(), fn () => Pdf::loadHTML($this->html($statement, $now))->setPaper('a4')->output());
     }
 }

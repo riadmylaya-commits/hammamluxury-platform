@@ -102,7 +102,7 @@ Retour arrière : remettre les valeurs précédentes de `MAIL_*` ; les enregistr
 
 Point de retour : `POST /webhooks/mail/resend` (signature vérifiée, tolérance de cinq minutes) ou `POST /webhooks/mail/brevo` (jeton). Sans secret configuré, il répond « introuvable ».
 
-**Identifiant unique par e-mail (ajouté le 17/12/2026).** Chaque notification de réservation reçoit un identifiant aléatoire propre (`uid`), créé avec elle. Il part dans les en-têtes de l'e-mail (`X-HL-Notification`, et `X-Mailin-custom` que Brevo renvoie tel quel dans ses retours, d'après sa documentation). L'identifiant de message attribué à l'envoi est aussi conservé. Un rejet est rapproché dans cet ordre : identifiant de la notification, identifiant de message, et seulement à défaut dernière notification envoyée à l'adresse — la raison enregistrée porte alors la mention « rapproché par adresse, sans identifiant ».
+**Identifiant unique par e-mail (ajouté le 17/12/2026).** Chaque notification de réservation reçoit un identifiant aléatoire propre (`uid`), créé avec elle. Il part dans les en-têtes de l'e-mail (`X-HL-Notification`, et `X-Mailin-custom` que Brevo renvoie tel quel dans ses retours, d'après sa documentation). L'identifiant de message attribué à l'envoi est aussi conservé. Un rejet est rapproché par l'identifiant de la notification, sinon par l'identifiant de message. **Sans l'un de ces deux identifiants, il n'est rattaché à aucune réservation** (règle en vigueur depuis la PR #89 ; le rapprochement par adresse décrit dans une version antérieure de ce document a été retiré) : il est inscrit dans la page « Rejets à vérifier » de l'administration, pour une vérification manuelle.
 
 **Plusieurs e-mails vers la même adresse.** Une réservation envoie au plus un e-mail par événement et par destinataire (contrainte de la base), mais une même adresse en reçoit plusieurs : demande, décision, invitation à l'avis ; un client peut aussi avoir plusieurs réservations ; l'adresse de décision d'un établissement reçoit toutes ses demandes. Risques et réponses :
 
@@ -156,3 +156,28 @@ Recommandation : C dès maintenant (procédure, aucun développement), A à dév
 | 6. Passage en production | production | oui | accord écrit distinct |
 
 Aucune étape ne touche une réservation réelle : les essais portent sur les fiches fictives de la staging, signalées « Fiche de démonstration », et les réservations d'essai sont supprimées ensuite. Protocole détaillé : `docs/delivrabilite.md`, § 6.
+
+
+## 7. Remise incertaine, renvoi manuel, plafonds (ajouté le 17/12/2026)
+
+**Remise incertaine.** Si le serveur s'arrête entre le début d'un envoi et sa confirmation, l'e-mail prend l'état « remise incertaine » : il a pu partir ou non. Il n'est jamais renvoyé automatiquement. Il apparaît dans la page « E-mails non distribués » de l'administration, avec le compteur rouge.
+
+**Renvoi manuel.** L'administrateur vérifie d'abord auprès du destinataire, puis peut cliquer « Autoriser un renvoi » (confirmation demandée, avec l'avertissement d'une possible double réception). Règles :
+
+- un seul renvoi manuel par e-mail ; le bouton disparaît ensuite ;
+- deux administrateurs qui cliquent en même temps : un seul renvoi part (test automatique) ;
+- le renvoi reçoit un nouvel identifiant, pour que ses rejets éventuels ne soient pas confondus avec ceux du premier envoi ;
+- la date, l'auteur et l'événement sont inscrits dans l'historique de la réservation ;
+- un e-mail définitivement rejeté par le destinataire (adresse inexistante) ne peut pas être renvoyé : il faut corriger l'adresse.
+
+**Plafonds d'envoi.** Réglages : `HL_MAIL_QUOTA_WARN_PERCENTS` (80,90,100 par défaut) et `HL_MAIL_QUOTA_RESERVE_PERCENT` (90).
+
+| Seuil | Effet |
+|---|---|
+| 80 % | Alerte (une seule par seuil et par période), bandeau dans l'administration |
+| 90 % | Alerte ; **réserve** : l'invitation à donner un avis est différée et reprise automatiquement ; le renvoi du lien « Retrouver ma réservation » n'est plus envoyé (le client garde la réponse habituelle et l'assistance) ; la marge restante est gardée pour les e-mails de réservation (demande, confirmation, refus, annulation, expiration) |
+| 100 % | Alerte « plafond atteint ». La plateforme ne bloque pas elle-même les e-mails de réservation : c'est le service d'envoi qui les refusera au-delà de son plafond ; ils passent alors en échec, visibles dans l'administration. Aucune offre n'est souscrite automatiquement |
+
+Limite : le comportement réel au plafond dépend du service d'envoi retenu et n'a pas été essayé (aucun compte, aucun envoi).
+
+**Limites de « Retrouver ma réservation »**, réglables sans modifier le code : `HL_RECOVERY_PER_IP_HOUR` (5), `HL_RECOVERY_PER_EMAIL_DAY` (2), `HL_RECOVERY_GLOBAL_HOUR` (30), `HL_RECOVERY_MAX_LINKS` (5). Seule la limite globale par heure est à relever avec la croissance (voir `docs/lancement-controles.md`, § 3).

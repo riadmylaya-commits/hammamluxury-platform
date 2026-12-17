@@ -51,7 +51,7 @@ class InvoiceSpecimenPdf
 
     public function render(): string
     {
-        return Pdf::loadHTML($this->html())->setPaper('a4')->output();
+        return InvoicePdf::inLocale(InvoicePdf::documentLocale(), fn () => Pdf::loadHTML($this->html())->setPaper('a4')->output());
     }
 
     public function filename(): string

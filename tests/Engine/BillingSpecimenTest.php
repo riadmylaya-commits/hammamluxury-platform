@@ -3,6 +3,7 @@
 namespace Tests\Engine;
 
 use App\Domain\Billing\BillingSettings;
+use App\Domain\Billing\InvoicePdf;
 use App\Domain\Billing\InvoiceSpecimenPdf;
 use App\Filament\Admin\Pages\BillingSettingsPage;
 use App\Models\Invoice;
@@ -59,5 +60,16 @@ class BillingSpecimenTest extends TestCase
     {
         $partner = User::create(['first_name' => 'Nadia', 'last_name' => 'Benali', 'email' => 'nadia@example.test', 'password' => 'secret-test', 'role' => 'partner', 'email_verified_at' => now()]);
         $this->actingAs($partner)->get(BillingSettingsPage::getUrl(panel: 'admin'))->assertForbidden();
+    }
+
+    public function test_documents_fall_back_to_french_in_a_right_to_left_language(): void
+    {
+        app()->setLocale('ar');
+        $this->assertSame('fr', InvoicePdf::documentLocale());
+        $html = InvoicePdf::inLocale(InvoicePdf::documentLocale(), fn () => app(InvoiceSpecimenPdf::class)->html());
+        $this->assertStringContainsString('Total des commissions à payer', $html);
+        $this->assertSame('ar', app()->getLocale());
+        app()->setLocale('es');
+        $this->assertSame('es', InvoicePdf::documentLocale());
     }
 }

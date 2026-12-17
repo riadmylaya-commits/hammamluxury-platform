@@ -75,6 +75,15 @@ class InvoicePdf
     }
 
     /** @template T @param callable(): T $render @return T */
+    /**
+     * Langue d'un PDF non officiel (relevé provisoire, spécimen) : celle de l'utilisateur, sauf pour une langue écrite
+     * de droite à gauche, que le moteur PDF ne sait pas composer (lettres non liées) — le document sort alors en français.
+     */
+    public static function documentLocale(): string
+    {
+        return in_array(app()->getLocale(), config('hl.rtl_locales', []), true) ? self::OFFICIAL_LOCALE : app()->getLocale();
+    }
+
     public static function inLocale(string $locale, callable $render): mixed
     {
         $previous = app()->getLocale();
