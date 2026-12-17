@@ -10,14 +10,14 @@
             <div class="overflow-x-auto">
                 <table class="w-full text-sm hl-rt">
                     <thead>
-                        <tr class="text-left text-gray-500">
+                        <tr class="text-start text-gray-500">
                             <th style="padding:.25rem .75rem .25rem 0">{{ __('billing.invoice_number') }}</th>
                             <th style="padding:.25rem .75rem .25rem 0">{{ __('billing.period') }}</th>
                             <th style="padding:.25rem .75rem .25rem 0">{{ __('billing.issued_at') }}</th>
                             <th style="padding:.25rem .75rem .25rem 0">{{ __('billing.due_at') }}</th>
-                            <th class="text-right" style="padding:.25rem .75rem .25rem 0">{{ __('billing.total_ttc') }}</th>
-                            <th class="text-right" style="padding:.25rem .75rem .25rem 0">{{ __('billing.paid_amount') }}</th>
-                            <th class="text-right" style="padding:.25rem .75rem .25rem 0">{{ __('billing.balance') }}</th>
+                            <th class="text-end" style="padding:.25rem .75rem .25rem 0">{{ __('billing.total_ttc') }}</th>
+                            <th class="text-end" style="padding:.25rem .75rem .25rem 0">{{ __('billing.paid_amount') }}</th>
+                            <th class="text-end" style="padding:.25rem .75rem .25rem 0">{{ __('billing.balance') }}</th>
                             <th style="padding:.25rem 0 .25rem 1rem">{{ __('partner.status') }}</th>
                         </tr>
                     </thead>
@@ -28,9 +28,9 @@
                                 <td data-label="{{ __('billing.period') }}" style="padding:.5rem .75rem .5rem 0">{{ preg_replace('/^(\d{4})-(\d{2})$/', '$2/$1', (string) $i->period) }}</td>
                                 <td data-label="{{ __('billing.issued_at') }}" style="padding:.5rem .75rem .5rem 0">{{ $i->issued_at->setTimezone($tz)->format('d/m/Y') }}</td>
                                 <td data-label="{{ __('billing.due_at') }}" style="padding:.5rem .75rem .5rem 0">{{ $i->due_at->format('d/m/Y') }}</td>
-                                <td data-label="{{ __('billing.total_ttc') }}" class="text-right font-semibold" style="padding:.5rem .75rem .5rem 0">{{ number_format($i->total_ttc, 2, $dec, $thou) }}&nbsp;{{ $i->currency }}</td>
-                                <td data-label="{{ __('billing.paid_amount') }}" class="text-right" style="padding:.5rem .75rem .5rem 0">{{ number_format($i->paid_amount, 2, $dec, $thou) }}&nbsp;{{ $i->currency }}</td>
-                                <td data-label="{{ __('billing.balance') }}" class="text-right font-semibold {{ $i->balance > 0 ? 'text-warning-600' : 'text-success-600' }}" style="padding:.5rem .75rem .5rem 0">{{ number_format($i->balance, 2, $dec, $thou) }}&nbsp;{{ $i->currency }}</td>
+                                <td data-label="{{ __('billing.total_ttc') }}" class="text-end font-semibold" style="padding:.5rem .75rem .5rem 0">{{ number_format($i->total_ttc, 2, $dec, $thou) }}&nbsp;{{ $i->currency }}</td>
+                                <td data-label="{{ __('billing.paid_amount') }}" class="text-end" style="padding:.5rem .75rem .5rem 0">{{ number_format($i->paid_amount, 2, $dec, $thou) }}&nbsp;{{ $i->currency }}</td>
+                                <td data-label="{{ __('billing.balance') }}" class="text-end font-semibold {{ $i->balance > 0 ? 'text-warning-600' : 'text-success-600' }}" style="padding:.5rem .75rem .5rem 0">{{ number_format($i->balance, 2, $dec, $thou) }}&nbsp;{{ $i->currency }}</td>
                                 <td data-label="{{ __('partner.status') }}" style="padding:.5rem 0 .5rem 1rem"><x-filament::badge :color="$i->status === 'paid' ? 'success' : ($i->status === 'overdue' ? 'danger' : 'warning')">{{ __('billing.invoice_status_'.$i->status) }}</x-filament::badge>
                                     @if ($i->pdf_status !== 'ready')<span class="text-xs text-gray-500"> · {{ __('billing.pdf_pending') }}</span>@endif</td>
                             </tr>
@@ -55,12 +55,12 @@
             <div class="overflow-x-auto">
                 <table class="w-full text-sm hl-rt">
                     <thead>
-                        <tr class="text-left text-gray-500">
+                        <tr class="text-start text-gray-500">
                             <th style="padding:.25rem .75rem .25rem 0">{{ __('billing.credit_source') }}</th>
-                            <th class="text-right" style="padding:.25rem .75rem .25rem 0">{{ __('billing.amount') }}</th>
-                            <th class="text-right" style="padding:.25rem .75rem .25rem 0">{{ __('billing.credit_applied_amount') }}</th>
-                            <th class="text-right" style="padding:.25rem .75rem .25rem 0">{{ __('billing.credit_refunded_amount') }}</th>
-                            <th class="text-right" style="padding:.25rem .75rem .25rem 0">{{ __('billing.credit_remaining') }}</th>
+                            <th class="text-end" style="padding:.25rem .75rem .25rem 0">{{ __('billing.amount') }}</th>
+                            <th class="text-end" style="padding:.25rem .75rem .25rem 0">{{ __('billing.credit_applied_amount') }}</th>
+                            <th class="text-end" style="padding:.25rem .75rem .25rem 0">{{ __('billing.credit_refunded_amount') }}</th>
+                            <th class="text-end" style="padding:.25rem .75rem .25rem 0">{{ __('billing.credit_remaining') }}</th>
                             <th style="padding:.25rem 0 .25rem 1rem">{{ __('partner.status') }}</th>
                         </tr>
                     </thead>
@@ -71,10 +71,10 @@
                                     @foreach ($c->applications as $a)
                                         <div class="text-xs text-gray-500">{{ __('billing.credit_kind_'.$a->kind) }} · {{ number_format($a->amount, 2, $dec, $thou) }}&nbsp;{{ $c->currency }} · {{ $a->isRefund() ? $a->refund_on?->format('d/m/Y').' · '.__('billing.refund_method_'.$a->refund_method).' · '.$a->refund_reference : $a->invoice?->number }}</div>
                                     @endforeach</td>
-                                <td data-label="{{ __('billing.amount') }}" class="text-right" style="padding:.5rem .75rem .5rem 0">{{ number_format($c->amount, 2, $dec, $thou) }}&nbsp;{{ $c->currency }}</td>
-                                <td data-label="{{ __('billing.credit_applied_amount') }}" class="text-right" style="padding:.5rem .75rem .5rem 0">{{ number_format($c->applied_amount, 2, $dec, $thou) }}&nbsp;{{ $c->currency }}</td>
-                                <td data-label="{{ __('billing.credit_refunded_amount') }}" class="text-right" style="padding:.5rem .75rem .5rem 0">{{ number_format($c->refunded_amount, 2, $dec, $thou) }}&nbsp;{{ $c->currency }}</td>
-                                <td data-label="{{ __('billing.credit_remaining') }}" class="text-right font-semibold {{ $c->isOpen() && $c->remaining() > 0 ? 'text-success-600' : '' }}" style="padding:.5rem .75rem .5rem 0">{{ number_format($c->remaining(), 2, $dec, $thou) }}&nbsp;{{ $c->currency }}</td>
+                                <td data-label="{{ __('billing.amount') }}" class="text-end" style="padding:.5rem .75rem .5rem 0">{{ number_format($c->amount, 2, $dec, $thou) }}&nbsp;{{ $c->currency }}</td>
+                                <td data-label="{{ __('billing.credit_applied_amount') }}" class="text-end" style="padding:.5rem .75rem .5rem 0">{{ number_format($c->applied_amount, 2, $dec, $thou) }}&nbsp;{{ $c->currency }}</td>
+                                <td data-label="{{ __('billing.credit_refunded_amount') }}" class="text-end" style="padding:.5rem .75rem .5rem 0">{{ number_format($c->refunded_amount, 2, $dec, $thou) }}&nbsp;{{ $c->currency }}</td>
+                                <td data-label="{{ __('billing.credit_remaining') }}" class="text-end font-semibold {{ $c->isOpen() && $c->remaining() > 0 ? 'text-success-600' : '' }}" style="padding:.5rem .75rem .5rem 0">{{ number_format($c->remaining(), 2, $dec, $thou) }}&nbsp;{{ $c->currency }}</td>
                                 <td data-label="{{ __('partner.status') }}" style="padding:.5rem 0 .5rem 1rem"><x-filament::badge :color="$c->status === 'open' ? 'success' : 'gray'">{{ __('billing.credit_status_'.$c->displayStatus()) }}</x-filament::badge></td>
                             </tr>
                         @endforeach

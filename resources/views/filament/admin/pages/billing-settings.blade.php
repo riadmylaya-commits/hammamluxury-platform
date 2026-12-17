@@ -4,7 +4,7 @@
         @if ($blockers === [])
             <p class="text-sm text-success-600">{{ __('billing.blockers_none') }}</p>
         @else
-            <ul class="list-disc space-y-1 pl-5 text-sm">
+            <ul class="list-disc space-y-1 ps-5 text-sm">
                 @foreach ($blockers as $code)
                     <li>{{ __('billing.blocker.'.$code) }}</li>
                 @endforeach

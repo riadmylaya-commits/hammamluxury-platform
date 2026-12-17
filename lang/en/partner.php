@@ -1,6 +1,7 @@
 <?php
 
 return [
+    'resource_slug' => 'Identifier',
     'panel_brand' => 'Partners',
     'company_name' => 'Company / venue name',
     'phone' => 'Phone',

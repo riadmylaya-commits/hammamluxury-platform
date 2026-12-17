@@ -171,8 +171,8 @@
     @else
     <div class="tot"><span>{{ __('ui.recap_total') }}</span><span>{{ $fmt($b->total) }}</span></div>
     @endif
-    @if ($b->nrSaving() > 0)<div class="xs muted" style="text-align:right">{{ __('ui.policy.non_refundable') }} · {{ __('ui.policy.nr_saving', ['amount' => $fmt($b->nrSaving())]) }}</div>@endif
-    <div class="xs muted" style="text-align:right">{{ $b->nothingDue() || $feePaid ? __('ui.nothing_due') : ($b->status === 'cancelled' && $b->payment_status === 'on_site' ? __('ui.fee_pay_venue') : ($b->payment_status === 'on_site' ? __('ui.pay_on_site') : __('partner.payment_statuses.'.$b->payment_status))) }}</div>
+    @if ($b->nrSaving() > 0)<div class="xs muted" style="text-align:end">{{ __('ui.policy.non_refundable') }} · {{ __('ui.policy.nr_saving', ['amount' => $fmt($b->nrSaving())]) }}</div>@endif
+    <div class="xs muted" style="text-align:end">{{ $b->nothingDue() || $feePaid ? __('ui.nothing_due') : ($b->status === 'cancelled' && $b->payment_status === 'on_site' ? __('ui.fee_pay_venue') : ($b->payment_status === 'on_site' ? __('ui.pay_on_site') : __('partner.payment_statuses.'.$b->payment_status))) }}</div>
 </aside>
 </div>
 </div>

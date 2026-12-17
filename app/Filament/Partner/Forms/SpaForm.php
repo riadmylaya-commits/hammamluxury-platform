@@ -219,7 +219,7 @@ class SpaForm
                 TextInput::make('google_place_id')->label(__('partner.google_place_id'))->maxLength(64)->placeholder('ChIJ…')->regex('/^[A-Za-z0-9_-]{10,64}$/')->helperText(__('partner.google_place_id_help')),
                 PhoneField::make('phone', __('partner.phone'))->columnSpanFull(),
                 PhoneField::make('whatsapp', __('partner.whatsapp'))->columnSpanFull(),
-                TextInput::make('email')->label('E-mail')->email()->maxLength(190),
+                TextInput::make('email')->label(__('ui.email'))->email()->maxLength(190),
                 self::website(),
                 Placeholder::make('privacy')->label('')->content(__('partner.contact_privacy'))->columnSpanFull(),
             ])->columns(3),
@@ -267,7 +267,7 @@ class SpaForm
 
             Section::make(__('partner.section_rules'))->schema([
                 Select::make('slot_step_minutes')->label(__('partner.slot_step'))->options([15 => '15 min', 30 => '30 min', 60 => '60 min'])->placeholder(__('partner.default_value', ['v' => config('hl.slot_step_minutes').' min'])),
-                TextInput::make('min_lead_minutes')->label(__('partner.min_lead'))->numeric()->minValue(0)->suffix('min')->placeholder((string) config('hl.min_lead_minutes')),
+                TextInput::make('min_lead_minutes')->label(__('partner.min_lead'))->numeric()->minValue(0)->suffix(__('ui.min'))->placeholder((string) config('hl.min_lead_minutes')),
                 Toggle::make('last_minute_enabled')->label(__('partner.last_minute'))
                     ->helperText(fn (?Spa $record) => $record && $record->last_minute_allowed === false ? __('partner.last_minute_withdrawn') : __('partner.last_minute_help', ['minutes' => config('hl.last_minute.response_minutes'), 'open' => config('hl.admin_hours')[0], 'close' => config('hl.admin_hours')[1]]))
                     ->disabled(fn (?Spa $record) => $record && $record->last_minute_allowed === false)

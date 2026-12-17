@@ -23,6 +23,8 @@ use Illuminate\Support\HtmlString;
  */
 class ReviewInvitationResource extends Resource
 {
+    protected static bool $hasTitleCaseModelLabel = false;
+
     protected static ?string $model = Booking::class;
 
     protected static ?string $slug = 'review-invitations';

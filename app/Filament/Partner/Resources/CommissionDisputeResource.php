@@ -16,6 +16,8 @@ use Illuminate\Database\Eloquent\Builder;
 /** Contestations de l'entité juridique du partenaire courant (lecture seule ; création depuis le relevé). */
 class CommissionDisputeResource extends Resource
 {
+    protected static bool $hasTitleCaseModelLabel = false;
+
     protected static ?string $model = CommissionDispute::class;
 
     protected static ?string $navigationIcon = 'heroicon-o-flag';

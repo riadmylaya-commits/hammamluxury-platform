@@ -13,6 +13,8 @@ use Illuminate\Database\Eloquent\Builder;
 /** Journal des actions importantes (lecture seule). */
 class ActivityLogResource extends Resource
 {
+    protected static bool $hasTitleCaseModelLabel = false;
+
     protected static ?string $model = ActivityLog::class;
 
     protected static ?string $navigationIcon = 'heroicon-o-clipboard-document-list';

@@ -18,8 +18,9 @@ class PreparedLocalesTest extends TestCase
 
     public function test_prepared_catalogues_match_the_french_keys_and_placeholders(): void
     {
-        foreach (['ui', 'pages', 'phone', 'pagination', 'auth', 'passwords', 'validation', 'booking', 'emails', 'support'] as $file) {
+        foreach (['ui', 'pages', 'phone', 'pagination', 'auth', 'passwords', 'validation', 'booking', 'emails', 'support', 'security', 'partner', 'admin', 'billing'] as $file) {
             $fr = Arr::dot(require lang_path("fr/$file.php"));
+            $en = Arr::dot(require lang_path("en/$file.php"));
             foreach (['es', 'ar'] as $locale) {
                 $tr = Arr::dot(require lang_path("$locale/$file.php"));
                 $this->assertSame([], array_keys(array_diff_key($fr, $tr)), "$locale/$file : clés manquantes");
@@ -29,6 +30,8 @@ class PreparedLocalesTest extends TestCase
                         continue; // format de date (« H:i » n'est pas un paramètre) ; tableaux vides
                     }
                     $this->assertSame($this->placeholders($text), $this->placeholders($tr[$key]), "$locale/$file.$key");
+                    // Une phrase restée identique à l'anglais est un texte hérité, non traduit.
+                    $this->assertFalse(str_word_count($tr[$key]) >= 3 && $tr[$key] === ($en[$key] ?? null), "$locale/$file.$key : texte anglais hérité");
                 }
             }
         }

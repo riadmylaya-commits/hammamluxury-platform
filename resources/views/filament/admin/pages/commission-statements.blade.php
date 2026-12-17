@@ -29,7 +29,7 @@
     @else
         @if ($statement->blockers !== [])
             <x-filament::section :heading="__('billing.blockers_title')" icon="heroicon-o-lock-closed" collapsible collapsed>
-                <ul class="list-disc space-y-1 pl-5 text-sm">
+                <ul class="list-disc space-y-1 ps-5 text-sm">
                     @foreach ($statement->blockers as $code)
                         <li>{{ __('billing.blocker.'.$code) }}</li>
                     @endforeach

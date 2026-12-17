@@ -15,6 +15,8 @@ use Illuminate\Database\Eloquent\Builder;
  */
 class MailReturnResource extends Resource
 {
+    protected static bool $hasTitleCaseModelLabel = false;
+
     protected static ?string $model = MailReturn::class;
 
     protected static ?string $slug = 'rejets-a-verifier';

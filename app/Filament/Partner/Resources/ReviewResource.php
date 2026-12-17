@@ -18,6 +18,8 @@ use Illuminate\Support\HtmlString;
 /** Avis publiés sur l'établissement : lecture et réponse (modérée par HammamLuxury avant publication). */
 class ReviewResource extends Resource
 {
+    protected static bool $hasTitleCaseModelLabel = false;
+
     protected static ?string $model = Review::class;
 
     protected static ?string $navigationIcon = 'heroicon-o-star';
@@ -209,7 +211,7 @@ class ReviewResource extends Resource
             $pct = $avg === null ? 0 : (int) round($avg / $scale * 100);
             $rows .= '<div style="display:flex;align-items:center;gap:.6rem;font-size:.85rem"><span style="flex:0 0 11rem">'.e(__('ui.review.criteria.'.$k)).'</span>'
                 .'<span style="flex:1;height:.4rem;background:#e5e7eb;border-radius:999px;overflow:hidden"><span style="display:block;width:'.$pct.'%;height:100%;background:#b8743a"></span></span>'
-                .'<span style="flex:0 0 4rem;text-align:right;font-weight:600">'.($avg === null ? '—' : e(number_format($avg, 1, ',', ' ').' / '.$scale)).'</span></div>';
+                .'<span style="flex:0 0 4rem;text-align:end;font-weight:600">'.($avg === null ? '—' : e(number_format($avg, 1, ',', ' ').' / '.$scale)).'</span></div>';
         }
         if ($legacy > 0) {
             $rows .= '<div style="font-size:.8rem;color:#6b7280;font-style:italic">'.e(__('partner.review_legacy_excluded', ['n' => $legacy])).'</div>';

@@ -1,7 +1,7 @@
 <div class="card prose" style="margin:16px auto 32px;max-width:720px;padding:24px 20px">
     <h1>{{ __('pages.contact.title') }}</h1>
     <p>{{ __('pages.contact.intro') }}</p>
-    <div class="notice info small" style="margin:12px 0 18px">{{ __('pages.contact.booking_hint') }}@if (config('hl.booking_recovery'))<br><a href="{{ route('booking.recover') }}">{{ __('booking.recover.link') }}</a>@endif</div>
+    <div class="notice info small" style="margin:12px 0 18px">{{ __('pages.contact.booking_hint') }}@if (config('hl.booking_recovery'))<br><a href="{{ route('booking.recover', ['locale' => app()->getLocale()]) }}">{{ __('booking.recover.link') }}</a>@endif</div>
 
     @if ($sent)
         <div class="notice ok" style="margin:12px 0"><b>{{ __('pages.contact.sent_title') }}</b><br>{{ __('pages.contact.sent_body') }}</div>

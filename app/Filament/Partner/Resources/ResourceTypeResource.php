@@ -16,6 +16,8 @@ use Illuminate\Support\Str;
 /** Cabines, thérapeutes, hammam, jacuzzi… regroupés par type ; la capacité réelle vient des ressources de chaque type. */
 class ResourceTypeResource extends Resource
 {
+    protected static bool $hasTitleCaseModelLabel = false;
+
     protected static ?string $model = ResourceType::class;
 
     protected static ?string $navigationIcon = 'heroicon-o-building-office-2';
@@ -44,7 +46,7 @@ class ResourceTypeResource extends Resource
                 ->placeholder(__('partner.resource_type_placeholder'))
                 ->live(onBlur: true)->afterStateUpdated(fn (Forms\Set $set, ?string $state) => $set('slug', Str::slug((string) $state))),
             Forms\Components\TextInput::make('name_en')->label(__('partner.name_en'))->maxLength(190),
-            Forms\Components\TextInput::make('slug')->label('Identifiant')->required()->maxLength(60)->alphaDash()->live(onBlur: true),
+            Forms\Components\TextInput::make('slug')->label(__('partner.resource_slug'))->required()->maxLength(60)->alphaDash()->live(onBlur: true),
             Forms\Components\Select::make('kind')->label(__('partner.kind'))->options([
                 'room' => __('partner.kind_room'), 'therapist' => __('partner.kind_therapist'), 'equipment' => __('partner.kind_equipment'),
             ])->default('room')->required(),

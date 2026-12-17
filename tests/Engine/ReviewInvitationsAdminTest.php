@@ -159,7 +159,7 @@ class ReviewInvitationsAdminTest extends BookingFlowTestCase
 
         $this->actingAs($this->admin);
         Filament::setCurrentPanel(Filament::getPanel('admin'));
-        $this->get('/admin/review-invitations')->assertOk()->assertSee('Invitations Aux Avis')->assertSee($ok->reference)->assertSee($noEmail->reference);
+        $this->get('/admin/review-invitations')->assertOk()->assertSee('Invitations aux avis')->assertSee($ok->reference)->assertSee($noEmail->reference);
 
         $before = collect(['bookings', 'reviews', 'booking_events', 'booking_notifications', 'activity_logs'])->mapWithKeys(fn ($t) => [$t => DB::table($t)->count()])->all();
 

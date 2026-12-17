@@ -13,6 +13,8 @@ use Filament\Tables\Table;
 /** Promotions (codes et remises) : structure prête, application au devis prévue dans une étape ultérieure. */
 class PromotionResource extends Resource
 {
+    protected static bool $hasTitleCaseModelLabel = false;
+
     protected static ?string $model = Promotion::class;
 
     protected static ?string $navigationIcon = 'heroicon-o-tag';

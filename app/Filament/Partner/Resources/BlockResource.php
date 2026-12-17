@@ -18,6 +18,8 @@ use Illuminate\Validation\Rule;
 /** Fermetures et indisponibilités : tout l'établissement, un type de ressource ou une ressource précise. */
 class BlockResource extends Resource
 {
+    protected static bool $hasTitleCaseModelLabel = false;
+
     protected static ?string $model = Block::class;
 
     protected static ?string $navigationIcon = 'heroicon-o-no-symbol';

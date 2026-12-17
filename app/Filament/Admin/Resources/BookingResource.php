@@ -79,7 +79,7 @@ class BookingResource extends Resource
             ])
             ->filters([
                 Tables\Filters\SelectFilter::make('source')->label(__('partner.source'))->options(__('partner.sources')),
-                Tables\Filters\SelectFilter::make('status')->options(Booking::statusOptions())->multiple(),
+                Tables\Filters\SelectFilter::make('status')->label(__('partner.status'))->options(Booking::statusOptions())->multiple(),
                 Tables\Filters\SelectFilter::make('spa_id')->label(__('admin.spa'))->relationship('spa', 'name'),
             ])
             ->actions([

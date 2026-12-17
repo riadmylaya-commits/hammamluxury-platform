@@ -2,6 +2,7 @@
 
 // Arabe : préparé, non activé (config/hl.php, panel_locales). À faire relire par une personne dont c'est la langue avant activation.
 return array_replace_recursive(require __DIR__.'/../en/admin.php', [
+    'photo' => 'الصورة',
     'actions_menu' => 'الإجراءات',
     'partner' => 'شريك',
     'partners' => 'الشركاء',

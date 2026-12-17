@@ -68,13 +68,13 @@
                 <div class="overflow-x-auto">
                     <table class="w-full text-sm hl-rt">
                         <thead>
-                            <tr class="text-left text-gray-500">
-                                <th style="padding:.25rem .75rem .25rem 0">{{ __('billing.paid_on') }}</th>
-                                <th style="padding:.25rem .75rem .25rem 0">{{ __('billing.method') }}</th>
-                                <th class="text-right" style="padding:.25rem .75rem .25rem 0">{{ __('billing.amount') }}</th>
-                                <th class="text-right" style="padding:.25rem .75rem .25rem 0">{{ __('billing.balance_after') }}</th>
-                                <th style="padding:.25rem .75rem .25rem 0">{{ __('billing.reference') }}</th>
-                                <th style="padding:.25rem .75rem .25rem 0">{{ __('billing.receipt') }}</th>
+                            <tr class="text-start text-gray-500">
+                                <th style="padding-block:.25rem;padding-inline:0 .75rem">{{ __('billing.paid_on') }}</th>
+                                <th style="padding-block:.25rem;padding-inline:0 .75rem">{{ __('billing.method') }}</th>
+                                <th class="text-end" style="padding-block:.25rem;padding-inline:0 .75rem">{{ __('billing.amount') }}</th>
+                                <th class="text-end" style="padding-block:.25rem;padding-inline:0 .75rem">{{ __('billing.balance_after') }}</th>
+                                <th style="padding-block:.25rem;padding-inline:0 .75rem">{{ __('billing.reference') }}</th>
+                                <th style="padding-block:.25rem;padding-inline:0 .75rem">{{ __('billing.receipt') }}</th>
                                 <th style="padding:.25rem 0 .25rem 1rem">{{ __('billing.confirmed_by') }}</th>
                             </tr>
                         </thead>
@@ -87,8 +87,8 @@
                                         @if ($p->overpayment)<div class="text-xs text-warning-600">{{ __('billing.overpayment') }} : {{ $fmt($p->overpayment->amount) }} · {{ $p->overpayment->displayStatusLabel() }}</div>@endif
                                     </td>
                                     <td data-label="{{ __('billing.method') }}" style="padding:.5rem .75rem .5rem 0">{{ __('billing.method_'.$p->method) }}</td>
-                                    <td data-label="{{ __('billing.amount') }}" class="text-right font-semibold {{ $p->amount < 0 ? 'text-danger-600' : '' }}" style="padding:.5rem .75rem .5rem 0">{{ $fmt($p->amount) }}</td>
-                                    <td data-label="{{ __('billing.balance_after') }}" class="text-right" style="padding:.5rem .75rem .5rem 0">{{ $fmt($p->balance_after) }}</td>
+                                    <td data-label="{{ __('billing.amount') }}" class="text-end font-semibold {{ $p->amount < 0 ? 'text-danger-600' : '' }}" style="padding:.5rem .75rem .5rem 0">{{ $fmt($p->amount) }}</td>
+                                    <td data-label="{{ __('billing.balance_after') }}" class="text-end" style="padding:.5rem .75rem .5rem 0">{{ $fmt($p->balance_after) }}</td>
                                     <td data-label="{{ __('billing.reference') }}" style="padding:.5rem .75rem .5rem 0" class="hl-wide">{{ $p->reference ?? '—' }}@if ($p->note)<div class="text-xs text-gray-500">{{ $p->note }}</div>@endif</td>
                                     <td data-label="{{ __('billing.receipt') }}" style="padding:.5rem .75rem .5rem 0" class="hl-wide">
                                         @if ($p->receipt_number)
@@ -125,12 +125,12 @@
             <div class="overflow-x-auto">
                 <table class="w-full text-sm hl-rt">
                     <thead>
-                        <tr class="text-left text-gray-500">
-                            <th style="padding:.25rem .75rem .25rem 0">{{ __('billing.credit_note_number') }}</th>
-                            <th style="padding:.25rem .75rem .25rem 0">{{ __('partner.status') }}</th>
-                            <th style="padding:.25rem .75rem .25rem 0">{{ __('billing.credit_note_reason') }}</th>
-                            <th class="text-right" style="padding:.25rem .75rem .25rem 0">{{ __('billing.credit_note_total') }}</th>
-                            <th class="text-right" style="padding:.25rem .75rem .25rem 0">{{ __('billing.balance_after') }}</th>
+                        <tr class="text-start text-gray-500">
+                            <th style="padding-block:.25rem;padding-inline:0 .75rem">{{ __('billing.credit_note_number') }}</th>
+                            <th style="padding-block:.25rem;padding-inline:0 .75rem">{{ __('partner.status') }}</th>
+                            <th style="padding-block:.25rem;padding-inline:0 .75rem">{{ __('billing.credit_note_reason') }}</th>
+                            <th class="text-end" style="padding-block:.25rem;padding-inline:0 .75rem">{{ __('billing.credit_note_total') }}</th>
+                            <th class="text-end" style="padding-block:.25rem;padding-inline:0 .75rem">{{ __('billing.balance_after') }}</th>
                             <th style="padding:.25rem 0 .25rem 1rem">{{ __('billing.pdf') }}</th>
                         </tr>
                     </thead>
@@ -145,8 +145,8 @@
                                 <td data-label="{{ __('partner.status') }}" style="padding:.5rem .75rem .5rem 0"><x-filament::badge :color="$n->isDraft() ? 'gray' : ($n->reversedBy ? 'danger' : 'success')">{{ __('billing.credit_note_status_'.($n->reversedBy ? 'reversed' : $n->status)) }}</x-filament::badge>
                                     @if ($n->partnerCredit)<div class="text-xs text-warning-600">{{ __('billing.credit') }} : {{ $fmt($n->partnerCredit->amount) }} · {{ __('billing.credit_status_'.$n->partnerCredit->displayStatus()) }}</div>@endif</td>
                                 <td data-label="{{ __('billing.credit_note_reason') }}" style="padding:.5rem .75rem .5rem 0" class="hl-wide">{{ $n->reason }}</td>
-                                <td data-label="{{ __('billing.credit_note_total') }}" class="text-right font-semibold {{ $n->total_ttc < 0 ? 'text-danger-600' : '' }}" style="padding:.5rem .75rem .5rem 0">{{ $fmt($n->total_ttc) }}</td>
-                                <td data-label="{{ __('billing.balance_after') }}" class="text-right" style="padding:.5rem .75rem .5rem 0">{{ $n->invoice_balance_after !== null ? $fmt($n->invoice_balance_after) : '—' }}</td>
+                                <td data-label="{{ __('billing.credit_note_total') }}" class="text-end font-semibold {{ $n->total_ttc < 0 ? 'text-danger-600' : '' }}" style="padding:.5rem .75rem .5rem 0">{{ $fmt($n->total_ttc) }}</td>
+                                <td data-label="{{ __('billing.balance_after') }}" class="text-end" style="padding:.5rem .75rem .5rem 0">{{ $n->invoice_balance_after !== null ? $fmt($n->invoice_balance_after) : '—' }}</td>
                                 <td data-label="{{ __('billing.pdf') }}" style="padding:.5rem 0 .5rem 1rem" class="hl-wide">
                                     @if ($n->isDraft())
                                         @if (! empty($cnActions['issue']))<div>{{ $cnActions['issue'](['note' => $n->id]) }}</div>@endif
@@ -177,7 +177,7 @@
             @if ($blockers === [])
                 <p class="text-sm text-success-600">{{ __('billing.invoice_ready') }}</p>
             @else
-                <ul class="list-disc space-y-1 pl-5 text-sm">
+                <ul class="list-disc space-y-1 ps-5 text-sm">
                     @foreach ($blockers as $code)
                         <li>{{ __('billing.blocker.'.$code) }}</li>
                     @endforeach
@@ -191,13 +191,13 @@
             <div class="overflow-x-auto">
                 <table class="w-full text-sm hl-rt">
                     <thead>
-                        <tr class="text-left text-gray-500">
-                            <th style="padding:.25rem .75rem .25rem 0">{{ __('booking.reference') }}</th>
-                            <th style="padding:.25rem .75rem .25rem 0">{{ __('billing.service_date') }}</th>
-                            <th style="padding:.25rem .75rem .25rem 0">{{ __('billing.pdf_description') }}</th>
-                            <th class="text-right" style="padding:.25rem .75rem .25rem 0">{{ __('billing.base') }}</th>
-                            <th class="text-right" style="padding:.25rem .75rem .25rem 0">{{ __('billing.rate') }}</th>
-                            <th class="text-right" style="padding:.25rem .75rem .25rem 0">{{ __('billing.commission') }}</th>
+                        <tr class="text-start text-gray-500">
+                            <th style="padding-block:.25rem;padding-inline:0 .75rem">{{ __('booking.reference') }}</th>
+                            <th style="padding-block:.25rem;padding-inline:0 .75rem">{{ __('billing.service_date') }}</th>
+                            <th style="padding-block:.25rem;padding-inline:0 .75rem">{{ __('billing.pdf_description') }}</th>
+                            <th class="text-end" style="padding-block:.25rem;padding-inline:0 .75rem">{{ __('billing.base') }}</th>
+                            <th class="text-end" style="padding-block:.25rem;padding-inline:0 .75rem">{{ __('billing.rate') }}</th>
+                            <th class="text-end" style="padding-block:.25rem;padding-inline:0 .75rem">{{ __('billing.commission') }}</th>
                             <th style="padding:.25rem 0 .25rem 1rem">{{ __('billing.origin_period') }}</th>
                         </tr>
                     </thead>
@@ -207,9 +207,9 @@
                                 <td data-label="{{ __('booking.reference') }}" class="font-mono" style="padding:.5rem .75rem .5rem 0">@if ($bookingUrl && $line->booking_id)<a class="underline" href="{{ $bookingUrl($line->booking_id) }}">{{ $line->booking_reference }}</a>@else{{ $line->booking_reference }}@endif</td>
                                 <td data-label="{{ __('billing.service_date') }}" style="padding:.5rem .75rem .5rem 0">{{ $line->service_at?->setTimezone($tz)->format('d/m/Y H:i') }}</td>
                                 <td data-label="{{ __('billing.pdf_description') }}" style="padding:.5rem .75rem .5rem 0" class="hl-wide">{{ $line->description }}</td>
-                                <td data-label="{{ __('billing.base') }}" class="text-right" style="padding:.5rem .75rem .5rem 0">{{ $line->base_amount !== null ? $fmt($line->base_amount) : '' }}</td>
-                                <td data-label="{{ __('billing.rate') }}" class="text-right" style="padding:.5rem .75rem .5rem 0">{{ $line->commission_pct !== null ? $line->commission_pct.' %' : '' }}</td>
-                                <td data-label="{{ __('billing.commission') }}" class="text-right font-semibold" style="padding:.5rem .75rem .5rem 0">{{ $fmt($line->amount) }}</td>
+                                <td data-label="{{ __('billing.base') }}" class="text-end" style="padding:.5rem .75rem .5rem 0">{{ $line->base_amount !== null ? $fmt($line->base_amount) : '' }}</td>
+                                <td data-label="{{ __('billing.rate') }}" class="text-end" style="padding:.5rem .75rem .5rem 0">{{ $line->commission_pct !== null ? $line->commission_pct.' %' : '' }}</td>
+                                <td data-label="{{ __('billing.commission') }}" class="text-end font-semibold" style="padding:.5rem .75rem .5rem 0">{{ $fmt($line->amount) }}</td>
                                 <td data-label="{{ __('billing.origin_period') }}" style="padding:.5rem 0 .5rem 1rem">{{ preg_replace('/^(\d{4})-(\d{2})$/', '$2/$1', (string) $line->origin_period) }}@if ($line->carried) · {{ __('billing.carried') }}@endif</td>
                             </tr>
                         @endforeach
@@ -220,7 +220,7 @@
     @endforeach
 
     <x-filament::section>
-        <div class="space-y-1 text-right text-sm">
+        <div class="space-y-1 text-end text-sm">
             <p>{{ __('billing.subtotal_ht') }} : {{ $fmt($invoice->subtotal_ht) }}</p>
             @if ($invoice->vat_mode === 'ht_plus_vat')<p>{{ __('billing.vat') }} ({{ $invoice->vat_rate }} %) : {{ $fmt($invoice->vat_amount) }}</p>
             @elseif ($invoice->vat_mode === 'ttc_included')<p>{{ __('billing.vat_included') }} ({{ $invoice->vat_rate }} %) : {{ $fmt($invoice->vat_amount) }}</p>

@@ -21,6 +21,8 @@ use Illuminate\Database\Eloquent\Builder;
 /** Demandes d'assistance écrites des clients et des partenaires : suivi Nouveau / En cours / Résolu, réponse par e-mail, historique. */
 class SupportRequestResource extends Resource
 {
+    protected static bool $hasTitleCaseModelLabel = false;
+
     protected static ?string $model = SupportRequest::class;
 
     protected static ?string $navigationIcon = 'heroicon-o-lifebuoy';

@@ -2,7 +2,7 @@
 
 Document unique. Il remplace toutes les versions précédentes et `7-vos-demarches.md`. Le site public, l'hébergement, la staging et la production n'ont pas été modifiés depuis la bascule de la messagerie ; rien n'a été déployé ; Devin n'a envoyé aucun e-mail ; aucune dépense depuis l'achat de Namecheap Private Email. Les six établissements restent en brouillon ; réservations commerciales, commissions, paiements et facturation désactivés.
 
-Sommaire : 1. Terminé — 2. En cours — 3. Vos démarches (liste unique) — 4. Opérations soumises à votre autorisation écrite — 5. Preuves des vérifications — 6. Limites connues.
+Sommaire : 1. Terminé — 2. En cours et restant à développer — 3. Vos démarches (liste unique) — 4. Opérations soumises à votre autorisation écrite — 5. Preuves des vérifications — 6. Limites connues.
 
 ## 1. Travaux terminés
 
@@ -22,17 +22,21 @@ Sommaire : 1. Terminé — 2. En cours — 3. Vos démarches (liste unique) — 
 | Fiche de démonstration : accès (copie de test, 17/12) | Titre « Votre établissement sur HammamLuxury » et présentation dans les quatre langues ; case « Afficher le mot de passe » ; cinq erreurs puis quinze minutes d'attente ; un changement de mot de passe annule les accès enregistrés (essayé) ; étude de l'accès individuel révocable : `docs/ancien-site/10-fiche-demonstration-acces.md` |
 | E-mails automatiques : identifiant unique (17/12, inactif) | Chaque notification porte un identifiant propre, envoyé dans ses en-têtes ; un rejet est rapproché par cet identifiant, et par l'adresse seulement à défaut (signalé) : `docs/envoi-dedie.md`, § 4 |
 | Administration : e-mails non distribués (17/12) | Nouvelle page avec compteur rouge tant qu'un rejet ou un échec définitif n'est pas marqué « traité », indépendante de l'e-mail à `admin@` |
-| Réservation perdue (étude, 17/12) | Quatre solutions comparées ; aucune n'affiche une réservation à partir de données devinables : `docs/envoi-dedie.md`, § 5 |
+| Page « Retrouver ma réservation » (17/12, inactive tant que l'envoi réel n'est pas autorisé) | Le client saisit son adresse ; réponse identique que l'adresse soit connue ou non ; rien n'est affiché ; le lien part uniquement à l'adresse de la réservation ; 2 demandes par adresse et par jour, 5 par connexion et par heure, 30 par heure au total ; liens expirés ou révoqués ignorés ; page non indexée. Adresse mal saisie : assistance, avec appel au numéro de la réservation |
+| Rejets d'e-mails : attribution (17/12) | Sans identifiant fiable, un rejet n'est rattaché à aucune réservation : il va dans la page « Rejets à vérifier » de l'administration. Un envoi interrompu par une panne n'est jamais renvoyé automatiquement |
+| Plafonds d'envoi (17/12) | Compteurs du jour et du mois dans l'administration, alerte à 80 % |
+| Fiche de démonstration : liens personnels (copie de test, 17/12) | Un lien par établissement, date d'expiration facultative, révocation immédiate, gestion dans l'administration WordPress (Outils → Invitations) ; mot de passe commun conservé ; sans mot de passe ni invitation valide, la fiche reste fermée ; fiche jamais mise en cache, absente de la recherche et de l'interface de données |
+| Espaces partenaire et administrateur : espagnol et arabe (17/12, inactifs) | Tous les textes rédigés : menus, boutons, formulaires, notifications, messages d'erreur, e-mails aux partenaires, assistance, facturation, sécurité du compte (environ 2 300 textes par langue). Affichage de droite à gauche préparé pour l'arabe. Les deux espaces restent en français et anglais tant que la relecture n'est pas faite (démarche 11) |
 | Tarifs Brevo (17/12) | Pas d'offre transactionnelle séparée ; gratuit jusqu'à 300 e-mails par jour, puis 75 MAD par mois pour 5 000 ; estimation pour 6, 20, 50 et 100 établissements : `docs/envoi-dedie.md`, § 2 bis |
 | Copie de référence du site d'origine (17/12) | Fichiers en lecture seule, base en lecture seule, marqueur d'environnement ; les scripts refusent de s'exécuter sur la référence, sur une base qui n'est pas celle de la copie de test, sans marqueur, ou sur un site public sans confirmation explicite |
-| Plateforme | Espagnol et arabe préparés pour le parcours client, inactifs ; harmonisation avec la vitrine |
+| Plateforme : parcours client | Espagnol et arabe préparés, inactifs ; harmonisation avec la vitrine |
 | Marque | Dossier OMPIC, guide de dépôt, message à Cognition, attestation : prêts (dépôt à votre charge) |
 
-**Pull requests** du dépôt `hammamluxury-platform` : 85 fusionnées, la dernière étant la n° 87 (fusionnée le 16/12 sur votre autorisation, contrôles réussis) ; la n° 21 fermée sans fusion. Les travaux du 17/12 sont dans une nouvelle pull request, non fusionnée (voir § 4). Aucune fusion n'a entraîné de déploiement.
+**Pull requests** du dépôt `hammamluxury-platform` : 86 fusionnées, les dernières étant les n° 87 et 88 (fusionnées les 16 et 17/12 sur votre autorisation, contrôles réussis) ; la n° 21 fermée sans fusion. Les travaux postérieurs à la n° 88 sont dans une nouvelle pull request, non fusionnée (voir § 4). Aucune fusion n'a entraîné de déploiement.
 
-**Tests automatiques de la plateforme** : 533 réussis sur la machine de travail, branche du 17/12 (530 sur la branche principale après la PR #87).
+**Tests automatiques de la plateforme** : 541 réussis sur la machine de travail, branche de travail du 17/12 (533 sur la branche principale après la PR #88).
 
-## 2. Travaux en cours
+## 2. Travaux en cours et restant à développer
 
 | Sujet | État | Suite |
 |---|---|---|
@@ -41,7 +45,10 @@ Sommaire : 1. Terminé — 2. En cours — 3. Vos démarches (liste unique) — 
 | Copie chiffrée de la sauvegarde | Chaîne essayée avec une phrase jetable : chiffrement AES-256, 1 162 messages restaurés et lisibles, original identique, mauvaise phrase refusée. Archive définitive non créée | Démarche 2 |
 | Voie d'envoi des e-mails automatiques | Hébergement actuel conservé. Décision après les essais vers Gmail, Outlook, Yahoo et iCloud | § 4 |
 | Mot de passe de la fiche de démonstration | Champ sécurisé ouvert ; valeur non reçue | Démarche 7 |
-| Récupération d'une réservation perdue | Étude remise ; renvoi du lien par e-mail non développé | Votre choix (§ 4) |
+| Espagnol et arabe des deux espaces | Rédigés et contrôlés automatiquement (textes complets, variables, pluriels, sens de lecture). Non relus par une personne dont c'est la langue ; affichage arabe non contrôlé à l'œil sur chaque écran | Démarche 11, puis contrôle visuel écran par écran avant activation |
+| Photographies de la fiche de démonstration | Le texte de la fiche est protégé ; les fichiers image restent lisibles par qui connaît leur adresse exacte (photographies d'illustration déjà publiques, sans conséquence aujourd'hui) | Stockage protégé à développer avant d'y placer de vraies photographies d'établissement |
+| Contrôle visuel de l'arabe, écran par écran | À faire | Après la relecture ; sur l'environnement isolé |
+| Stockage protégé des photographies des établissements | À développer | Avant toute vraie photographie sur la fiche de démonstration |
 | Rapports DMARC | Aucun encore lu | Me transmettre les premiers rapports reçus dans `admin@` |
 
 ## 3. Vos démarches — liste unique, dans l'ordre
@@ -67,7 +74,7 @@ Priorité : 1 bloquant, 2 nécessaire, 3 utile. « Non connu » : je n'ai pas de
 | 8 | Capital social, numéro de taxe professionnelle, durée de conservation des messages (douze mois proposés) | Champs vides des mentions légales et de la politique de confidentialité | Me les écrire | cette session ; statuts ou modèle J, avis de taxe professionnelle | aucun | 1 |
 | 9 | Vérifier qu'aucune réservation n'est en cours dans SimplyBook | L'extension sera désactivée | Consulter les réservations à venir | [SimplyBook.me](https://simplybook.me) | aucun | 2 |
 | 10 | Formalité CNDP | Loi n° 09-08 : le formulaire recueille nom et e-mail sur un hébergement situé à l'étranger ; y ajouter la question d'un futur service d'envoi d'e-mails hors du Maroc | Déclarer le traitement ; demander si le transfert exige une formalité | [CNDP](https://www.cndp.ma) ; RC, ICE, politique de confidentialité | non connu | 1 |
-| 11 | Relecture de l'espagnol et de l'arabe (vitrine, puis plateforme) | Rédigés par Devin seulement ; condition de leur activation | Relecture sur l'aperçu par une personne dont c'est la langue | aperçu | selon la personne | 2 |
+| 11 | Relecture de l'espagnol et de l'arabe (vitrine, parcours client, puis espaces partenaire et administrateur) | Rédigés par Devin seulement ; condition de leur activation | Confier la relecture à une personne dont c'est la langue, familière du vocabulaire du hammam et du spa ; me transmettre ses corrections, je les reporte | aperçu pour la vitrine ; fichiers du dossier `lang/es` et `lang/ar` pour la plateforme (je peux fournir un tableau par langue sur demande) | selon la personne | 2 |
 | 12 | Relecture des textes juridiques | Devin n'est pas juriste | Transmettre mentions légales et politique de confidentialité à un conseil | aperçu | honoraires non connus | 2 |
 | 13 | Accord écrit de mise en ligne de la vitrine | Aucune modification du site public sans lui | L'écrire ici | cette session | aucun | 1 |
 
@@ -108,9 +115,8 @@ Priorité : 1 bloquant, 2 nécessaire, 3 utile. « Non connu » : je n'ai pas de
 
 | Opération | Ce que cela change | État |
 |---|---|---|
-| Fusion de la pull request du 17/12 | Code et documentation seulement, sans déploiement | en attente |
-| Renvoi du lien de suivi par e-mail (solution A) | Développement sur copie isolée, inactif tant que l'envoi réel n'est pas autorisé | votre choix attendu |
-| Liens personnels révocables pour la fiche de démonstration (solution B) | Développement sur la copie de test | votre choix attendu, facultatif |
+| Fusion de la pull request ouverte après la n° 88 | Code et documentation seulement, sans déploiement | en attente |
+| Activation de l'espagnol et de l'arabe (parcours client, espaces partenaire et administrateur) | Rend ces langues sélectionnables | après la démarche 11 et le contrôle visuel de l'arabe |
 | Activation du mot de passe de la fiche de démonstration | Copie de test d'abord ; site public à la mise en ligne | après la démarche 7 |
 | Enregistrement TXT de Google Postmaster Tools | Un ajout DNS | après la démarche 29 |
 | Sous-domaine d'envoi `envoi.hammamluxury.com` et compte Brevo ou Resend | Deux à quatre ajouts DNS sous `envoi.` ; compte gratuit créé par vous | après la démarche 18 |
@@ -133,7 +139,11 @@ Priorité : 1 bloquant, 2 nécessaire, 3 utile. « Non connu » : je n'ai pas de
 | Suivi des rejets | Trois tests automatiques : point de retour fermé sans secret ; signature fausse ou trop ancienne refusée ; rejet → notification « rejetée », une seule alerte, pas de renvoi ; jeton exigé pour Brevo |
 | Réservation consultable sans e-mail | Test automatique : après un rejet, la page de suivi répond et affiche la référence |
 | Mot de passe de la fiche de démonstration (copie de test, mot de passe jetable, retiré ensuite) | Quatre langues : contenu masqué, formulaire affiché ; mauvais mot de passe refusé ; bon mot de passe : fiche visible dans les quatre langues ; contenu absent de l'interface de données, du plan du site et de la recherche interne (qui révélait jusqu'ici l'adresse de la fiche : corrigé) ; en-tête de non-indexation présent ; iPhone 13 et ordinateur émulés : aucun débordement |
-| Tests automatiques | 533 réussis |
+| Tests automatiques | 541 réussis |
+| Retrouver ma réservation (17/12) | Quatre tests automatiques : réponse identique adresse connue ou inconnue, sans référence, nom, téléphone ni établissement ; envoi à la seule adresse enregistrée ; lien révoqué ignoré ; limites par adresse, par connexion et globale ; champ piège ; en-tête de non-indexation |
+| Rejets sans identifiant fiable (17/12) | Tests automatiques : rejet sans identifiant ou ambigu → « à vérifier », aucune réservation marquée ; envoi interrompu → pas de second envoi |
+| Liens personnels de la fiche (copie de test, 17/12) | Lien valide : fiche visible, adresse nettoyée ; lien révoqué, expiré ou inventé : fiche fermée ; ni mot de passe ni invitation : fermée ; interface de données et recherche : contenu absent ; en-têtes « private, no-store » |
+| Espagnol et arabe des espaces (17/12) | 14 catalogues comparés au français : mêmes textes, mêmes variables, six formes de pluriel en arabe, aucune phrase restée en anglais (11 529 contrôles) ; toutes les pages des deux espaces rendues en espagnol et en arabe, sens de lecture correct, aucun texte brut ni français résiduel (58 766 contrôles) |
 | Identifiant unique et administration (17/12) | Trois tests automatiques ajoutés : le rejet du premier de deux e-mails vers la même adresse ne marque pas le second ; l'e-mail envoyé porte l'identifiant dans ses en-têtes ; le compteur de l'administration apparaît au rejet et disparaît une fois « traité » |
 | Fiche de démonstration, accès (17/12) | Essais détaillés : `docs/ancien-site/10-fiche-demonstration-acces.md`, § 2 |
 | Garde-fous d'environnement (17/12) | Script lancé sur la référence, avec une autre base ou sans marqueur : refusé avant même le chargement de WordPress (code de sortie 2) ; sur la copie de test : exécuté. Écriture d'un fichier et modification de la base de la référence : refusées par le système |
@@ -146,9 +156,11 @@ Sauvegardes conservées sur la machine de travail : zone DNS avant bascule, rég
 - Cause du classement en spam : non établie (§ 2).
 - Contrôles d'affichage sur appareils émulés, pas réels.
 - Photographies : décors seulement ; images verticales légèrement agrandies sur les écrans de téléphone à très haute densité ; les cartes de la liste de recherche des fiches fictives ne portent pas la mention d'illustration (environnements de test uniquement).
-- Espagnol et arabe : non relus ; espaces partenaire et administration en français et anglais seulement.
+- Espagnol et arabe : rédigés par Devin, non relus par une personne dont c'est la langue ; inactifs partout. L'affichage de droite à gauche est contrôlé automatiquement, pas à l'œil. La mise en page de droite à gauche des documents PDF de facturation n'a pas été contrôlée.
+- Fiche de démonstration : les fichiers image ne sont pas protégés individuellement.
+- Retrouver ma réservation : non essayé avec un envoi réel.
 - Suivi des rejets : non essayé avec un vrai service ; le renvoi de l'identifiant par Resend en SMTP n'est pas vérifié ; e-mails de facturation non rapprochés.
-- Mot de passe de la fiche de démonstration : un seul mot de passe pour tous les invités ; le changer retire l'accès à tous. La limitation des essais compte par adresse de connexion.
+- Mot de passe commun de la fiche de démonstration : le changer retire l'accès à tous ceux qui l'utilisent (les liens personnels ne sont pas touchés). La limitation des essais compte par adresse de connexion.
 - Estimation des coûts d'envoi : fondée sur deux hypothèses de fréquentation, pas sur des chiffres réels.
 - Corrections d'hébergement de la vitrine (HSTS, cache, fichiers inutiles) : à la mise en ligne, sur accord.
 - Incident du 16/12 sans effet hors de la machine de travail : en préparant le mot de passe, le script de refonte a été lancé par erreur sur la copie locale du site d'origine (celle qui sert de référence « avant »). Elle a été rétablie à partir de la sauvegarde d'origine, dont l'empreinte est conforme ; l'état intermédiaire est conservé.

@@ -1,6 +1,7 @@
 <?php
 
 return [
+    'photo' => 'Photo',
     'actions_menu' => 'Actions',
     'partner' => 'Partenaire',
     'partners' => 'Partenaires',

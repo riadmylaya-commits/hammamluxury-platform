@@ -15,6 +15,8 @@ use Illuminate\Database\Eloquent\Builder;
  */
 class UndeliveredEmailResource extends Resource
 {
+    protected static bool $hasTitleCaseModelLabel = false;
+
     protected static ?string $model = BookingNotification::class;
 
     protected static ?string $slug = 'emails-non-distribues';

@@ -22,6 +22,8 @@ use Illuminate\Support\Facades\Storage;
 /** Signalements de comportement client émis par les établissements : examen humain HammamLuxury, récidives inter-établissements. */
 class ClientIncidentResource extends Resource
 {
+    protected static bool $hasTitleCaseModelLabel = false;
+
     protected static ?string $model = ClientIncident::class;
 
     protected static ?string $navigationIcon = 'heroicon-o-flag';
@@ -131,7 +133,7 @@ class ClientIncidentResource extends Resource
                 TextEntry::make('booking.start_at')->label(__('partner.date_time'))->dateTime('l d F Y · H:i'),
                 TextEntry::make('client')->label(__('admin.incident_client'))->getStateUsing(fn (ClientIncident $i) => $i->booking->customerName()),
                 TextEntry::make('client_phone')->label(__('partner.phone'))->formatStateUsing(fn (?string $state) => PhoneNumber::format($state))->placeholder('—'),
-                TextEntry::make('client_email')->label('E-mail')->placeholder('—'),
+                TextEntry::make('client_email')->label(__('ui.email'))->placeholder('—'),
                 TextEntry::make('other_spas')->label(__('admin.incident_other_spas'))->badge()
                     ->getStateUsing(fn (ClientIncident $i) => $i->otherSpasCount())->color(fn ($state) => $state > 0 ? 'danger' : 'gray')
                     ->helperText(__('admin.incident_other_spas_help')),

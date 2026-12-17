@@ -103,7 +103,7 @@ class RegisterSpa extends RegisterTenant
                 TextInput::make('last_name')->label(__('partner.last_name'))->required()->maxLength(100),
             ]),
             TextInput::make('company_name')->label(__('partner.company_name'))->required()->maxLength(190),
-            TextInput::make('account_email')->label('E-mail')->disabled()->dehydrated(false),
+            TextInput::make('account_email')->label(__('ui.email'))->disabled()->dehydrated(false),
             PhoneField::make('phone', __('partner.phone'), required: true),
             Toggle::make('whatsapp_same')->label(__('partner.whatsapp_same'))->live(),
             PhoneField::make('whatsapp', __('partner.whatsapp'), required: true)->visible(fn (Get $get) => ! $get('whatsapp_same')),
@@ -183,7 +183,7 @@ class RegisterSpa extends RegisterTenant
                     TextInput::make('name_fr')->label(__('partner.name_fr'))->required()->maxLength(190)->columnSpan(['default' => 1, 'lg' => 2]),
                     TextInput::make('name_en')->label(__('partner.name_en'))->maxLength(190)->columnSpan(['default' => 1, 'lg' => 2]),
                     Select::make('category')->label(__('partner.category'))->options(__('ui.cat'))->required()->default('hammam')->native(false)->live(),
-                    TextInput::make('duration_min')->label(__('partner.duration'))->numeric()->minValue(15)->maxValue(480)->step(5)->suffix('min')->required(fn (Get $get) => $get('category') !== 'ritual')->default(60)
+                    TextInput::make('duration_min')->label(__('partner.duration'))->numeric()->minValue(15)->maxValue(480)->step(5)->suffix(__('ui.min'))->required(fn (Get $get) => $get('category') !== 'ritual')->default(60)
                         ->hidden(fn (Get $get) => $get('category') === 'ritual'),
                     Placeholder::make('total_duration')->label(__('partner.total_duration'))
                         ->visible(fn (Get $get) => $get('category') === 'ritual')
@@ -200,7 +200,7 @@ class RegisterSpa extends RegisterTenant
                         ->addActionLabel(__('partner.add_component'))->columnSpanFull()
                         ->schema([
                             Select::make('kind')->label(__('partner.component_kind'))->options(__('partner.component_kinds'))->required()->native(false)->default('hammam')->live(),
-                            TextInput::make('duration_min')->label(__('partner.duration'))->numeric()->minValue(5)->maxValue(480)->step(5)->suffix('min')->required()->default(45),
+                            TextInput::make('duration_min')->label(__('partner.duration'))->numeric()->minValue(5)->maxValue(480)->step(5)->suffix(__('ui.min'))->required()->default(45),
                             TextInput::make('label')->label(__('partner.component_label'))->maxLength(120)->helperText(__('partner.component_label_help')),
                             Select::make('staff')->label(__('partner.component_staff'))->options(__('partner.staff_options'))->default(1)->native(false)
                                 ->visible(fn (Get $get) => in_array($get('kind'), OnboardingService::STAFFED_KINDS, true)),

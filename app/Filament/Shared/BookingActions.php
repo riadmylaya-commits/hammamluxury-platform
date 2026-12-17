@@ -321,7 +321,7 @@ class BookingActions
                 TextEntry::make('start_at')->label(__('partner.date_time'))->dateTime('l d F Y · H:i'),
                 TextEntry::make('end_at')->label(__('partner.end'))->time('H:i'),
                 TextEntry::make('party')->label(__('partner.party')),
-                TextEntry::make('duration_min')->label(__('partner.duration'))->suffix(' min'),
+                TextEntry::make('duration_min')->label(__('partner.duration'))->suffix(__('ui.min')),
                 TextEntry::make('total')->label(__('partner.total'))->formatStateUsing($money)->weight('bold'),
                 TextEntry::make('expires_at')->label(__('partner.expires_at'))->since()->visible(fn (Booking $b) => $b->isWaiting()),
                 TextEntry::make('source')->label(__('partner.source'))->badge()->color(fn ($state) => $state === 'partner' ? 'info' : 'gray')
@@ -377,14 +377,14 @@ class BookingActions
                     TextEntry::make('treatment_name')->label(__('partner.treatment')),
                     TextEntry::make('extras_label')->label(__('partner.extras'))
                         ->getStateUsing(fn (BookingParticipant $p) => collect($p->extras ?: [])->map(fn ($e) => ($e['name'] ?? '').(($e['qty'] ?? 1) > 1 ? ' ×'.$e['qty'] : ''))->implode(', ') ?: '—'),
-                    TextEntry::make('duration_min')->label(__('partner.duration'))->suffix(' min'),
+                    TextEntry::make('duration_min')->label(__('partner.duration'))->suffix(__('ui.min')),
                     TextEntry::make('price')->label(__('partner.price'))->formatStateUsing($money),
                 ])->columns(5),
             ]),
 
             Section::make(__('partner.customer'))->schema([
                 TextEntry::make('customer')->label(__('partner.name'))->getStateUsing(fn (Booking $b) => $b->customerName()),
-                TextEntry::make('email')->label('E-mail')->copyable()->visible($withCommission),
+                TextEntry::make('email')->label(__('ui.email'))->copyable()->visible($withCommission),
                 TextEntry::make('phone')->label(__('partner.phone'))->copyable(fn (Booking $b) => $withCommission || $b->contactVisibleToPartner())
                     ->formatStateUsing(fn (?string $state, Booking $b) => $withCommission || $b->contactVisibleToPartner() ? PhoneNumber::format($state) : __('partner.contact_hidden_until_confirmed')),
                 TextEntry::make('hotel')->label(__('partner.hotel'))->placeholder('—'),
