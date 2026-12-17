@@ -29,7 +29,7 @@
 
 <h2>5. Retention</h2>
 <ul>
-    <li>Booking and messaging data: as long as needed for follow-up, then limited archiving for accounting and evidence obligations ({!! $legal['retention_en'] !!}).</li>
+    <li>Booking and messaging data: as long as needed for follow-up, then limited archiving for accounting and evidence obligations ({!! $legal['retention'] !!}).</li>
     <li>Contact requests: 12 months after the last reply.</li>
     <li>Technical logs: 12 months maximum.</li>
 </ul>

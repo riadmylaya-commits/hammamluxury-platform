@@ -37,6 +37,33 @@ class PreparedLocalesTest extends TestCase
         }
     }
 
+    public function test_english_catalogues_and_static_pages_match_the_french_ones(): void
+    {
+        foreach (glob(lang_path('fr/*.php')) as $path) {
+            $file = basename($path, '.php');
+            $fr = array_keys(Arr::dot(require $path));
+            $en = array_keys(Arr::dot(require lang_path("en/$file.php")));
+            // « custom » est l'exemple livré avec Laravel, pas un texte de la plateforme.
+            $this->assertSame([], array_values(array_filter(array_diff($en, $fr), fn ($k) => ! str_starts_with($k, 'custom'))), "fr/$file : clés présentes en anglais seulement");
+            $this->assertSame([], array_values(array_filter(array_diff($fr, $en), fn ($k) => $k !== 'custom')), "en/$file : clés manquantes");
+        }
+        $fr = json_decode(file_get_contents(lang_path('fr.json')), true);
+        foreach (['es', 'ar'] as $locale) {
+            $this->assertSame([], array_keys(array_diff_key($fr, json_decode(file_get_contents(lang_path("$locale.json")), true))), "$locale.json");
+        }
+        // Pages d'information : même suite de titres, paragraphes, listes et liens dans les quatre langues.
+        $structure = function (string $locale, string $page): string {
+            preg_match_all('#<(h[1-4]|p|li|summary|ul|details|b|a)\b|\{!!.*?!!\}|\{\{.*?\}\}#', file_get_contents(resource_path("views/pages/$locale/$page.blade.php")), $m);
+
+            return implode(' ', array_map(fn ($t) => str_starts_with($t, '{') ? preg_replace("/'[^']*'\./", '', preg_replace("/\? '[^']*'/", '?', $t)) : $t, $m[0]));
+        };
+        foreach (['faq', 'terms', 'legal', 'privacy'] as $page) {
+            foreach (['en', 'es', 'ar'] as $locale) {
+                $this->assertSame($structure('fr', $page), $structure($locale, $page), "pages/$locale/$page");
+            }
+        }
+    }
+
     public function test_arabic_plurals_cover_the_six_forms(): void
     {
         $this->assertSame('3 مؤسسات', trans_choice('ui.spas', 3, [], 'ar'));

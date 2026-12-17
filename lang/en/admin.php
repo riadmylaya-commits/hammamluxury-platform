@@ -594,7 +594,7 @@ return [
     'undelivered_plural' => 'Undelivered emails',
     'undelivered_when' => 'Noticed on',
     'undelivered_recipient' => 'Recipient',
-    'undelivered_audiences' => ['client' => 'Guest', 'partner' => 'Establishment', 'admin' => 'Administration'],
+    'undelivered_audiences' => ['client' => 'Guest', 'partner' => 'Venue', 'admin' => 'Administration'],
     'undelivered_event' => 'Email',
     'undelivered_status' => 'Status',
     'undelivered_statuses' => ['bounced' => 'Rejected by the recipient’s mail server', 'failed' => 'Could not be sent', 'uncertain' => 'Delivery uncertain (sending interrupted by an outage)'],

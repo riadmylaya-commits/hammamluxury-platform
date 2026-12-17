@@ -45,6 +45,8 @@ def lignes(donnees, langue):
         for ident, textes in donnees.get(groupe, {}).items():
             if groupe == 'vitrine:contenus' and (ident in TECHNIQUES or ident.startswith('slugs.')):
                 continue
+            if ident.startswith('validation.custom.'):
+                continue  # exemple livré avec Laravel, jamais affiché
             segments = ident.split('.')
             detail = segments[1] if groupe.startswith('plateforme:') and not groupe.startswith('plateforme:page') and groupe != 'plateforme:json' and len(segments) > 2 else (segments[0] if groupe == 'vitrine:contenus' and len(segments) > 1 else '')
             reference = textes.get('fr') or ''

@@ -61,9 +61,9 @@ return [
             'partner_hint' => 'You can follow this request and add a detail under “Support” in your partner area.',
         ],
         'admin' => [
-            'subject' => '[Assistance :ref] :subject',
-            'title' => 'Demande d’assistance :ref',
-            'intro' => 'Une demande d’assistance attend dans l’administration (rubrique « Demandes d’assistance »). Vous pouvez y répondre quand vous le souhaitez.',
+            'subject' => '[Support :ref] :subject',
+            'title' => 'Support request :ref',
+            'intro' => 'A support request is waiting in the administration (“Support requests” section). You can answer it whenever you wish.',
         ],
         'reply' => [
             'subject' => 'Reply to your request :ref',
