@@ -75,6 +75,7 @@ class SendBookingNotifications
             ->where('attempts', '<', $maxAttempts)->get();
 
         foreach ($stuck as $n) {
+            // « sending_at » est conservé : s'il est posé, l'envoi précédent a été interrompu et le job ne renverra pas.
             $n->update(['status' => 'queued', 'queued_at' => now()]);
             SendBookingNotification::dispatch($n->id);
         }

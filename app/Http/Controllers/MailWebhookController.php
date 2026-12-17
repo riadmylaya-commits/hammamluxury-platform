@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\BookingNotification;
+use App\Models\MailReturn;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Artisan;
@@ -12,8 +13,9 @@ use Throwable;
 
 /**
  * Retours du service d'envoi (Resend ou Brevo) : message rejeté par le serveur du destinataire ou signalé comme spam.
- * Inactif tant que HL_MAIL_WEBHOOK_SECRET est vide. La dernière notification envoyée à ce destinataire passe à « bounced » :
- * elle n'est pas renvoyée (un rejet définitif se répéterait) et l'Admin est alerté une seule fois.
+ * Inactif tant que HL_MAIL_WEBHOOK_SECRET est vide. La notification désignée par l'identifiant de l'e-mail passe à « bounced » :
+ * elle n'est pas renvoyée (un rejet définitif se répéterait) et l'Admin est alerté une seule fois. Sans identifiant reconnu,
+ * le retour est consigné dans mail_returns pour vérification manuelle : aucune réservation n'est marquée.
  */
 class MailWebhookController extends Controller
 {
@@ -45,13 +47,19 @@ class MailWebhookController extends Controller
         // Rejet enregistré sous verrou (deux retours simultanés ne visent pas la même notification) ;
         // en cas d'échec d'écriture, le service pourra redélivrer le retour.
         try {
-            $n = DB::transaction(function () use ($request, $provider, $email, $reason) {
-                $n = $this->notification($request, $provider, $email);
-                $n?->update([
-                    'status' => 'bounced', 'bounced_at' => now(), 'handled_at' => null,
-                    'error' => mb_substr($reason.($n->error === 'approx' ? ' (rapproché par adresse, sans identifiant)' : ''), 0, 500),
-                ]);
-                $n?->booking->log('notification_bounced:'.$n->event, 'system');
+            $n = DB::transaction(function () use ($request, $provider, $email, $type, $reason, $delivery) {
+                $n = $this->notification($request, $provider);
+                if ($n === null) {
+                    // Aucun identifiant reconnu : rien n'est attribué à une réservation, l'administrateur vérifie à la main.
+                    return MailReturn::create(['provider' => $provider, 'recipient' => mb_substr($email, 0, 255), 'type' => mb_substr($type, 0, 60),
+                        'reason' => $reason, 'provider_ref' => is_string($delivery) ? mb_substr($delivery, 0, 255) : null]);
+                }
+                if ($n->status !== 'sent') {
+                    // Rejet déjà enregistré pour cet e-mail (ou e-mail pas encore marqué envoyé) : aucun autre n'est touché.
+                    return null;
+                }
+                $n->update(['status' => 'bounced', 'bounced_at' => now(), 'handled_at' => null, 'error' => $reason]);
+                $n->booking->log('notification_bounced:'.$n->event, 'system');
 
                 return $n;
             });
@@ -60,47 +68,57 @@ class MailWebhookController extends Controller
             throw $e;
         }
 
-        // L'alerte suit l'enregistrement : son échec ne l'annule pas (le rejet reste visible dans l'historique).
-        if ($n) {
-            try {
+        // L'alerte suit l'enregistrement : son échec ne l'annule pas (le rejet reste visible dans l'administration).
+        try {
+            if ($n instanceof BookingNotification) {
                 Artisan::call('hl:alert', [
                     'subject' => '[HL] E-mail non distribué — réservation '.$n->booking->reference,
                     'body' => "Destinataire : {$n->recipient} ({$n->audience}), e-mail « {$n->event} ».\nRetour du service d'envoi : {$n->error}\n"
                         .'Le message ne sera pas renvoyé automatiquement : joindre la personne par téléphone.',
                 ]);
                 $n->update(['alerted_at' => now()]);
-            } catch (Throwable $e) {
-                report($e);
+            } elseif ($n instanceof MailReturn) {
+                Artisan::call('hl:alert', [
+                    'subject' => '[HL] Rejet d’e-mail à vérifier — aucune réservation attribuée',
+                    'body' => "Adresse : {$n->recipient}.\nRetour du service d'envoi : {$n->reason}\n"
+                        ."Ce retour ne portait pas d'identifiant d'e-mail : aucune réservation n'a été marquée.\n"
+                        .'À vérifier dans l’administration, page « Rejets à vérifier ».',
+                ]);
             }
+        } catch (Throwable $e) {
+            report($e);
         }
 
         return response()->noContent();
     }
 
     /**
-     * Notification visée par le retour. D'abord l'identifiant propre à l'e-mail (en-tête renvoyé par Brevo, étiquette ou
-     * identifiant de message chez Resend) : le rapprochement est alors exact, même si plusieurs e-mails sont partis vers
-     * la même adresse. À défaut seulement, le dernier e-mail envoyé à cette adresse, et la raison le signale.
+     * Notification désignée par le retour, uniquement par un identifiant propre à l'e-mail : en-tête renvoyé par Brevo,
+     * étiquette, en-tête ou identifiant de message chez Resend. Jamais par l'adresse seule : plusieurs e-mails, de plusieurs
+     * réservations, peuvent être partis vers la même adresse.
      */
-    private function notification(Request $request, string $provider, string $email): ?BookingNotification
+    private function notification(Request $request, string $provider): ?BookingNotification
     {
-        $uid = $provider === 'brevo' ? $request->input('X-Mailin-custom') : $request->input('data.tags.hl_notification');
-        $ids = array_filter([$request->input('data.email_id'), $request->input('data.message_id'), $request->input('message-id')], 'is_string');
-        $ids = array_merge($ids, array_map(fn ($id) => trim($id, '<>'), $ids));
-
-        $exact = BookingNotification::where(fn ($q) => $q
-            ->when(is_string($uid) && $uid !== '', fn ($q) => $q->orWhere('uid', $uid))
-            ->when($ids, fn ($q) => $q->orWhereIn('provider_message_id', $ids))
-            ->when(! $ids && ! (is_string($uid) && $uid !== ''), fn ($q) => $q->whereRaw('1 = 0')))
-            ->lockForUpdate()->first();
-        if ($exact) {
-            // Un rejet déjà enregistré pour cet e-mail (ou un e-mail pas encore marqué envoyé) n'en touche aucun autre.
-            return $exact->status === 'sent' ? $exact : null;
+        $uids = [$provider === 'brevo' ? $request->input('X-Mailin-custom') : $request->input('data.tags.hl_notification')];
+        foreach ((array) $request->input('data.headers', []) as $h) {
+            if (is_array($h) && strcasecmp((string) ($h['name'] ?? ''), 'X-HL-Notification') === 0) {
+                $uids[] = $h['value'] ?? null;
+            }
+        }
+        $uids = array_values(array_filter($uids, fn ($u) => is_string($u) && $u !== ''));
+        $ids = array_filter([$request->input('data.email_id'), $request->input('data.message_id'), $request->input('message-id')], fn ($i) => is_string($i) && $i !== '');
+        $ids = array_values(array_unique(array_merge($ids, array_map(fn ($id) => trim($id, '<>'), $ids))));
+        if (! $uids && ! $ids) {
+            return null;
         }
 
-        $n = BookingNotification::where('recipient', $email)->where('status', 'sent')->latest('sent_at')->lockForUpdate()->first();
+        $found = BookingNotification::where(fn ($q) => $q
+            ->when($uids, fn ($q) => $q->orWhereIn('uid', $uids))
+            ->when($ids, fn ($q) => $q->orWhereIn('provider_message_id', $ids)))
+            ->lockForUpdate()->get();
 
-        return $n?->setAttribute('error', 'approx');
+        // Deux e-mails différents désignés par un même retour : incertain, donc vérification manuelle.
+        return $found->count() === 1 ? $found->first() : null;
     }
 
     /** Signature Svix : HMAC-SHA256 de « id.horodatage.corps » avec le secret « whsec_… » (base64), tolérance de cinq minutes. */

@@ -58,6 +58,12 @@ return [
     // Secret des retours du service d'envoi (Resend : « whsec_… » ; Brevo : jeton « bearer »). Vide : point d'entrée fermé.
     'mail_webhook_secret' => env('HL_MAIL_WEBHOOK_SECRET', ''),
     'alert_email' => env('HL_ALERT_EMAIL', 'admin@hammamluxury.com'),
+    // Plafonds du service d'envoi (0 = non suivi ; offre gratuite Brevo : 300 par jour). Alerte dès warn_percent du plafond.
+    'mail_quota' => [
+        'daily' => (int) env('HL_MAIL_DAILY_QUOTA', 0),
+        'monthly' => (int) env('HL_MAIL_MONTHLY_QUOTA', 0),
+        'warn_percent' => (int) env('HL_MAIL_QUOTA_WARN_PERCENT', 80),
+    ],
     // Date de dernière mise à jour affichée sur CGU / confidentialité / FAQ.
     'legal_updated_at' => env('HL_LEGAL_UPDATED_AT', '2026-12-02'),
 

@@ -24,6 +24,7 @@ class BookingNotification extends Model
         'bounced_at' => 'datetime',
         'alerted_at' => 'datetime',
         'handled_at' => 'datetime',
+        'sending_at' => 'datetime',
     ];
 
     /** Nombre de tentatives au-delà duquel un échec est définitif (voir hl:notifications-retry). */
