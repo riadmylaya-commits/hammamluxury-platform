@@ -20,6 +20,8 @@ class SendBookingRecovery implements ShouldQueue
     /** Une seule tentative : un renvoi n'est jamais rejoué (le client peut refaire la demande). */
     public int $tries = 1;
 
+    public const EVENT = 'manage_link:resent';
+
     public const MAX_BOOKINGS = 5;
 
     /** Plafond global par heure : une attaque répartie ne peut pas épuiser le quota du service d'envoi. */
@@ -45,6 +47,7 @@ class SendBookingRecovery implements ShouldQueue
 
         $locale = in_array($this->locale, config('hl.prepared_locales'), true) ? $this->locale : ($bookings->first()->locale ?: 'fr');
         Mail::to($bookings->first()->email)->sendNow((new BookingRecoveryMail($bookings))->locale($locale));
-        $bookings->each(fn (Booking $b) => $b->log('manage_link:resent', 'client'));
+        // Le premier événement porte la marque de l'e-mail : un seul e-mail compté dans le suivi des plafonds (MailQuota), quel que soit le nombre de liens.
+        $bookings->each(fn (Booking $b, int $i) => $b->log(self::EVENT, 'client', $i === 0 ? ['mail' => true] : []));
     }
 }

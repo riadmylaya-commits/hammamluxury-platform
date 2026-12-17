@@ -2,6 +2,7 @@
 
 namespace Tests\Engine;
 
+use App\Domain\Messaging\MailQuota;
 use App\Jobs\SendBookingRecovery;
 use App\Livewire\Site\BookingRecover;
 use App\Mail\BookingRecoveryMail;
@@ -39,6 +40,8 @@ class BookingRecoveryTest extends BookingFlowTestCase
         Mail::assertSent(BookingRecoveryMail::class, fn ($m) => $m->hasTo($b->email)
             && str_contains($m->render(), $b->manage_token) && $m->bookings->count() === 1);
         $this->assertTrue($b->events()->where('type', 'manage_link:resent')->exists());
+        config(['hl.mail_quota.daily' => 10]);
+        $this->assertSame(1, MailQuota::usage()['daily']['sent'], 'Le renvoi compte pour un e-mail dans le suivi des plafonds');
     }
 
     public function test_revoked_or_expired_links_are_not_resent(): void

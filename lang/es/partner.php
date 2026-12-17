@@ -444,6 +444,7 @@ return array_replace_recursive(require __DIR__.'/../en/partner.php', [
     'commissionable_extra' => 'Sujeto a comisión',
     'commissionable_extra_help' => 'Lo define únicamente HammamLuxury. Un extra no sujeto a comisión queda excluido del importe sujeto a comisión de las reservas futuras.',
     'events' => [
+        'manage_link:resent' => 'Enlace de seguimiento reenviado al cliente por correo electrónico',
         'created' => 'Solicitud creada', 'created:booking' => 'Reserva creada', 'confirmed' => 'Reserva confirmada', 'declined' => 'Solicitud rechazada', 'declined:reason' => 'Motivo del rechazo registrado', 'cancelled' => 'Reserva cancelada', 'cancelled:request' => 'Solicitud cancelada', 'expired' => 'Solicitud caducada',
         'completed' => 'Reserva finalizada (tratamiento realizado)', 'no_show' => 'Cliente ausente', 'partner_no_show' => 'Reserva no atendida por el establecimiento',
         'no_show:fee_applied' => 'Gastos por no presentación aplicados (adeudados al establecimiento, sin comisión)', 'no_show:fee_waived' => 'Gastos por no presentación no reclamados (gesto comercial)',

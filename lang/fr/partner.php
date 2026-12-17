@@ -448,6 +448,7 @@ return [
     'commissionable_extra' => 'Soumis à commission',
     'commissionable_extra_help' => 'Réglé par HammamLuxury uniquement. Un extra non commissionnable est exclu du montant commissionnable des réservations futures.',
     'events' => [
+        'manage_link:resent' => 'Lien de suivi renvoyé au client par e-mail',
         'created' => 'Demande créée', 'created:booking' => 'Réservation créée', 'confirmed' => 'Réservation confirmée', 'declined' => 'Demande refusée', 'declined:reason' => 'Motif du refus enregistré', 'cancelled' => 'Réservation annulée', 'cancelled:request' => 'Demande annulée', 'expired' => 'Demande expirée',
         'completed' => 'Réservation terminée (soin réalisé)', 'no_show' => 'Client absent', 'partner_no_show' => 'Réservation non honorée par l’établissement',
         'no_show:fee_applied' => 'Frais de no-show appliqués (dus à l’établissement, sans commission)', 'no_show:fee_waived' => 'Frais de no-show abandonnés (geste commercial)',
