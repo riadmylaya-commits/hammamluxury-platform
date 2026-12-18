@@ -100,7 +100,7 @@ return [
     'exigence' => [
         ['The place', 'Each venue is shown through its own photographs: what you see is what awaits you.'],
         ['The treatments', 'Treatments, durations and prices are provided and kept up to date by the venue itself.'],
-        ['The agreement', 'No venue is published without its information being checked and without its written agreement.'],
+        ['The agreement', 'No venue is published without its written agreement, without its information being checked and without the usage rights of its photographs being checked. Until then, its page remains a private draft, invisible to the public and to search engines.'],
     ],
     'p_fiche_h' => 'What guests see of you',
     'p_fiche' => [
@@ -223,10 +223,10 @@ return [
         ['Publisher', [
             'JAUNE ET VERT, a single-member limited liability company (SARL AU) under Moroccan law',
             'Share capital: [[amount in dirhams]]',
-            'Registered office: 117 Derb Jdid, Bab Doukkala, 40032 Marrakech, Morocco',
-            'Marrakech Trade Register: No. 96347',
-            'Common company identifier (ICE): 002256350000079',
-            'Tax identifier (IF): 37507257',
+            'Registered office: {siege}, Morocco',
+            'Marrakech Trade Register: No. {rc}',
+            'Common company identifier (ICE): {ice}',
+            'Tax identifier (IF): {if}',
             'Business tax: [[number]]',
             'Legal representative: the company\'s manager',
         ]],
@@ -255,7 +255,7 @@ return [
         ['Last updated', ['[[date of publication]]']],
     ],
     'confidentialite' => [
-        ['Data controller', ['JAUNE ET VERT SARL AU, 117 Derb Jdid, Bab Doukkala, 40032 Marrakech, Morocco — {email}']],
+        ['Data controller', ['JAUNE ET VERT SARL AU, {siege}, Morocco — {email}']],
         ['Data collected', [
             'Contact form: name, e-mail address, subject and message.',
             'Technical data: IP address, date, time and pages viewed, recorded in the server logs for the security of the site.',

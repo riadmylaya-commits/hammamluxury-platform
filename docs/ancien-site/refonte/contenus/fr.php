@@ -101,7 +101,7 @@ return [
     'exigence' => [
         ['Le lieu', 'Chaque établissement est présenté par ses propres photographies : ce que vous voyez est ce qui vous attend.'],
         ['Les soins', 'Soins, durées et tarifs sont fournis et tenus à jour par l\'établissement lui-même.'],
-        ['L\'accord', 'Aucun établissement n\'est publié sans vérification de ses informations ni sans son accord écrit.'],
+        ['L\'accord', 'Aucun établissement n\'est publié sans son accord écrit, sans vérification de ses informations ni sans vérification des droits d\'utilisation de ses photographies. Tant que ces conditions ne sont pas réunies, sa fiche reste un brouillon privé, invisible du public et des moteurs de recherche.'],
     ],
     'p_fiche_h' => 'Ce que les clients voient de vous',
     'p_fiche' => [
@@ -227,10 +227,10 @@ return [
         ['Éditeur du site', [
             'JAUNE ET VERT, société à responsabilité limitée à associé unique (SARL AU) de droit marocain',
             'Capital social : [[montant en dirhams]]',
-            'Siège social : 117 Derb Jdid, Bab Doukkala, 40032 Marrakech, Maroc',
-            'Registre du commerce de Marrakech : n° 96347',
-            'Identifiant commun de l\'entreprise (ICE) : 002256350000079',
-            'Identifiant fiscal (IF) : 37507257',
+            'Siège social : {siege}, Maroc',
+            'Registre du commerce de Marrakech : n° {rc}',
+            'Identifiant commun de l\'entreprise (ICE) : {ice}',
+            'Identifiant fiscal (IF) : {if}',
             'Taxe professionnelle : [[numéro]]',
             'Représentant légal : le gérant de la société',
         ]],
@@ -259,7 +259,7 @@ return [
         ['Dernière mise à jour', ['[[date de mise en ligne]]']],
     ],
     'confidentialite' => [
-        ['Responsable du traitement', ['JAUNE ET VERT SARL AU, 117 Derb Jdid, Bab Doukkala, 40032 Marrakech, Maroc — {email}']],
+        ['Responsable du traitement', ['JAUNE ET VERT SARL AU, {siege}, Maroc — {email}']],
         ['Données recueillies', [
             'Formulaire de contact : nom, adresse électronique, sujet et message.',
             'Données techniques : adresse IP, date, heure et pages consultées, enregistrées dans les journaux du serveur pour la sécurité du site.',

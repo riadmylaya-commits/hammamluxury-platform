@@ -76,7 +76,7 @@ class InvoiceResource extends Resource
 
     public static function table(Table $table): Table
     {
-        $fmt = fn ($state, Invoice $record) => number_format((float) $state, 2, ',', ' ')."\u{00A0}".$record->currency;
+        $fmt = fn ($state, Invoice $record) => number_format((float) $state, 2, ',', "\u{00A0}")."\u{00A0}".$record->currency;
 
         return $table->defaultSort('period', 'desc')
             ->columns([
@@ -169,7 +169,7 @@ class InvoiceResource extends Resource
             ->form(fn (Invoice $record) => [
                 Forms\Components\CheckboxList::make('entries')->label(__('billing.corrections_pending'))->required()
                     ->options($pending($record)->mapWithKeys(fn (array $c) => [$c['entry']->id => ($c['entry']->booking?->reference ?? $c['entry']->booking_reference).' · '
-                        .__('billing.line_'.$c['entry']->type, ['status' => $c['entry']->booking?->status ? __('booking.status.'.$c['entry']->booking->status) : '']).' · '.number_format(-(float) $c['entry']->amount, 2, ',', ' ').' '.$record->currency
+                        .__('billing.line_'.$c['entry']->type, ['status' => $c['entry']->booking?->status ? __('booking.status.'.$c['entry']->booking->status) : '']).' · '.number_format(-(float) $c['entry']->amount, 2, ',', "\u{00A0}").' '.$record->currency
                         .' · '.__('billing.correction_age_days', ['days' => $c['age_days']])])->all())
                     ->default($pending($record)->map(fn (array $c) => $c['entry']->id)->all()),
                 Forms\Components\Textarea::make('reason')->label(__('billing.credit_note_reason'))->rows(2)->rules(['required'])->markAsRequired()->maxLength(500),
@@ -178,7 +178,7 @@ class InvoiceResource extends Resource
                 try {
                     $dispute = $pending($record)->first(fn (array $c) => in_array($c['entry']->id, array_map('intval', $data['entries'] ?? []), true) && $c['dispute'] !== null)['dispute'] ?? null;
                     $note = app(CreditNoteService::class)->draft($record, auth()->user(), array_map('intval', $data['entries'] ?? []), (string) $data['reason'], $dispute);
-                    Notification::make()->title(__('billing.credit_note_drafted'))->body(__('billing.credit_note_total').' : '.number_format($note->total_ttc, 2, ',', ' ').' '.$note->currency)->success()->send();
+                    Notification::make()->title(__('billing.credit_note_drafted'))->body(__('billing.credit_note_total').' : '.number_format($note->total_ttc, 2, ',', "\u{00A0}").' '.$note->currency)->success()->send();
                     $livewire->redirect(static::getUrl('view', ['record' => $record]));
                 } catch (CreditNoteException $e) {
                     Notification::make()->title(__('billing.credit_note_refused'))->body($e->getMessage())->danger()->persistent()->send();
@@ -324,9 +324,9 @@ class InvoiceResource extends Resource
         return $class::make('recordPayment')->label(__('billing.record_payment'))->icon('heroicon-o-banknotes')->color('primary')
             ->visible(fn (Invoice $record) => $record->isOpenForPayment())
             ->modalHeading(fn (Invoice $record) => __('billing.record_payment').' · '.$record->number)
-            ->modalDescription(fn (Invoice $record) => __('billing.balance').' : '.number_format($record->balance, 2, ',', ' ').' '.$record->currency
-                .' · '.__('billing.cash_received').' : '.number_format(app(PaymentRecorder::class)->cashReceived($record), 2, ',', ' ').' '.$record->currency
-                .' ('.__('billing.cash_limit').' : '.number_format(app(PaymentRecorder::class)->cashLimit(), 2, ',', ' ').' '.$record->currency.')')
+            ->modalDescription(fn (Invoice $record) => __('billing.balance').' : '.number_format($record->balance, 2, ',', "\u{00A0}").' '.$record->currency
+                .' · '.__('billing.cash_received').' : '.number_format(app(PaymentRecorder::class)->cashReceived($record), 2, ',', "\u{00A0}").' '.$record->currency
+                .' ('.__('billing.cash_limit').' : '.number_format(app(PaymentRecorder::class)->cashLimit(), 2, ',', "\u{00A0}").' '.$record->currency.')')
             ->form([
                 Forms\Components\Hidden::make('idempotency_key')->default(fn () => (string) Str::uuid()),
                 Forms\Components\TextInput::make('amount')->label(__('billing.amount'))->numeric()->step(0.01)->rules(['required', 'numeric', 'gt:0'])->markAsRequired()->suffix(fn (Invoice $record) => $record->currency),
@@ -340,7 +340,7 @@ class InvoiceResource extends Resource
                     $payment = app(PaymentRecorder::class)->record($record, auth()->user(), $data);
                     $invoice = $payment->invoice->fresh();
                     Notification::make()->title(__('billing.payment_recorded'))
-                        ->body(__('billing.payment_recorded_body', ['amount' => number_format($payment->amount, 2, ',', ' ').' '.$invoice->currency, 'number' => $invoice->number, 'balance' => number_format($invoice->balance, 2, ',', ' ').' '.$invoice->currency]))
+                        ->body(__('billing.payment_recorded_body', ['amount' => number_format($payment->amount, 2, ',', "\u{00A0}").' '.$invoice->currency, 'number' => $invoice->number, 'balance' => number_format($invoice->balance, 2, ',', "\u{00A0}").' '.$invoice->currency]))
                         ->success()->send();
                     $livewire->redirect(static::getUrl('view', ['record' => $invoice]));
                 } catch (PaymentException $e) {
@@ -367,7 +367,7 @@ class InvoiceResource extends Resource
                 }
                 try {
                     $reversal = app(PaymentRecorder::class)->reverse($payment, auth()->user(), (string) $data['reason'], (string) $data['idempotency_key']);
-                    Notification::make()->title(__('billing.payment_reversed'))->body(__('billing.balance').' : '.number_format($reversal->balance_after, 2, ',', ' ').' '.$reversal->currency)->success()->send();
+                    Notification::make()->title(__('billing.payment_reversed'))->body(__('billing.balance').' : '.number_format($reversal->balance_after, 2, ',', "\u{00A0}").' '.$reversal->currency)->success()->send();
                     $livewire->redirect(static::getUrl('view', ['record' => $reversal->invoice_id]));
                 } catch (PaymentException $e) {
                     Notification::make()->title(__('billing.reverse_payment'))->body($e->getMessage())->danger()->persistent()->send();

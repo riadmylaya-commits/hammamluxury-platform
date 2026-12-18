@@ -59,31 +59,31 @@ class BookingRecoveryTest extends BookingFlowTestCase
         $this->submit($this->intent('10:00', ['treatment' => $this->m->id, 'party' => 1]));
         Queue::fake();
 
-        for ($i = 0; $i < BookingRecover::PER_EMAIL + 2; $i++) {
+        for ($i = 0; $i < SendBookingRecovery::limit('per_email_day') + 2; $i++) {
             $this->ask('client@example.test')->assertSet('sent', true)->assertHasNoErrors();
         }
-        Queue::assertPushed(SendBookingRecovery::class, BookingRecover::PER_EMAIL);
+        Queue::assertPushed(SendBookingRecovery::class, SendBookingRecovery::limit('per_email_day'));
 
         // Adresses essayées en série depuis une même connexion : au plus PER_IP demandes traitées, sans message différent.
         for ($i = 0; $i < 6; $i++) {
             $this->ask("essai$i@example.test")->assertSet('sent', true)->assertHasNoErrors();
         }
-        Queue::assertPushed(SendBookingRecovery::class, BookingRecover::PER_IP);
+        Queue::assertPushed(SendBookingRecovery::class, SendBookingRecovery::limit('per_ip_hour'));
 
         RateLimiter::clear('booking-recover:ip:127.0.0.1');
         $this->ask('robot@example.test', 0)->assertSet('sent', true);
         Livewire::test(BookingRecover::class)->set('hp_started_at', now()->timestamp - 10)->set('hp_website', 'x')->set('email', 'robot2@example.test')->call('send')->assertSet('sent', true);
-        Queue::assertPushed(SendBookingRecovery::class, BookingRecover::PER_IP);
+        Queue::assertPushed(SendBookingRecovery::class, SendBookingRecovery::limit('per_ip_hour'));
     }
 
     public function test_global_hourly_cap_and_page_can_be_closed(): void
     {
         $b = $this->submit($this->intent('10:00', ['treatment' => $this->m->id, 'party' => 1]))['booking'];
         Mail::fake();
-        for ($i = 0; $i < SendBookingRecovery::MAX_PER_HOUR + 3; $i++) {
+        for ($i = 0; $i < SendBookingRecovery::limit('global_hour') + 3; $i++) {
             (new SendBookingRecovery($b->email, 'fr'))->handle();
         }
-        Mail::assertSentCount(SendBookingRecovery::MAX_PER_HOUR);
+        Mail::assertSentCount(SendBookingRecovery::limit('global_hour'));
 
         $this->get('/fr/retrouver-ma-reservation')->assertOk()->assertHeader('X-Robots-Tag', 'noindex, nofollow, noarchive');
         config(['hl.booking_recovery' => false]);

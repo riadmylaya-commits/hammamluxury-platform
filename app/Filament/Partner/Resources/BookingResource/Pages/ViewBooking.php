@@ -95,6 +95,6 @@ class ViewBooking extends ViewRecord
 
     public static function money(float $v): string
     {
-        return number_format($v, fmod($v, 1) ? 2 : 0, ',', ' ').' '.config('hl.currency');
+        return number_format($v, fmod($v, 1) ? 2 : 0, ',', "\u{00A0}").' '.config('hl.currency');
     }
 }

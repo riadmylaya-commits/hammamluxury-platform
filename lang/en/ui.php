@@ -131,7 +131,7 @@ return [
     'demo_banner_title' => 'Demonstration listing',
     'demo_banner_body' => 'fictitious venue. The photographs are illustrations and do not show any partner venue.',
     'referenced_banner_title' => 'Venue listed by HammamLuxury',
-    'referenced_banner_body' => 'Information collected from its public channels:date. Your request is forwarded to the venue subject to availability; indicative prices, confirmed before validation.',
+    'referenced_banner_body' => 'Information checked with the venue:date and published with its agreement. Your request is forwarded to the venue subject to availability; indicative prices, confirmed before validation.',
     'referenced_banner_date' => ' on :date',
     'status_referenced' => ['waiting' => 'Request being checked', 'declined' => 'Request not confirmed'],
     'status_hint_referenced' => ['waiting' => 'HammamLuxury is checking availability with the venue and will answer before :deadline (Morocco local time). You will receive an e-mail.', 'declined' => 'The venue could not confirm this request. You can choose another time or another venue.'],

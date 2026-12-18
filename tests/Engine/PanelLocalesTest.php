@@ -16,6 +16,7 @@ class PanelLocalesTest extends BookingFlowTestCase
 
     public function test_every_panel_page_renders_in_spanish_and_arabic_without_french_or_raw_keys(): void
     {
+        config(['hl.offered_locales' => ['fr', 'en', 'es', 'ar']]); // arabe suspendu : rétabli ici pour garder son rendu sous contrôle en vue d'une réactivation
         config(['hl.panel_locales' => ['fr', 'en', 'es', 'ar'], 'hl.features.promotions' => true]);
         $admin = User::create(['name' => 'Admin', 'email' => 'admin@example.test', 'password' => 'secret-test', 'role' => 'admin', 'email_verified_at' => now()]);
         $owner = $this->spa->partner->user;

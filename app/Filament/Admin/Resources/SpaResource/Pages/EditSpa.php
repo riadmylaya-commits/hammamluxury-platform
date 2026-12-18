@@ -22,8 +22,11 @@ class EditSpa extends EditRecord
         /** @var Spa $spa */
         $spa = $this->record;
         $this->statusBefore = $spa->status;
-        if (($data['status'] ?? null) === 'published' && $spa->status !== 'published' && ! PublicationChecklist::passes($spa)) {
-            Notification::make()->title(__('admin.checklist_blocking'))->body(implode(' · ', PublicationChecklist::failures($spa)))->danger()->send();
+        // Accord écrit et droits photos : contrôlés sur les valeurs en cours d'enregistrement, pas sur les anciennes.
+        $candidate = (clone $spa)->fill(array_intersect_key($data, array_flip(['written_agreement_at', 'written_agreement_ref', 'photo_rights_verified_at'])));
+        $publishing = ($data['status'] ?? null) === 'published';
+        if ($publishing && ($spa->status !== 'published' ? ! PublicationChecklist::passes($candidate) : $spa->hasPublicationConsent() && ! $candidate->hasPublicationConsent())) {
+            Notification::make()->title(__('admin.checklist_blocking'))->body(implode(' · ', PublicationChecklist::failures($candidate)))->danger()->send();
             $this->halt();
         }
         if (($data['status'] ?? null) === 'published') {

@@ -22,7 +22,7 @@ class UnpaidInvoices extends BaseWidget
     protected function getStats(): array
     {
         $open = Invoice::openForPayment();
-        $fmt = fn ($v) => number_format((float) $v, 2, ',', ' ').' '.config('hl.currency');
+        $fmt = fn ($v) => number_format((float) $v, 2, ',', "\u{00A0}").' '.config('hl.currency');
         $overdue = (clone $open)->where('status', Invoice::STATUS_OVERDUE)->count();
         $overpayments = InvoiceOverpayment::open();
 

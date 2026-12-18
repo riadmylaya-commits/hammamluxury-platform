@@ -66,7 +66,7 @@ class PresentationTest extends EngineTestCase
         $this->extra($t, 'Massage crânien', 125, 15);
 
         $r = $this->get('/fr/spa/'.$this->spa->slug)->assertOk();
-        $r->assertSee('Durée totale')->assertSee('1h45')->assertSee('Pour 2 personnes')->assertSee('1 200')
+        $r->assertSee('Durée totale')->assertSee('1h45')->assertSee('Pour 2 personnes')->assertSee("1\u{00A0}200")
             ->assertSee('Inclus')->assertSee('Thé à la menthe')->assertSee('Accès piscine')
             ->assertSee('Ajouter à mon rituel')->assertSee('Massage crânien')->assertSee('+15&nbsp;min', false)
             ->assertSee('La plus demandée')->assertDontSee('Infos pratiques');

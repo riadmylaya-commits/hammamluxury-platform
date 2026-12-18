@@ -13,7 +13,7 @@
                     <span class="chip grey">{{ trans_choice('ui.treatments_count', $s['treatments_count'] ?? 0) }}</span>
                 </div>
             </div>
-            @if ($s['price_from'])<div class="price"><span class="xs muted">{{ __('ui.from') }}</span><br><b>{{ number_format($s['price_from'], 0, ',', ' ') }} {{ config('hl.currency') }}</b><br><span class="xs muted">{{ __('ui.per_person') }}</span></div>@endif
+            @if ($s['price_from'])<div class="price"><span class="xs muted">{{ __('ui.from') }}</span><br><b>{{ number_format($s['price_from'], 0, ',', "\u{00A0}") }} {{ config('hl.currency') }}</b><br><span class="xs muted">{{ __('ui.per_person') }}</span></div>@endif
         </div>
     </div>
 </a>

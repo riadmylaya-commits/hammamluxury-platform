@@ -2,7 +2,6 @@
 
 namespace App\Domain\Billing;
 
-use Barryvdh\DomPDF\Facade\Pdf;
 use Carbon\CarbonImmutable;
 
 /**
@@ -51,7 +50,7 @@ class InvoiceSpecimenPdf
 
     public function render(): string
     {
-        return Pdf::loadHTML($this->html())->setPaper('a4')->output();
+        return InvoicePdf::inLocale(InvoicePdf::documentLocale(), fn () => InvoicePdf::renderUnofficial($this->html(), 'HammamLuxury · '.__('billing.specimen_banner'), __('billing.specimen_watermark')));
     }
 
     public function filename(): string

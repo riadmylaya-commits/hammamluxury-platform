@@ -70,7 +70,7 @@ class AdminPanelProvider extends PanelProvider
             ->userMenuItems([
                 MenuItem::make()->label(fn () => __('security.menu'))->icon('heroicon-o-shield-check')
                     ->url(fn () => route('filament.'.filament()->getId().'.two-factor.setup')),
-                ...array_map(fn (string $l) => MenuItem::make()->label(['fr' => 'Français', 'en' => 'English'][$l])->icon('heroicon-o-language')
+                ...array_map(fn (string $l) => MenuItem::make()->label(['fr' => 'Français', 'en' => 'English', 'es' => 'Español', 'ar' => 'العربية'][$l])->icon('heroicon-o-language')
                     ->visible(fn () => app()->getLocale() !== $l)
                     ->postAction(fn () => route('filament.'.filament()->getId().'.locale', ['locale' => $l])), config('hl.panel_locales')),
             ])

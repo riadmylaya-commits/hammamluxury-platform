@@ -83,6 +83,9 @@ class SpaResource extends Resource
             Forms\Components\Section::make(__('admin.readiness'))->description(__('admin.readiness_help'))->schema([
                 Forms\Components\Select::make('listing_type')->label(__('admin.listing_type'))->options(self::listingTypes())->required()->native(false)->helperText(__('admin.listing_type_help')),
                 Forms\Components\DatePicker::make('info_verified_at')->label(__('admin.info_verified_at'))->native(false)->displayFormat('d/m/Y')->helperText(__('admin.info_verified_at_help')),
+                Forms\Components\DatePicker::make('written_agreement_at')->label(__('admin.written_agreement_at'))->native(false)->displayFormat('d/m/Y')->maxDate(now())->helperText(__('admin.written_agreement_help')),
+                Forms\Components\TextInput::make('written_agreement_ref')->label(__('admin.written_agreement_ref'))->maxLength(190)->helperText(__('admin.written_agreement_ref_help')),
+                Forms\Components\DatePicker::make('photo_rights_verified_at')->label(__('admin.photo_rights_verified_at'))->native(false)->displayFormat('d/m/Y')->maxDate(now())->helperText(__('admin.photo_rights_help')),
                 Forms\Components\Placeholder::make('readiness')->label('')->content(fn (Spa $s) => self::readiness($s)),
                 Forms\Components\Toggle::make('instant_booking')->label(__('admin.instant_booking'))->helperText(__('admin.instant_booking_help'))
                     ->disabled(fn (Spa $s) => ! CapacityReadiness::passes($s) && ! $s->instant_booking),

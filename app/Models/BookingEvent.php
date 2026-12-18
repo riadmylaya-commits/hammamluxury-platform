@@ -21,6 +21,8 @@ class BookingEvent extends Model
             $key = 'created:booking';
         } elseif ($this->type === 'cancelled' && ! $this->booking?->confirmed_at) {
             $key = 'cancelled:request';
+        } elseif (preg_match('/^(notification_resent|notification_handled):/', $this->type, $m)) {
+            $key = $m[1];
         }
 
         return __('partner.events')[$key] ?? $this->type;

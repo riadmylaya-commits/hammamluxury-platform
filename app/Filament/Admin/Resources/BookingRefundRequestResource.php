@@ -73,7 +73,7 @@ class BookingRefundRequestResource extends Resource
                 Notification::make()->title(__('partner.action_failed'))->body($e->getMessage())->danger()->send();
             }
         };
-        $money = fn ($state, BookingRefundRequest $r) => number_format((float) $state, 2, ',', ' ').' '.$r->currency;
+        $money = fn ($state, BookingRefundRequest $r) => number_format((float) $state, 2, ',', "\u{00A0}").' '.$r->currency;
 
         return $table
             ->defaultSort('created_at', 'desc')

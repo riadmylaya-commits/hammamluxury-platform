@@ -41,7 +41,7 @@ Je vous remercie par avance de votre réponse.
 Veuillez agréer, Madame, Monsieur, l'expression de mes salutations distinguées.
 
 [Nom, prénom, qualité]
-JAUNE ET VERT SARL AU — 117 Derb Jdid, Bab Doukkala, 40032 Marrakech
+JAUNE ET VERT SARL AU — 117, Derb Jdid, Bab Doukkala, Marrakech-Médina
 [Adresse e-mail professionnelle — téléphone]
 
 ---
@@ -70,5 +70,5 @@ Je vous remercie par avance de votre réponse.
 Veuillez agréer, Madame, Monsieur, l'expression de mes salutations distinguées.
 
 [Nom, prénom, qualité]
-JAUNE ET VERT SARL AU — 117 Derb Jdid, Bab Doukkala, 40032 Marrakech
+JAUNE ET VERT SARL AU — 117, Derb Jdid, Bab Doukkala, Marrakech-Médina
 [Adresse e-mail professionnelle — téléphone]

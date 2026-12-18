@@ -71,7 +71,9 @@ class ImportSpaCatalogue extends Command
 
         $spa->refresh();
         $spa->refreshPriceFrom();
-        if ($this->option('publish')) {
+        if ($this->option('publish') && ! $spa->hasPublicationConsent()) {
+            $this->warn('Publication refusée : accord écrit ou droits des photographies non enregistrés. La fiche reste un brouillon privé.');
+        } elseif ($this->option('publish')) {
             $spa->update(['status' => 'published', 'published_at' => $spa->published_at ?? now()]);
         }
 
