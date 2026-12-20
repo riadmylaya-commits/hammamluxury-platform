@@ -253,6 +253,7 @@ class CapacityEngine
             ->where('allocations.start_at', '<', $end->addMinutes($maxBuffer))
             ->where('allocations.end_at', '>', $start->subMinutes($maxBuffer))
             ->whereNotIn('bookings.status', Booking::INACTIVE_STATUSES)
+            ->where('bookings.is_test', false)
             ->get()
             ->map(fn ($a) => [
                 'resource_id' => (int) $a->resource_id,

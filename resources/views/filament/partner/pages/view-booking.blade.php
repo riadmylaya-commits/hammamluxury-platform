@@ -71,7 +71,7 @@
                 <div style="display:flex;gap:.4rem;flex-wrap:wrap">
                     <span class="hl-badge hl-badge-{{ \App\Filament\Shared\BookingActions::statusColor($b->status) }}">{{ $b->statusLabel() }}</span>
                     @if ($b->source === 'partner')<span class="hl-badge hl-badge-info">{{ __('partner.sources.partner') }}@if($b->channel) · {{ __('partner.channels.'.$b->channel) }}@endif</span>@endif
-                    <span class="hl-badge hl-badge-{{ \App\Filament\Shared\BookingActions::paymentColor($b->payment_status) }}">{{ $payments[$b->payment_status] ?? $b->payment_status }}</span>
+                    <span class="hl-badge hl-badge-{{ \App\Filament\Shared\BookingActions::paymentColor($b->payment_status) }}">{{ $b->paymentLabel() }}</span>
                 </div>
             </div>
 
@@ -185,6 +185,7 @@
             $pctLabel = rtrim(rtrim(number_format($b->commission_pct, 2, ',', ''), '0'), ',');
         @endphp
         <div class="hl-card">
+            @if ($b->is_test)<p class="hl-muted" style="margin-bottom:.4rem"><span class="hl-badge hl-badge-muted">{{ __('partner.test_booking') }}</span> {{ __('partner.test_booking_help') }}</p>@endif
             <h3 style="display:flex;align-items:center;justify-content:space-between;gap:.5rem">{{ __('partner.pricing') }}
                 @if ($financeState === 'forecast')<span class="hl-badge hl-badge-muted">{{ __('partner.finance_forecast') }}</span>
                 @elseif ($financeState === 'accrued')<span class="hl-badge hl-badge-success">{{ __('partner.finance_accrued') }}</span>
@@ -206,7 +207,7 @@
                 @if ($b->commissionableAmount() < (float) $b->total)
                     <div class="hl-row"><span class="hl-k hl-muted">{{ __('partner.commissionable_of') }}</span><span class="hl-v hl-muted">{{ $money($b->commissionableAmount()) }}</span></div>
                 @endif
-                <div class="hl-row"><span class="hl-k">{{ __('partner.commission_hl', ['pct' => $pctLabel]) }}</span><span class="hl-v hl-minus">− {{ $money($commission) }}</span></div>
+                <div class="hl-row"><span class="hl-k">{{ (float) $b->commission_pct === 0.0 && config('hl.launch_commission_free') ? __('partner.commission_launch') : __('partner.commission_hl', ['pct' => $pctLabel]) }}</span><span class="hl-v hl-minus">− {{ $money($commission) }}</span></div>
                 <div class="hl-total"><span>{{ __('partner.net_partner') }}</span><span class="hl-net">{{ $money($net) }}</span></div>
                 @if ($financeState === 'forecast')
                     <p class="hl-muted">{{ __('partner.finance_forecast_note') }}</p>
@@ -214,7 +215,7 @@
             @endif
             <div class="hl-row" style="margin-top:.6rem;border-top:1px solid #e5e7eb;border-bottom:0">
                 <span class="hl-k">{{ __('booking.finance_payment_declared') }}</span>
-                <span class="hl-v"><span class="hl-badge hl-badge-{{ \App\Filament\Shared\BookingActions::paymentColor($b->payment_status) }}">{{ $payments[$b->payment_status] ?? $b->payment_status }}</span></span>
+                <span class="hl-v"><span class="hl-badge hl-badge-{{ \App\Filament\Shared\BookingActions::paymentColor($b->payment_status) }}">{{ $b->paymentLabel() }}</span></span>
             </div>
             <p class="hl-muted">{{ __('booking.finance_payment_declaration') }}</p>
         </div>

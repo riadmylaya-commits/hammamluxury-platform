@@ -89,7 +89,7 @@ class BookingRecoveryTest extends BookingFlowTestCase
         config(['hl.booking_recovery' => false]);
         $this->get('/fr/retrouver-ma-reservation')->assertOk()->assertSee(__('booking.recover.unavailable_title'))->assertDontSee('wire:submit', false);
         $this->get('/cgu', ['Accept-Language' => 'fr'])->assertRedirect('/fr/cgu');
-        $this->get('/fr/contact')->assertOk()->assertDontSee('retrouver-ma-reservation');
+        $this->get('/fr/contact')->assertOk()->assertDontSee(__('booking.recover.link'));
     }
 
     public function test_recovery_stays_closed_while_mail_is_not_really_delivered(): void

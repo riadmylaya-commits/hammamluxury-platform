@@ -6,6 +6,10 @@
         <p class="fi-wi-stats-overview-header-description overflow-hidden break-words text-sm text-gray-500 dark:text-gray-400">{{ $this->getDescription() }}</p>
     </div>
 
+    @if (config('hl.launch_commission_free'))
+        <p class="rounded-lg bg-success-50 px-3 py-2 text-sm text-success-700 dark:bg-success-400/10 dark:text-success-400"><strong>{{ __('partner.commission_launch') }}</strong> — {{ __('partner.commission_launch_help') }}</p>
+    @endif
+
     <div class="flex flex-wrap items-end gap-3">
         <label class="grid gap-y-1 text-sm font-medium text-gray-950 dark:text-white" style="min-width: 12rem; flex: 1 1 12rem; max-width: 20rem">
             {{ __('booking.finance_filter_period') }}

@@ -90,7 +90,7 @@ return [
         'max_links' => (int) env('HL_RECOVERY_MAX_LINKS', 5),
     ],
     // Date de dernière mise à jour affichée sur CGU / confidentialité / FAQ.
-    'legal_updated_at' => env('HL_LEGAL_UPDATED_AT', '2026-12-02'),
+    'legal_updated_at' => env('HL_LEGAL_UPDATED_AT', '2026-12-20'),
 
     // Fonctionnalités mises en attente (code et données conservés).
     // Commission sur les frais d'annulation tardive ou d'absence : aucune au lancement (les frais sont dus à l'établissement seul).
@@ -106,6 +106,9 @@ return [
         // Double authentification TOTP exigée pour tout compte administrateur.
         'admin_2fa_required' => (bool) env('HL_ADMIN_2FA_REQUIRED', true),
     ],
+    // Commission de lancement : 0 % sur toute nouvelle réservation tant que ce réglage est actif. Le désactiver est une activation commerciale.
+    'launch_commission_free' => (bool) env('HL_LAUNCH_COMMISSION_FREE', true),
+
     'default_commission_pct' => (float) env('HL_DEFAULT_COMMISSION_PCT', 15),
 
     // Facturation mensuelle des commissions (lot F0). Valeurs par défaut : tout est verrouillé.

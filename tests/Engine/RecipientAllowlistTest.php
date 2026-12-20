@@ -45,6 +45,27 @@ class RecipientAllowlistTest extends TestCase
         $this->assertStringNotContainsString('liste blanche', (string) $this->send('Valide@Example.test'));
     }
 
+    public function test_copy_and_blind_copy_recipients_are_checked_too(): void
+    {
+        config(['hl.mail_allowlist' => ['admin@hammamluxury.com', 'contact@hammamluxury.com']]);
+        foreach (['cc', 'bcc'] as $field) {
+            try {
+                Mail::raw('Essai', fn ($m) => $m->to('admin@hammamluxury.com')->{$field}('autre@example.test')->subject('Essai'));
+                $error = '';
+            } catch (\Throwable $e) {
+                $error = $e->getMessage();
+            }
+            $this->assertStringContainsString('liste blanche', $error, "Destinataire en $field hors liste : refus attendu");
+        }
+        try {
+            Mail::raw('Essai', fn ($m) => $m->to('admin@hammamluxury.com')->cc('contact@hammamluxury.com')->subject('Essai'));
+            $error = '';
+        } catch (\Throwable $e) {
+            $error = $e->getMessage();
+        }
+        $this->assertStringNotContainsString('liste blanche', $error);
+    }
+
     public function test_inert_transports_and_production_are_not_filtered(): void
     {
         config(['hl.mail_allowlist' => [], 'mail.default' => 'array']);
