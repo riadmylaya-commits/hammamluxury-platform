@@ -66,9 +66,29 @@ class Booking extends Model
     public function markTest(bool $test, string $actor): void
     {
         if ((bool) $this->is_test !== $test) {
+            // Démarquer une réservation encore active la ferait recompter : refusé si une autre réservation occupe depuis les mêmes ressources.
+            if (! $test && ! in_array($this->status, self::INACTIVE_STATUSES, true) && $this->testSlotTaken()) {
+                throw new \LogicException(__('partner.test_unmark_conflict'));
+            }
             $this->forceFill(['is_test' => $test])->save();
             $this->log($test ? 'test:marked' : 'test:unmarked', $actor);
         }
+    }
+
+    private function testSlotTaken(): bool
+    {
+        foreach ($this->allocations()->where('status', 'active')->get() as $mine) {
+            $taken = Allocation::query()->join('bookings', 'bookings.id', '=', 'allocations.booking_id')
+                ->where('allocations.resource_id', $mine->resource_id)->where('allocations.status', 'active')
+                ->where('allocations.booking_id', '<>', $this->id)
+                ->where('allocations.start_at', '<', $mine->end_at)->where('allocations.end_at', '>', $mine->start_at)
+                ->whereNotIn('bookings.status', self::INACTIVE_STATUSES)->where('bookings.is_test', false)->exists();
+            if ($taken) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /** Le lien de suivi reste valable jusqu'à hl.manage_link_days après la fin de la prestation, sauf révocation. */

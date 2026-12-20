@@ -414,6 +414,7 @@ return [
     'test_mark' => 'Marquer comme réservation de test',
     'test_unmark' => 'Retirer la marque de test',
     'test_mark_confirm' => 'La réservation est conservée ; elle ne compte plus dans les disponibilités, les statistiques ni les commissions.',
+    'test_unmark_conflict' => 'Impossible de retirer la marque : une autre réservation occupe désormais ce créneau.',
     'test_filter' => 'Réservations de test',
     'commission_hl' => 'Commission HammamLuxury (:pct %)',
     'net_partner' => 'Net partenaire',

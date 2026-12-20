@@ -7,6 +7,7 @@ use App\Filament\Admin\Resources\BookingResource\Pages;
 use App\Filament\Shared\BookingActions;
 use App\Models\Booking;
 use Filament\Infolists\Infolist;
+use Filament\Notifications\Notification;
 use Filament\Resources\Resource;
 use Filament\Tables;
 use Filament\Tables\Table;
@@ -60,7 +61,13 @@ class BookingResource extends Resource
             ->label(__($test ? 'partner.test_mark' : 'partner.test_unmark'))->icon('heroicon-o-beaker')->color('gray')
             ->visible(fn (Booking $b) => (bool) $b->is_test !== $test)
             ->requiresConfirmation()->modalDescription(__('partner.test_mark_confirm'))
-            ->action(fn (Booking $b) => $b->markTest($test, 'admin'));
+            ->action(function (Booking $b) use ($test): void {
+                try {
+                    $b->markTest($test, 'admin');
+                } catch (\LogicException $e) {
+                    Notification::make()->title($e->getMessage())->danger()->send();
+                }
+            });
 
         return [$toggle(true), $toggle(false)];
     }

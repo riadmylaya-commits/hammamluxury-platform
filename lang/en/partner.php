@@ -408,6 +408,7 @@ return [
     'test_mark' => 'Mark as test booking',
     'test_unmark' => 'Remove test mark',
     'test_mark_confirm' => 'The booking is kept; it no longer counts towards availability, statistics or commissions.',
+    'test_unmark_conflict' => 'The mark cannot be removed: another booking now occupies this slot.',
     'test_filter' => 'Test bookings',
     'commission_hl' => 'HammamLuxury commission (:pct%)',
     'net_partner' => 'Partner net',

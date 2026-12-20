@@ -411,6 +411,7 @@ return array_replace_recursive(require __DIR__.'/../en/partner.php', [
     'test_mark' => 'تعليم الحجز كتجريبي',
     'test_unmark' => 'إزالة علامة التجريب',
     'test_mark_confirm' => 'يُحتفَظ بالحجز؛ ولا يُحتسب بعد الآن في التوافر ولا الإحصاءات ولا العمولات.',
+    'test_unmark_conflict' => 'تعذّرت إزالة العلامة: حجز آخر يشغل هذا الموعد الآن.',
     'test_filter' => 'الحجوزات التجريبية',
     'commission_hl' => 'عمولة HammamLuxury بنسبة ⁨:pct%⁩',
     'net_partner' => 'الصافي للشريك',

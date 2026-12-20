@@ -411,6 +411,7 @@ return array_replace_recursive(require __DIR__.'/../en/partner.php', [
     'test_mark' => 'Marcar como reserva de prueba',
     'test_unmark' => 'Quitar la marca de prueba',
     'test_mark_confirm' => 'La reserva se conserva; deja de contar en la disponibilidad, las estadísticas y las comisiones.',
+    'test_unmark_conflict' => 'No se puede quitar la marca: otra reserva ocupa ahora esta franja.',
     'test_filter' => 'Reservas de prueba',
     'commission_hl' => 'Comisión de HammamLuxury (:pct %)',
     'net_partner' => 'Neto para el socio',

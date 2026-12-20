@@ -30,6 +30,13 @@ class TestBookingMarkerTest extends EngineTestCase
         $this->assertSame(1, Booking::real()->where('spa_id', $this->spa->id)->count());
         $this->assertSame(1, $first->events()->where('type', 'test:marked')->count());
         $this->assertSame('Réservation marquée comme test', $first->events()->where('type', 'test:marked')->first()->label());
+
+        try {
+            $first->markTest(false, 'admin');
+            $this->fail('Créneau repris : la marque ne doit pas pouvoir être retirée');
+        } catch (\LogicException) {
+            $this->assertTrue($first->fresh()->is_test);
+        }
     }
 
     public function test_marked_booking_is_left_out_of_finance(): void
