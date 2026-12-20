@@ -15,7 +15,7 @@
 <details><summary>Can the venue cancel my booking?</summary><p>Not on its own. It must submit a justified request; you are informed and may respond, then HammamLuxury decides. No fee is charged to you in that case.</p></details>
 
 <h2>At the venue</h2>
-<details><summary>When do I get the exact address?</summary><p>The neighbourhood is shown on the listing; the full address and the venue’s phone number are in your confirmation e-mail and on your tracking page.</p></details>
+<details><summary>When do I get the exact address?</summary><p>The neighbourhood is shown on the listing; the full address and the venue’s phone number are shown, once the booking is confirmed, on your tracking page, which you reach from the link in your confirmation e-mail.</p></details>
 <details><summary>What should I bring?</summary><p>See the “Practical info” section of the listing: mixed or separate areas, attire, children, pregnancy, accessibility, spoken languages. If in doubt, message the venue.</p></details>
 <details><summary>I am late or cannot come.</summary><p>Let the venue know via messaging or by phone. A no-show without cancellation may be recorded as such.</p></details>
 

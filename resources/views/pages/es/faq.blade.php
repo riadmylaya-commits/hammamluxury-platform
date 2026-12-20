@@ -15,7 +15,7 @@
 <details><summary>¿Puede el establecimiento cancelar mi reserva?</summary><p>No por sí solo. Debe presentar una solicitud motivada; se le informa y puede dar su opinión, y después HammamLuxury decide. En ese caso no se le cobra ningún gasto.</p></details>
 
 <h2>En el establecimiento</h2>
-<details><summary>¿Cuándo recibo la dirección exacta?</summary><p>El barrio se indica en la ficha; la dirección completa y el teléfono del establecimiento figuran en su correo de confirmación y en su página de seguimiento.</p></details>
+<details><summary>¿Cuándo recibo la dirección exacta?</summary><p>El barrio se indica en la ficha; la dirección completa y el teléfono del establecimiento figuran, una vez confirmada la reserva, en su página de seguimiento, accesible desde el enlace de su correo de confirmación.</p></details>
 <details><summary>¿Qué debo prever?</summary><p>Consulte el apartado «Información práctica» de la ficha: espacios mixtos o separados, vestimenta, niños, mujeres embarazadas, accesibilidad, idiomas hablados. En caso de duda, escriba al establecimiento por la mensajería.</p></details>
 <details><summary>Llego tarde o no puedo acudir.</summary><p>Avise al establecimiento por la mensajería o por teléfono. Una ausencia sin cancelación puede señalarse como «no presentado».</p></details>
 
