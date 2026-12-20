@@ -70,6 +70,8 @@ return array_replace_recursive(require __DIR__.'/../en/booking.php', [
         'sent_body' => 'Si existe una reserva asociada a esta dirección, acabamos de enviarle un correo con el enlace de seguimiento. Revise también su carpeta de correo no deseado. Por su seguridad, aquí no se muestra ningún dato de la reserva.',
         'help' => '¿No ha recibido ningún correo o escribió mal su dirección al reservar? Escríbanos: tras una verificación mediante una llamada al número de teléfono de la reserva, le enviaremos un nuevo enlace.',
         'link' => '¿Ha perdido su enlace de seguimiento? Recuperar mi reserva',
+        'unavailable_title' => 'Función temporalmente no disponible',
+        'unavailable_body' => 'El envío del enlace de seguimiento por correo electrónico está suspendido temporalmente. Para encontrar su reserva, escríbanos desde la página de Contacto.',
     ],
 
     // Espaces partenaire et administrateur

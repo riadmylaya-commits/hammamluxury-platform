@@ -27,7 +27,6 @@ class BookingRecover extends Component
 
     public function mount(): void
     {
-        abort_unless(config('hl.booking_recovery'), 404);
         $this->hp_started_at = now()->timestamp;
     }
 
@@ -59,6 +58,6 @@ class BookingRecover extends Component
 
     public function render(): View
     {
-        return view('livewire.site.booking-recover')->title(__('booking.recover.title'));
+        return view('livewire.site.booking-recover', ['available' => (bool) config('hl.booking_recovery')])->title(__('booking.recover.title'));
     }
 }

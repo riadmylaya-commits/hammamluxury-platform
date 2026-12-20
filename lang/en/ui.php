@@ -266,6 +266,8 @@ return [
         'none_yet' => 'No reviews yet. All published reviews come from guests who actually booked through HammamLuxury.',
         'all_verified' => 'verified reviews',
         'verified' => 'Verified review',
+        'demo_all' => 'fictitious demonstration reviews',
+        'demo_one' => 'Fictitious review',
         'verified_booking' => 'Verified booking',
         'reply_from' => 'Reply from :spa',
         'step1' => 'Your experience', 'step2' => 'Your review',

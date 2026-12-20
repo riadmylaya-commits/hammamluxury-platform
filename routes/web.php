@@ -30,6 +30,14 @@ Route::get('/', function (Request $request) {
     return redirect("/$locale");
 });
 
+// Adresse sans langue (« /cgu », « /contact »…) : renvoyée vers la même page dans la langue du visiteur, au lieu d'une page introuvable.
+Route::get('/{page}', function (Request $request, string $page) {
+    $locale = $request->getPreferredLanguage(config('hl.locales')) ?: config('app.locale');
+    $query = $request->getQueryString();
+
+    return redirect("/$locale/$page".($query ? "?$query" : ''));
+})->where('page', implode('|', [...array_keys(StaticPage::PAGES), 'contact', 'recherche', 'retrouver-ma-reservation']));
+
 // Langue préparée mais désactivée (HL_LOCALES) : les liens déjà envoyés (suivi de réservation, avis) restent valables.
 if ($inactive = array_diff(config('hl.prepared_locales'), config('hl.locales'))) {
     Route::get('/{locale}/{rest?}', function (Request $request, string $locale, string $rest = '') {

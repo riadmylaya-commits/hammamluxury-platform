@@ -87,7 +87,8 @@ class BookingRecoveryTest extends BookingFlowTestCase
 
         $this->get('/fr/retrouver-ma-reservation')->assertOk()->assertHeader('X-Robots-Tag', 'noindex, nofollow, noarchive');
         config(['hl.booking_recovery' => false]);
-        $this->get('/fr/retrouver-ma-reservation')->assertNotFound();
+        $this->get('/fr/retrouver-ma-reservation')->assertOk()->assertSee(__('booking.recover.unavailable_title'))->assertDontSee('wire:submit', false);
+        $this->get('/cgu', ['Accept-Language' => 'fr'])->assertRedirect('/fr/cgu');
         $this->get('/fr/contact')->assertOk()->assertDontSee('retrouver-ma-reservation');
     }
 

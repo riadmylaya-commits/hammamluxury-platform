@@ -269,6 +269,8 @@ return [
         'none_yet' => 'Aún no hay opiniones. Todas las opiniones publicadas proceden de clientes que han reservado realmente a través de HammamLuxury.',
         'all_verified' => 'opiniones verificadas',
         'verified' => 'Opinión verificada',
+        'demo_all' => 'opiniones ficticias de demostración',
+        'demo_one' => 'Opinión ficticia',
         'verified_booking' => 'Reserva verificada',
         'reply_from' => 'Respuesta de :spa',
         'step1' => 'Su experiencia', 'step2' => 'Su opinión',
