@@ -264,9 +264,10 @@ class SpaManagementTest extends TestCase
         $this->assertSame('https://maps.app.goo.gl/WNpXLEEMiEWq7Z2x7', $spa->mapsUrl());
 
         $html = $this->actingAs($this->admin)->get('/fr/spa/'.$spa->slug)->assertOk()->getContent();
-        $this->assertStringContainsString('destination_place_id=ChIJG-_M9WDurw0RzaspL7K95Ss', $html);
-        $this->assertStringContainsString('https://maps.app.goo.gl/WNpXLEEMiEWq7Z2x7', $html);
-        $this->assertStringContainsString('data-lat="31.6267716"', $html, 'le marqueur de la carte intégrée reste sur la position enregistrée');
+        // La fiche publique ne montre qu'une zone approximative ; le lien et l'itinéraire sont remis après confirmation.
+        $this->assertStringNotContainsString('destination_place_id', $html);
+        $this->assertStringNotContainsString('maps.app.goo.gl', $html);
+        $this->assertStringNotContainsString('31.6267716', $html);
         $this->assertStringNotContainsString('destination=31.6267716', $html);
 
         $spa->update(['google_place_id' => null, 'google_maps_url' => null, 'lat' => null, 'lng' => null]);

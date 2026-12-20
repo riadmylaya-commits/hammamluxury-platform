@@ -216,6 +216,17 @@ class V58CorrectionsTest extends BookingFlowTestCase
     {
         $this->spa->update(['address' => '7 derb du Test', 'phone' => '+212524000111', 'whatsapp' => '+212661000222', 'email' => 'accueil@spa-fictif.example.test', 'lat' => 31.6295, 'lng' => -7.9811]);
 
+        // Avant confirmation : zone approximative seule, ni position exacte, ni lien Google Maps, ni itinéraire.
+        $page = $this->get('/fr/spa/'.$this->spa->slug)->assertOk()->assertSee('Zone approximative')
+            ->assertDontSee('31.6295')->assertDontSee('-7.9811')->assertDontSee('google.com/maps')->assertDontSee('Itinéraire Google Maps')->assertDontSee('7 derb du Test');
+        $card = $this->getJson('/api/v1/spas/'.$this->spa->slug)->json();
+        $this->assertStringNotContainsString('31.6295', json_encode($card));
+        $this->assertStringNotContainsString('google.com/maps', json_encode($card));
+        $zone = $this->spa->fresh()->approximateZone();
+        $this->assertNotSame([31.6295, -7.9811], [$zone['lat'], $zone['lng']]);
+        $this->assertLessThan(0.0021, abs($zone['lat'] - 31.6295));
+        $this->assertLessThan(0.0021, abs($zone['lng'] + 7.9811));
+
         $b = $this->request('19:00');
         $this->get('/fr/reservation/'.$b->manage_token)->assertDontSee('accueil@spa-fictif.example.test')->assertDontSee('google.com/maps');
         $this->assertArrayNotHasKey('email', $this->getJson('/api/v1/bookings/'.$b->manage_token)->json('data.spa'));

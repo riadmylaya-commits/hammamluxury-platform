@@ -194,6 +194,7 @@ return [
     'footer_help' => 'المساعدة',
     'footer_legal' => 'البيانات القانونية',
     'location' => 'الموقع',
+    'location_approx' => 'منطقة تقريبية. يُرسل العنوان الدقيق ومسار خرائط Google وبيانات الاتصال بالمؤسسة بعد تأكيد الحجز.',
     'directions' => 'المسار على خرائط Google',
     'preview_no_booking' => 'معاينة — الحجز غير مفعّل',
     'preview_private_title' => 'معاينة خاصة',

@@ -36,6 +36,25 @@ class Spa extends Model
     protected $casts = ['instant_booking' => 'bool', 'instant_booking_at' => 'datetime', 'submitted_at' => 'datetime', 'published_at' => 'datetime',
         'owner_invited_at' => 'datetime', 'owner_access_suspended_at' => 'datetime', 'lat' => 'float', 'lng' => 'float', 'rating' => 'float', 'price_from' => 'float', 'practical_info' => 'array', 'cancellation_hours' => 'int', 'last_minute_enabled' => 'bool', 'last_minute_allowed' => 'bool', 'waiting_ttl_hours' => 'float', 'info_verified_at' => 'date', 'written_agreement_at' => 'date', 'photo_rights_verified_at' => 'date', 'is_demo' => 'bool'];
 
+    /** Rayon du cercle affiché avant confirmation, en mètres. */
+    public const ZONE_RADIUS_M = 400;
+
+    /**
+     * Zone approximative publique : centre d'une maille d'environ 440 m, jamais la position exacte.
+     * L'adresse, l'itinéraire et les coordonnées ne sont remis qu'après confirmation (Booking::spaContact).
+     *
+     * @return array{lat: float, lng: float, radius: int}|null
+     */
+    public function approximateZone(): ?array
+    {
+        if ($this->lat === null || $this->lng === null) {
+            return null;
+        }
+        $snap = fn (float $v) => round((floor($v / 0.004) + 0.5) * 0.004, 3);
+
+        return ['lat' => $snap($this->lat), 'lng' => $snap($this->lng), 'radius' => self::ZONE_RADIUS_M];
+    }
+
     /** Position sur la carte : `['lat' => ?, 'lng' => ?]`, éditable comme un seul champ de formulaire. */
     protected function location(): Attribute
     {

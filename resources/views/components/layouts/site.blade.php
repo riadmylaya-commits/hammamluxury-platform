@@ -90,12 +90,10 @@ document.addEventListener('livewire:init', function () {
     var js = document.createElement('script'); js.src = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js';
     js.onload = function () {
         var ll = [parseFloat(el.dataset.lat), parseFloat(el.dataset.lng)];
-        var map = L.map(el, { scrollWheelZoom: false }).setView(ll, 15);
+        var map = L.map(el, { scrollWheelZoom: false }).setView(ll, 14);
         L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '&copy; OpenStreetMap' }).addTo(map);
-        // Leaflet treats strings as HTML. A DOM node keeps partner input as text.
-        var title = document.createElement('span');
-        title.textContent = el.dataset.title || '';
-        L.marker(ll).addTo(map).bindPopup(title);
+        // Zone approximative : un cercle, jamais de repère sur la position exacte.
+        L.circle(ll, { radius: parseFloat(el.dataset.radius) || 400, color: '#8a6d3b', weight: 1, fillOpacity: 0.18 }).addTo(map);
     };
     document.head.appendChild(js);
 })();
