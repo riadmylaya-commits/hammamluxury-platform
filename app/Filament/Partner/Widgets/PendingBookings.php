@@ -23,7 +23,7 @@ class PendingBookings extends TableWidget
     {
         return $table
             ->heading(__('partner.pending_heading'))
-            ->query(Booking::where('spa_id', Filament::getTenant()->id)->where('status', 'waiting')->orderBy('start_at')->with('participants'))
+            ->query(Booking::real()->where('spa_id', Filament::getTenant()->id)->where('status', 'waiting')->orderBy('start_at')->with('participants'))
             ->columns([
                 // Téléphone et tablette : une carte par demande (aucun défilement horizontal) ; le tableau reste sur ordinateur (≥ 1280 px).
                 Tables\Columns\TextColumn::make('m_card')->label('')->state(fn (Booking $b) => static::mobileCard($b))->html()->wrap()->hiddenFrom('xl'),

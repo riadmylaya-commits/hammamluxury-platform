@@ -15,7 +15,7 @@
 <details><summary>L’établissement peut-il annuler ma réservation ?</summary><p>Pas seul. Il doit en faire une demande motivée ; vous en êtes informé et pouvez donner votre avis, puis HammamLuxury tranche. Aucun frais ne vous est demandé dans ce cas.</p></details>
 
 <h2>Sur place</h2>
-<details><summary>Quand ai-je l’adresse exacte ?</summary><p>Le quartier est indiqué sur la fiche ; l’adresse complète et le téléphone de l’établissement figurent dans votre e-mail de confirmation et sur votre page de suivi.</p></details>
+<details><summary>Quand ai-je l’adresse exacte ?</summary><p>Le quartier est indiqué sur la fiche ; l’adresse complète et le téléphone de l’établissement figurent, une fois la réservation confirmée, sur votre page de suivi, accessible depuis le lien de votre e-mail de confirmation.</p></details>
 <details><summary>Que dois-je prévoir ?</summary><p>Consultez la rubrique « Infos pratiques » de la fiche : mixité, tenue, enfants, femmes enceintes, accessibilité, langues parlées. En cas de doute, écrivez à l’établissement par la messagerie.</p></details>
 <details><summary>Je suis en retard ou je ne peux pas venir.</summary><p>Prévenez l’établissement via la messagerie ou par téléphone. Une absence sans annulation peut être signalée comme « non présenté ».</p></details>
 

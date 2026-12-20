@@ -71,7 +71,7 @@ class ReviewService
     public function inviteDue(?CarbonImmutable $now = null): array
     {
         $now ??= CarbonImmutable::now(config('hl.timezone'));
-        $due = Booking::where('status', 'completed')
+        $due = Booking::real()->where('status', 'completed')
             ->where('end_at', '<', $now->startOfDay())
             ->where('end_at', '>=', $now->subDays(self::INVITE_MAX_DAYS))
             ->whereDoesntHave('review')

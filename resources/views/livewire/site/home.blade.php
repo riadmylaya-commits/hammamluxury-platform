@@ -10,6 +10,7 @@
         <div class="fld"><label>{{ __('ui.search_when') }}</label><span class="datewrap"><input class="inp" type="date" data-datefmt aria-label="{{ __('ui.search_when') }} ({{ __('ui.date_ph') }})" name="date" data-prev="{{ __('ui.prev_month') }}" data-next="{{ __('ui.next_month') }}" data-clear="{{ __('ui.date_reset') }}" min="{{ now()->format('Y-m-d') }}"><span class="datefmt empty" data-ph="{{ __('ui.date_ph') }}" aria-hidden="true">{{ __('ui.date_ph') }}</span></span></div>
         <button class="btn" type="submit">{{ __('ui.search_btn') }}</button>
     </form>
+    <a class="hero-recover" href="{{ route('booking.recover', ['locale' => app()->getLocale()]) }}">{{ __('booking.recover.title') }} →</a>
 </x-slot:hero>
 
 <div class="trust">

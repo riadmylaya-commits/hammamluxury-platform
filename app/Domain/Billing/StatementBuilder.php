@@ -107,7 +107,7 @@ class StatementBuilder
             ->get()
             ->filter(fn (LedgerEntry $e) => $this->effectivePeriod($e, $issued)->eq($period))
             ->reject(fn (LedgerEntry $e) => isset($invoiced[$e->id]) || isset($credited[$e->id]))
-            ->filter(fn (LedgerEntry $e) => $e->booking === null || $e->booking->source !== 'partner');
+            ->filter(fn (LedgerEntry $e) => $e->booking === null || ($e->booking->source !== 'partner' && ! $e->booking->is_test));
 
         $blocking = CommissionDispute::blocking()->where('partner_id', $partner->id)
             ->whereIn('booking_id', $entries->pluck('booking_id')->filter()->unique()->all())

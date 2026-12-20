@@ -280,3 +280,5 @@ body.lb-open{overflow:hidden}
 [dir=rtl] input[type=email],[dir=rtl] input[type=tel],[dir=rtl] input[type=url]{direction:ltr;text-align:right}
 @media (max-width:899px){[dir=rtl] .nav .logo{margin-right:0;margin-left:auto}}
 [dir=rtl] .hp{left:auto;right:-9999px}
+
+.hero-recover{display:inline-flex;align-items:center;min-height:44px;margin-top:10px;color:#f7f2ea;font-weight:600;font-size:15px;text-decoration:underline;text-underline-offset:3px}.hero-recover:hover{color:#fff}

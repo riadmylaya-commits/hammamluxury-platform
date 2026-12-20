@@ -191,7 +191,8 @@ class BookingService
             throw new BookingException('unavailable', implode(' ', $plan['errors']), 409);
         }
         $offline = ($meta['source'] ?? 'online') === 'partner';
-        $pct = $offline || $spa->isReferenced() ? 0.0 : $spa->partner->commissionPct();
+        // Lancement : 0 % figé sur la réservation ; le taux futur du partenaire (commissionPct) reste paramétré, sans effet.
+        $pct = $offline || $spa->isReferenced() || config('hl.launch_commission_free') ? 0.0 : $spa->partner->commissionPct();
         $commissionable = $offline ? 0.0 : round((float) ($quote['commissionable'] ?? $quote['total']), 2);
 
         $deadline = $this->requestDeadline($spa, $start);

@@ -24,7 +24,7 @@ class FinanceStats
     {
         $start = BillingPeriods::valid($period) ? now()->setDate((int) substr($period, 0, 4), (int) substr($period, 5, 2), 1) : now();
         $range = [$start->copy()->startOfMonth(), $start->copy()->endOfMonth()];
-        $month = (clone $bookings)->whereBetween('start_at', $range)->where('payment_status', '!=', 'refunded')
+        $month = (clone $bookings)->real()->whereBetween('start_at', $range)->where('payment_status', '!=', 'refunded')
             ->whereIn('status', ['confirmed', 'completed', 'no_show', 'cancelled'])->get();
         $confirmed = $month->where('status', 'confirmed');
         $performed = $month->where('status', 'completed');

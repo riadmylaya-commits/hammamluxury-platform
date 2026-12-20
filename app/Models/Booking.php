@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Domain\Policy\CancellationPolicy;
 use Carbon\CarbonInterface;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -43,7 +44,7 @@ class Booking extends Model
         'confirmed_at' => 'datetime', 'cancelled_at' => 'datetime',
         'no_show_at' => 'datetime', 'contact_revealed_at' => 'datetime',
         'total' => 'float', 'commissionable_amount' => 'float', 'commission_pct' => 'float', 'commission_amount' => 'float',
-        'no_show_fee' => 'float', 'no_show_fee_waived' => 'bool',
+        'no_show_fee' => 'float', 'no_show_fee_waived' => 'bool', 'is_test' => 'bool',
         'standard_total' => 'float', 'cancel_fee' => 'float', 'cancellation_hours' => 'int', 'nr_discount_pct' => 'int',
     ];
 
@@ -53,6 +54,41 @@ class Booking extends Model
             $b->reference ??= self::newReference();
             $b->manage_token ??= Str::random(48);
         });
+    }
+
+    /** Hors réservations d'essai marquées une à une (statistiques, disponibilités, finances). */
+    public function scopeReal(Builder $q): Builder
+    {
+        return $q->where($q->qualifyColumn('is_test'), false);
+    }
+
+    /** Marque ou démarque une réservation d'essai ; rien n'est supprimé, l'historique garde la trace. */
+    public function markTest(bool $test, string $actor): void
+    {
+        if ((bool) $this->is_test !== $test) {
+            // Démarquer une réservation encore active la ferait recompter : refusé si une autre réservation occupe depuis les mêmes ressources.
+            if (! $test && ! in_array($this->status, self::INACTIVE_STATUSES, true) && $this->testSlotTaken()) {
+                throw new \LogicException(__('partner.test_unmark_conflict'));
+            }
+            $this->forceFill(['is_test' => $test])->save();
+            $this->log($test ? 'test:marked' : 'test:unmarked', $actor);
+        }
+    }
+
+    private function testSlotTaken(): bool
+    {
+        foreach ($this->allocations()->where('status', 'active')->get() as $mine) {
+            $taken = Allocation::query()->join('bookings', 'bookings.id', '=', 'allocations.booking_id')
+                ->where('allocations.resource_id', $mine->resource_id)->where('allocations.status', 'active')
+                ->where('allocations.booking_id', '<>', $this->id)
+                ->where('allocations.start_at', '<', $mine->end_at)->where('allocations.end_at', '>', $mine->start_at)
+                ->whereNotIn('bookings.status', self::INACTIVE_STATUSES)->where('bookings.is_test', false)->exists();
+            if ($taken) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /** Le lien de suivi reste valable jusqu'à hl.manage_link_days après la fin de la prestation, sauf révocation. */
@@ -298,6 +334,19 @@ class Booking extends Model
         return $this->isNonRefundable() && $this->standard_total !== null ? round((float) $this->standard_total - (float) $this->total, 2) : 0.0;
     }
 
+    /** Libellé du paiement : « à payer sur place » n'a plus de sens quand rien n'est dû ou quand seuls des frais restent dus. */
+    public function paymentLabel(): string
+    {
+        if ($this->payment_status === 'on_site' && $this->nothingDue()) {
+            return __('partner.finance_none');
+        }
+        if ($this->payment_status === 'on_site' && in_array($this->status, ['cancelled', 'no_show'], true)) {
+            return __('partner.payment_fee_due');
+        }
+
+        return __('partner.payment_statuses')[$this->payment_status] ?? (string) $this->payment_status;
+    }
+
     /** Montant acquis par réalisation ou frais d'absence ; distinct d'un paiement déclaré sur place. */
     public function amountDue(): float
     {
@@ -347,7 +396,7 @@ class Booking extends Model
     public function commissionDue(): float
     {
         $due = $this->amountDue();
-        if ($due <= 0 || (float) $this->total <= 0 || $this->source === 'partner') {
+        if ($due <= 0 || (float) $this->total <= 0 || $this->source === 'partner' || $this->is_test) {
             return 0.0;
         }
 

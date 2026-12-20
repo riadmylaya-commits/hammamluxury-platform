@@ -18,7 +18,7 @@ class StatsOverview extends BaseWidget
     protected function getStats(): array
     {
         $spa = Filament::getTenant();
-        $q = fn () => Booking::where('spa_id', $spa->id);
+        $q = fn () => Booking::real()->where('spa_id', $spa->id);
         $clickable = ['class' => 'cursor-pointer transition hover:ring-2 hover:ring-primary-500'];
         $bookings = fn (array $filters) => BookingResource::getUrl('index', ['tableFilters' => $filters]);
 

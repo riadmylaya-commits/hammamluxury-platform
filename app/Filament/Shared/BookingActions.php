@@ -327,7 +327,7 @@ class BookingActions
                 TextEntry::make('source')->label(__('partner.source'))->badge()->color(fn ($state) => $state === 'partner' ? 'info' : 'gray')
                     ->formatStateUsing(fn ($state, Booking $b) => (__('partner.sources')[$state] ?? $state).($b->channel ? ' · '.(__('partner.channels')[$b->channel] ?? $b->channel) : '')),
                 TextEntry::make('payment_status')->label(__('booking.finance_payment_declared'))->badge()
-                    ->formatStateUsing(fn ($state) => __('partner.payment_statuses')[$state] ?? $state)
+                    ->formatStateUsing(fn ($state, Booking $record) => $record->paymentLabel())
                     ->color(fn ($state) => self::paymentColor((string) $state))
                     ->helperText(__('booking.finance_payment_declaration')),
                 TextEntry::make('refunded_amount')->label(__('partner.refunded_amount'))->formatStateUsing($money)->visible(fn (Booking $b) => $b->refundedAmount() > 0),
