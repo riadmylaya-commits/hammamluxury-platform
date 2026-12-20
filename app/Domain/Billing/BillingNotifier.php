@@ -51,7 +51,8 @@ class BillingNotifier
         $stuck = BillingNotification::where(fn ($q) => $q->where('status', 'failed')
             ->orWhere(fn ($q) => $q->where('status', 'planned')->where('created_at', '<', now()->subMinutes(10)))
             ->orWhere(fn ($q) => $q->where('status', 'queued')->where('queued_at', '<', now()->subHours(1))))
-            ->where('attempts', '<', $maxAttempts)->get();
+            ->where('attempts', '<', $maxAttempts)
+            ->where('created_at', '>=', now()->subHours(config('hl.notification_retry_hours')))->get();
         foreach ($stuck as $n) {
             $n->update(['status' => 'queued', 'queued_at' => now()]);
             SendBillingNotification::dispatch($n->id);

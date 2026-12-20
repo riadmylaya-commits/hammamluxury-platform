@@ -77,6 +77,8 @@ class DemoSeeder extends Seeder
             ]);
             $this->reviews($spa, [['Client démo', 5, 'Parfait.', 'fr']]);
         }
+        // Marqueur technique (hors $fillable) : tous les comptes créés ici sont fictifs.
+        User::where('email', 'like', '%@hammamluxury.test')->update(['is_demo' => true]);
     }
 
     public function spa(Partner $partner, array $attrs, array $hours, array $types, array $treatments): Spa
@@ -84,7 +86,7 @@ class DemoSeeder extends Seeder
         $features = $attrs['features'];
         unset($attrs['features']);
         $attrs['city_id'] = City::where('name_fr', $attrs['city'])->value('id');
-        $spa = Spa::updateOrCreate(['slug' => $attrs['slug']], $attrs + ['partner_id' => $partner->id, 'status' => 'published', 'published_at' => now()]);
+        $spa = Spa::updateOrCreate(['slug' => $attrs['slug']], $attrs + ['partner_id' => $partner->id, 'status' => 'published', 'published_at' => now(), 'is_demo' => true]);
         $spa->categories()->sync(Category::whereIn('slug', [$attrs['category'], ...$features])->pluck('id'));
         $spa->amenities()->sync(Amenity::whereIn('slug', $features)->pluck('id'));
         $spa->hours()->delete();

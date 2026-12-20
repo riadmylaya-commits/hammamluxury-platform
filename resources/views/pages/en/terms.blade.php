@@ -22,7 +22,7 @@
 
 <h2>5. Cancellation and no-show</h2>
 <ul>
-    <li>You may cancel free of charge from your tracking link up to the deadline shown on the Venue’s listing (in hours before the appointment). After that deadline, cancellation remains possible but <b>100% of the booking amount remains due to the Venue</b>. With the “Non-refundable” rate, 100% of the amount remains due to the Venue whenever you cancel.</li>
+    <li>You may cancel free of charge from your tracking link up to the deadline shown on the Venue’s listing (in hours before the appointment). After that deadline, cancellation remains possible but <b>100% of the booking amount remains due to the Venue</b>.@if (config('hl.features.non_refundable')) With the “Non-refundable” rate, 100% of the amount remains due to the Venue whenever you cancel.@endif</li>
     <li>Until the Venue has confirmed your request, you can cancel it at no cost.</li>
     <li>Cancellation fees are due <b>directly to the Venue</b>, which alone collects them and may waive them. HammamLuxury collects no amount from the customer. The conditions displayed and accepted when you submitted your request (deadline, rate, amount) remain attached to your booking.</li>
     <li>When the listing shows “Cancellation terms to be confirmed”, the Venue has not yet listed its deadline on HammamLuxury: its terms are available on request, HammamLuxury applies no cancellation fee and you can cancel at any time from your tracking link.</li>

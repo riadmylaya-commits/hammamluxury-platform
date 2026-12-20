@@ -66,7 +66,7 @@ class SpaPhoto extends Model
     {
         $spa = $this->spa;
 
-        return ! $this->isHidden() && $spa !== null && $spa->status === 'published' && $spa->partner?->status === 'approved';
+        return ! $this->isHidden() && $spa !== null && $spa->isPublished() && $spa->partner?->status === 'approved';
     }
 
     /** Isolée (provenance ou droits à confirmer) : visible de l'Admin et du propriétaire seulement. */

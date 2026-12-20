@@ -96,4 +96,11 @@ class LegalIdentityPagesTest extends TestCase
             $this->assertSame([$ref['rc_number'], $ref['ice'], $ref['tax_id'], $ref['address']], [config('hl.legal.rc_number'), config('hl.legal.ice'), config('hl.legal.tax_id'), config('hl.legal.address')]);
         }
     }
+
+    public function test_terms_mention_the_non_refundable_rate_only_when_it_is_enabled(): void
+    {
+        $this->get('/fr/cgu')->assertOk()->assertDontSee('Non remboursable');
+        config(['hl.features.non_refundable' => true]);
+        $this->get('/fr/cgu')->assertOk()->assertSee('Non remboursable');
+    }
 }

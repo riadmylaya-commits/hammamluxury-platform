@@ -443,6 +443,7 @@ return [
     'commissionable_extra_help' => 'Set by HammamLuxury only. A non-commissionable extra is excluded from the commissionable amount of future bookings.',
     'events' => [
         'manage_link:resent' => 'Tracking link re-sent to the customer by e-mail',
+        'cancel:free' => 'Cancellation free of charge', 'cancel:late_fee' => 'Late cancellation: fee due to the venue', 'cancel:non_refundable' => 'Cancellation of a non-refundable rate',
         'created' => 'Request created', 'created:booking' => 'Booking created', 'confirmed' => 'Booking confirmed', 'declined' => 'Request declined', 'declined:reason' => 'Decline reason recorded', 'cancelled' => 'Booking cancelled', 'cancelled:request' => 'Request cancelled', 'expired' => 'Request expired',
         'completed' => 'Booking completed (treatment carried out)', 'no_show' => 'Guest no-show', 'partner_no_show' => 'Booking not honoured by the venue',
         'no_show:fee_applied' => 'No-show fee applied (due to the venue, no commission)', 'no_show:fee_waived' => 'No-show fee waived (goodwill gesture)',
