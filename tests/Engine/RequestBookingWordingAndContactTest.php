@@ -129,6 +129,7 @@ class RequestBookingWordingAndContactTest extends BookingFlowTestCase
         $c->refresh();
         $this->assertSame('Réservation annulée', $c->statusLabel());
         $this->assertSame('Réservation annulée', $c->events()->where('type', 'cancelled')->first()->label());
+        $this->assertSame('Annulation tardive : frais dus à l’établissement', $c->events()->where('type', 'cancel:late_fee')->first()->label());
         $this->assertStringContainsString('Frais d’annulation dus directement à l’établissement', (new BookingMail($c, 'cancelled', 'client'))->render());
         $c->update(['cancel_fee' => 450.50]);
         $this->assertStringContainsString("450,50\u{A0}MAD", (new BookingMail($c, 'cancelled', 'client'))->render());

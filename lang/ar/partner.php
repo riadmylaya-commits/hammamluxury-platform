@@ -445,6 +445,7 @@ return array_replace_recursive(require __DIR__.'/../en/partner.php', [
     'commissionable_extra_help' => 'تضبطه HammamLuxury وحدها. الإضافة غير الخاضعة للعمولة تُستثنى من المبلغ الخاضع للعمولة في الحجوزات المقبلة.',
     'events' => [
         'manage_link:resent' => 'أُعيد إرسال رابط المتابعة إلى الزبون عبر البريد الإلكتروني',
+        'cancel:free' => 'إلغاء بدون رسوم', 'cancel:late_fee' => 'إلغاء متأخر: رسوم مستحقة للمؤسسة', 'cancel:non_refundable' => 'إلغاء تعريفة غير قابلة للاسترداد',
         'created' => 'تم إنشاء الطلب', 'created:booking' => 'تم إنشاء الحجز', 'confirmed' => 'تم تأكيد الحجز', 'declined' => 'تم رفض الطلب', 'declined:reason' => 'تم تسجيل سبب الرفض', 'cancelled' => 'تم إلغاء الحجز', 'cancelled:request' => 'تم إلغاء الطلب', 'expired' => 'انتهت صلاحية الطلب',
         'completed' => 'انتهى الحجز (أُنجزت الخدمة)', 'no_show' => 'الزبون لم يحضر', 'partner_no_show' => 'لم تلتزم المؤسسة بالحجز',
         'no_show:fee_applied' => 'طُبّقت رسوم عدم الحضور (مستحقة للمؤسسة، دون عمولة)', 'no_show:fee_waived' => 'تم التنازل عن رسوم عدم الحضور (بادرة تجارية)',
