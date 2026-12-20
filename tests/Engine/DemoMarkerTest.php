@@ -41,6 +41,13 @@ class DemoMarkerTest extends EngineTestCase
         app()->detectEnvironment(fn () => 'production');
         $this->assertFalse(app(CatalogueService::class)->bookableSpas()->whereKey($this->spa->id)->exists());
         $this->artisan('hl:demo-guard')->assertFailed();
+        $this->assertFalse($this->spa->refresh()->isPublished());
+        try {
+            app(\App\Domain\Booking\BookingService::class)->assertBookable($this->spa);
+            $this->fail('Une fiche fictive ne doit pas être réservable en production');
+        } catch (\App\Domain\Booking\BookingException $e) {
+            $this->assertSame(404, $e->status);
+        }
 
         $this->expectException(\LogicException::class);
         $this->spa->update(['status' => 'published', 'name' => 'Autre nom']);

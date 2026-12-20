@@ -17,8 +17,7 @@ class CatalogueService
 {
     public function bookableSpas(): Builder
     {
-        return Spa::query()->where('status', 'published')->whereHas('partner', fn ($q) => $q->where('status', 'approved'))
-            ->when(app()->isProduction(), fn ($q) => $q->where('is_demo', false));
+        return Spa::query()->published()->whereHas('partner', fn ($q) => $q->where('status', 'approved'));
     }
 
     public const SORTS = ['recommended', 'price_asc', 'price_desc'];

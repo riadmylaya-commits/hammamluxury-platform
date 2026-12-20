@@ -310,14 +310,15 @@ class Spa extends Model
         return $this->hasMany(Promotion::class);
     }
 
+    /** Publiée pour le public : en production, une fiche fictive (`is_demo`) ne l'est jamais. */
     public function scopePublished(Builder $q): Builder
     {
-        return $q->where('status', 'published');
+        return $q->where('status', 'published')->when(app()->isProduction(), fn ($q) => $q->where('is_demo', false));
     }
 
     public function isPublished(): bool
     {
-        return $this->status === 'published';
+        return $this->status === 'published' && ! ($this->is_demo && app()->isProduction());
     }
 
     /** Réservation instantanée effective : activée par l'Admin ET configuration toujours complète (sinon retour au circuit demande → confirmation). */
