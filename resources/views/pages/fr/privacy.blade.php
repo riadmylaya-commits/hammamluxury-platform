@@ -12,7 +12,7 @@
 
 <h2>3. Finalités et bases légales</h2>
 <ul>
-    <li>Traiter et suivre votre réservation, la transmettre à l’Établissement, vous adresser les e-mails de confirmation, de rappel et de modification (exécution du contrat).</li>
+    <li>Traiter et suivre votre réservation, la transmettre à l’Établissement, vous adresser les e-mails de suivi de votre demande (réception, confirmation, refus, annulation, expiration) (exécution du contrat).</li>
     <li>Permettre les échanges avec l’Établissement et le traitement des annulations (exécution du contrat).</li>
     <li>Vous inviter à déposer un avis après une prestation réalisée (intérêt légitime ; vous pouvez l’ignorer).</li>
     <li>Prévenir les abus, sécuriser la Plateforme et respecter nos obligations légales (intérêt légitime, obligation légale).</li>

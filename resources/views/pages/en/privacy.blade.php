@@ -12,7 +12,7 @@
 
 <h2>3. Purposes and legal bases</h2>
 <ul>
-    <li>Processing and tracking your booking, forwarding it to the Venue, sending confirmation, reminder and change e-mails (performance of the contract).</li>
+    <li>Processing and tracking your booking, forwarding it to the Venue, sending the e-mails that follow your request (receipt, confirmation, decline, cancellation, expiry) (performance of the contract).</li>
     <li>Enabling exchanges with the Venue and handling cancellations (performance of the contract).</li>
     <li>Inviting you to leave a review after a completed treatment (legitimate interest; you may ignore it).</li>
     <li>Preventing abuse, securing the Platform and meeting our legal obligations (legitimate interest, legal obligation).</li>
