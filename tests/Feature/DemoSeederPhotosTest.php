@@ -31,6 +31,8 @@ class DemoSeederPhotosTest extends TestCase
             $this->get("/$locale/spa/{$spa->slug}")->assertOk()->assertSee($title);
         }
         $spa->photos()->delete();
+        $this->get("/fr/spa/{$spa->slug}")->assertOk()->assertSee('Fiche de démonstration'); // marqueur is_demo, indépendant des photographies
+        $spa->update(['is_demo' => false]);
         $this->get("/fr/spa/{$spa->slug}")->assertOk()->assertDontSee('Fiche de démonstration');
         $this->assertStringNotContainsString('picsum', $this->get('/fr')->headers->get('Content-Security-Policy', '').$this->get('/fr')->headers->get('Content-Security-Policy-Report-Only', ''));
     }

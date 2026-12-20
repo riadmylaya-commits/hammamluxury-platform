@@ -3,6 +3,7 @@
 namespace App\Console\Commands;
 
 use App\Models\Spa;
+use App\Models\SpaPhoto;
 use App\Models\User;
 use Illuminate\Console\Command;
 
@@ -43,11 +44,15 @@ class DemoGuard extends Command
     public static function findings(): array
     {
         $out = [];
-        $users = User::query()->where(fn ($q) => collect(self::PATTERNS)->each(fn ($p) => $q->orWhere('email', 'like', $p)))->pluck('email');
+        $users = User::query()->where(function ($q) {
+            $q->where('is_demo', true);
+            collect(self::PATTERNS)->each(fn ($p) => $q->orWhere('email', 'like', $p));
+        })->pluck('email');
         foreach ($users as $email) {
             $out[] = "Compte de démonstration : {$email}";
         }
-        $spas = Spa::query()->where(fn ($q) => $q->where('email', 'like', '%.test')->orWhere('slug', 'like', '%demo%')->orWhere('name', 'like', '%démo%')->orWhere('name', 'like', '%demo%'))->pluck('slug');
+        $spas = Spa::query()->where(fn ($q) => $q->where('is_demo', true)->orWhere('email', 'like', '%.test')
+            ->orWhereHas('photos', fn ($p) => $p->where('path', 'like', SpaPhoto::DEMO_PREFIX.'%'))->orWhere('slug', 'like', '%demo%')->orWhere('name', 'like', '%démo%')->orWhere('name', 'like', '%demo%'))->pluck('slug');
         foreach ($spas as $slug) {
             $out[] = "Établissement de démonstration : {$slug}";
         }

@@ -66,7 +66,7 @@ class LotBHardeningTest extends BookingFlowTestCase
         // Panne SMTP réelle (serveur injoignable) : le job note l'échec et relance l'exception (reprise par la file).
         app()->forgetInstance('mail.manager');
         Mail::clearResolvedInstances();
-        config(['mail.default' => 'smtp', 'mail.mailers.smtp' => ['transport' => 'smtp', 'host' => '127.0.0.1', 'port' => 1, 'timeout' => 1]]);
+        config(['mail.default' => 'smtp', 'mail.mailers.smtp' => ['transport' => 'smtp', 'host' => '127.0.0.1', 'port' => 1, 'timeout' => 1], 'hl.mail_allowlist' => [mb_strtolower($b->email)]]);
         $n->update(['status' => 'queued']); // rejeu du job après une première livraison : état réinitialisé par la file
         try {
             (new SendBookingNotification($n->id))->handle();
@@ -83,6 +83,12 @@ class LotBHardeningTest extends BookingFlowTestCase
         app()->forgetInstance('mail.manager');
         Mail::clearResolvedInstances();
         Mail::fake();
+        $created = $n->created_at;
+        $n->forceFill(['created_at' => now()->subHours(config('hl.notification_retry_hours') + 1)])->save();
+        $this->assertSame(0, SendBookingNotifications::retry(), 'ancien échec : conservé, jamais réexpédié');
+        $this->assertSame('failed', $n->refresh()->status);
+        Mail::assertNothingSent();
+        $n->forceFill(['created_at' => $created])->save();
         $this->assertSame(1, SendBookingNotifications::retry());
         $n->refresh();
         $this->assertSame('sent', $n->status);

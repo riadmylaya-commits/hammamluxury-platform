@@ -34,7 +34,7 @@ class Spa extends Model
     protected $guarded = [];
 
     protected $casts = ['instant_booking' => 'bool', 'instant_booking_at' => 'datetime', 'submitted_at' => 'datetime', 'published_at' => 'datetime',
-        'owner_invited_at' => 'datetime', 'owner_access_suspended_at' => 'datetime', 'lat' => 'float', 'lng' => 'float', 'rating' => 'float', 'price_from' => 'float', 'practical_info' => 'array', 'cancellation_hours' => 'int', 'last_minute_enabled' => 'bool', 'last_minute_allowed' => 'bool', 'waiting_ttl_hours' => 'float', 'info_verified_at' => 'date', 'written_agreement_at' => 'date', 'photo_rights_verified_at' => 'date'];
+        'owner_invited_at' => 'datetime', 'owner_access_suspended_at' => 'datetime', 'lat' => 'float', 'lng' => 'float', 'rating' => 'float', 'price_from' => 'float', 'practical_info' => 'array', 'cancellation_hours' => 'int', 'last_minute_enabled' => 'bool', 'last_minute_allowed' => 'bool', 'waiting_ttl_hours' => 'float', 'info_verified_at' => 'date', 'written_agreement_at' => 'date', 'photo_rights_verified_at' => 'date', 'is_demo' => 'bool'];
 
     /** Position sur la carte : `['lat' => ?, 'lng' => ?]`, éditable comme un seul champ de formulaire. */
     protected function location(): Attribute
@@ -109,6 +109,9 @@ class Spa extends Model
     protected static function booted(): void
     {
         static::saving(function (self $spa) {
+            if ($spa->is_demo && $spa->status === 'published' && app()->isProduction()) {
+                throw new \LogicException('A demonstration listing cannot be published in production.');
+            }
             if ($spa->city_id && $spa->isDirty('city_id')) {
                 $spa->city = City::find($spa->city_id)?->name_fr ?? $spa->city;
             }
@@ -146,6 +149,12 @@ class Spa extends Model
             'other' => $this->license_authority_other ?: __('partner.license_authority_other'),
             default => __('partner.license_authority_'.$this->license_authority),
         };
+    }
+
+    /** Fiche fictive : marqueur technique `is_demo`, ou à défaut photographies d'illustration du DemoSeeder. À signaler partout au visiteur. */
+    public function isDemo(): bool
+    {
+        return (bool) $this->is_demo || $this->hasIllustrativePhotos();
     }
 
     /** Fiche fictive illustrée par des photographies génériques (DemoSeeder) : à signaler au visiteur. */

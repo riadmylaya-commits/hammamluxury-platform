@@ -3,6 +3,7 @@
 namespace App\Providers;
 
 use App\Domain\Booking\CancellationService;
+use App\Domain\Messaging\RecipientAllowlist;
 use App\Events\BookingCreated;
 use App\Events\BookingExpired;
 use App\Events\BookingStatusChanged;
@@ -14,6 +15,7 @@ use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Foundation\Events\LocaleUpdated;
 use Illuminate\Http\Middleware\TrustProxies;
 use Illuminate\Http\Request;
+use Illuminate\Mail\Events\MessageSending;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\RateLimiter;
@@ -47,6 +49,7 @@ class AppServiceProvider extends ServiceProvider
         Livewire::addPersistentMiddleware([SetLocale::class]);
         RateLimiter::for('api', fn (Request $r) => Limit::perMinute(120)->by($r->ip()));
 
+        Event::listen(MessageSending::class, RecipientAllowlist::class);
         Event::listen(BookingCreated::class, [SendBookingNotifications::class, 'handleCreated']);
         Event::listen(BookingStatusChanged::class, [SendBookingNotifications::class, 'handleStatus']);
         Event::listen(BookingExpired::class, [SendBookingNotifications::class, 'handleExpired']);

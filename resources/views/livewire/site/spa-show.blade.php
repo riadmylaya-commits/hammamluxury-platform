@@ -4,7 +4,7 @@
             <strong>{{ __('ui.preview_private_title') }}</strong> — {{ __('ui.preview_private_body', ['status' => __('partner.spa_status_'.$spa->status)]) }}
         </div>
     @endif
-    @if ($spa->hasIllustrativePhotos())
+    @if ($spa->isDemo())
         <div class="notice info" role="note" style="margin:12px 0"><b>{{ __('ui.demo_banner_title') }}</b> — {{ __('ui.demo_banner_body') }}</div>
     @endif
     @if ($spa->isReferenced())
@@ -24,7 +24,7 @@
         <h1>{{ $spa->name }}</h1>
         <div class="muted">{{ $card['area'] ? $card['area'].' · ' : '' }}{{ $card['city'] }} · {{ $card['category_label'] }}</div>
         <div class="row wrapg" style="margin-top:8px;gap:6px">
-            @if ($card['rating'])<span class="rating"><b>{{ number_format($card['rating'], 1) }}</b><span class="small muted">{{ __('ui.reviews', ['count' => $card['reviews_count']]) }}</span></span>@else<span class="chip grey">{{ __('ui.no_reviews') }}</span>@endif
+            @if ($card['rating'])<span class="rating"><b>{{ number_format($card['rating'], 1) }}</b><span class="small muted">{{ __($spa->isDemo() ? 'ui.reviews_demo' : 'ui.reviews', ['count' => $card['reviews_count']]) }}</span></span>@else<span class="chip grey">{{ __('ui.no_reviews') }}</span>@endif
             @foreach ($card['features'] as $f)<span class="chip">{{ $f }}</span>@endforeach
         </div>
     </div>
@@ -101,12 +101,12 @@
                 <p class="muted small">{{ __('ui.review.none_yet') }}</p>
             @else
                 <div class="card" style="padding:16px;margin-bottom:12px">
-                    <div class="rv-sum"><span class="big">{{ number_format($card['rating'], 1, app()->getLocale() === 'en' ? '.' : ',', ' ') }}</span><div><div class="stars" style="color:var(--accent,#b8743a)">{{ str_repeat('★', (int) round($card['rating'])) }}{{ str_repeat('☆', 5 - (int) round($card['rating'])) }}</div><div class="small muted">{{ __('ui.reviews', ['count' => $card['reviews_count']]) }} · {{ __($spa->hasIllustrativePhotos() ? 'ui.review.demo_all' : 'ui.review.all_verified') }}</div></div></div>
+                    <div class="rv-sum"><span class="big">{{ number_format($card['rating'], 1, app()->getLocale() === 'en' ? '.' : ',', ' ') }}</span><div><div class="stars" style="color:var(--accent,#b8743a)">{{ str_repeat('★', (int) round($card['rating'])) }}{{ str_repeat('☆', 5 - (int) round($card['rating'])) }}</div><div class="small muted">{{ __($spa->isDemo() ? 'ui.reviews_demo' : 'ui.reviews', ['count' => $card['reviews_count']]) }} · {{ __($spa->isDemo() ? 'ui.review.demo_all' : 'ui.review.all_verified') }}</div></div></div>
                 </div>
                 <div class="rv-list">
                 @foreach ($reviews as $r)
                     <article class="card rv-item">
-                        <div class="rv-head"><span class="stars">{{ str_repeat('★', (int) $r->rating) }}{{ str_repeat('☆', 5 - (int) $r->rating) }}</span><b class="small">{{ $r->author_name }}</b>@if ($spa->hasIllustrativePhotos())<span class="chip grey xs">{{ __('ui.review.demo_one') }}</span>@else<span class="chip ok xs">✓ {{ __('ui.review.verified') }}</span>@endif<span class="sp"></span><span class="xs muted">{{ $r->published_at?->locale(app()->getLocale())->isoFormat('LL') }}</span></div>
+                        <div class="rv-head"><span class="stars">{{ str_repeat('★', (int) $r->rating) }}{{ str_repeat('☆', 5 - (int) $r->rating) }}</span><b class="small">{{ $r->author_name }}</b>@if ($spa->isDemo())<span class="chip grey xs">{{ __('ui.review.demo_one') }}</span>@else<span class="chip ok xs">✓ {{ __('ui.review.verified') }}</span>@endif<span class="sp"></span><span class="xs muted">{{ $r->published_at?->locale(app()->getLocale())->isoFormat('LL') }}</span></div>
                         @if ($r->title)<h4>{{ $r->title }}</h4>@endif
                         <p>{{ $r->body }}</p>
                         @if ($r->liked)<p class="small"><b style="color:var(--ok)">+</b> {{ $r->liked }}</p>@endif

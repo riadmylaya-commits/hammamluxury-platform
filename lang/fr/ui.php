@@ -129,6 +129,8 @@ return [
     'night_rule' => 'Pour une demande envoyée entre :close h et :open h, ce délai commence à :open h.',
     'night_hint' => 'Demande envoyée en dehors des horaires de service (:open h – :close h) : elle est traitée à partir de :open h.',
     'last_minute_notice' => 'Aucun paiement en ligne : vous réglez sur place. L’établissement répond à votre demande sous :minutes minutes, au plus tard à :until (heure du Maroc). Sans réponse, la demande expire automatiquement : votre réservation n’est valable qu’après sa confirmation.',
+    'demo_chip' => 'Fiche de démonstration',
+    'reviews_demo' => ':count avis fictifs',
     'demo_banner_title' => 'Fiche de démonstration',
     'demo_banner_body' => 'établissement fictif. Les photographies sont des illustrations et ne représentent aucun établissement partenaire.',
     'referenced_banner_title' => 'Établissement référencé par HammamLuxury',
