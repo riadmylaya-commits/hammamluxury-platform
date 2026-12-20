@@ -24,7 +24,10 @@ class BookingEvent extends Model
         } elseif (preg_match('/^(notification_resent|notification_handled):/', $this->type, $m)) {
             $key = $m[1];
         } elseif (str_starts_with($this->type, 'notified:') && ($this->payload['simulated'] ?? false)) {
-            return __('partner.events')['notified_simulated'].' — '.mb_strtolower(__('partner.events')[$this->type] ?? $this->type);
+            // « E-mails envoyés (demande) » → « E-mails non expédiés … : demande » : l'envoi est coupé (transport log), rien n'est parti.
+            $what = preg_match('/\(([^)]+)\)/u', __('partner.events')[$this->type] ?? '', $m) ? ' : '.$m[1] : '';
+
+            return __('partner.events')['notified_simulated'].$what;
         }
 
         return __('partner.events')[$key] ?? $this->type;

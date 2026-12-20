@@ -40,7 +40,7 @@ class DemoMarkerTest extends EngineTestCase
     {
         $this->assertSame('E-mails envoyés (demande)', (new BookingEvent(['type' => 'notified:created']))->label());
         $this->assertSame(
-            'E-mails non expédiés (envoi coupé sur cet environnement) — e-mails envoyés (confirmation)',
+            'E-mails non expédiés (envoi coupé sur cet environnement) : confirmation',
             (new BookingEvent(['type' => 'notified:confirmed', 'payload' => ['simulated' => true]]))->label()
         );
     }
