@@ -1,7 +1,9 @@
 <div class="card prose" style="margin:16px auto 32px;max-width:560px;padding:24px 20px">
     <h1>{{ __('booking.recover.title') }}</h1>
 
-    @if ($sent)
+    @if (! $available)
+        <div class="notice info" role="status" style="margin:12px 0"><b>{{ __('booking.recover.unavailable_title') }}</b><br>{{ __('booking.recover.unavailable_body') }}</div>
+    @elseif ($sent)
         <div class="notice ok" role="status" style="margin:12px 0"><b>{{ __('booking.recover.sent_title') }}</b><br>{{ __('booking.recover.sent_body') }}</div>
     @else
         <p>{{ __('booking.recover.intro') }}</p>

@@ -268,6 +268,8 @@ return [
         'none_yet' => 'Pas encore d’avis. Tous les avis publiés proviennent de clients ayant réellement réservé via HammamLuxury.',
         'all_verified' => 'avis vérifiés',
         'verified' => 'Avis vérifié',
+        'demo_all' => 'avis fictifs de démonstration',
+        'demo_one' => 'Avis fictif',
         'verified_booking' => 'Réservation vérifiée',
         'reply_from' => 'Réponse de :spa',
         'step1' => 'Votre expérience', 'step2' => 'Votre avis',

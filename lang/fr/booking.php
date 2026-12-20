@@ -148,5 +148,7 @@ return [
         'sent_body' => 'Si une réservation correspond à cette adresse, un e-mail contenant le lien de suivi vient de lui être envoyé. Pensez à vérifier vos courriers indésirables. Pour votre sécurité, aucune information de réservation n’est affichée ici.',
         'help' => 'Aucun e-mail reçu, ou adresse mal saisie lors de la réservation ? Écrivez-nous : après vérification par un appel au numéro de téléphone de la réservation, nous vous transmettons un nouveau lien.',
         'link' => 'Lien de suivi perdu ? Retrouver ma réservation',
+        'unavailable_title' => 'Fonctionnalité temporairement indisponible',
+        'unavailable_body' => 'L’envoi du lien de suivi par e-mail est momentanément suspendu. Pour retrouver votre réservation, écrivez-nous depuis la page Contact.',
     ],
 ];

@@ -148,5 +148,7 @@ return [
         'sent_body' => 'If a booking matches this address, an email with the tracking link has just been sent to it. Please check your spam folder. For your security, no booking details are shown here.',
         'help' => 'No email received, or a typo in the address you gave when booking? Write to us: after checking by a call to the phone number on the booking, we will send you a new link.',
         'link' => 'Lost your tracking link? Find my booking',
+        'unavailable_title' => 'Feature temporarily unavailable',
+        'unavailable_body' => 'Sending the tracking link by email is temporarily suspended. To find your booking, please write to us from the Contact page.',
     ],
 ];
