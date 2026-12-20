@@ -1,5 +1,5 @@
 <h2>Booking</h2>
-<details><summary>Do I need an account?</summary><p>No. You book with your name, e-mail and phone number. You then receive a personal link to track, discuss or cancel your booking.</p></details>
+<details><summary>Do I need an account?</summary><p>No. You book with your name, e-mail and phone number. You then receive a personal link to track your booking, ask the venue for a change or cancel it.</p></details>
 <details><summary>Are the displayed slots really available?</summary><p>At partner venues, they are computed in real time from the cabins, pools and therapists, opening hours and closures. For other venues, your request is forwarded to the venue, which confirms availability: “subject to confirmation” is then displayed. A displayed slot may still be taken by another client a few seconds before you: if so, we tell you immediately.</p></details>
 <details><summary>Is my booking confirmed right away?</summary><p>Your request is sent to the venue, which accepts or declines it: the reply comes within 2 h during service hours (8 am to 9 pm, Morocco local time); a request sent at night is handled from 8 am. Confirmation is never guaranteed until the venue has replied. You receive an e-mail at each step. Without an answer within the indicated time, the request expires automatically and nothing is owed.</p></details>
 <details><summary>Can I book for several people?</summary><p>Yes: choose the number of participants and, if you wish, a different treatment for each. “For 2” packages and group prices are shown where available.</p></details>
@@ -11,7 +11,7 @@
 
 <h2>Cancellation and changes</h2>
 <details><summary>How do I cancel?</summary><p>From your tracking link, “Cancel my request” until the venue has confirmed, then “Cancel my booking”. Cancellation is free up to the deadline shown on the venue’s listing; after that, 100% of the amount remains due directly to the venue.</p></details>
-<details><summary>How do I change the date or time?</summary><p>Message the venue from your tracking page, or cancel and book a new slot if the deadline allows.</p></details>
+<details><summary>How do I change the date or time?</summary><p>From your tracking page, ask the venue for the change directly through the messaging: the venue replies to you. You can also cancel and book a new slot if the deadline allows.</p></details>
 <details><summary>Can the venue cancel my booking?</summary><p>Not on its own. It must submit a justified request; you are informed and may respond, then HammamLuxury decides. No fee is charged to you in that case.</p></details>
 
 <h2>At the venue</h2>
@@ -24,6 +24,6 @@
 <details><summary>How are venues selected?</summary><p>There are two cases. <b>Partner venues</b> have signed an agreement with HammamLuxury: they provide their information and photos and manage their availability. <b>Listed venues</b> have no commercial contract but have agreed in writing to the publication of their listing, which says so: HammamLuxury checks every request directly with the venue before confirming it. In both cases, no listing is published without the venue’s written agreement and without checking the usage rights of its photographs; it is checked by our team before publication.</p></details>
 
 <h2>Partners</h2>
-<details><summary>I run a hammam or spa: how do I join HammamLuxury?</summary><p>Go to <a href="{{ route('filament.partner.auth.register') }}">List my venue</a>. Describe your venue, treatments, resources and opening hours; once approved, you manage bookings from a simple, free dashboard. HammamLuxury earns a commission on completed bookings.</p></details>
+<details><summary>I run a hammam or spa: how do I join HammamLuxury?</summary><p>Go to <a href="{{ route('filament.partner.auth.register') }}">List my venue</a>. Describe your venue, treatments, resources and opening hours; once approved, you manage bookings from a simple, free dashboard. During the launch phase, no commission is charged to venues; any change will require prior written agreement.</p></details>
 
 <p style="margin-top:20px">Didn’t find your answer? <a href="{{ route('contact') }}">Contact us</a>.</p>

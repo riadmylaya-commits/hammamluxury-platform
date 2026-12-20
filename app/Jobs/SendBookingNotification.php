@@ -87,7 +87,8 @@ class SendBookingNotification implements ShouldQueue
         $n->update(['status' => 'sent', 'attempts' => $n->attempts + 1, 'sent_at' => now(), 'sending_at' => null, 'error' => null, 'provider_message_id' => $sent?->getMessageId()]);
         // L'historique n'indique « e-mail envoyé » qu'après remise effective au serveur d'envoi.
         if (! $booking->events()->where('type', 'notified:'.$n->event)->exists()) {
-            $booking->log('notified:'.$n->event, 'system');
+            // Transport « log » : le message est écrit dans le journal du serveur, rien n'est expédié ; l'historique le dit.
+            $booking->log('notified:'.$n->event, 'system', config('mail.mailers.'.config('mail.default').'.transport') === 'log' ? ['simulated' => true] : []);
         }
     }
 

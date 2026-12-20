@@ -101,12 +101,12 @@
                 <p class="muted small">{{ __('ui.review.none_yet') }}</p>
             @else
                 <div class="card" style="padding:16px;margin-bottom:12px">
-                    <div class="rv-sum"><span class="big">{{ number_format($card['rating'], 1, app()->getLocale() === 'en' ? '.' : ',', ' ') }}</span><div><div class="stars" style="color:var(--accent,#b8743a)">{{ str_repeat('★', (int) round($card['rating'])) }}{{ str_repeat('☆', 5 - (int) round($card['rating'])) }}</div><div class="small muted">{{ __($spa->isDemo() ? 'ui.reviews_demo' : 'ui.reviews', ['count' => $card['reviews_count']]) }} · {{ __($spa->isDemo() ? 'ui.review.demo_all' : 'ui.review.all_verified') }}</div></div></div>
+                    <div class="rv-sum"><span class="big">{{ number_format($card['rating'], 1, app()->getLocale() === 'en' ? '.' : ',', ' ') }}</span><div><div class="stars" style="color:var(--accent,#b8743a)">{{ str_repeat('★', (int) round($card['rating'])) }}{{ str_repeat('☆', 5 - (int) round($card['rating'])) }}</div><div class="small muted">@if ($spa->isDemo()){{ __('ui.reviews_demo', ['count' => $card['reviews_count']]) }}@else{{ __('ui.reviews', ['count' => $card['reviews_count']]) }} · {{ __('ui.review.all_verified') }}@endif</div></div></div>
                 </div>
                 <div class="rv-list">
                 @foreach ($reviews as $r)
                     <article class="card rv-item">
-                        <div class="rv-head"><span class="stars">{{ str_repeat('★', (int) $r->rating) }}{{ str_repeat('☆', 5 - (int) $r->rating) }}</span><b class="small">{{ $r->author_name }}</b>@if ($spa->isDemo())<span class="chip grey xs">{{ __('ui.review.demo_one') }}</span>@else<span class="chip ok xs">✓ {{ __('ui.review.verified') }}</span>@endif<span class="sp"></span><span class="xs muted">{{ $r->published_at?->locale(app()->getLocale())->isoFormat('LL') }}</span></div>
+                        <div class="rv-head"><span class="stars">{{ str_repeat('★', (int) $r->rating) }}{{ str_repeat('☆', 5 - (int) $r->rating) }}</span><b class="small">{{ $r->author_name }}</b>@unless ($spa->isDemo())<span class="chip ok xs">✓ {{ __('ui.review.verified') }}</span>@endunless<span class="sp"></span><span class="xs muted">{{ $r->published_at?->locale(app()->getLocale())->isoFormat('LL') }}</span></div>
                         @if ($r->title)<h4>{{ $r->title }}</h4>@endif
                         <p>{{ $r->body }}</p>
                         @if ($r->liked)<p class="small"><b style="color:var(--ok)">+</b> {{ $r->liked }}</p>@endif

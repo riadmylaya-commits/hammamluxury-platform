@@ -12,7 +12,7 @@
 
 <h2>3. Finalidades y bases legales</h2>
 <ul>
-    <li>Tramitar y seguir su reserva, transmitirla al Establecimiento, enviarle los correos de confirmación, recordatorio y modificación (ejecución del contrato).</li>
+    <li>Tramitar y seguir su reserva, transmitirla al Establecimiento, enviarle los correos de seguimiento de su solicitud (recepción, confirmación, rechazo, cancelación, caducidad) (ejecución del contrato).</li>
     <li>Permitir los intercambios con el Establecimiento y la tramitación de las cancelaciones (ejecución del contrato).</li>
     <li>Invitarle a dejar una opinión después de un servicio realizado (interés legítimo; puede ignorarla).</li>
     <li>Prevenir los abusos, proteger la Plataforma y cumplir nuestras obligaciones legales (interés legítimo, obligación legal).</li>

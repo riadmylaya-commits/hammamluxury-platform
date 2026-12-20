@@ -23,6 +23,8 @@ class BookingEvent extends Model
             $key = 'cancelled:request';
         } elseif (preg_match('/^(notification_resent|notification_handled):/', $this->type, $m)) {
             $key = $m[1];
+        } elseif (str_starts_with($this->type, 'notified:') && ($this->payload['simulated'] ?? false)) {
+            return __('partner.events')['notified_simulated'].' — '.mb_strtolower(__('partner.events')[$this->type] ?? $this->type);
         }
 
         return __('partner.events')[$key] ?? $this->type;
