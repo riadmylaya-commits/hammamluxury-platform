@@ -193,6 +193,7 @@ return [
     'footer_help' => 'Ayuda',
     'footer_legal' => 'Aviso legal',
     'location' => 'Ubicación',
+    'location_approx' => 'Zona aproximada. La dirección exacta, el itinerario de Google Maps y los datos de contacto del establecimiento se comunican tras la confirmación de la reserva.',
     'directions' => 'Cómo llegar con Google Maps',
     'preview_no_booking' => 'Vista previa — reserva inactiva',
     'preview_private_title' => 'Vista previa privada',

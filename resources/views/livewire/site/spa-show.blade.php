@@ -80,13 +80,12 @@
                 @endforeach
             </div>
         </section>
-        @if ($card['lat'] !== null && $card['lng'] !== null)
+        @if ($card['zone'])
         <section class="sec"><h2>{{ __('ui.location') }}</h2>
             <div class="card" style="padding:0;overflow:hidden" wire:ignore>
-                <div id="spa-map" data-lat="{{ $card['lat'] }}" data-lng="{{ $card['lng'] }}" data-title="{{ $spa->name }}" style="height:240px;z-index:0"></div>
+                <div id="spa-map" data-lat="{{ $card['zone']['lat'] }}" data-lng="{{ $card['zone']['lng'] }}" data-radius="{{ $card['zone']['radius'] }}" style="height:240px;z-index:0"></div>
             </div>
-            <p class="muted small" style="margin-top:8px">{{ $card['area'] ? $card['area'].' · ' : '' }}{{ $card['city'] }} · <a href="{{ $card['maps_url'] }}" target="_blank" rel="noopener">{{ __('ui.open_in_maps') }}</a></p>
-            <p style="margin-top:10px"><a class="btn btn-outline" href="{{ $card['directions_url'] }}" target="_blank" rel="noopener" data-directions>{{ __('ui.directions') }}</a></p>
+            <p class="muted small" style="margin-top:8px">{{ $card['area'] ? $card['area'].' · ' : '' }}{{ $card['city'] }} · {{ __('ui.location_approx') }}</p>
         </section>
         @endif
         @if ($card['practical'])

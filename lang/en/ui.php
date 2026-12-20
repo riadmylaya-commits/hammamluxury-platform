@@ -190,6 +190,7 @@ return [
     'footer_help' => 'Help',
     'footer_legal' => 'Legal notice',
     'location' => 'Location',
+    'location_approx' => 'Approximate area. The exact address, Google Maps directions and the venue’s contact details are shared once your booking is confirmed.',
     'directions' => 'Directions on Google Maps',
     'preview_no_booking' => 'Preview — booking disabled',
     'preview_private_title' => 'Private preview',

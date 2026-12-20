@@ -192,6 +192,7 @@ return [
     'footer_help' => 'Aide',
     'footer_legal' => 'Mentions légales',
     'location' => 'Localisation',
+    'location_approx' => 'Zone approximative. L’adresse exacte, l’itinéraire Google Maps et les coordonnées de l’établissement sont communiqués après confirmation de la réservation.',
     'directions' => 'Itinéraire Google Maps',
     'preview_no_booking' => 'Aperçu — réservation inactive',
     'preview_private_title' => 'Prévisualisation privée',
