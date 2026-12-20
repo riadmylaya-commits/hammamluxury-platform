@@ -74,7 +74,9 @@ class SendBookingNotifications
             ->orWhere(fn ($q) => $q->where('status', 'planned')->where('created_at', '<', now()->subMinutes(10)))
             ->orWhere(fn ($q) => $q->where('status', 'queued')->where('queued_at', '<', now()->subHours(1))))
             ->where('attempts', '<', $maxAttempts)
-            ->where('created_at', '>=', now()->subHours(config('hl.notification_retry_hours')))->get();
+            // Un e-mail différé par la réserve du plafond n'a jamais été tenté : il attend la remise à zéro, sans limite d'âge.
+            ->where(fn ($q) => $q->where('created_at', '>=', now()->subHours(config('hl.notification_retry_hours')))
+                ->orWhere(fn ($q) => $q->where('status', 'planned')->where('error', SendBookingNotification::DEFERRED)))->get();
 
         foreach ($stuck as $n) {
             // « sending_at » est conservé : s'il est posé, l'envoi précédent a été interrompu et le job ne renverra pas.

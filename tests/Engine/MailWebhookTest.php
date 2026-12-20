@@ -245,6 +245,11 @@ class MailWebhookTest extends BookingFlowTestCase
         (new SendBookingNotification($invite->id))->handle();
         $this->assertSame('planned', $invite->fresh()->status);
         $this->assertSame(SendBookingNotification::DEFERRED, $invite->fresh()->error);
+        // Différée depuis plus longtemps que la fenêtre de reprise : toujours reprise (elle n'a jamais été tentée).
+        $invite->forceFill(['created_at' => now()->subHours(config('hl.notification_retry_hours') + 24)])->save();
+        SendBookingNotifications::retry();
+        $this->assertNotNull($invite->fresh()->queued_at);
+        $this->assertSame(0, $invite->fresh()->attempts);
         $n->update(['status' => 'queued', 'sent_at' => null]);
         (new SendBookingNotification($n->id))->handle();
         $this->assertSame('sent', $n->fresh()->status);

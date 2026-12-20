@@ -3,6 +3,8 @@
 namespace Tests\Engine;
 
 use App\Console\Commands\DemoGuard;
+use App\Domain\Booking\BookingException;
+use App\Domain\Booking\BookingService;
 use App\Domain\Catalogue\CatalogueService;
 
 /** Marqueur technique `is_demo` : fiche fictive signalée partout, jamais publiée ni affichée en production. */
@@ -43,9 +45,9 @@ class DemoMarkerTest extends EngineTestCase
         $this->artisan('hl:demo-guard')->assertFailed();
         $this->assertFalse($this->spa->refresh()->isPublished());
         try {
-            app(\App\Domain\Booking\BookingService::class)->assertBookable($this->spa);
+            app(BookingService::class)->assertBookable($this->spa);
             $this->fail('Une fiche fictive ne doit pas être réservable en production');
-        } catch (\App\Domain\Booking\BookingException $e) {
+        } catch (BookingException $e) {
             $this->assertSame(404, $e->status);
         }
 
