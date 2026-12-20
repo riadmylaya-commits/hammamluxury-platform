@@ -87,6 +87,19 @@ Volume attendu au lancement : six établissements, soit quelques dizaines d'e-ma
 | [Postmark](https://postmarkapp.com/pricing) | Gratuit : 100 / mois (essai) ; puis 15 $ / mois | Trop bas pour l'exploitation | Réputé pour le transactionnel | Jeton serveur | Payant dès le lancement |
 | [Amazon SES](https://aws.amazon.com/ses/pricing/) | 0,10 $ / 1 000 | Compte AWS, sortie du « bac à sable » sur demande | Bonne, à configurer soi-même | Clés IAM | Carte bancaire requise ; plus complexe |
 
+### Private Email comme voie d'envoi (relevé du 20/12/2026, lecture seule)
+
+Sources : base de connaissances Namecheap ([comparaison des offres](https://www.namecheap.com/support/knowledgebase/article.aspx/10789/2179/private-email-plans-comparison/), [boîtes supplémentaires](https://www.namecheap.com/support/knowledgebase/article.aspx/9185/2177/prices-for-additional-mailboxes-for-namecheap-private-email/), [plafonds d'envoi](https://www.namecheap.com/support/knowledgebase/article.aspx/10719/2179/email-sending-and-usage-limits-for-private-email/), [alias](https://www.namecheap.com/support/knowledgebase/article.aspx/10791/2215/how-to-create-an-alias-for-namecheap-private-email/)).
+
+| Question | Réponse relevée |
+|---|---|
+| `no-reply@` sans abonnement supplémentaire | Oui, sous forme d'alias : l'offre Launch en permet 10 par boîte, sans supplément ; l'alias `no-reply@` rattaché à `admin@` existe depuis le 16/12. Namecheap indique qu'un alias sert à recevoir et à envoyer |
+| `no-reply@` comme boîte séparée | 8,88 $ par an, facturés au prorata de la période en cours ; l'alias du même nom devrait d'abord être retiré. Non nécessaire pour envoyer |
+| Plafond d'envoi | 500 e-mails par heure et par boîte (offres payantes) ; 50 destinataires par e-mail |
+| Non vérifié | L'envoi par SMTP authentifié (`mail.privateemail.com`) avec l'alias en expéditeur : Namecheap le décrit pour le webmail, Apple Mail et Thunderbird ; à confirmer par un essai sur la staging, sur accord |
+
+Limites de cette voie : la plateforme se connecterait avec le mot de passe de la boîte `admin@`, stocké sur le serveur (une boîte séparée à 8,88 $ par an l'éviterait) ; même parc d'adresses que le message classé en spam par Gmail ; aucun retour automatique des rejets vers la plateforme (page « E-mails non distribués » sans effet) ; les plafonds sont partagés avec la correspondance de la boîte.
+
 Comparaison détaillée de Brevo et Resend, sous-domaine d'envoi et suivi des rejets : `docs/envoi-dedie.md`.
 
 **Recommandation provisoire** : rester sur l'hébergement actuel jusqu'aux essais du § 6. Si un fournisseur classe les confirmations en spam, passer à un service transactionnel gratuit (Resend ou Brevo en premier examen), sur un sous-domaine d'envoi dédié (par exemple `envoi.hammamluxury.com`) pour séparer sa réputation de celle de la correspondance. Cela demande : création d'un compte par Fatima, deux à trois enregistrements DNS, un réglage de la plateforme. Rien n'est souscrit ni modifié sans accord écrit.
