@@ -1,4 +1,4 @@
-# HammamLuxury — rapport consolidé et démarches (mis à jour le 17/12/2026)
+# HammamLuxury — rapport consolidé et démarches (mis à jour le 20/12/2026)
 
 Document unique. Il remplace toutes les versions précédentes et `7-vos-demarches.md`. Le site public, l'hébergement, la staging et la production n'ont pas été modifiés depuis la bascule de la messagerie ; rien n'a été déployé ; Devin n'a envoyé aucun e-mail ; aucune dépense depuis l'achat de Namecheap Private Email. **Langues proposées depuis votre décision du 17/12 au soir : français, anglais, espagnol.** L'arabe est suspendu : ses traductions et ses développements restent dans le code, mais il n'est plus proposé ni accessible. Aucune fiche réelle n'est publiée en production ; réservations commerciales, commissions, paiements et facturation désactivés.
 
@@ -323,3 +323,107 @@ Sauvegardes conservées sur la machine de travail : zone DNS avant bascule, rég
 - Estimation des coûts d'envoi : fondée sur deux hypothèses de fréquentation, pas sur des chiffres réels.
 - Corrections d'hébergement de la vitrine (HSTS, cache, fichiers inutiles) : à la mise en ligne, sur accord.
 - Incident du 16/12 sans effet hors de la machine de travail : en préparant le mot de passe, le script de refonte a été lancé par erreur sur la copie locale du site d'origine (celle qui sert de référence « avant »). Elle a été rétablie à partir de la sauvegarde d'origine, dont l'empreinte est conforme ; l'état intermédiaire est conservé.
+
+## 7. Contrôles du 20/12/2026 et préparation de la suite
+
+### Contrôles et opérations du 20/12
+
+| Sujet | Résultat |
+|---|---|
+| Messagerie, contrôle final (9 h 27 UTC) | Anciennes boîtes `admin@` et `no-reply@` identiques à la référence ; routage `remote` ; MX, SPF, DKIM (`privateemail`, `default`), DMARC identiques chez 1.1.1.1 et 8.8.8.8 ; sauvegarde présente, empreinte identique. Contrôles du 19/12 manqués (session interrompue). Rappel de surveillance supprimé |
+| Staging : sauvegarde (12 h 48 UTC, sur votre autorisation) | Export de la base dans `/root/backups/v96-brouillon-pre-20261220-124825` : `db.sql.gz` rechargé dans une base jetable puis celle-ci supprimée, `SHA256.txt`, statuts avant et après |
+| Staging : six fiches | `published` → `draft` à 12 h 48 min 38 s UTC, dans une transaction, par l'application. 10 fiches et 154 photographies avant comme après ; aucun e-mail déclenché ; aucun déploiement (version `2c9ec4cb` inchangée) |
+| Staging : accès public | Pour chacune des six fiches : page en français et en anglais, page de réservation, interface de données : 404 ; photographies n° 225 et 226 : 404 ; aucune occurrence sur l'accueil, la recherche (FR, EN) et la liste de l'interface de données. Sans mot de passe : 401 ; en-tête `noindex, nofollow, noarchive` |
+| PR #90 | Contrôles réussis (tests, revue automatique), fusionnée dans `main` (`851cf95`) sur votre autorisation. Tests relancés sur `main` : réussis. Aucun déploiement : le seul traitement automatique du dépôt lance les tests ; aucune entrée de déploiement GitHub ; staging et production inchangées |
+| Langues | `HL_LOCALES` absent de la staging et de la production : français et anglais actifs, espagnol inactif jusqu'à votre validation, arabe suspendu |
+| Compte Namecheap (lecture seule) | Hébergement Stellar (abonnement « riadmylaya.com », serveur `server308`) : actif, expiration le 15/03/2027. Private Email `hammamluxury.com` (offre Launch) : actif, expiration le 15/12/2027. Private Email `riadmylaya.com` : 25/04/2027. Domaine `hammamluxury.com` : 25/09/2027. Renouvellement automatique coché pour l'hébergement et les deux messageries. Double authentification désactivée ; le navigateur signale que le mot de passe figure dans une fuite de données connue |
+| Production : envoi des e-mails (lecture seule, 14 h 12 UTC) | Script de diagnostic déjà installé, sans affichage de secret : `MAIL_MAILER=smtp`, `MAIL_HOST=server308-4.web-hosting.com`, expéditeur `no-reply@hammamluxury.com`, `HL_NOINDEX=true`, environnement `production`, adresse `prod.hammamluxury.com`. **La production envoie donc par l'ancien hébergement**, comme la staging. Port, chiffrement et identifiant non affichés par le script. Rien n'a été modifié |
+| Champ sécurisé de la phrase secrète | Rouvert ; archive chiffrée non créée tant que la phrase n'est pas saisie |
+
+### Ce qui dépend encore de l'ancien hébergement (relevé DNS du 20/12)
+
+| Élément | Dépendance |
+|---|---|
+| Site public `hammamluxury.com` et `www` | Pointent vers `162.0.217.25` (ancien site WordPress) |
+| E-mails automatiques de la plateforme | Production et staging envoient par `server308-4.web-hosting.com` avec la boîte `no-reply@` de cPanel |
+| Authentification des e-mails | SPF : `include:spf.web-hosting.com` ; DKIM `default` (clé de cPanel) ; SPF propre à `staging.hammamluxury.com` |
+| Anciennes boîtes cPanel | `admin@` et `no-reply@` : 1 162 messages, routage `remote` |
+| Adresses techniques | `mail`, `webmail`, `cpanel`, `whm`, `webdisk`, `cpcontacts`, `cpcalendars`, `autoconfig`, `autodiscover`, `ftp`, enregistrements SRV d'agenda et de contacts |
+| Déjà indépendant | Réception de `contact@` et `admin@` (Private Email), DNS (Cloudflare), plateforme (`prod.` et `staging.` chez Hetzner) |
+
+L'hébergement Stellar porte aussi riadmylaya.com et riadbilkis.com sous le même compte cPanel.
+
+### Stratégie d'indépendance (rien n'est exécuté ; chaque étape sur votre autorisation écrite)
+
+Règle de protection de Riad Mylaya et de Riad Bilkis : aucune action au niveau du compte cPanel (ni résiliation, ni changement de version de PHP, ni réglage global de messagerie, ni certificat) ; uniquement des actions limitées au domaine `hammamluxury.com` ; l'abonnement Stellar est conservé ; contrôle des deux sites et de leur messagerie avant et après chaque étape.
+
+| Étape | Action | Modifie | Retour arrière |
+|---|---|---|---|
+| 1 | Archive chiffrée des 1 162 messages, restauration vérifiée, copie chez vous | Rien | — |
+| 2 | Choix de la voie d'envoi des e-mails automatiques : boîte `no-reply@` chez Private Email (`mail.privateemail.com`), ou service d'envoi dédié (`docs/envoi-dedie.md`). Selon l'offre, la première peut demander une boîte supplémentaire : coût à vérifier avant toute décision | Rien | — |
+| 3 | Essai de la nouvelle voie sur la staging : réglages d'envoi, enregistrements DKIM et SPF ajoutés sans retirer les anciens, envois d'essai vers vos adresses | Staging, DNS (ajouts) | Remettre les anciens réglages ; retirer les ajouts |
+| 4 | Même réglage sur la production | Production | Remettre les anciens réglages (conservés) |
+| 5 | Vitrine : installation de la nouvelle vitrine sur son hébergement définitif (à décider), puis bascule de `hammamluxury.com` et `www` | Nouvel hébergement, DNS | Remettre les deux enregistrements vers `162.0.217.25` ; l'ancien site reste en place |
+| 6 | Après 30 jours sans envoi par l'ancien hébergement dans les rapports DMARC : retrait de `include:spf.web-hosting.com`, de la clé DKIM `default`, du SPF de `staging.` et des adresses techniques | DNS | Sauvegarde de la zone du 20/12 à réimporter |
+| 7 | En dernier : retrait du domaine `hammamluxury.com` du compte cPanel (anciennes boîtes et ancien site), après une nouvelle sauvegarde complète | cPanel, domaine `hammamluxury.com` seul | Restauration de la sauvegarde ; domaine rajouté au compte |
+
+### Sécuriser le compte Namecheap
+
+1. Ouvrir [namecheap.com](https://www.namecheap.com), se connecter, puis **Profile → Security**.
+2. **Password → Change** : choisir un mot de passe long, utilisé nulle part ailleurs. Ne pas le transmettre à Devin.
+3. **Two-Factor Authentication → Manage** : choisir l'application d'authentification (TOTP), scanner le code avec votre téléphone, saisir le code à six chiffres.
+4. Enregistrer les codes de secours proposés, sur papier, hors du téléphone.
+5. Vérifier dans **Profile → Info** que l'adresse e-mail et le téléphone de récupération sont les vôtres.
+6. Se déconnecter, se reconnecter et confirmer que le code est demandé.
+7. Dans les réglages de Devin, supprimer le secret `NAMECHEAP_PASSWORD` ; l'ancien mot de passe devient de toute façon inutilisable.
+
+Accès délégué et limité pour Devin :
+- Le compte Namecheap n'est plus nécessaire à Devin : il n'a servi le 20/12 qu'à lire les dates d'expiration, que vous pouvez relever vous-même (**Dashboard**).
+- DNS : jeton Cloudflare limité à la zone `hammamluxury.com` (déjà en place).
+- Ancien hébergement : accès cPanel distinct du compte Namecheap (déjà en place). Après la sécurisation, changer aussi le mot de passe cPanel et transmettre le nouveau par le champ sécurisé seulement si une intervention est autorisée ; un jeton d'interface cPanel (**Security → Manage API Tokens**) peut le remplacer et se révoque à tout moment.
+- Namecheap propose un partage d'accès par domaine (**Domain List → Manage → Sharing & Transfer**) ; il concerne les noms de domaine, je n'ai pas vérifié qu'il couvre l'hébergement et Private Email.
+
+### Spam Gmail : plan et essais à faire vous-même
+
+Constat du 16/12 : un message de `contact@` vers Gmail est arrivé en spam, un message de `admin@` en boîte de réception ; SPF, DKIM et DMARC réussis dans les deux rapports de Google. Cause non établie. Aucun envoi n'est fait par Devin.
+
+| N° | Qui | Action | Ce que cela apprend |
+|---|---|---|---|
+| 1 | Vous | Dans Gmail, ouvrir le message classé en spam, menu ⋮ → « Afficher l'original », m'en transmettre le texte complet | Le résultat SPF, DKIM, DMARC vu par Gmail et le serveur d'envoi réel |
+| 2 | Vous | Sur ce message : « Non-spam », ajouter `contact@` aux contacts, y répondre | Signal de confiance pour Gmail |
+| 3 | Vous | Envoyer depuis `contact@` puis depuis `admin@` le même message court (objet clair, trois phrases, signature de la société, sans lien, sans image, sans le mot « test ») vers deux adresses Gmail différentes | Si le classement tient à l'adresse `contact@` ou au contenu |
+| 4 | Vous | Même message vers Outlook, Yahoo et iCloud ; noter pour chacun boîte de réception ou spam | Si le problème est propre à Gmail |
+| 5 | Devin | Comparer les en-têtes de 1 et 3, lire les rapports DMARC suivants | Cause probable |
+| 6 | Vous, sur autorisation DNS | Inscrire le domaine dans [Google Postmaster Tools](https://postmaster.google.com) (un enregistrement TXT de vérification) | La réputation du domaine vue par Gmail |
+| 7 | Vous | Si le spam persiste après 1 à 4 : envoyer à Namecheap le message préparé (`docs/delivrabilite.md`, § 3) avec les en-têtes | Vérification de l'adresse d'envoi par l'hébergeur |
+| 8 | Devin, sur autorisation | Après l'étape 6 de la stratégie d'indépendance : SPF réduit à Private Email ; après quatre semaines de rapports DMARC sans échec : passage progressif de `p=none` à `p=quarantine` | Authentification plus stricte, meilleure réputation |
+| 9 | Vous (décision) | Si les e-mails automatiques arrivent eux aussi en spam : service d'envoi dédié (`docs/envoi-dedie.md`) | Voie d'envoi à réputation établie |
+
+Tableau à me renvoyer pour les essais 3 et 4 : expéditeur, destinataire (service), heure, boîte de réception ou spam.
+
+### Tâches restantes avant le lancement officiel
+
+Priorité : 1 bloquant, 2 nécessaire, 3 utile.
+
+| N° | Tâche | Priorité | Votre intervention |
+|---|---|---|---|
+| 1 | Sécuriser le compte Namecheap (mot de passe, double authentification) | 1 | Oui : procédure ci-dessus |
+| 2 | Phrase secrète, archive chiffrée, restauration vérifiée, copie sur deux supports | 1 | Oui : saisir la phrase, télécharger, ranger |
+| 3 | Spam Gmail : essais 1 à 4, puis décision | 1 | Oui |
+| 4 | Accords écrits des six établissements et droits des photographies ; enregistrement dans chaque fiche | 1 | Oui : obtenir les accords |
+| 5 | Confirmation écrite du comptable : régime de la commission, facturation, date | 1 | Oui |
+| 6 | Informations juridiques : code postal, capital social, taxe professionnelle, durées de conservation | 1 | Oui |
+| 7 | CNDP : formalités de protection des données | 1 | Oui (fiche du § 3) |
+| 8 | Voie d'envoi des e-mails automatiques et indépendance de l'ancien hébergement (étapes 2 à 4) | 1 | Décision et autorisations écrites |
+| 9 | Déploiement de `main` sur la staging puis recette complète (réservation, e-mails reçus, expirations) | 1 | Autorisation écrite ; essais avec vos adresses |
+| 10 | Essais sur un vrai téléphone Android et un vrai iPhone | 2 | Oui |
+| 11 | Relecture de l'espagnol puis activation | 2 | Oui : relecture et validation écrite |
+| 12 | Sauvegarde externe de la production et test de restauration isolé | 1 | Autorisation ; identifiant du sous-compte de stockage |
+| 13 | Production : redémarrage en attente (mises à jour du système), rotation du journal de surveillance | 2 | Autorisation écrite |
+| 14 | Accès de Devin à la production : la clé temporaire expire le 21/12 | 2 | Décision : renouveler ou non |
+| 15 | Vitrine : publication sur son hébergement définitif, bascule du domaine (étape 5) | 1 | Décision et autorisation DNS |
+| 16 | Déploiement de `main` en production, six fiches publiées une à une après accord | 1 | Autorisation écrite distincte |
+| 17 | Activation des réservations réelles, puis des commissions et de la facturation | 1 | Autorisations écrites distinctes |
+| 18 | Dépôt de marque OMPIC | 2 | Oui (calendrier propre) |
+| 19 | Essais de charge sur la staging | 3 | Autorisation |
+| 20 | Nettoyage DNS et retrait du domaine de l'ancien hébergement (étapes 6 et 7) | 3 | Autorisation, après le lancement |
