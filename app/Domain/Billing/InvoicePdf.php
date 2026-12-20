@@ -71,10 +71,25 @@ class InvoicePdf
         $n = number_format((float) $value, 2, $en ? '.' : ',', '');
         $n = rtrim(rtrim($n, '0'), '.,');
 
-        return $n.($en ? '%' : ' %');
+        return $n.($en || RtlPdf::applies() ? '%' : ' %');
     }
 
     /** @template T @param callable(): T $render @return T */
+    /**
+     * Langue d'un PDF non officiel (relevé provisoire, spécimen) : celle de l'utilisateur, sauf pour une langue écrite
+     * de droite à gauche, que le moteur PDF ne sait pas composer (lettres non liées) — le document sort alors en français.
+     */
+    public static function documentLocale(): string
+    {
+        return app()->getLocale();
+    }
+
+    /** Document non officiel (relevé, spécimen) : mPDF pour une langue de droite à gauche, dompdf sinon. */
+    public static function renderUnofficial(string $html, string $footer = '', string $watermark = ''): string
+    {
+        return RtlPdf::applies() ? app(RtlPdf::class)->render($html, $footer, $watermark) : Pdf::loadHTML($html)->setPaper('a4')->output();
+    }
+
     public static function inLocale(string $locale, callable $render): mixed
     {
         $previous = app()->getLocale();

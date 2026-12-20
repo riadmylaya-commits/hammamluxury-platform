@@ -134,7 +134,7 @@ class BookingSheetTest extends BookingFlowTestCase
             ->assertSee('Réponse attendue sous 2 h');
 
         // Suivi financier : une réservation confirmée est une prévision, jamais une commission acquise ni payée.
-        $money = fn (float $v) => number_format($v, 0, ',', ' ').' '.config('hl.currency');
+        $money = fn (float $v) => number_format($v, 0, ',', "\u{00A0}").' '.config('hl.currency');
         $b->forceFill(['start_at' => now()->endOfMonth()->subHours(2)])->save(); // le suivi porte sur le mois en cours
         $b = $b->fresh();
         $this->assertGreaterThan(0, (float) $b->commission_amount);

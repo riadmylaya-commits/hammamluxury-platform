@@ -24,6 +24,8 @@ class PublicationChecklist
                 && ! $treatments->clone()->whereHas('steps.resourceType', fn ($q) => $q->whereDoesntHave('resources', fn ($r) => $r->where('status', 'active')))->exists(),
             __('admin.chk_staff') => $spa->isReferenced() || self::staffCovered($spa),
             __('admin.chk_partner') => $spa->partner?->isApproved() ?? false,
+            __('admin.chk_agreement') => $spa->hasPublicationConsent('agreement'),
+            __('admin.chk_photo_rights') => $spa->hasPublicationConsent('photos'),
         ];
     }
 

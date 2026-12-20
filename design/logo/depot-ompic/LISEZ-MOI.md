@@ -10,7 +10,7 @@ Aucun dépôt n'a été effectué. Ces fichiers sont à joindre au moment du dé
 Le format exact accepté par le service en ligne (type de fichier, taille maximale, dimensions) doit être vérifié sur le formulaire de dépôt de l'OMPIC le jour du dépôt ; je n'ai pas pu le confirmer sur une source officielle. Les fichiers vectoriels permettent de produire tout autre format sans perte.
 
 ## Éléments à reporter dans le formulaire
-- **Déposant** : Jaune et Vert SARL AU, 117 Derb Jdid, Bab Doukkala, 40032 Marrakech — ICE 002256350000079, RC 96347, IF 37507257.
+- **Déposant** : Jaune et Vert SARL AU, 117, Derb Jdid, Bab Doukkala, Marrakech-Médina — ICE 002256350000079, RC 96347, IF 37507257.
 - **Type de marque** : semi-figurative (élément verbal « HammamLuxury » + élément graphique).
 - **Élément verbal** : HammamLuxury.
 - **Description du logo** : lettre H majuscule placée sous une arche en fer à cheval de style marocain, surmontée d'une étoile à huit branches ; à droite, le nom « HammamLuxury » en caractères à empattements, « Hammam » en vert profond et « Luxury » en cuivre.

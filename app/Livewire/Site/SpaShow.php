@@ -25,6 +25,10 @@ class SpaShow extends Component
         $public = $catalogue->bookableSpas()->whereKey($spa->id)->exists();
         $this->preview = ! $public && (bool) auth()->user()?->isAdmin();
         abort_unless($public || $this->preview, 404);
+        if ($this->preview) {
+            // Brouillon privé : ni balise ni en-tête ne laissent la page être indexée ou gardée en cache.
+            config(['hl.noindex' => true]);
+        }
         $this->spa = $spa->load(['photos', 'hours', 'categories', 'amenities']);
     }
 

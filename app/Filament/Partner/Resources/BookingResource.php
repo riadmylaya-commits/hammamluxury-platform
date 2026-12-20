@@ -140,7 +140,7 @@ class BookingResource extends Resource
             '<div style="font-weight:700">'.e($b->start_at->translatedFormat('D d/m/Y · H:i')).' <span '.$muted.'>→ '.e($b->end_at->format('H:i')).' · <span style="white-space:nowrap">'.$b->duration_min."\u{00A0}min".'</span></span></div>',
             '<div>'.e($b->customerName()).' <span '.$muted.'>· '.$b->party.' '.e(__('partner.pers')).'</span></div>',
             '<div style="white-space:normal">'.e(static::treatmentsLine($b)).'</div>',
-            '<div style="margin-top:.3rem">'.$badge.' <strong style="white-space:nowrap">'.e(number_format((float) $b->total, 2, ',', ' '))."\u{00A0}".e(config('hl.currency')).'</strong>'
+            '<div style="margin-top:.3rem">'.$badge.' <strong style="white-space:nowrap">'.e(number_format((float) $b->total, 2, ',', "\u{00A0}"))."\u{00A0}".e(config('hl.currency')).'</strong>'
                 .($b->unread_count ? ' <span style="color:#991b1b;font-weight:600">✉ '.$b->unread_count.'</span>' : '').'</div>',
             '<div '.$muted.'>'.e($b->reference.' · '.$source).'</div>',
         ];

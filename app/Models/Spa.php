@@ -34,7 +34,7 @@ class Spa extends Model
     protected $guarded = [];
 
     protected $casts = ['instant_booking' => 'bool', 'instant_booking_at' => 'datetime', 'submitted_at' => 'datetime', 'published_at' => 'datetime',
-        'owner_invited_at' => 'datetime', 'owner_access_suspended_at' => 'datetime', 'lat' => 'float', 'lng' => 'float', 'rating' => 'float', 'price_from' => 'float', 'practical_info' => 'array', 'cancellation_hours' => 'int', 'last_minute_enabled' => 'bool', 'last_minute_allowed' => 'bool', 'waiting_ttl_hours' => 'float', 'info_verified_at' => 'date'];
+        'owner_invited_at' => 'datetime', 'owner_access_suspended_at' => 'datetime', 'lat' => 'float', 'lng' => 'float', 'rating' => 'float', 'price_from' => 'float', 'practical_info' => 'array', 'cancellation_hours' => 'int', 'last_minute_enabled' => 'bool', 'last_minute_allowed' => 'bool', 'waiting_ttl_hours' => 'float', 'info_verified_at' => 'date', 'written_agreement_at' => 'date', 'photo_rights_verified_at' => 'date'];
 
     /** Position sur la carte : `['lat' => ?, 'lng' => ?]`, éditable comme un seul champ de formulaire. */
     protected function location(): Attribute
@@ -154,7 +154,20 @@ class Spa extends Model
         return $this->photos->contains(fn (SpaPhoto $p) => str_starts_with((string) $p->path, SpaPhoto::DEMO_PREFIX));
     }
 
-    /** Établissement référencé (informations publiques, sans accord signé) : demandes sous réserve, aucune capacité modélisée. */
+    /** Établissement référencé (accord écrit de publication, sans contrat commercial) : demandes sous réserve, aucune capacité modélisée. */
+    /** Accord écrit de l'établissement (« agreement ») ou droits vérifiés sur ses photographies (« photos ») : préalables à toute publication. */
+    public function hasPublicationConsent(?string $which = null): bool
+    {
+        $agreement = $this->written_agreement_at !== null && filled($this->written_agreement_ref);
+        $photos = $this->photo_rights_verified_at !== null;
+
+        return match ($which) {
+            'agreement' => $agreement,
+            'photos' => $photos,
+            default => $agreement && $photos,
+        };
+    }
+
     public function isReferenced(): bool
     {
         return $this->listing_type === 'referenced';

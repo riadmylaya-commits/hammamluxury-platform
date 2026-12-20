@@ -79,7 +79,7 @@ class DemoSeeder extends Seeder
         }
     }
 
-    private function spa(Partner $partner, array $attrs, array $hours, array $types, array $treatments): Spa
+    public function spa(Partner $partner, array $attrs, array $hours, array $types, array $treatments): Spa
     {
         $features = $attrs['features'];
         unset($attrs['features']);

@@ -659,7 +659,7 @@ class BookingService
         $totalCents = (int) round((float) $current->total * 100);
         $refundedCents = (int) round($current->refundedAmount() * 100);
         if ($cents > $totalCents - $refundedCents) {
-            throw BookingException::make('refund', 'refund_exceeds', ['max' => number_format(($totalCents - $refundedCents) / 100, 2, ',', ' ').' '.$current->currency]);
+            throw BookingException::make('refund', 'refund_exceeds', ['max' => number_format(($totalCents - $refundedCents) / 100, 2, ',', "\u{00A0}").' '.$current->currency]);
         }
         $twin = BookingRefund::where('booking_id', $current->id)->where('amount', $cents / 100)->whereNull('reverses_id')->whereDoesntHave('reversal')->exists();
         if ($twin && ! $confirmDuplicate) {
@@ -707,7 +707,7 @@ class BookingService
             $pendingCents = (int) round((float) BookingRefundRequest::where('booking_id', $current->id)->where('status', 'pending')->sum('amount') * 100);
             $maxCents = (int) round($current->refundableAmount() * 100) - $pendingCents;
             if ($cents > $maxCents) {
-                throw BookingException::make('refund', $pendingCents > 0 ? 'refund_exceeds_pending' : 'refund_exceeds', ['max' => number_format(max(0, $maxCents) / 100, 2, ',', ' ').' '.$current->currency]);
+                throw BookingException::make('refund', $pendingCents > 0 ? 'refund_exceeds_pending' : 'refund_exceeds', ['max' => number_format(max(0, $maxCents) / 100, 2, ',', "\u{00A0}").' '.$current->currency]);
             }
             $twin = BookingRefundRequest::where('booking_id', $current->id)->where('status', 'pending')->where('amount', $cents / 100)->exists()
                 || BookingRefund::where('booking_id', $current->id)->where('amount', $cents / 100)->whereNull('reverses_id')->whereDoesntHave('reversal')->exists();

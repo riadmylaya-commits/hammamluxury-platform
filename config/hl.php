@@ -3,11 +3,14 @@
 return [
     'currency' => env('HL_CURRENCY', 'MAD'),
     'timezone' => env('HL_TIMEZONE', 'Africa/Casablanca'),
-    // Langues actives du site et des espaces. L'espagnol (es) et l'arabe (ar) sont préparés dans lang/ mais
-    // ne s'activent que par HL_LOCALES=fr,en,es,ar, après relecture par des personnes dont c'est la langue.
-    'locales' => array_values(array_intersect(['fr', 'en', 'es', 'ar'], array_map('trim', explode(',', (string) env('HL_LOCALES', 'fr,en'))))) ?: ['fr', 'en'],
-    // Espaces Admin et partenaire : français et anglais seulement (catalogues admin, partner, billing non traduits).
-    'panel_locales' => ['fr', 'en'],
+    // Langues proposées : français, anglais, espagnol. L'arabe est suspendu (décision du 17/12/2026) : ses catalogues
+    // restent dans lang/ar et ses développements (droite à gauche, PDF) dans le code, mais HL_LOCALES et
+    // HL_PANEL_LOCALES ne peuvent plus l'activer. Pour le réactiver un jour : l'ajouter à offered_locales.
+    'offered_locales' => $offered = ['fr', 'en', 'es'],
+    // Langues actives du site et des espaces. L'espagnol (es) ne s'active que par HL_LOCALES=fr,en,es, après relecture
+    // par une personne dont c'est la langue.
+    'locales' => array_values(array_intersect($offered, array_map('trim', explode(',', (string) env('HL_LOCALES', 'fr,en'))))) ?: ['fr', 'en'],
+    'panel_locales' => array_values(array_intersect($offered, array_map('trim', explode(',', (string) env('HL_PANEL_LOCALES', 'fr,en'))))) ?: ['fr', 'en'],
     // Langues dont les catalogues existent : une adresse dans une langue préparée mais inactive est redirigée (routes/web.php).
     'prepared_locales' => ['fr', 'en', 'es', 'ar'],
     'rtl_locales' => ['ar'],
@@ -63,11 +66,24 @@ return [
     // Secret des retours du service d'envoi (Resend : « whsec_… » ; Brevo : jeton « bearer »). Vide : point d'entrée fermé.
     'mail_webhook_secret' => env('HL_MAIL_WEBHOOK_SECRET', ''),
     'alert_email' => env('HL_ALERT_EMAIL', 'admin@hammamluxury.com'),
-    // Plafonds du service d'envoi (0 = non suivi ; offre gratuite Brevo : 300 par jour). Alerte dès warn_percent du plafond.
+    // Plafonds du service d'envoi (0 = non suivi ; offre gratuite Brevo : 300 par jour). Alertes à chaque seuil de warn_percents.
     'mail_quota' => [
         'daily' => (int) env('HL_MAIL_DAILY_QUOTA', 0),
         'monthly' => (int) env('HL_MAIL_MONTHLY_QUOTA', 0),
-        'warn_percent' => (int) env('HL_MAIL_QUOTA_WARN_PERCENT', 80),
+        // Une alerte par seuil et par période (jour, mois).
+        'warn_percents' => array_map('intval', explode(',', (string) env('HL_MAIL_QUOTA_WARN_PERCENTS', '80,90,100'))),
+        // À partir de ce pourcentage, les e-mails non prioritaires (invitation à l'avis, renvoi du lien de suivi) attendent :
+        // la marge restante est gardée pour les e-mails de réservation (demande, confirmation, refus, annulation, expiration).
+        'reserve_percent' => (int) env('HL_MAIL_QUOTA_RESERVE_PERCENT', 90),
+    ],
+    // Durée de conservation des photographies publiées dans les caches (navigateur, Cloudflare).
+    'photo_cache_seconds' => (int) env('HL_PHOTO_CACHE_SECONDS', 3600),
+    // « Retrouver ma réservation » : limites réglables sans modifier le code, à relever avec la fréquentation.
+    'booking_recovery_limits' => [
+        'per_ip_hour' => (int) env('HL_RECOVERY_PER_IP_HOUR', 5),
+        'per_email_day' => (int) env('HL_RECOVERY_PER_EMAIL_DAY', 2),
+        'global_hour' => (int) env('HL_RECOVERY_GLOBAL_HOUR', 30),
+        'max_links' => (int) env('HL_RECOVERY_MAX_LINKS', 5),
     ],
     // Date de dernière mise à jour affichée sur CGU / confidentialité / FAQ.
     'legal_updated_at' => env('HL_LEGAL_UPDATED_AT', '2026-12-02'),
@@ -124,23 +140,24 @@ return [
         ],
     ],
     // Identité juridique de l'éditeur (Jaune et Vert SARLAU) affichée sur les pages Mentions légales / CGU /
-    // Confidentialité. Renseignée dans le .env du serveur (HL_LEGAL_*) ; tant qu'un champ obligatoire manque, la page
+    // Identité de l'éditeur. Informations communes : config/editeur.php (source unique, partagée avec la vitrine) ; le .env
+    // du serveur (HL_LEGAL_*) les remplace et porte ce qui est propre à la plateforme ; tant qu'un champ obligatoire manque, la page
     // affiche un repère entre crochets et un bandeau « à compléter » (voir App\Support\LegalIdentity).
     'legal' => [
-        'company_name' => env('HL_LEGAL_COMPANY_NAME'),
-        'legal_form' => env('HL_LEGAL_FORM'),
-        'capital' => env('HL_LEGAL_CAPITAL'),
-        'rc_city' => env('HL_LEGAL_RC_CITY'),
-        'rc_number' => env('HL_LEGAL_RC_NUMBER'),
-        'ice' => env('HL_LEGAL_ICE'),
-        'tax_id' => env('HL_LEGAL_TAX_ID'),
-        'patente' => env('HL_LEGAL_PATENTE'),
-        'address' => env('HL_LEGAL_ADDRESS'),
+        'company_name' => env('HL_LEGAL_COMPANY_NAME') ?: (require __DIR__.'/editeur.php')['company_name'],
+        'legal_form' => env('HL_LEGAL_FORM') ?: (require __DIR__.'/editeur.php')['legal_form'],
+        'capital' => env('HL_LEGAL_CAPITAL') ?: (require __DIR__.'/editeur.php')['capital'],
+        'rc_city' => env('HL_LEGAL_RC_CITY') ?: (require __DIR__.'/editeur.php')['rc_city'],
+        'rc_number' => env('HL_LEGAL_RC_NUMBER') ?: (require __DIR__.'/editeur.php')['rc_number'],
+        'ice' => env('HL_LEGAL_ICE') ?: (require __DIR__.'/editeur.php')['ice'],
+        'tax_id' => env('HL_LEGAL_TAX_ID') ?: (require __DIR__.'/editeur.php')['tax_id'],
+        'patente' => env('HL_LEGAL_PATENTE') ?: (require __DIR__.'/editeur.php')['patente'],
+        'address' => env('HL_LEGAL_ADDRESS') ?: (require __DIR__.'/editeur.php')['address'],
         'publication_director' => env('HL_LEGAL_PUBLICATION_DIRECTOR'),
-        'email' => env('HL_LEGAL_EMAIL', env('HL_CONTACT_EMAIL')),
+        'email' => env('HL_LEGAL_EMAIL') ?: env('HL_CONTACT_EMAIL') ?: (require __DIR__.'/editeur.php')['email_public'],
         'phone' => env('HL_LEGAL_PHONE'),
         'cndp' => env('HL_LEGAL_CNDP'),
-        'court_city' => env('HL_LEGAL_COURT_CITY', env('HL_LEGAL_RC_CITY')),
+        'court_city' => env('HL_LEGAL_COURT_CITY') ?: env('HL_LEGAL_RC_CITY') ?: (require __DIR__.'/editeur.php')['rc_city'],
         'retention_years' => (int) env('HL_LEGAL_RETENTION_YEARS', 5),
     ],
 

@@ -170,6 +170,33 @@ class BillingVatModesTest extends BookingFlowTestCase
         $this->assertSame(round($afterRefund[0] - $full[0], 2), $pending[0]['entry']->amount);
     }
 
+    /** @return array<string, array{0: float, 1: string, 2: array{0: float, 1: float, 2: float}}> */
+    public static function rateAndModeExamples(): array
+    {
+        // [taux, régime, [HT, TVA 20 %, TTC]] pour 2 000 MAD payés directement à l'établissement.
+        return [
+            'standard 15 %, HT + TVA' => [15.0, 'ht_plus_vat', [300.0, 60.0, 360.0]],
+            'standard 15 %, TVA incluse' => [15.0, 'ttc_included', [250.0, 50.0, 300.0]],
+            'lancement 10 %, HT + TVA' => [10.0, 'ht_plus_vat', [200.0, 40.0, 240.0]],
+            'lancement 10 %, TVA incluse' => [10.0, 'ttc_included', [166.67, 33.33, 200.0]],
+        ];
+    }
+
+    #[DataProvider('rateAndModeExamples')]
+    public function test_both_vat_models_at_promotional_and_standard_rates(float $pct, string $mode, array $expected): void
+    {
+        $this->m->update(['price_solo' => 2000]);
+        $this->spa->partner->update(['commission_pct' => $pct]);
+        $this->reload();
+        $this->completed();
+        $this->unlock($mode, 20.0);
+        $this->travelTo($this->periodStart->addMonth()->day(6)->setTime(10, 0)->toMutable());
+        Queue::fake([GenerateInvoicePdf::class, GenerateReceiptPdf::class, GenerateCreditNotePdf::class]);
+        $invoice = app(InvoiceIssuer::class)->issue(app(InvoiceDrafter::class)->draft($this->partner(), $this->period), $this->admin);
+        $this->assertSame($expected, [(float) $invoice->subtotal_ht, (float) $invoice->vat_amount, (float) $invoice->total_ttc]);
+        $this->assertSame([false, 'pending_validation', null], [config('hl.billing.enabled'), config('hl.billing.vat_mode'), config('hl.billing.vat_rate')], 'réglages par défaut : rien d’activé');
+    }
+
     private function assertReversedCreditShowsNothingAvailable(string $html): void
     {
         $html = str_replace(['&nbsp;', "\u{00A0}"], ' ', $html); // la devise est liée au montant par une espace insécable

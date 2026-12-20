@@ -89,10 +89,10 @@ class PartnerCreditService
                     throw new CreditNoteException('invoice_closed', ['status' => __('billing.invoice_status_'.$invoice->status)]);
                 }
                 if ($amount > $lockedCredit->remaining()) {
-                    throw new CreditNoteException('exceeds_credit', ['remaining' => number_format($lockedCredit->remaining(), 2, ',', ' ')]);
+                    throw new CreditNoteException('exceeds_credit', ['remaining' => number_format($lockedCredit->remaining(), 2, ',', "\u{00A0}")]);
                 }
                 if ($amount > round((float) $invoice->balance, 2)) {
-                    throw new CreditNoteException('exceeds_balance', ['balance' => number_format((float) $invoice->balance, 2, ',', ' ')]);
+                    throw new CreditNoteException('exceeds_balance', ['balance' => number_format((float) $invoice->balance, 2, ',', "\u{00A0}")]);
                 }
                 $paidAfter = round((float) $invoice->paid_amount + $amount, 2);
                 $balanceAfter = round(max(0, (float) $invoice->total_ttc - $paidAfter - (float) $invoice->credited_amount), 2);
@@ -169,7 +169,7 @@ class PartnerCreditService
                     throw new CreditNoteException('credit_closed');
                 }
                 if ($amount > $locked->remaining()) {
-                    throw new CreditNoteException('exceeds_credit', ['remaining' => number_format($locked->remaining(), 2, ',', ' ')]);
+                    throw new CreditNoteException('exceeds_credit', ['remaining' => number_format($locked->remaining(), 2, ',', "\u{00A0}")]);
                 }
                 $note = trim((string) ($data['note'] ?? ''));
                 $application = $this->record($locked, PartnerCreditApplication::KIND_REFUND, $amount, $key, $admin, $now, ['refund_on' => $refundOn->toDateString(),

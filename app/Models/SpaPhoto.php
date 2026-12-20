@@ -38,6 +38,12 @@ class SpaPhoto extends Model
                 PhotoPathPolicy::assertCanAttach($spa, $photo->path);
             }
         });
+        // Photographie ajoutée ou remplacée par quelqu'un d'autre que l'Admin : la vérification des droits est à refaire.
+        static::saved(function (self $photo) {
+            if (($photo->wasRecentlyCreated || $photo->wasChanged('path')) && ! auth()->user()?->isAdmin()) {
+                Spa::whereKey($photo->spa_id)->whereNotNull('photo_rights_verified_at')->update(['photo_rights_verified_at' => null]);
+            }
+        });
     }
 
     public function spa(): BelongsTo

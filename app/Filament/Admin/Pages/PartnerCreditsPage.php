@@ -74,9 +74,9 @@ class PartnerCreditsPage extends Page
                 return [
                     Forms\Components\Hidden::make('idempotency_key')->default(fn () => (string) Str::uuid()),
                     Forms\Components\Select::make('invoice_id')->label(__('billing.credit_target_invoice'))->required()
-                        ->options($invoices->mapWithKeys(fn (Invoice $i) => [$i->id => $i->number.' · '.__('billing.balance').' '.number_format($i->balance, 2, ',', ' ').' '.$i->currency])->all()),
+                        ->options($invoices->mapWithKeys(fn (Invoice $i) => [$i->id => $i->number.' · '.__('billing.balance').' '.number_format($i->balance, 2, ',', "\u{00A0}").' '.$i->currency])->all()),
                     Forms\Components\TextInput::make('amount')->label(__('billing.amount'))->numeric()->minValue(0.01)->step(0.01)->required()
-                        ->default($credit?->remaining())->helperText(__('billing.credit_remaining').' : '.number_format($credit?->remaining() ?? 0, 2, ',', ' ')),
+                        ->default($credit?->remaining())->helperText(__('billing.credit_remaining').' : '.number_format($credit?->remaining() ?? 0, 2, ',', "\u{00A0}")),
                 ];
             })
             ->action(function (array $data, array $arguments) {
@@ -89,7 +89,7 @@ class PartnerCreditsPage extends Page
                 }
                 try {
                     $a = app(PartnerCreditService::class)->apply($credit, $invoice, auth()->user(), (float) $data['amount'], (string) $data['idempotency_key']);
-                    Notification::make()->title(__('billing.credit_applied'))->body($invoice->number.' · '.number_format($a->amount, 2, ',', ' ').' '.$credit->currency)->success()->send();
+                    Notification::make()->title(__('billing.credit_applied'))->body($invoice->number.' · '.number_format($a->amount, 2, ',', "\u{00A0}").' '.$credit->currency)->success()->send();
                     $this->redirect(static::getUrl());
                 } catch (CreditNoteException $e) {
                     Notification::make()->title(__('billing.credit_refused'))->body($e->getMessage())->danger()->persistent()->send();
@@ -107,7 +107,7 @@ class PartnerCreditsPage extends Page
                 return [
                     Forms\Components\Hidden::make('idempotency_key')->default(fn () => (string) Str::uuid()),
                     Forms\Components\TextInput::make('amount')->label(__('billing.amount'))->numeric()->minValue(0.01)->step(0.01)->required()
-                        ->default($credit?->remaining())->helperText(__('billing.credit_remaining').' : '.number_format($credit?->remaining() ?? 0, 2, ',', ' ')),
+                        ->default($credit?->remaining())->helperText(__('billing.credit_remaining').' : '.number_format($credit?->remaining() ?? 0, 2, ',', "\u{00A0}")),
                     Forms\Components\DatePicker::make('refund_on')->label(__('billing.refund_on'))->required()->maxDate(now())->default(now()),
                     Forms\Components\Select::make('method')->label(__('billing.refund_method'))->required()
                         ->options(['bank_transfer' => __('billing.refund_method_bank_transfer'), 'cash' => __('billing.refund_method_cash'), 'other' => __('billing.refund_method_other')]),
@@ -125,7 +125,7 @@ class PartnerCreditsPage extends Page
                 try {
                     $a = app(PartnerCreditService::class)->refund($credit, auth()->user(), ['amount' => $data['amount'], 'refund_on' => (string) $data['refund_on'], 'method' => (string) $data['method'],
                         'reference' => $data['reference'] ?? null, 'note' => $data['note'] ?? null], (string) $data['idempotency_key']);
-                    Notification::make()->title(__('billing.credit_refunded'))->body(number_format($a->amount, 2, ',', ' ').' '.$credit->currency)->success()->send();
+                    Notification::make()->title(__('billing.credit_refunded'))->body(number_format($a->amount, 2, ',', "\u{00A0}").' '.$credit->currency)->success()->send();
                     $this->redirect(static::getUrl());
                 } catch (CreditNoteException $e) {
                     Notification::make()->title(__('billing.credit_refused'))->body($e->getMessage())->danger()->persistent()->send();

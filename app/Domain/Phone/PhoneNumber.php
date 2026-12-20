@@ -2,6 +2,7 @@
 
 namespace App\Domain\Phone;
 
+use App\Domain\Catalogue\Presentation;
 use Illuminate\Http\Request;
 
 /**
@@ -186,7 +187,8 @@ final class PhoneNumber
         $head = strlen($national) % 2 === 1 ? substr($national, 0, 1).' ' : '';
         $rest = strlen($national) % 2 === 1 ? substr($national, 1) : $national;
 
-        return '+'.self::dialCode($iso).' '.$head.trim(chunk_split($rest, 2, ' '));
+        // Isolé dans une langue écrite de droite à gauche : sinon « +212 5 24 00 00 00 » s'affiche à l'envers.
+        return Presentation::ltr('+'.self::dialCode($iso).' '.$head.trim(chunk_split($rest, 2, ' ')));
     }
 
     public static function whatsappUrl(?string $e164): ?string

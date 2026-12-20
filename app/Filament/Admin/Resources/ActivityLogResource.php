@@ -124,7 +124,7 @@ class ActivityLogResource extends Resource
             return collect($v)->map(fn ($x, $k) => ($assoc ? self::keyLabel((string) $k).' : ' : '').self::value((string) $k, $x))->implode(', ');
         }
         if (in_array($key, ['pct', 'previous_pct'], true) && is_numeric($v)) {
-            return rtrim(rtrim(number_format((float) $v, 2, ',', ' '), '0'), ',').' %';
+            return rtrim(rtrim(number_format((float) $v, 2, ',', "\u{00A0}"), '0'), ',').' %';
         }
         if (is_string($v) && preg_match('/^(\d{4})-(0[1-9]|1[0-2])$/', $v, $m)) {
             return "$m[2]/$m[1]";

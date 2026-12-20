@@ -44,7 +44,8 @@ class LegalIdentityPagesTest extends TestCase
             ->assertSee('[dénomination sociale à compléter]')
             ->assertSee('Hetzner Online GmbH')
             ->assertDontSee('publiées avec leur autorisation')
-            ->assertSee('supports de communication publics');
+            ->assertDontSee('supports de communication publics')
+            ->assertSee('Aucune fiche n’est publiée sans l’accord écrit de l’Établissement et sans vérification des droits d’utilisation de ses photographies', false);
         $this->get('/en/mentions-legales')->assertOk()->assertSee('[company name to be completed]')->assertSee('Items in brackets')->assertDontSee('published with their permission');
         $this->get('/fr/cgu')->assertOk()->assertSee('[n° RC à compléter]')->assertDontSee('qui autorisent leur diffusion');
         $this->get('/fr/confidentialite')->assertOk()->assertSee('[adresse du siège à compléter]')->assertSee('5 ans à compter de la date de la prestation');
@@ -70,5 +71,29 @@ class LegalIdentityPagesTest extends TestCase
         config(['hl.legal' => ['company_name' => '<script>alert(1)</script>'] + self::IDENTITY]);
 
         $this->get('/fr/mentions-legales')->assertOk()->assertDontSee('<script>alert(1)</script>', false)->assertSee('&lt;script&gt;alert(1)&lt;/script&gt;', false);
+    }
+
+    public function test_common_publisher_details_come_from_a_single_reference_file(): void
+    {
+        $ref = require config_path('editeur.php');
+        foreach (['rc_number', 'ice', 'tax_id'] as $key) {
+            $this->assertNotEmpty($ref[$key]);
+            foreach (['fr', 'en', 'es', 'ar'] as $locale) {
+                $this->assertStringNotContainsString($ref[$key], (string) file_get_contents(base_path("docs/ancien-site/refonte/contenus/$locale.php")), "vitrine $locale : $key écrit en dur");
+            }
+        }
+        // Siège de référence : sans code postal (non confirmé), jamais réécrit dans les contenus de la vitrine.
+        $this->assertSame('117, Derb Jdid, Bab Doukkala, Marrakech-Médina', $ref['address']);
+        if (! env('HL_LEGAL_ADDRESS')) {
+            $this->get('/fr/mentions-legales')->assertSee('117, Derb Jdid, Bab Doukkala, Marrakech-Médina, Maroc.')->assertDontSee('Maroc, Maroc')->assertDontSee('40032');
+        }
+        foreach (['fr', 'en', 'es'] as $locale) {
+            $contents = (string) file_get_contents(base_path("docs/ancien-site/refonte/contenus/$locale.php"));
+            $this->assertStringNotContainsString('Derb Jdid', $contents, "vitrine $locale : siège écrit en dur");
+            $this->assertStringNotContainsString('40032', $contents);
+        }
+        if (! array_filter(array_map(fn ($k) => env('HL_LEGAL_'.strtoupper($k)), ['rc_number', 'ice', 'tax_id']))) {
+            $this->assertSame([$ref['rc_number'], $ref['ice'], $ref['tax_id'], $ref['address']], [config('hl.legal.rc_number'), config('hl.legal.ice'), config('hl.legal.tax_id'), config('hl.legal.address')]);
+        }
     }
 }

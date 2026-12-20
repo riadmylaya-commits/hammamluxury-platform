@@ -22,7 +22,7 @@ class RetryBookingNotifications extends Command
 
         // Facturation désactivée : ses anciennes notifications ne sont ni relancées, ni comptées, ni signalées.
         $billing = app(BillingSettings::class)->enabled();
-        $exhausted = fn (string $model) => $model::where('status', 'failed')->where('attempts', '>=', $max)
+        $exhausted = fn (string $model) => $model::whereIn('status', ['failed', 'uncertain'])->where('attempts', '>=', $max)
             ->when($model === BillingNotification::class && ! $billing, fn ($q) => $q->whereRaw('1 = 0'));
         $total = $exhausted(BookingNotification::class)->count() + $exhausted(BillingNotification::class)->count();
         $new = $exhausted(BookingNotification::class)->whereNull('alerted_at')->get()

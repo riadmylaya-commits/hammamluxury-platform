@@ -289,7 +289,7 @@ class CreditNoteService
         $totals = $this->totals($locked, $subtotal);
         $drafts = round((float) CreditNote::where('invoice_id', $locked->id)->draft()->sum('total_ttc'), 2);
         if (round((float) $locked->credited_amount + $drafts + $totals['total_ttc'], 2) > round((float) $locked->total_ttc, 2)) {
-            throw new CreditNoteException('exceeds_invoice', ['total' => number_format((float) $locked->total_ttc, 2, ',', ' ')]);
+            throw new CreditNoteException('exceeds_invoice', ['total' => number_format((float) $locked->total_ttc, 2, ',', "\u{00A0}")]);
         }
     }
 

@@ -205,7 +205,7 @@ class PaymentRecorder
         $limit = $this->cashLimit();
         $total = round($this->cashReceived($locked) + $amount, 2);
         if ($limit > 0 && $total > $limit) {
-            throw new PaymentException('cash_limit_exceeded', ['limit' => number_format($limit, 2, ',', ' '), 'total' => number_format($total, 2, ',', ' ')]);
+            throw new PaymentException('cash_limit_exceeded', ['limit' => number_format($limit, 2, ',', "\u{00A0}"), 'total' => number_format($total, 2, ',', "\u{00A0}")]);
         }
     }
 

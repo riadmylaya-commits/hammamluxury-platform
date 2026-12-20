@@ -64,7 +64,7 @@ class ImportSpaCatalogueTest extends TestCase
         $this->assertSame(3040.0, $quote['total'], 'Prix par personne : 2 × 1 520');
 
         $missing = PublicationChecklist::failures($spa);
-        $this->assertCount(1, $missing, 'Seules les photos manquent : '.implode(' | ', $missing));
+        $this->assertCount(3, $missing, 'Manquent les photos, l’accord écrit et les droits des photographies : '.implode(' | ', $missing));
         $this->assertStringContainsStringIgnoringCase('photo', $missing[0]);
 
         $password = $spa->partner->user->password;
@@ -108,7 +108,11 @@ class ImportSpaCatalogueTest extends TestCase
         $this->assertTrue($photo->is_cover);
         $this->assertMatchesRegularExpression('#^spas/'.$spa->id.'/[0-9a-f-]+\.jpg$#', $photo->path);
         Storage::disk('local')->assertExists($photo->path);
-        $this->assertSame('published', $spa->status);
+        $this->assertNotSame('published', $spa->status, 'Sans accord écrit ni droits photos : la fiche reste un brouillon privé');
+
+        $spa->update(['written_agreement_at' => now(), 'written_agreement_ref' => 'Accord de test', 'photo_rights_verified_at' => now()]);
+        $this->artisan('hl:import-spa', ['file' => base_path(self::FILE), '--photos-dir' => $dir, '--publish' => true])->assertSuccessful();
+        $this->assertSame('published', $spa->fresh()->status);
 
         $this->artisan('hl:import-spa', ['file' => base_path(self::FILE), '--photos-dir' => $dir])->assertSuccessful();
         $this->assertSame(1, $spa->photos()->count(), 'Relance : photos existantes conservées, pas de doublon');

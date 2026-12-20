@@ -1,5 +1,5 @@
 @php
-    $fmt = fn ($v) => (app()->getLocale() === 'en' ? number_format((float) $v, 2, '.', ',') : number_format((float) $v, 2, ',', ' ')).' '.$note->currency;
+    $fmt = fn ($v) => (app()->getLocale() === 'en' ? number_format((float) $v, 2, '.', ',') : number_format((float) $v, 2, ',', "\u{00A0}")).' '.$note->currency;
     $issuer = $note->issuer_snapshot ?? [];
     $partner = $note->partner_snapshot ?? [];
     $invoice = $note->invoice;

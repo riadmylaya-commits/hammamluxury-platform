@@ -100,7 +100,7 @@ return [
     'exigence' => [
         ['El lugar', 'Cada establecimiento se presenta con sus propias fotografías: lo que ve es lo que le espera.'],
         ['Los tratamientos', 'Los tratamientos, las duraciones y los precios los facilita y actualiza el propio establecimiento.'],
-        ['El acuerdo', 'Ningún establecimiento se publica sin comprobar sus datos y sin su acuerdo por escrito.'],
+        ['El acuerdo', 'Ningún establecimiento se publica sin su acuerdo por escrito, sin comprobar sus datos ni sin verificar los derechos de uso de sus fotografías. Mientras tanto, su ficha permanece como borrador privado, invisible para el público y los buscadores.'],
     ],
     'p_fiche_h' => 'Lo que los clientes ven de usted',
     'p_fiche' => [
@@ -226,10 +226,10 @@ return [
         ['Editor del sitio', [
             'JAUNE ET VERT, sociedad de responsabilidad limitada de socio único (SARL AU) de derecho marroquí',
             'Capital social: [[importe en dírhams]]',
-            'Domicilio social: 117 Derb Jdid, Bab Doukkala, 40032 Marrakech, Marruecos',
-            'Registro Mercantil de Marrakech: n.º 96347',
-            'Identificador común de la empresa (ICE): 002256350000079',
-            'Identificador fiscal (IF): 37507257',
+            'Domicilio social: {siege}, Marruecos',
+            'Registro Mercantil de Marrakech: n.º {rc}',
+            'Identificador común de la empresa (ICE): {ice}',
+            'Identificador fiscal (IF): {if}',
             'Impuesto profesional: [[número]]',
             'Representante legal: el gerente de la sociedad',
         ]],
@@ -258,7 +258,7 @@ return [
         ['Última actualización', ['[[fecha de publicación]]']],
     ],
     'confidentialite' => [
-        ['Responsable del tratamiento', ['JAUNE ET VERT SARL AU, 117 Derb Jdid, Bab Doukkala, 40032 Marrakech, Marruecos — {email}']],
+        ['Responsable del tratamiento', ['JAUNE ET VERT SARL AU, {siege}, Marruecos — {email}']],
         ['Datos recogidos', [
             'Formulario de contacto: nombre, dirección de correo electrónico, asunto y mensaje.',
             'Datos técnicos: dirección IP, fecha, hora y páginas consultadas, registradas en los registros del servidor para la seguridad del sitio.',

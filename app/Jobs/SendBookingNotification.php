@@ -2,6 +2,7 @@
 
 namespace App\Jobs;
 
+use App\Domain\Messaging\MailQuota;
 use App\Mail\BookingMail;
 use App\Mail\ReviewInviteMail;
 use App\Models\BookingNotification;
@@ -30,19 +31,27 @@ class SendBookingNotification implements ShouldQueue
 
     public const INTERRUPTED = 'Envoi interrompu avant confirmation : remise incertaine, non renvoyé automatiquement. Vérifier auprès du destinataire.';
 
+    public const DEFERRED = 'Différé : réserve du plafond d’envoi entamée. Repris automatiquement.';
+
     public function __construct(public int $notificationId) {}
 
     public function handle(): void
     {
         $n = BookingNotification::with('booking.spa.partner.user', 'booking.review')->find($this->notificationId);
-        if (! $n || in_array($n->status, ['sent', 'bounced'], true)) {
+        if (! $n || in_array($n->status, ['sent', 'bounced', 'uncertain'], true)) {
+            return;
+        }
+        // Réserve du plafond entamée : les e-mails non prioritaires attendent, la marge restante sert aux e-mails de réservation.
+        if ($n->sending_at === null && in_array($n->event, BookingNotification::DEFERRABLE, true) && MailQuota::reserved()) {
+            $n->update(['status' => 'planned', 'error' => self::DEFERRED]); // repris par hl:notifications-retry
+
             return;
         }
         // Marque posée avant la remise : si le serveur s'arrête entre la remise et l'écriture de « envoyé », la reprise
         // trouve la marque et ne renvoie pas (le client ne reçoit jamais deux fois le même e-mail).
-        if (! BookingNotification::whereKey($n->id)->whereNull('sending_at')->whereNotIn('status', ['sent', 'bounced'])->update(['sending_at' => now()])) {
+        if (! BookingNotification::whereKey($n->id)->whereNull('sending_at')->whereNotIn('status', ['sent', 'bounced', 'uncertain'])->update(['sending_at' => now()])) {
             $n->refresh();
-            if (in_array($n->status, ['sent', 'bounced'], true)) {
+            if (in_array($n->status, ['sent', 'bounced', 'uncertain'], true)) {
                 return;
             }
             if ($n->sending_at?->gt(now()->subMinutes(self::SENDING_GRACE))) {
@@ -50,7 +59,7 @@ class SendBookingNotification implements ShouldQueue
 
                 return;
             }
-            $n->update(['status' => 'failed', 'attempts' => BookingNotification::MAX_ATTEMPTS, 'failed_at' => now(), 'error' => self::INTERRUPTED]);
+            $n->update(['status' => 'uncertain', 'attempts' => BookingNotification::MAX_ATTEMPTS, 'failed_at' => now(), 'error' => self::INTERRUPTED]);
             $n->booking->log('notification_failed:'.$n->event, 'system');
 
             return;
@@ -95,7 +104,7 @@ class SendBookingNotification implements ShouldQueue
 
     public function failed(Throwable $e): void
     {
-        BookingNotification::whereKey($this->notificationId)->where('status', '!=', 'sent')
+        BookingNotification::whereKey($this->notificationId)->whereNotIn('status', ['sent', 'bounced', 'uncertain'])
             ->update(['status' => 'failed', 'failed_at' => now(), 'error' => mb_substr($e->getMessage(), 0, 500)]);
     }
 }
