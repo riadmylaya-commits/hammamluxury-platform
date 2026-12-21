@@ -6,23 +6,34 @@
 
 {{ __('emails.'.$textEvent.'.'.$textAudience.'.intro', ['spa' => $booking->spa->name, 'name' => $booking->customerName(), 'phone' => $booking->spa->phone, 'whatsapp' => $booking->spa->whatsapp ?: $booking->spa->phone]) }}
 
-**{{ __('booking.reference') }}{{ __('emails.colon') }}** {{ $booking->reference }}
-**{{ __('booking.spa') }}{{ __('emails.colon') }}** {{ $booking->spa->name }}
-**{{ __('booking.date') }}{{ __('emails.colon') }}** {{ \App\Domain\Catalogue\Presentation::date($booking->start_at) }} · {{ $booking->start_at->format('H:i') }} → {{ $booking->end_at->format('H:i') }} ({{ __('ui.morocco_time') }})
-**{{ __('booking.people') }}{{ __('emails.colon') }}** {{ $booking->party }}
-**{{ __('booking.total') }}{{ __('emails.colon') }}** {{ $money($booking->total) }}
+@php($services = array_map(fn ($line) => $line['party'].' × '.$line['treatment_name'].($line['extras'] ? ' (+ '.implode(', ', array_map(fn ($e) => $e['name'], $line['extras'])).')' : ''), $booking->quote['lines']))
+{{-- Après annulation, refus ou expiration : le montant de la réservation n'est plus à payer, seul le montant réellement dû est mis en avant (0 quand aucun frais). Même montant que dans les finances du partenaire (amountDue). --}}
+@php($closed = in_array($event, ['declined', 'expired', 'cancelled'], true))
+@php($rows = [
+    'reference' => [__('booking.reference'), $booking->reference],
+    'spa' => [__('booking.spa'), $booking->spa->name],
+    'date' => [__('booking.date'), \App\Domain\Catalogue\Presentation::date($booking->start_at)],
+    'time' => [__('emails.rows.time'), $booking->start_at->format('H:i').' → '.$booking->end_at->format('H:i').' ('.__('ui.morocco_time').')'],
+    'people' => [__('booking.people'), $booking->party],
+    'services' => [__('emails.rows.services'), $services],
+    $closed ? 'initial' : 'total' => [__('emails.rows.'.($closed ? 'initial' : 'total')), $money($booking->total)],
+] + ($closed ? ['total' => [__('emails.rows.due'), $money($event === 'cancelled' && $feeDue ? $booking->amountDue() : 0)]] : [])
+  + ($event === 'confirmed' ? ['payment' => [__('emails.rows.payment'), __('emails.rows.pay_direct'.($audience === 'partner' ? '_partner' : ''))]] : []))
+<x-mail::details :rows="$rows" />
+
+<x-mail::panel>
+**{{ __('emails.rows.cancellation_terms') }}**
+
 @if(in_array($event, ['declined', 'expired'], true))
-**{{ __('emails.fee.label') }}{{ __('emails.colon') }}** {{ __('emails.fee.none_due') }}
+{{ __('emails.fee.none_due') }}
 @elseif($event !== 'cancelled' || $feeDue)
-**{{ __('booking.conditions') }}{{ __('emails.colon') }}** @if($booking->isNonRefundable()){{ __('ui.policy.nr_booking', ['pct' => $booking->nr_discount_pct, 'amount' => $money($booking->total)]) }}@if($booking->status === 'waiting') {{ __('ui.policy.pending_free') }}@endif @elseif($booking->cancellationToConfirm()){{ __('ui.policy.standard_desc_to_confirm') }}@else{{ __('ui.policy.standard_desc', ['label' => \App\Domain\Policy\CancellationPolicy::label($booking->cancellationHours())]) }}@if($booking->isActive()) {{ \App\Domain\Policy\CancellationPolicy::deadlineNotice($booking->freeCancellationUntil(), \App\Domain\Catalogue\Presentation::dateTime($booking->freeCancellationUntil(), true), $money($booking->total), null, $booking->status === 'waiting') }}@endif @endif
+@if($booking->isNonRefundable()){{ __('ui.policy.nr_booking', ['pct' => $booking->nr_discount_pct, 'amount' => $money($booking->total)]) }}@if($booking->status === 'waiting') {{ __('ui.policy.pending_free') }}@endif @elseif($booking->cancellationToConfirm()){{ __('ui.policy.standard_desc_to_confirm') }}@else{{ __('ui.policy.standard_desc', ['label' => \App\Domain\Policy\CancellationPolicy::label($booking->cancellationHours())]) }}@if($booking->isActive()) {{ \App\Domain\Policy\CancellationPolicy::deadlineNotice($booking->freeCancellationUntil(), \App\Domain\Catalogue\Presentation::dateTime($booking->freeCancellationUntil(), true), $money($booking->total), null, $booking->status === 'waiting') }}@endif @endif
+
 @endif
 @if($event === 'cancelled')
 **{{ __('emails.fee.label') }}{{ __('emails.colon') }}** {{ (float) $booking->cancel_fee > 0 && $booking->payment_status !== 'refunded' ? __($booking->payment_status === 'paid' ? 'emails.fee.settled' : 'emails.fee.due', ['amount' => $money($booking->cancel_fee)]) : __('emails.fee.free') }}
 @endif
-
-@foreach($booking->quote['lines'] as $line)
-- {{ $line['party'] }} × {{ $line['treatment_name'] }}@if($line['extras']) (+ {{ implode(', ', array_map(fn($e) => $e['name'], $line['extras'])) }})@endif
-@endforeach
+</x-mail::panel>
 
 @if($audience === 'client' && (in_array($event, ['created', 'confirmed']) || ($event === 'cancelled' && $booking->contactVisible())))
 <x-mail::button :url="route('booking.show', ['locale' => $booking->locale, 'token' => $booking->manage_token])">

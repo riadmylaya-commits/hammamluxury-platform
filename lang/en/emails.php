@@ -3,6 +3,7 @@
 return [
     'colon' => ':',
     'deadline_format' => 'l, F j, Y \\a\\t H:i',
+    'rows' => ['initial' => 'Original amount', 'due' => 'Amount due', 'payment' => 'Payment', 'pay_direct' => 'Directly to the venue, on site. HammamLuxury does not collect any payment.', 'pay_direct_partner' => 'The client pays your venue directly. HammamLuxury does not collect any payment.', 'time' => 'Time', 'services' => 'Treatments', 'total' => 'Total amount', 'cancellation_terms' => 'Cancellation terms'],
     'created' => [
         'client_deadline' => 'You will receive a reply by :until (Morocco local time) at the latest. After that, the request expires automatically, at no cost, and we will let you know by e-mail.',
         'client_last_minute_night' => 'Last-minute request sent outside service hours: the venue replies from :open:00, within the first :minutes minutes. Your booking is only valid once confirmed.',

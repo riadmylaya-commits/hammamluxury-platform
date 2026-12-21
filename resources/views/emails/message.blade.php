@@ -6,8 +6,12 @@
 
 > {{ \Illuminate\Support\Str::limit($message->body, 300) }}
 
-**{{ __('booking.reference') }}{{ __('emails.colon') }}** {{ $booking->reference }}
-**{{ __('booking.date') }}{{ __('emails.colon') }}** {{ \App\Domain\Catalogue\Presentation::date($booking->start_at) }} · {{ $booking->start_at->format('H:i') }} ({{ __('ui.morocco_time') }})
+<x-mail::details :rows="[
+    'reference' => [__('booking.reference'), $booking->reference],
+    'spa' => [__('booking.spa'), $booking->spa->name],
+    'date' => [__('booking.date'), \App\Domain\Catalogue\Presentation::date($booking->start_at)],
+    'time' => [__('emails.rows.time'), $booking->start_at->format('H:i').' → '.$booking->end_at->format('H:i').' ('.__('ui.morocco_time').')'],
+]" />
 
 <x-mail::button :url="$url">
 {{ __('emails.message.button') }}

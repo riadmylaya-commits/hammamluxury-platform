@@ -80,7 +80,7 @@ class V59FinalCorrectionsTest extends BookingFlowTestCase
         $text = $this->mail($b, 'cancelled');
         $this->assertStringContainsString('Annulation sans frais', $text);
         $this->assertStringNotContainsString('100 %', $text);
-        $this->assertStringNotContainsString('Conditions', $text);
+        $this->assertStringNotContainsString('Annulation gratuite jusqu', $text);
         $this->assertStringContainsString('Montant dû', $text);
 
         $late = $this->request('18:00');
@@ -88,12 +88,12 @@ class V59FinalCorrectionsTest extends BookingFlowTestCase
         CarbonImmutable::setTestNow($late->start_at->subHours(3));
         $this->bookings->cancel($late->fresh(), 'client');
         $late->fresh()->forceFill(['cancel_fee' => 450.50, 'total' => 450.50])->saveQuietly();
-        $this->assertStringContainsString('Conditions'.__('emails.colon'), $this->mail($late, 'cancelled'));
+        $this->assertStringContainsString('Annulation gratuite jusqu', $this->mail($late, 'cancelled'));
 
         $this->bookings->setPaymentStatus($late->fresh(), 'partner', 'paid');
         $text = $this->mail($late, 'cancelled');
         $this->assertStringContainsString('déclarés réglés', $text);
-        $this->assertStringNotContainsString('Conditions', $text);
+        $this->assertStringNotContainsString('Annulation gratuite jusqu', $text);
         $this->assertStringContainsString('Montant dû', $text);
         $this->assertStringNotContainsString('100 %', $text);
         $this->assertStringContainsString("450.50\u{A0}MAD", $this->mail($late, 'cancelled', 'client', 'en'));
