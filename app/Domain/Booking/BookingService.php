@@ -78,9 +78,9 @@ class BookingService
      * à l'intention (prix ou durée modifiés entre-temps → refus), puis la capacité est
      * re-planifiée avant insertion atomique de la réservation, des participants et des allocations.
      */
-    public function confirmIntent(Spa $spa, string $token, array $customer): Booking
+    public function confirmIntent(Spa $spa, string $token, array $customer, ?string $shownDeadline = null): Booking
     {
-        return $this->mutations->forSpa($spa, function (Spa $current) use ($token, $customer): Booking {
+        return $this->mutations->forSpa($spa, function (Spa $current) use ($token, $customer, $shownDeadline): Booking {
             $intentId = explode('.', $token, 2)[0];
             $existing = Booking::query()->where('intent_id', $intentId)->lockForUpdate()->first();
             if ($existing && $existing->intent_token_hash !== null) {
@@ -127,10 +127,15 @@ class BookingService
             }
 
             $status = $current->instantBookingActive() ? 'confirmed' : 'waiting';
+            // L'échéance est calculée une seule fois : celle comparée à l'échéance affichée au client est celle qui est enregistrée.
+            $deadline = $this->requestDeadline($current, $start);
+            if ($status === 'waiting' && $shownDeadline !== null && $shownDeadline !== '' && $deadline[0]->format('Y-m-d H:i') !== $shownDeadline) {
+                throw new BookingException('deadline_changed', $deadline[0]->format('Y-m-d H:i'), 409);
+            }
             $booking = $this->insert($current, $start, $quote, $customer, $status, $payload['id'], $payload['locale'] ?? app()->getLocale(), meta: [
                 'intent_token_hash' => hash('sha256', $token),
                 'intent_expires_at' => CarbonImmutable::createFromTimestamp($payload['expires_at'], config('app.timezone')),
-            ]);
+            ], deadline: $deadline);
             DB::afterCommit(fn () => $this->intents->consume($payload['id'], $booking->id));
 
             return $booking;
@@ -185,7 +190,7 @@ class BookingService
         return $this->book($spa, $start, $items, $customer, 'confirmed', meta: ['source' => 'partner', 'channel' => $channel, 'created_by_user_id' => $userId], actor: 'partner');
     }
 
-    private function insert(Spa $spa, CarbonImmutable $start, array $quote, array $customer, string $status, ?string $intentId = null, ?string $locale = null, array $meta = [], string $actor = 'client'): Booking
+    private function insert(Spa $spa, CarbonImmutable $start, array $quote, array $customer, string $status, ?string $intentId = null, ?string $locale = null, array $meta = [], string $actor = 'client', ?array $deadline = null): Booking
     {
         $plan = $this->engine->plan($spa, $this->needsForQuote($spa, $start, $quote));
         if (! $plan['ok']) {
@@ -196,7 +201,7 @@ class BookingService
         $pct = $offline || $spa->isReferenced() || config('hl.launch_commission_free') ? 0.0 : $spa->partner->commissionPct();
         $commissionable = $offline ? 0.0 : round((float) ($quote['commissionable'] ?? $quote['total']), 2);
 
-        $deadline = $this->requestDeadline($spa, $start);
+        $deadline ??= $this->requestDeadline($spa, $start);
         $booking = DB::transaction(function () use ($spa, $start, $quote, $customer, $status, $intentId, $locale, $plan, $pct, $commissionable, $meta, $actor, $deadline) {
             $booking = Booking::create($meta + [
                 'spa_id' => $spa->id,
@@ -896,10 +901,11 @@ class BookingService
     /** Nombre de jours examinés pour trouver des horaires communs ; au-delà, aucune échéance n'est calculable. */
     public const RESPONSE_HORIZON_DAYS = 366;
 
-    /** Borne renvoyée quand l'établissement reste fermé sur tout l'horizon : aucune réponse possible avant cette date. */
+    /** Valeur renvoyée quand aucune plage commune ne permet de répondre sur tout l'horizon : il n'existe pas d'échéance. */
     public static function noResponseBefore(CarbonImmutable $from): CarbonImmutable
     {
-        return $from->startOfDay()->addDays(self::RESPONSE_HORIZON_DAYS + 1);
+        // Date hors de toute réservation possible : aucun rendez-vous, même lointain, ne peut être proposé ni accepté.
+        return $from->startOfDay()->setDate(9999, 12, 31);
     }
 
     /** Vrai lorsque le délai de réponse ne court pas à cet instant : service HammamLuxury fermé, ou établissement fermé. */

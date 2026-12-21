@@ -126,6 +126,7 @@ class JointHoursDeadlineTest extends BookingFlowTestCase
         $none = BookingService::noResponseBefore($from);
         $this->assertTrue($this->bookings->waitingDeadline($from, $this->reload())->equalTo($none), 'Pas de boucle, pas d’échéance pendant la fermeture');
         $this->assertTrue($this->bookings->earliestRequestStart($this->reload(), $from)->gt($from->addDays(BookingService::RESPONSE_HORIZON_DAYS)));
+        $this->assertSame(9999, $this->bookings->earliestRequestStart($this->reload(), $from)->year, 'Même un rendez-vous dans plus d’un an reste indisponible');
         $this->assertTrue(BookingService::outsideServiceHours($from, $this->reload()));
     }
 

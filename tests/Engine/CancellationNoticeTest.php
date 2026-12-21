@@ -48,7 +48,7 @@ class CancellationNoticeTest extends BookingFlowTestCase
         $confirmed = $this->bookings->accept($b->fresh());
         $this->assertSame((float) $b->total, $confirmed->cancelFeeNow(), 'Réservation confirmée : règle de l’établissement inchangée');
         Livewire::test(BookingShow::class, ['token' => $b->manage_token])
-            ->assertSee('délai d’annulation gratuite est dépassé', false)->assertDontSee("Aucun frais tant que");
+            ->assertSee('délai d’annulation gratuite est dépassé', false)->assertDontSee('Aucun frais tant que');
         $b = $confirmed;
 
         $b->update(['locale' => 'en']);

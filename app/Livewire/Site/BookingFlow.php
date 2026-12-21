@@ -341,20 +341,19 @@ class BookingFlow extends Component
             return;
         }
         RateLimiter::hit($key, 60);
-        // Page restée ouverte : si l'échéance affichée n'est plus celle qui serait enregistrée, elle est réaffichée et le client confirme à nouveau.
-        $deadline = $this->currentDeadline();
-        if ($deadline && $this->shownDeadline !== '' && $deadline->format('Y-m-d H:i') !== $this->shownDeadline) {
-            $this->error = __('ui.deadline_updated', ['deadline' => Presentation::dateTime($deadline, true)]);
-
-            return;
-        }
         $customer = [
             'first_name' => $this->first_name, 'last_name' => $this->last_name, 'email' => $this->email,
             'phone' => PhoneNumber::normalize($this->phone, $this->phoneCountry), 'hotel' => $this->hotel ?: null, 'note' => $this->note ?: null,
         ];
         try {
-            $booking = app(BookingService::class)->confirmIntent($this->spa, $this->intentToken, $customer);
+            $booking = app(BookingService::class)->confirmIntent($this->spa, $this->intentToken, $customer, $this->shownDeadline);
         } catch (BookingException $e) {
+            // Page restée ouverte : l'échéance qui allait être enregistrée n'est plus celle affichée ; elle est réaffichée et le client envoie à nouveau.
+            if ($e->reason === 'deadline_changed') {
+                $this->error = __('ui.deadline_updated', ['deadline' => Presentation::dateTime(CarbonImmutable::parse($e->getMessage()), true)]);
+
+                return;
+            }
             if (in_array($e->reason, ['unavailable', 'intent_expired', 'intent_replayed', 'price_changed', 'busy'], true)) {
                 $this->error = $e->reason === 'unavailable' ? __('ui.slot_gone') : $e->getMessage();
                 $this->step = 2;
