@@ -90,6 +90,12 @@ class JointHoursDeadlineTest extends BookingFlowTestCase
         DB::table('blocks')->delete();
         $this->close('2026-06-02 12:00:00', '2026-06-02 15:00:00');
         $this->assertSame('2026-06-02 16:00', $this->until('2026-06-02 11:00'), 'Fermeture en cours de journée : le délai s’interrompt');
+        // De nombreuses fermetures courtes (une par jour pendant un mois) : le calcul reste immédiat et exact.
+        foreach (range(3, 30) as $d) {
+            $this->close(sprintf('2026-06-%02d 12:00:00', $d), sprintf('2026-06-%02d 12:30:00', $d));
+        }
+        $this->assertSame('2026-06-02 16:00', $this->until('2026-06-02 11:00'));
+        $this->assertSame('2026-06-04 12:45', $this->until('2026-06-04 10:15'), '30 minutes de fermeture au milieu du délai');
         DB::table('blocks')->delete();
         // Fermeture après minuit : la fin de soirée appartient encore à la veille.
         $this->hours(18 * 60, 26 * 60);

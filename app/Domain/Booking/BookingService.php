@@ -940,7 +940,8 @@ class BookingService
                         $cut[] = [$s, min($e, $bs)];
                         $cut[] = [max($s, $be), $e];
                     }
-                    $ranges = $cut;
+                    // Les fragments vides sont écartés à chaque fermeture : la liste ne grossit pas avec le nombre de fermetures.
+                    $ranges = array_filter($cut, fn ($r) => $r[0] < $r[1]);
                 }
                 $ranges = array_filter($ranges, fn ($r) => $r[0] < $r[1]);
                 usort($ranges, fn ($a, $b) => $a[0] <=> $b[0]);
