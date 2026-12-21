@@ -2,6 +2,7 @@
 
 namespace Tests\Engine;
 
+use App\Domain\Catalogue\Presentation;
 use App\Domain\Messaging\InlineLogo;
 use App\Mail\BookingMail;
 use Illuminate\Mail\Markdown;
@@ -13,12 +14,12 @@ class MailPresentationTest extends BookingFlowTestCase
     {
         $b = $this->submit($this->intent('17:00', ['treatment' => $this->h->id, 'party' => 1]))['booking'];
 
-        foreach (['fr' => ['Horaire', 'Prestations', 'Montant total', 'Conditions d’annulation', 'Heure du Maroc'],
-            'en' => ['Time', 'Treatments', 'Total amount', 'Cancellation terms', 'Morocco local time'],
-            'es' => ['Horario', 'Servicios', 'Importe total', 'Condiciones de cancelación', 'Hora de Marruecos']] as $locale => $labels) {
+        foreach (['fr' => ['Horaire', 'Prestations', 'Montant', 'Conditions d’annulation', 'Heure du Maroc'],
+            'en' => ['Time', 'Treatments', 'mount', 'Cancellation terms', 'Morocco local time'],
+            'es' => ['Horario', 'Servicios', 'Importe', 'Condiciones de cancelación', 'Hora de Marruecos']] as $locale => $labels) {
             foreach (['created', 'confirmed', 'declined', 'cancelled', 'expired'] as $event) {
                 $html = (new BookingMail($b, $event, 'client'))->locale($locale)->render();
-                $this->assertSame(7, substr_count($html, 'class="details-label"'), "$locale/$event : sept lignes");
+                $this->assertSame($event === 'created' ? 7 : 8, substr_count($html, 'class="details-label"'), "$locale/$event : une ligne par information");
                 foreach ($labels as $label) {
                     $this->assertStringContainsString($label, $html, "$locale/$event");
                 }
@@ -28,6 +29,32 @@ class MailPresentationTest extends BookingFlowTestCase
                 $this->assertStringContainsString('#c4753b', $html);
             }
         }
+    }
+
+    public function test_a_closed_request_shows_the_original_amount_and_zero_due_and_a_confirmation_says_payment_goes_to_the_venue(): void
+    {
+        $b = $this->submit($this->intent('17:00', ['treatment' => $this->h->id, 'party' => 1]))['booking'];
+        $text = fn (string $event, string $locale, string $audience = 'client') => preg_replace('/\s+/', ' ', html_entity_decode(strip_tags((new BookingMail($b->fresh(), $event, $audience))->locale($locale)->render())));
+        $zero = Presentation::money(0, $b->currency);
+        $total = Presentation::money($b->total, $b->currency);
+
+        foreach (['fr' => ['Montant initial', 'Montant dû', 'Directement auprès de l’établissement'],
+            'en' => ['Original amount', 'Amount due', 'Directly to the venue'],
+            'es' => ['Importe inicial', 'Importe debido', 'Directamente en el establecimiento']] as $locale => [$initial, $due, $direct]) {
+            foreach (['declined', 'expired', 'cancelled'] as $event) {
+                $t = $text($event, $locale);
+                $this->assertStringContainsString("$initial $total", $t, "$locale/$event");
+                $this->assertStringContainsString("$due $zero", $t, "$locale/$event");
+            }
+            $this->assertStringContainsString($direct, $text('confirmed', $locale));
+            $this->assertStringNotContainsString($due.' ', $text('confirmed', $locale));
+            $this->assertStringNotContainsString($direct, $text('created', $locale));
+        }
+        $this->assertStringContainsString('Le client règle directement auprès de votre établissement', $text('confirmed', 'fr', 'partner'));
+
+        $this->bookings->accept($b->fresh());
+        $b->fresh()->forceFill(['status' => 'cancelled', 'cancel_fee' => 120])->saveQuietly();
+        $this->assertStringContainsString('Montant dû '.Presentation::money(120, $b->currency), $text('cancelled', 'fr'));
     }
 
     public function test_the_plain_text_version_carries_no_markup(): void

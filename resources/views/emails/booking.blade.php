@@ -7,15 +7,19 @@
 {{ __('emails.'.$textEvent.'.'.$textAudience.'.intro', ['spa' => $booking->spa->name, 'name' => $booking->customerName(), 'phone' => $booking->spa->phone, 'whatsapp' => $booking->spa->whatsapp ?: $booking->spa->phone]) }}
 
 @php($services = array_map(fn ($line) => $line['party'].' × '.$line['treatment_name'].($line['extras'] ? ' (+ '.implode(', ', array_map(fn ($e) => $e['name'], $line['extras'])).')' : ''), $booking->quote['lines']))
-<x-mail::details :rows="[
+{{-- Après annulation, refus ou expiration : le montant de la réservation n'est plus à payer, seul le montant réellement dû est mis en avant (0 quand aucun frais). --}}
+@php($closed = in_array($event, ['declined', 'expired', 'cancelled'], true))
+@php($rows = [
     'reference' => [__('booking.reference'), $booking->reference],
     'spa' => [__('booking.spa'), $booking->spa->name],
     'date' => [__('booking.date'), \App\Domain\Catalogue\Presentation::date($booking->start_at)],
     'time' => [__('emails.rows.time'), $booking->start_at->format('H:i').' → '.$booking->end_at->format('H:i').' ('.__('ui.morocco_time').')'],
     'people' => [__('booking.people'), $booking->party],
     'services' => [__('emails.rows.services'), $services],
-    'total' => [__('emails.rows.total'), $money($booking->total)],
-]" />
+    $closed ? 'initial' : 'total' => [__('emails.rows.'.($closed ? 'initial' : 'total')), $money($booking->total)],
+] + ($closed ? ['total' => [__('emails.rows.due'), $money($event === 'cancelled' && $feeDue ? $booking->cancel_fee : 0)]] : [])
+  + ($event === 'confirmed' ? ['payment' => [__('emails.rows.payment'), __('emails.rows.pay_direct'.($audience === 'partner' ? '_partner' : ''))]] : []))
+<x-mail::details :rows="$rows" />
 
 <x-mail::panel>
 **{{ __('emails.rows.cancellation_terms') }}**
