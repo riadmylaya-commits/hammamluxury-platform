@@ -4,6 +4,7 @@
 return array_replace_recursive(require __DIR__.'/../en/emails.php', [
     'colon' => ':',
     'deadline_format' => 'l j F Y، H:i',
+    'rows' => ['time' => 'التوقيت', 'services' => 'الخدمات', 'total' => 'المبلغ الإجمالي', 'cancellation_terms' => 'شروط الإلغاء'],
     'created' => [
         'client_deadline' => 'ستتلقون ردّاً في أجل أقصاه ⁨:until⁩ (بتوقيت المغرب). بعد هذا الأجل ينتهي الطلب تلقائياً، دون أي رسوم، ونخبركم بذلك عبر البريد الإلكتروني.',
         'client_last_minute_night' => 'طلب في آخر لحظة أُرسل خارج أوقات الرد على الطلبات: تردّ عليكم المؤسسة ابتداءً من الساعة ⁨:open⁩، خلال أول :minutes دقيقة. لا يصبح حجزكم سارياً إلا بعد تأكيده.',

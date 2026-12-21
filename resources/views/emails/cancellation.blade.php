@@ -3,9 +3,12 @@
 
 {{ __("emails.cancellation.$event.$audience.intro", ['spa' => $booking->spa->name, 'name' => $booking->customerName(), 'response' => __('emails.cancellation.response.'.($request->client_response ?? 'none'))]) }}
 
-**{{ __('booking.reference') }}{{ __('emails.colon') }}** {{ $booking->reference }}
-**{{ __('booking.spa') }}{{ __('emails.colon') }}** {{ $booking->spa->name }}
-**{{ __('booking.date') }}{{ __('emails.colon') }}** {{ \App\Domain\Catalogue\Presentation::date($booking->start_at) }} · {{ $booking->start_at->format('H:i') }} → {{ $booking->end_at->format('H:i') }} ({{ __('ui.morocco_time') }})
+<x-mail::details :rows="[
+    'reference' => [__('booking.reference'), $booking->reference],
+    'spa' => [__('booking.spa'), $booking->spa->name],
+    'date' => [__('booking.date'), \App\Domain\Catalogue\Presentation::date($booking->start_at)],
+    'time' => [__('emails.rows.time'), $booking->start_at->format('H:i').' → '.$booking->end_at->format('H:i').' ('.__('ui.morocco_time').')'],
+]" />
 
 @if($event === 'requested')
 **{{ __('emails.cancellation.reason') }}{{ __('emails.colon') }}** {{ $request->reason }}
