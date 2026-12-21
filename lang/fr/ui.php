@@ -322,6 +322,7 @@ return [
         'free_until' => 'Annulation gratuite jusqu’au :date (heure du Maroc).',
         'late_now' => 'Le délai d’annulation gratuite est dépassé : en cas d’annulation, 100 % du montant (:amount) reste dû à l’établissement.',
         'pending_free' => 'Aucun frais tant que votre demande n’est pas confirmée par l’établissement : jusque-là, vous pouvez l’annuler librement.',
+        'pending_free_partner' => 'Aucun frais pour le client tant que vous n’avez pas confirmé la demande : jusque-là, il peut l’annuler librement.',
         'once_confirmed' => 'Une fois la réservation confirmée :',
         'form_open' => 'Annulation gratuite jusqu’au :date, heure du Maroc (:label avant le rendez-vous). Ensuite, 100 % du montant (:amount) reste dû à l’établissement.',
         'form_late' => 'Délai d’annulation gratuite dépassé (:label avant le rendez-vous) : une fois la réservation confirmée, 100 % du montant (:amount) reste dû à l’établissement en cas d’annulation.',

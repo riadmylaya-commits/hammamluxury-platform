@@ -319,6 +319,7 @@ return [
         'free_until' => 'Free cancellation until :date (Morocco local time).',
         'late_now' => 'The free-cancellation deadline has passed: if you cancel, 100% of the amount (:amount) remains due to the venue.',
         'pending_free' => 'No fee as long as your request has not been confirmed by the venue: until then, you can cancel it freely.',
+        'pending_free_partner' => 'No fee for the guest as long as you have not confirmed the request: until then, they can cancel it freely.',
         'once_confirmed' => 'Once the booking is confirmed:',
         'form_open' => 'Free cancellation until :date, Morocco local time (:label before your appointment). After that, 100% of the amount (:amount) is due to the venue.',
         'form_late' => 'Free-cancellation deadline passed (:label before your appointment): once the booking is confirmed, 100% of the amount (:amount) remains due to the venue if you cancel.',

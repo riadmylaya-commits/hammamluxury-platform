@@ -36,7 +36,7 @@ class CancellationNoticeTest extends BookingFlowTestCase
         foreach (['client', 'partner'] as $audience) {
             $mail = html_entity_decode((new BookingMail($b, 'created', $audience))->render());
             $this->assertStringNotContainsString('Annulation gratuite jusqu’au', $mail, "E-mail $audience : aucune date limite passée");
-            $this->assertStringContainsString('Aucun frais tant que votre demande n’est pas confirmée', $mail, 'Demande en attente : aucuns frais avant confirmation');
+            $this->assertStringContainsString($audience === 'partner' ? 'Aucun frais pour le client tant que vous n’avez pas confirmé la demande' : 'Aucun frais tant que votre demande n’est pas confirmée', $mail, 'Demande en attente : aucuns frais avant confirmation');
             $this->assertStringContainsString('une fois la réservation confirmée, 100 %', $mail);
             $this->assertStringContainsString('jusqu’à 24 h avant le rendez-vous', $mail, 'La règle de l’établissement reste rappelée telle quelle');
         }
