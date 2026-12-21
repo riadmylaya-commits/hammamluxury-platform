@@ -14,6 +14,7 @@ class CatalogueSpanish
         'treatments' => ['name_fr' => 'name_es', 'description_fr' => 'description_es', 'conditions_fr' => 'conditions_es'],
         'extras' => ['name_fr' => 'name_es'],
         'treatment_steps' => ['label' => 'label_es'],
+        'resource_types' => ['name_fr' => 'name_es'],
     ];
 
     /** @return array<string, string> */

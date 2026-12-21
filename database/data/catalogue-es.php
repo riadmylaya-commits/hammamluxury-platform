@@ -543,4 +543,13 @@ return [
     'Étapes : nettoyage à l\'eau de rose, extraction des comédons, exfoliation, pose du masque (massage des pieds pendant la pose), modelage du visage. Peau hydratée, nourrie et sublimée.' => 'Etapas: limpieza con agua de rosas, extracción de comedones, exfoliación, aplicación de la mascarilla (masaje de pies durante la aplicación), masaje facial. Piel hidratada, nutrida y embellecida.',
     'Étapes : nettoyage à l\'eau de rose, extraction des comédons, exfoliation, pose du masque (massage des pieds pendant la pose), modelage du visage. Remède naturel qui hydrate, nourrit, purifie et régénère la peau pour un éclat naturel.' => 'Etapas: limpieza con agua de rosas, extracción de comedones, exfoliación, aplicación de la mascarilla (masaje de pies durante la aplicación), masaje facial. Remedio natural que hidrata, nutre, purifica y regenera la piel para una luminosidad natural.',
     'Évasion Orientale' => 'Evasión Oriental',
+    'Salle de soin' => 'Sala de tratamiento',
+    'Cabine de massage' => 'Cabina de masaje',
+    'Jacuzzi' => 'Jacuzzi',
+    'Praticien(ne)' => 'Terapeuta',
+    'Praticien' => 'Terapeuta',
+    'Salle de repos' => 'Sala de descanso',
+    'Piscine' => 'Piscina',
+    'Sauna' => 'Sauna',
+    'Maroc' => 'Marruecos',
 ];

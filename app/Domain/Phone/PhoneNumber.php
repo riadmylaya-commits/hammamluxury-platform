@@ -4,6 +4,7 @@ namespace App\Domain\Phone;
 
 use App\Domain\Catalogue\Presentation;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Lang;
 
 /**
  * Numéros de téléphone au format international E.164 (ex. +212612345678).
@@ -72,7 +73,9 @@ final class PhoneNumber
 
     public static function countryName(string $iso, ?string $locale = null): string
     {
-        $locale = str_starts_with((string) ($locale ?? app()->getLocale()), 'en') ? 'en' : 'fr';
+        // Langue demandée si elle dispose de la liste des pays (fr, en, es, ar), sinon français.
+        $locale = substr((string) ($locale ?? app()->getLocale()), 0, 2);
+        $locale = Lang::has('phone.'.$iso, $locale, false) ? $locale : 'fr';
 
         return __('phone.'.$iso, [], $locale);
     }

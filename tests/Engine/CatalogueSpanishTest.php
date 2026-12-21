@@ -27,6 +27,13 @@ class CatalogueSpanishTest extends BookingFlowTestCase
         app()->setLocale('es');
         $this->assertSame('Hammam tradicional', $t->tr('name'));
         $this->assertSame('Masaje con aceite de argán', $step->fresh()->displayLabel());
+        // Étape sans intitulé : le nom du type d'espace s'affiche, lui aussi en espagnol.
+        $type = $step->resourceType;
+        $type->forceFill(['name_fr' => 'Salle de soin', 'name_en' => 'Treatment room', 'name_es' => null])->saveQuietly();
+        $step->fresh()->forceFill(['label' => null, 'label_en' => null, 'label_es' => null])->saveQuietly();
+        CatalogueSpanish::fill($this->spa->id);
+        $this->assertSame('Sala de tratamiento', $type->fresh()->name_es);
+        $this->assertSame('Sala de tratamiento', $step->fresh()->displayLabel());
         app()->setLocale('en');
         $this->assertSame($t->name_en, $t->tr('name'));
     }
