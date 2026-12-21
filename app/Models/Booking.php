@@ -347,6 +347,31 @@ class Booking extends Model
         return __('partner.payment_statuses')[$this->payment_status] ?? (string) $this->payment_status;
     }
 
+    /**
+     * Lignes de la réservation avec les intitulés dans la langue d'affichage en cours.
+     * Dans la langue de la réservation, l'intitulé enregistré fait foi ; dans une autre, il est relu dans le catalogue
+     * (soin ou supplément supprimé, ou sans traduction : l'intitulé enregistré est conservé).
+     */
+    public function localizedLines(?string $locale = null): array
+    {
+        $locale = substr($locale ?: app()->getLocale(), 0, 2);
+        $lines = $this->quote['lines'] ?? [];
+        if ($lines === [] || $locale === substr((string) $this->locale, 0, 2)) {
+            return $lines;
+        }
+        $treatments = Treatment::whereIn('id', array_column($lines, 'treatment_id'))->get()->keyBy('id');
+        $extras = Extra::whereIn('id', array_merge([], ...array_map(fn ($l) => array_column($l['extras'] ?? [], 'id'), $lines)))->get()->keyBy('id');
+        foreach ($lines as &$line) {
+            $line['treatment_name'] = $treatments->get($line['treatment_id'] ?? null)?->tr('name', $locale) ?: $line['treatment_name'];
+            foreach ($line['extras'] as &$extra) {
+                $extra['name'] = $extras->get($extra['id'] ?? null)?->tr('name', $locale) ?: $extra['name'];
+            }
+            unset($extra);
+        }
+
+        return $lines;
+    }
+
     /** Montant acquis par réalisation ou frais d'absence ; distinct d'un paiement déclaré sur place. */
     public function amountDue(): float
     {

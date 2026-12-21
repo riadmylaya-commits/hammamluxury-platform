@@ -4,9 +4,11 @@ namespace Tests\Engine;
 
 use App\Domain\Catalogue\Presentation;
 use App\Domain\Messaging\InlineLogo;
+use App\Livewire\Site\BookingShow;
 use App\Mail\BookingMail;
 use Illuminate\Mail\Markdown;
 use Illuminate\Support\Facades\Mail;
+use Livewire\Livewire;
 
 class MailPresentationTest extends BookingFlowTestCase
 {
@@ -29,6 +31,29 @@ class MailPresentationTest extends BookingFlowTestCase
                 $this->assertStringContainsString('#c4753b', $html);
             }
         }
+    }
+
+    public function test_treatment_names_follow_the_language_of_the_reader_in_emails_and_on_the_tracking_page(): void
+    {
+        $this->h->forceFill(['name_fr' => 'Hammam et massage', 'name_en' => 'Hammam and massage', 'name_es' => 'Hammam y masaje'])->saveQuietly();
+        app()->setLocale('es');
+        $b = $this->submit($this->intent('17:00', ['treatment' => $this->h->id, 'party' => 1]))['booking'];
+        app()->setLocale('fr');
+        $this->assertSame('es', $b->locale);
+
+        foreach (['fr' => 'Hammam et massage', 'en' => 'Hammam and massage', 'es' => 'Hammam y masaje'] as $locale => $name) {
+            foreach (['client', 'partner'] as $audience) {
+                $this->assertStringContainsString('1 × '.$name, html_entity_decode((new BookingMail($b->fresh(), 'created', $audience))->locale($locale)->render()), "$locale/$audience");
+            }
+            app()->setLocale($locale);
+            Livewire::test(BookingShow::class, ['token' => $b->manage_token])->assertSee($name);
+        }
+        app()->setLocale('fr');
+
+        // Dans la langue de la réservation, l'intitulé enregistré fait foi, même si le soin est renommé ensuite.
+        $this->h->forceFill(['name_es' => 'Otro nombre', 'name_en' => ''])->saveQuietly();
+        $this->assertSame('Hammam y masaje', $b->fresh()->localizedLines('es')[0]['treatment_name']);
+        $this->assertSame('Hammam et massage', $b->fresh()->localizedLines('en')[0]['treatment_name'], 'Sans traduction : repli du catalogue');
     }
 
     public function test_a_closed_request_shows_the_original_amount_and_zero_due_and_a_confirmation_says_payment_goes_to_the_venue(): void

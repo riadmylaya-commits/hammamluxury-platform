@@ -148,7 +148,7 @@
 <aside class="card recap">
     <h3>{{ __('ui.recap') }}</h3>
     <dl>
-        @foreach ($b->quote['lines'] as $l)
+        @foreach ($b->localizedLines() as $l)
             <dt>{{ count($b->quote['lines']) > 1 ? __('ui.person_n', ['n' => $l['participant_no']]) : __('ui.recap_treatment') }}</dt>
             <dd>{{ $l['treatment_name'] }}@if ($l['party'] > 1) ×{{ $l['party'] }}@endif @foreach ($l['extras'] as $e)<br><span class="xs muted">+ {{ $e['name'] }}@if ($e['qty'] > 1) ×{{ $e['qty'] }}@endif</span>@endforeach</dd>
         @endforeach
