@@ -52,9 +52,25 @@ class MailPresentationTest extends BookingFlowTestCase
         }
         $this->assertStringContainsString('Le client règle directement auprès de votre établissement', $text('confirmed', 'fr', 'partner'));
 
+    }
+
+    public function test_a_late_cancellation_shows_the_same_amount_in_the_terms_the_email_the_booking_and_the_partner_finances(): void
+    {
+        $b = $this->submit($this->intent('17:00', ['treatment' => $this->h->id, 'party' => 2]))['booking'];
         $this->bookings->accept($b->fresh());
-        $b->fresh()->forceFill(['status' => 'cancelled', 'cancel_fee' => 120])->saveQuietly();
-        $this->assertStringContainsString('Montant dû '.Presentation::money(120, $b->currency), $text('cancelled', 'fr'));
+        $this->travelTo($b->fresh()->freeCancellationUntil()->addMinute());
+        $b = $this->bookings->cancel($b->fresh(), 'client')->fresh();
+        $total = Presentation::money($b->total, $b->currency);
+
+        $this->assertSame((float) $b->total, (float) $b->cancel_fee, 'Hors délai : 100 % du montant');
+        $this->assertSame((float) $b->total, $b->amountDue(), 'Finances du partenaire');
+        foreach (['fr' => ['Montant initial', 'Montant dû'], 'en' => ['Original amount', 'Amount due'], 'es' => ['Importe inicial', 'Importe debido']] as $locale => [$initial, $due]) {
+            foreach (['client', 'partner'] as $audience) {
+                $t = preg_replace('/\s+/', ' ', html_entity_decode(strip_tags((new BookingMail($b, 'cancelled', $audience))->locale($locale)->render())));
+                $this->assertStringContainsString("$initial $total", $t, "$locale/$audience");
+                $this->assertStringContainsString("$due $total", $t, "$locale/$audience");
+            }
+        }
     }
 
     public function test_the_plain_text_version_carries_no_markup(): void
