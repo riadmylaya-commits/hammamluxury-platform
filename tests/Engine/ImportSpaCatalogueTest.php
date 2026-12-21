@@ -224,6 +224,12 @@ class ImportSpaCatalogueTest extends TestCase
         $step = $h1()->steps()->first();
         $this->assertSame(['Hammam et gommage', 'EN étape saisie', 'ES etapa'], [$step->label, $step->label_en, $step->label_es]);
 
+        // Étape remplacée par une étape d'une autre nature (massage au lieu de hammam) : la traduction de l'ancienne n'est pas reprise.
+        $spec['treatments'][0]['steps'][0] = ['kind' => 'massage', 'label_fr' => 'Massage du dos', 'label_en' => 'Back massage', 'duration_min' => 40];
+        file_put_contents($file, json_encode($spec));
+        $this->artisan('hl:import-spa', ['file' => $file])->assertSuccessful();
+        $this->assertSame('Back massage', $h1()->steps()->first()->label_en);
+
         // Un champ resté vide est toujours rempli par le fichier, puis par le dictionnaire espagnol.
         $other = $spa->treatments()->where('slug', '!=', 'h1-hammam-beldi-40-mn')->where('status', 'active')->orderBy('sort_order')->firstOrFail();
         $this->assertNotEmpty($other->name_en);
@@ -256,6 +262,29 @@ class ImportSpaCatalogueTest extends TestCase
         $spec['treatments'][count($spec['treatments']) - 1]['steps'] = [['kind' => 'soin', 'duration_min' => 20]];
         file_put_contents($file, json_encode($spec));
         $this->artisan('hl:import-spa', ['file' => $file])->assertFailed();
+    }
+
+    public function test_provisional_conditions_of_a_draft_are_replaced_once_its_duration_is_confirmed(): void
+    {
+        $spec = json_decode(file_get_contents(base_path(self::FILE)), true);
+        $spec['treatments'][] = ['code' => 'W1', 'section' => 'BEAUTÉ', 'category' => 'other', 'name_fr' => 'Épilation jambes', 'name_en' => 'Leg waxing',
+            'price_per_person' => 150, 'duration_to_confirm' => true, 'steps' => []];
+        $file = tempnam(sys_get_temp_dir(), 'hl').'.json';
+        file_put_contents($file, json_encode($spec));
+        $this->artisan('hl:import-spa', ['file' => $file])->assertSuccessful();
+        $spa = Spa::where('slug', 'mythic-oriental-spa-marrakech')->firstOrFail();
+        $draft = fn () => $spa->treatments()->where('slug', 'like', 'w1-%')->firstOrFail();
+        $this->assertSame('Duración por confirmar', $draft()->conditions_es);
+
+        $last = count($spec['treatments']) - 1;
+        unset($spec['treatments'][$last]['duration_to_confirm']);
+        $spec['treatments'][$last]['steps'] = [['kind' => 'massage', 'label_fr' => 'Épilation', 'duration_min' => 30]];
+        $spec['treatments'][$last] += ['conditions_fr' => 'Sur rendez-vous', 'conditions_en' => 'By appointment', 'conditions_es' => 'Con cita previa'];
+        file_put_contents($file, json_encode($spec));
+        $this->artisan('hl:import-spa', ['file' => $file])->assertSuccessful();
+
+        $t = $draft();
+        $this->assertSame(['active', 'Sur rendez-vous', 'By appointment', 'Con cita previa'], [$t->status, $t->conditions_fr, $t->conditions_en, $t->conditions_es]);
     }
 
     public function test_google_listing_fields_are_imported_and_cleared_when_absent(): void

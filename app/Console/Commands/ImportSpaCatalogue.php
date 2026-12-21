@@ -253,8 +253,10 @@ class ImportSpaCatalogue extends Command
             $duration = $toConfirm ? 0 : array_sum(array_map(fn ($s) => (int) $s['duration_min'], $row['steps']));
             // Une traduction déjà enregistrée (saisie par l'établissement ou importée) n'est jamais effacée ni remplacée : le fichier ne remplit que les champs vides.
             $old = $spa->treatments()->where('slug', $slug)->first();
-            $oldSteps = $old ? $old->steps()->orderBy('position')->get(['label', 'label_en', 'label_es', 'position']) : collect();
+            $oldSteps = $old ? $old->steps()->orderBy('position')->get(['label', 'label_en', 'label_es', 'position', 'resource_type_id']) : collect();
             $oldExtras = $old ? $old->extras()->get(['name_fr', 'name_en', 'name_es'])->keyBy(fn ($e) => CatalogueSpanish::key($e->name_fr)) : collect();
+            // Brouillon « durée à confirmer » : ses conditions provisoires (et leur traduction) ne sont pas une saisie de l'établissement.
+            $oldConditions = $old && $old->conditions_fr !== self::DURATION_TO_CONFIRM_FR;
             $newLabels = array_map(fn ($s) => CatalogueSpanish::key((string) ($s['label_fr'] ?? '')), $toConfirm ? [] : array_values($row['steps']));
             $t = $spa->treatments()->updateOrCreate(['slug' => $slug], [
                 'category' => $row['category'],
@@ -270,22 +272,23 @@ class ImportSpaCatalogue extends Command
                 'party_max' => (int) ($row['party_max'] ?? 4),
                 'included' => $row['included'] ?? null,
                 'conditions_fr' => $toConfirm ? self::DURATION_TO_CONFIRM_FR : ($row['conditions_fr'] ?? null),
-                'conditions_en' => $toConfirm ? self::DURATION_TO_CONFIRM_EN : $this->translation($old?->conditions_en === self::DURATION_TO_CONFIRM_EN ? null : $old?->conditions_en, $row['conditions_en'] ?? null),
+                'conditions_en' => $toConfirm ? self::DURATION_TO_CONFIRM_EN : $this->translation($oldConditions ? $old->conditions_en : null, $row['conditions_en'] ?? null),
                 'sort_order' => $i,
                 'status' => $toConfirm ? 'inactive' : 'active',
                 'name_es' => $this->translation($old?->name_es, $row['name_es'] ?? null),
                 'description_es' => $this->translation($old?->description_es, $row['description_es'] ?? null),
-                'conditions_es' => $this->translation($old?->conditions_es, $row['conditions_es'] ?? null),
+                'conditions_es' => $this->translation($oldConditions ? $old->conditions_es : null, $row['conditions_es'] ?? null),
             ]);
             $t->steps()->delete();
             $offset = 0;
             foreach (array_values($toConfirm ? [] : $row['steps']) as $k => $step) {
-                // Étape retrouvée par son intitulé français ; à défaut par sa position, si l'ancienne étape de ce rang a été renommée.
+                // Étape retrouvée par son intitulé français ; à défaut par sa position, si l'ancienne étape de ce rang, de même nature (hammam, massage…), a été renommée.
                 $label = CatalogueSpanish::key((string) ($step['label_fr'] ?? ''));
+                $typeId = $this->resourceType($spa, $step['kind'])->id;
                 $was = $oldSteps->first(fn ($o) => CatalogueSpanish::key((string) $o->label) === $label)
-                    ?? $oldSteps->first(fn ($o) => (int) $o->position === $k && ! in_array(CatalogueSpanish::key((string) $o->label), $newLabels, true));
+                    ?? $oldSteps->first(fn ($o) => (int) $o->position === $k && (int) $o->resource_type_id === $typeId && ! in_array(CatalogueSpanish::key((string) $o->label), $newLabels, true));
                 $t->steps()->create([
-                    'resource_type_id' => $this->resourceType($spa, $step['kind'])->id,
+                    'resource_type_id' => $typeId,
                     'label' => $step['label_fr'] ?? null,
                     'label_en' => $this->translation($was?->label_en, $step['label_en'] ?? null),
                     'label_es' => $this->translation($was?->label_es, $step['label_es'] ?? null),
