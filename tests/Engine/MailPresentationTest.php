@@ -53,7 +53,8 @@ class MailPresentationTest extends BookingFlowTestCase
         // Dans la langue de la réservation, l'intitulé enregistré fait foi, même si le soin est renommé ensuite.
         $this->h->forceFill(['name_es' => 'Otro nombre', 'name_en' => ''])->saveQuietly();
         $this->assertSame('Hammam y masaje', $b->fresh()->localizedLines('es')[0]['treatment_name']);
-        $this->assertSame('Hammam et massage', $b->fresh()->localizedLines('en')[0]['treatment_name'], 'Sans traduction : repli du catalogue');
+        $this->assertSame('Hammam y masaje', $b->fresh()->localizedLines('en')[0]['treatment_name'], 'Sans traduction dans la langue du lecteur : intitulé enregistré');
+        $this->assertSame('Hammam y masaje', $b->fresh()->localizedLines('ar')[0]['treatment_name']);
     }
 
     public function test_a_closed_request_shows_the_original_amount_and_zero_due_and_a_confirmation_says_payment_goes_to_the_venue(): void

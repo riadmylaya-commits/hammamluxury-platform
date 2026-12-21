@@ -362,9 +362,9 @@ class Booking extends Model
         $treatments = Treatment::whereIn('id', array_column($lines, 'treatment_id'))->get()->keyBy('id');
         $extras = Extra::whereIn('id', array_merge([], ...array_map(fn ($l) => array_column($l['extras'] ?? [], 'id'), $lines)))->get()->keyBy('id');
         foreach ($lines as &$line) {
-            $line['treatment_name'] = $treatments->get($line['treatment_id'] ?? null)?->tr('name', $locale) ?: $line['treatment_name'];
+            $line['treatment_name'] = $treatments->get($line['treatment_id'] ?? null)?->getAttribute('name_'.$locale) ?: $line['treatment_name'];
             foreach ($line['extras'] as &$extra) {
-                $extra['name'] = $extras->get($extra['id'] ?? null)?->tr('name', $locale) ?: $extra['name'];
+                $extra['name'] = $extras->get($extra['id'] ?? null)?->getAttribute('name_'.$locale) ?: $extra['name'];
             }
             unset($extra);
         }
