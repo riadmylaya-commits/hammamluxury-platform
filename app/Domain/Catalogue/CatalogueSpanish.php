@@ -53,10 +53,10 @@ class CatalogueSpanish
 
                         continue;
                     }
-                    if (! $dryRun) {
-                        DB::table($table)->where('id', $row->id)->update([$target => $es]);
-                    }
-                    $filled++;
+                    // La condition est reposée à l'écriture : un texte saisi entre-temps n'est pas remplacé.
+                    $filled += $dryRun ? 1 : DB::table($table)->where('id', $row->id)
+                        ->where(fn ($q) => $q->whereNull($target)->orWhere($target, ''))
+                        ->update([$target => $es]);
                 }
             }
         }
