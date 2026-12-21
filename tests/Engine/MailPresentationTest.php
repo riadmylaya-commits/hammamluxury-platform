@@ -32,11 +32,15 @@ class MailPresentationTest extends BookingFlowTestCase
 
     public function test_the_plain_text_version_carries_no_markup(): void
     {
+        $this->h->update(['name_fr' => 'Hammam enfant <12 ans']);
         $b = $this->submit($this->intent('17:00', ['treatment' => $this->h->id, 'party' => 1]))['booking'];
         $mail = (new BookingMail($b, 'created', 'client'))->locale('fr');
         $text = (string) app(Markdown::class)->renderText('emails.booking', $mail->buildViewData() + $mail->content()->with);
 
         $this->assertStringContainsString('Horaire : 17:00', $text);
+        $this->assertStringContainsString('Hammam enfant <12 ans', $text);
+        $this->assertStringContainsString('Montant total', $text);
+        $this->assertStringContainsString('/reservation/', $text);
         $this->assertStringNotContainsString('<td', $text);
         $this->assertStringNotContainsString('<table', $text);
     }
