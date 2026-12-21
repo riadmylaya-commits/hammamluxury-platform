@@ -3,6 +3,7 @@
 namespace App\Providers;
 
 use App\Domain\Booking\CancellationService;
+use App\Domain\Messaging\InlineLogo;
 use App\Domain\Messaging\RecipientAllowlist;
 use App\Events\BookingCreated;
 use App\Events\BookingExpired;
@@ -50,6 +51,7 @@ class AppServiceProvider extends ServiceProvider
         RateLimiter::for('api', fn (Request $r) => Limit::perMinute(120)->by($r->ip()));
 
         Event::listen(MessageSending::class, RecipientAllowlist::class);
+        Event::listen(MessageSending::class, InlineLogo::class);
         Event::listen(BookingCreated::class, [SendBookingNotifications::class, 'handleCreated']);
         Event::listen(BookingStatusChanged::class, [SendBookingNotifications::class, 'handleStatus']);
         Event::listen(BookingExpired::class, [SendBookingNotifications::class, 'handleExpired']);

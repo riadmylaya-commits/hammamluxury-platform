@@ -3,6 +3,7 @@
 return [
     'colon' => ' :',
     'deadline_format' => 'l j F Y \\à H\\hi',
+    'rows' => ['initial' => 'Montant initial', 'due' => 'Montant dû', 'payment' => 'Paiement', 'pay_direct' => 'Directement auprès de l’établissement, sur place. HammamLuxury n’encaisse aucun paiement.', 'pay_direct_partner' => 'Le client règle directement auprès de votre établissement. HammamLuxury n’encaisse aucun paiement.', 'time' => 'Horaire', 'services' => 'Prestations', 'total' => 'Montant total', 'cancellation_terms' => 'Conditions d’annulation'],
     'created' => [
         'client_deadline' => 'Vous recevrez une réponse au plus tard le :until (heure du Maroc). Passé ce délai, la demande expire automatiquement, sans aucun frais, et nous vous en informons par e-mail.',
         'client_last_minute_night' => 'Demande de dernière minute envoyée en dehors des horaires de service : l’établissement vous répond à partir de :open h, dans les :minutes premières minutes. Votre réservation n’est valable qu’après sa confirmation.',
