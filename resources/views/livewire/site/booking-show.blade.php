@@ -65,9 +65,9 @@
             <b class="small">{{ __($b->status === 'cancelled' && $b->isRequest() ? 'partner.cancellation' : 'ui.policy.title') }}</b>
             @if (! ($b->status === 'cancelled' && $b->isRequest()))
             <p class="small" style="margin:6px 0">
-                @if ($b->isNonRefundable())<span class="chip acc xs">{{ __('ui.policy.summary_nr', ['pct' => $b->nr_discount_pct]) }}</span> {{ $b->status === 'cancelled' && ! $b->cancel_fee ? __('ui.policy.nr_booking_waived') : __('ui.policy.nr_booking', ['pct' => $b->nr_discount_pct, 'amount' => $fmt($b->total)]) }}@if ($b->isWaiting()) {{ __('ui.policy.pending_free') }}@endif
+                @if ($b->isNonRefundable())<span class="chip acc xs">{{ __('ui.policy.summary_nr', ['pct' => $b->nr_discount_pct]) }}</span> @if ($b->isWaiting()){{ __('ui.policy.once_confirmed') }} @endif{{ $b->status === 'cancelled' && ! $b->cancel_fee ? __('ui.policy.nr_booking_waived') : __('ui.policy.nr_booking', ['pct' => $b->nr_discount_pct, 'amount' => $fmt($b->total)]) }}
                 @elseif ($b->cancellationToConfirm()){{ __('ui.policy.standard_desc_to_confirm') }}
-                @else{{ __('ui.policy.standard_desc', ['label' => \App\Domain\Policy\CancellationPolicy::label($b->cancellationHours())]) }} @if ($b->isActive()){{ \App\Domain\Policy\CancellationPolicy::deadlineNotice($b->freeCancellationUntil(), \App\Domain\Catalogue\Presentation::dateTime($b->freeCancellationUntil()), $fmt($b->total), null, $b->isWaiting()) }}@endif
+                @else @if ($b->isWaiting()){{ __('ui.policy.once_confirmed') }} @endif{{ __('ui.policy.standard_desc', ['label' => \App\Domain\Policy\CancellationPolicy::label($b->cancellationHours())]) }} @if ($b->isActive()){{ \App\Domain\Policy\CancellationPolicy::deadlineNotice($b->freeCancellationUntil(), \App\Domain\Catalogue\Presentation::dateTime($b->freeCancellationUntil()), $fmt($b->total), null, $b->isWaiting()) }}@endif
                 @endif
             </p>
             @endif
