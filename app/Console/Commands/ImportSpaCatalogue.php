@@ -44,6 +44,12 @@ class ImportSpaCatalogue extends Command
 
     protected $description = 'Importe ou met à jour un établissement et son catalogue depuis un fichier JSON (idempotent)';
 
+    /** Traduction à enregistrer : celle déjà en place si elle existe, sinon celle du fichier. */
+    private function translation(?string $existing, ?string $fromFile): ?string
+    {
+        return trim((string) $existing) !== '' ? $existing : $fromFile;
+    }
+
     public function handle(OnboardingService $onboarding, BookingMutation $mutations): int
     {
         $file = (string) $this->argument('file');
@@ -64,7 +70,7 @@ class ImportSpaCatalogue extends Command
             $extras = collect($spec['extras'] ?? [])->keyBy('code');
             $counts = $mutations->forSpa($spa, fn (Spa $current) => $this->catalogue($current, $spec['treatments'], $extras));
             $photos = $this->photos($spa, $spec['photos'] ?? []);
-            // Les étapes et suppléments sont recréés à chaque import : leurs intitulés espagnols sont reposés depuis le dictionnaire.
+            // Les intitulés espagnols encore vides sont remplis depuis le dictionnaire ; une traduction en place n'est jamais remplacée.
             CatalogueSpanish::fill($spa->id);
         } catch (InvalidArgumentException $e) {
             $this->error($e->getMessage());
@@ -245,12 +251,17 @@ class ImportSpaCatalogue extends Command
             $keep[] = $slug;
             $toConfirm = ! empty($row['duration_to_confirm']);
             $duration = $toConfirm ? 0 : array_sum(array_map(fn ($s) => (int) $s['duration_min'], $row['steps']));
+            // Une traduction déjà enregistrée (saisie par l'établissement ou importée) n'est jamais effacée ni remplacée : le fichier ne remplit que les champs vides.
+            $old = $spa->treatments()->where('slug', $slug)->first();
+            $oldSteps = $old ? $old->steps()->orderBy('position')->get(['label', 'label_en', 'label_es', 'position']) : collect();
+            $oldExtras = $old ? $old->extras()->get(['name_fr', 'name_en', 'name_es'])->keyBy(fn ($e) => CatalogueSpanish::key($e->name_fr)) : collect();
+            $newLabels = array_map(fn ($s) => CatalogueSpanish::key((string) ($s['label_fr'] ?? '')), $toConfirm ? [] : array_values($row['steps']));
             $t = $spa->treatments()->updateOrCreate(['slug' => $slug], [
                 'category' => $row['category'],
                 'name_fr' => $row['name_fr'],
-                'name_en' => $row['name_en'] ?? null,
+                'name_en' => $this->translation($old?->name_en, $row['name_en'] ?? null),
                 'description_fr' => $row['description_fr'] ?? null,
-                'description_en' => $row['description_en'] ?? null,
+                'description_en' => $this->translation($old?->description_en, $row['description_en'] ?? null),
                 'duration_min' => $duration,
                 'price_solo' => $row['price_per_person'],
                 'price_couple' => $row['price_couple'] ?? null,
@@ -259,18 +270,25 @@ class ImportSpaCatalogue extends Command
                 'party_max' => (int) ($row['party_max'] ?? 4),
                 'included' => $row['included'] ?? null,
                 'conditions_fr' => $toConfirm ? self::DURATION_TO_CONFIRM_FR : ($row['conditions_fr'] ?? null),
-                'conditions_en' => $toConfirm ? self::DURATION_TO_CONFIRM_EN : ($row['conditions_en'] ?? null),
+                'conditions_en' => $toConfirm ? self::DURATION_TO_CONFIRM_EN : $this->translation($old?->conditions_en === self::DURATION_TO_CONFIRM_EN ? null : $old?->conditions_en, $row['conditions_en'] ?? null),
                 'sort_order' => $i,
                 'status' => $toConfirm ? 'inactive' : 'active',
-            ] + array_intersect_key($row, array_flip(['name_es', 'description_es', 'conditions_es'])));
+                'name_es' => $this->translation($old?->name_es, $row['name_es'] ?? null),
+                'description_es' => $this->translation($old?->description_es, $row['description_es'] ?? null),
+                'conditions_es' => $this->translation($old?->conditions_es, $row['conditions_es'] ?? null),
+            ]);
             $t->steps()->delete();
             $offset = 0;
             foreach (array_values($toConfirm ? [] : $row['steps']) as $k => $step) {
+                // Étape retrouvée par son intitulé français ; à défaut par sa position, si l'ancienne étape de ce rang a été renommée.
+                $label = CatalogueSpanish::key((string) ($step['label_fr'] ?? ''));
+                $was = $oldSteps->first(fn ($o) => CatalogueSpanish::key((string) $o->label) === $label)
+                    ?? $oldSteps->first(fn ($o) => (int) $o->position === $k && ! in_array(CatalogueSpanish::key((string) $o->label), $newLabels, true));
                 $t->steps()->create([
                     'resource_type_id' => $this->resourceType($spa, $step['kind'])->id,
                     'label' => $step['label_fr'] ?? null,
-                    'label_en' => $step['label_en'] ?? null,
-                    'label_es' => $step['label_es'] ?? null,
+                    'label_en' => $this->translation($was?->label_en, $step['label_en'] ?? null),
+                    'label_es' => $this->translation($was?->label_es, $step['label_es'] ?? null),
                     'duration_min' => (int) $step['duration_min'],
                     'offset_min' => $offset,
                     'staff_per_person' => OnboardingService::staffFor($step['kind'], $step['staff'] ?? null),
@@ -281,11 +299,12 @@ class ImportSpaCatalogue extends Command
             $t->extras()->delete();
             foreach ($row['extras'] ?? [] as $code) {
                 $e = $extras->get($code);
+                $was = $oldExtras->get(CatalogueSpanish::key($e['name_fr']));
                 $t->extras()->create([
                     'spa_id' => $spa->id,
                     'name_fr' => $e['name_fr'],
-                    'name_en' => $e['name_en'] ?? null,
-                    'name_es' => $e['name_es'] ?? null,
+                    'name_en' => $this->translation($was?->name_en, $e['name_en'] ?? null),
+                    'name_es' => $this->translation($was?->name_es, $e['name_es'] ?? null),
                     'price' => $e['price'],
                     'extra_min' => (int) ($e['extra_min'] ?? 0),
                     'applies_to' => $e['applies_to'] ?? null,

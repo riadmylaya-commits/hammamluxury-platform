@@ -64,7 +64,7 @@ class CatalogueSpanish
         return ['filled' => $filled, 'missing' => array_values(array_unique($missing))];
     }
 
-    private static function key(string $text): string
+    public static function key(string $text): string
     {
         return mb_strtolower(trim(preg_replace('/\s+/u', ' ', str_replace('’', "'", $text))));
     }

@@ -185,6 +185,51 @@ class ImportSpaCatalogueTest extends TestCase
         $this->artisan('hl:import-spa', ['file' => base_path(self::FILE), '--portfolio' => 'proprietaire@gmail.test'])->expectsOutputToContain('n’est pas un compte administrateur')->assertFailed();
     }
 
+    public function test_a_catalogue_update_never_erases_or_replaces_translations_entered_by_the_venue(): void
+    {
+        $spec = json_decode(file_get_contents(base_path(self::FILE)), true);
+        $this->artisan('hl:import-spa', ['file' => base_path(self::FILE)])->assertSuccessful();
+        $spa = Spa::where('slug', 'mythic-oriental-spa-marrakech')->firstOrFail();
+        $h1 = fn () => $spa->treatments()->where('slug', 'h1-hammam-beldi-40-mn')->firstOrFail();
+
+        // L'établissement saisit ses propres traductions dans son espace.
+        $h1()->update(['name_en' => 'EN saisi', 'description_en' => 'EN description saisie', 'conditions_en' => 'EN conditions saisies',
+            'name_es' => 'ES saisi', 'description_es' => 'ES descripción', 'conditions_es' => 'ES condiciones']);
+        $h1()->steps()->update(['label_en' => 'EN étape saisie', 'label_es' => 'ES etapa']);
+        $h1()->extras()->where('name_fr', 'like', 'Purification%')->update(['name_en' => 'EN supplément saisi', 'name_es' => 'ES suplemento']);
+
+        // Mise à jour du catalogue : prix modifié, traductions absentes du fichier pour ce soin, son étape et son supplément.
+        $spec['treatments'][0]['price_per_person'] = 480;
+        unset($spec['treatments'][0]['name_en'], $spec['treatments'][0]['description_en'], $spec['treatments'][0]['steps'][0]['label_en'], $spec['extras'][0]['name_en']);
+        $file = tempnam(sys_get_temp_dir(), 'hl').'.json';
+        file_put_contents($file, json_encode($spec));
+        $this->artisan('hl:import-spa', ['file' => $file])->assertSuccessful();
+        // Puis fichier d'origine, qui porte d'autres traductions anglaises : elles ne remplacent pas celles en place.
+        $this->artisan('hl:import-spa', ['file' => base_path(self::FILE)])->assertSuccessful();
+
+        $t = $h1();
+        $this->assertSame(450.0, (float) $t->price_solo, 'Le reste du catalogue est bien mis à jour');
+        $this->assertSame(['EN saisi', 'EN description saisie', 'EN conditions saisies', 'ES saisi', 'ES descripción', 'ES condiciones'],
+            [$t->name_en, $t->description_en, $t->conditions_en, $t->name_es, $t->description_es, $t->conditions_es]);
+        $this->assertSame(['EN étape saisie', 'ES etapa'], [$t->steps()->first()->label_en, $t->steps()->first()->label_es]);
+        $extra = $t->extras()->where('name_fr', 'like', 'Purification%')->firstOrFail();
+        $this->assertSame(['EN supplément saisi', 'ES suplemento'], [$extra->name_en, $extra->name_es]);
+
+        // Étape renommée en français : la traduction saisie reste attachée à l'étape de même rang.
+        $spec = json_decode(file_get_contents(base_path(self::FILE)), true);
+        $spec['treatments'][0]['steps'][0]['label_fr'] = 'Hammam et gommage';
+        unset($spec['treatments'][0]['steps'][0]['label_en']);
+        file_put_contents($file, json_encode($spec));
+        $this->artisan('hl:import-spa', ['file' => $file])->assertSuccessful();
+        $step = $h1()->steps()->first();
+        $this->assertSame(['Hammam et gommage', 'EN étape saisie', 'ES etapa'], [$step->label, $step->label_en, $step->label_es]);
+
+        // Un champ resté vide est toujours rempli par le fichier, puis par le dictionnaire espagnol.
+        $other = $spa->treatments()->where('slug', '!=', 'h1-hammam-beldi-40-mn')->where('status', 'active')->orderBy('sort_order')->firstOrFail();
+        $this->assertNotEmpty($other->name_en);
+        $this->assertNotEmpty($other->name_es);
+    }
+
     public function test_treatment_without_published_duration_is_kept_as_hidden_draft_to_confirm(): void
     {
         $spec = json_decode(file_get_contents(base_path(self::FILE)), true);
