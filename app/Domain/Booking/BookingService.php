@@ -11,6 +11,7 @@ use App\Events\CancellationArbitrationRequired;
 use App\Mail\RefundRequestMail;
 use App\Models\ActivityLog;
 use App\Models\Allocation;
+use App\Models\Block;
 use App\Models\Booking;
 use App\Models\BookingDecline;
 use App\Models\BookingRefund;
@@ -851,27 +852,26 @@ class BookingService
 
     /* ------------------------------------------------------------------ Expiration */
 
+    /**
+     * Échéance d'une demande reçue à $from : le délai ne court que lorsque le service HammamLuxury (config hl.admin_hours)
+     * et l'établissement sont ouverts en même temps. Rien n'expire la nuit, un jour de fermeture ni avant l'ouverture.
+     */
     public function waitingDeadline(?CarbonImmutable $from = null, ?Spa $spa = null, ?int $minutes = null): CarbonImmutable
     {
         $hours = $spa?->waitingTtlHours() ?? (float) config('hl.waiting_ttl_hours');
         $from ??= CarbonImmutable::now();
         $minutes ??= (int) round(60 * $hours);
-        // Pour tous les établissements, le délai ne court que pendant les heures de service (config hl.admin_hours) : rien n'expire la nuit.
-        [$open, $close] = config('hl.admin_hours');
         $t = $from;
-        while ($minutes > 0) {
-            $dayOpen = $t->setTime($open, 0);
-            $dayClose = $t->setTime($close, 0);
-            if ($t < $dayOpen) {
-                $t = $dayOpen;
-            } elseif ($t >= $dayClose) {
-                $t = $t->addDay()->setTime($open, 0);
-
+        foreach (self::responseWindows($from, $spa) as [$start, $end]) {
+            if ($minutes <= 0) {
+                break;
+            }
+            if ($end <= $t) {
                 continue;
             }
-            // Carbon renvoie une durée fractionnaire : arrondir au supérieur, sinon la dernière minute avant la fermeture donne 0 et la boucle ne progresse plus.
-            $avail = max(1, (int) ceil($t->diffInMinutes($dayClose, false)));
-            $use = min($avail, $minutes);
+            $t = max($t, $start);
+            // Carbon renvoie une durée fractionnaire : arrondir au supérieur, sinon la dernière minute avant la fermeture donne 0.
+            $use = min(max(1, (int) ceil($t->diffInMinutes($end, false))), $minutes);
             $t = $t->addMinutes($use);
             $minutes -= $use;
         }
@@ -879,13 +879,74 @@ class BookingService
         return $t;
     }
 
-    /** Vrai en dehors des heures de service (config hl.admin_hours) : le délai de réponse ne court pas. */
-    public static function outsideServiceHours(?CarbonImmutable $at = null): bool
+    /** Premier instant, à partir de $at, où le délai de réponse court : $at lui-même pendant les horaires communs, sinon la prochaine ouverture commune. */
+    public static function responseOpensAt(?CarbonImmutable $at = null, ?Spa $spa = null): CarbonImmutable
     {
         $at ??= CarbonImmutable::now();
-        [$open, $close] = config('hl.admin_hours');
+        foreach (self::responseWindows($at, $spa) as [$start, $end]) {
+            if ($end > $at) {
+                return max($at, $start);
+            }
+        }
 
-        return $at->hour < $open || $at->hour >= $close;
+        return $at;
+    }
+
+    /** Vrai lorsque le délai de réponse ne court pas à cet instant : service HammamLuxury fermé, ou établissement fermé. */
+    public static function outsideServiceHours(?CarbonImmutable $at = null, ?Spa $spa = null): bool
+    {
+        $at ??= CarbonImmutable::now();
+
+        return self::responseOpensAt($at, $spa) > $at;
+    }
+
+    /**
+     * Plages successives pendant lesquelles le délai de réponse court, à partir de $from : heures de service HammamLuxury,
+     * réduites aux horaires d'ouverture de l'établissement et privées de ses fermetures exceptionnelles (blocages de tout l'établissement).
+     * Sans horaires enregistrés, ou si l'établissement reste fermé tout le mois, seules les heures de service comptent : une demande finit toujours par expirer.
+     *
+     * @return iterable<array{0: CarbonImmutable, 1: CarbonImmutable}>
+     */
+    private static function responseWindows(CarbonImmutable $from, ?Spa $spa): iterable
+    {
+        [$open, $close] = config('hl.admin_hours');
+        $followSpa = $spa && config('hl.response_follows_spa_hours', true) && $spa->hours->isNotEmpty();
+        $horizon = 31;
+        $closures = $followSpa
+            ? Block::where('spa_id', $spa->id)->where('scope', 'spa')->where('end_at', '>', $from)->where('start_at', '<', $from->addDays($horizon + 1))
+                ->orderBy('start_at')->get(['start_at', 'end_at'])->map(fn ($b) => [$b->start_at->toImmutable(), $b->end_at->toImmutable()])->all()
+            : [];
+        $at = fn (CarbonImmutable $day, int $min) => $day->addDays(intdiv($min, 1440))->setTime(intdiv($min % 1440, 60), $min % 60);
+
+        for ($pass = $followSpa ? 0 : 1; $pass < 2; $pass++) {
+            for ($d = 0; $d <= ($pass ? PHP_INT_MAX : $horizon); $d++) {
+                $day = $from->startOfDay()->addDays($d);
+                $service = [$day->setTime($open, 0), $close >= 24 ? $day->addDay() : $day->setTime($close, 0)];
+                if ($pass) {
+                    yield $service;
+
+                    continue;
+                }
+                // Horaires du jour, et fin de ceux de la veille quand l'établissement ferme après minuit (weekday : 0 = lundi).
+                $ranges = [];
+                foreach ([$day->subDay(), $day] as $base) {
+                    foreach ($spa->openingRanges($base->dayOfWeekIso - 1) as [$o, $c]) {
+                        $ranges[] = [max($service[0], $at($base, $o)), min($service[1], $at($base, $c))];
+                    }
+                }
+                foreach ($closures as [$bs, $be]) {
+                    $cut = [];
+                    foreach ($ranges as [$s, $e]) {
+                        $cut[] = [$s, min($e, $bs)];
+                        $cut[] = [max($s, $be), $e];
+                    }
+                    $ranges = $cut;
+                }
+                $ranges = array_filter($ranges, fn ($r) => $r[0] < $r[1]);
+                usort($ranges, fn ($a, $b) => $a[0] <=> $b[0]);
+                yield from $ranges;
+            }
+        }
     }
 
     /** Échéance « dernière minute » d'une demande reçue à $now, ou null si l'établissement n'y a pas droit à cet instant. */
@@ -898,7 +959,7 @@ class BookingService
         $deadline = $this->waitingDeadline($now, $spa, (int) config('hl.last_minute.response_minutes'));
         // Réglage strict : la demande doit arriver pendant les heures de service et recevoir sa réponse le jour même.
         if (! config('hl.last_minute.night_requests')
-            && ($now->hour < config('hl.admin_hours')[0] || ! $deadline->isSameDay($now))) {
+            && (self::outsideServiceHours($now, $spa) || ! $deadline->isSameDay($now))) {
             return null;
         }
 

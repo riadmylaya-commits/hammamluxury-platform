@@ -46,7 +46,7 @@
 @endif
 @if($audience === 'client' && $event === 'created' && $booking->status === 'waiting' && $booking->expires_at)
 @if($booking->last_minute)
-{{ __('emails.created.client_last_minute'.(\App\Domain\Booking\BookingService::outsideServiceHours($booking->created_at->toImmutable()) ? '_night' : ''), ['minutes' => config('hl.last_minute.response_minutes'), 'open' => config('hl.admin_hours')[0]]) }}
+{{ __('emails.created.client_last_minute'.(\App\Domain\Booking\BookingService::outsideServiceHours($booking->created_at->toImmutable(), $booking->spa) ? '_night' : ''), ['minutes' => config('hl.last_minute.response_minutes'), 'start' => \App\Domain\Catalogue\Presentation::dateTime(\App\Domain\Booking\BookingService::responseOpensAt($booking->created_at->toImmutable(), $booking->spa), true)]) }}
 
 @endif
 {{ __('emails.created.client_deadline', ['until' => $booking->expires_at->locale(app()->getLocale())->translatedFormat(__('emails.deadline_format'))]) }}
@@ -58,7 +58,7 @@
 @endif
 @if($audience === 'partner' && $event === 'created')
 @if($booking->last_minute)
-**{{ __('emails.created.partner_last_minute'.(\App\Domain\Booking\BookingService::outsideServiceHours($booking->created_at->toImmutable()) ? '_night' : ''), ['minutes' => config('hl.last_minute.response_minutes'), 'open' => config('hl.admin_hours')[0]]) }}**
+**{{ __('emails.created.partner_last_minute'.(\App\Domain\Booking\BookingService::outsideServiceHours($booking->created_at->toImmutable(), $booking->spa) ? '_night' : ''), ['minutes' => config('hl.last_minute.response_minutes'), 'start' => \App\Domain\Catalogue\Presentation::dateTime(\App\Domain\Booking\BookingService::responseOpensAt($booking->created_at->toImmutable(), $booking->spa), true)]) }}**
 
 @endif
 @if($booking->last_minute)

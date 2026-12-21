@@ -77,7 +77,7 @@ return array_replace_recursive(require __DIR__.'/../en/support.php', [
         ],
         1 => [
             'q' => '¿De cuánto tiempo dispongo para responder?',
-            'a' => 'La hora límite se indica en el correo de cada solicitud. El plazo solo corre durante el horario de servicio; nada caduca por la noche. Sin respuesta, la solicitud caduca automáticamente y el horario queda libre.',
+            'a' => 'La hora límite se indica en el correo de cada solicitud. El plazo solo corre cuando HammamLuxury (8 h – 21 h) y su establecimiento están abiertos a la vez; nada caduca por la noche ni en un día de cierre. Sin respuesta, la solicitud caduca automáticamente y el horario queda libre.',
         ],
         2 => [
             'q' => '¿Cómo modifico mi horario o bloqueo una franja?',

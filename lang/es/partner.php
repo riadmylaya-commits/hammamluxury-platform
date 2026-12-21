@@ -51,7 +51,7 @@ return array_replace_recursive(require __DIR__.'/../en/partner.php', [
     'default_value' => 'Por defecto: :v',
     'min_lead' => 'Antelación mínima para reservar',
     'last_minute' => 'Aceptar solicitudes de última hora',
-    'last_minute_help' => 'Opcional. Si lo activa, los clientes pueden solicitar un tratamiento próximo (como muy pronto 1 h 30 después de su solicitud). En ese caso debe responder en :minutes minutos, entre las :open h y las :close h. Al activarlo, se compromete a responder con rapidez: una solicitud recibida por la noche para un tratamiento a primera hora espera su respuesta entre las :open h y las :open h 30. Sin respuesta, la solicitud caduca y el horario se libera: nunca se confirma nada en su lugar.',
+    'last_minute_help' => 'Opcional. Si lo activa, los clientes pueden solicitar un tratamiento próximo (como muy pronto 1 h 30 después de su solicitud). En ese caso debe responder en :minutes minutos, contados durante su horario de apertura, entre las :open h y las :close h. Al activarlo, se compromete a responder con rapidez: una solicitud recibida por la noche para un tratamiento a primera hora espera su respuesta en los primeros :minutes minutos tras su apertura. Sin respuesta, la solicitud caduca y el horario se libera: nunca se confirma nada en su lugar.',
     'last_minute_withdrawn' => 'Opción retirada por HammamLuxury. Escríbanos desde la página Asistencia para restablecerla.',
     'last_minute_badge' => 'Última hora · antes de las :until',
     'last_minute_short' => 'Última hora',

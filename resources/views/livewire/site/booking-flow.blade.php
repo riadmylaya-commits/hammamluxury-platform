@@ -180,7 +180,7 @@
         <div wire:loading.remove wire:target="pickDate">
         @if ($slots)
             <div class="slots">@foreach ($slots as $s)<button type="button" aria-pressed="{{ $time === $s ? 'true' : 'false' }}" wire:click="pickTime('{{ $s }}')">{{ $s }}</button>@endforeach</div>
-            @if ($lastMinuteUntil)<div class="notice warn" style="margin-top:8px"><b>{{ __('ui.last_minute_title') }}</b> {{ __($offHours ? 'ui.last_minute_slot_night' : 'ui.last_minute_slot', ['open' => config('hl.admin_hours')[0], 'minutes' => config('hl.last_minute.response_minutes')]) }}</div>@endif
+            @if ($lastMinuteUntil)<div class="notice warn" style="margin-top:8px"><b>{{ __('ui.last_minute_title') }}</b> {{ __($offHours ? 'ui.last_minute_slot_night' : 'ui.last_minute_slot', ['start' => $responseStart, 'minutes' => config('hl.last_minute.response_minutes')]) }}</div>@endif
             @if ($time)<div class="muted small" style="margin-top:8px">{{ __('ui.ends_at', ['time' => \Carbon\CarbonImmutable::parse("$date $time")->addMinutes($quote['duration_min'])->format('H:i')]) }} · {{ $quote['duration_min'] }}&nbsp;{{ __('ui.min') }}</div>@endif
         @else
             <div class="notice"><b>{{ __('ui.no_slots') }}</b><br>{{ $slotsReason }}<br><span class="muted">{{ __('ui.try_other') }}</span></div>
@@ -220,10 +220,10 @@
             <div class="notice info"><b>{{ __('ui.instant_title') }}</b> {{ __('ui.instant_help') }} {{ __('ui.no_account') }}</div>
         @else
             @if ($lastMinuteUntil)
-            <div class="notice warn" wire:poll.60s><b class="pol-t">{{ __('ui.last_minute_title') }}</b>{!! \App\Domain\Policy\CancellationPolicy::emph(__($offHours ? 'ui.last_minute_notice_night' : 'ui.last_minute_notice', ['open' => config('hl.admin_hours')[0], 'minutes' => config('hl.last_minute.response_minutes'), 'until' => $lastMinuteUntil]), $lastMinuteUntil) !!}<span class="pol-p">{{ __('ui.no_account') }}</span></div>
+            <div class="notice warn" wire:poll.60s><b class="pol-t">{{ __('ui.last_minute_title') }}</b>{!! \App\Domain\Policy\CancellationPolicy::emph(__($offHours ? 'ui.last_minute_notice_night' : 'ui.last_minute_notice', ['start' => $responseStart, 'minutes' => config('hl.last_minute.response_minutes'), 'until' => $lastMinuteUntil]), $lastMinuteUntil) !!}<span class="pol-p">{{ __('ui.no_account') }}</span></div>
             @else
-            @if ($nightDeadline)<div class="notice warn" wire:poll.60s>{!! \App\Domain\Policy\CancellationPolicy::emph(__('ui.night_notice', ['open' => config('hl.admin_hours')[0], 'close' => config('hl.admin_hours')[1], 'deadline' => $nightDeadline]), $nightDeadline) !!}</div>@endif
-            <div class="notice info">{!! \App\Domain\Policy\CancellationPolicy::emphLead(($spa->isReferenced() ? __('ui.no_payment_referenced', ['hours' => $spa->waitingTtlHours(), 'open' => config('hl.admin_hours')[0], 'close' => config('hl.admin_hours')[1]]) : __('ui.no_payment', ['hours' => $spa->waitingTtlHours(), 'open' => config('hl.admin_hours')[0], 'close' => config('hl.admin_hours')[1]])).($nightDeadline ? '' : ' '.__('ui.night_rule', ['open' => config('hl.admin_hours')[0], 'close' => config('hl.admin_hours')[1]]))) !!}<span class="pol-p">{{ __('ui.no_account') }}</span></div>
+            @if ($deadline)<div class="notice warn" wire:poll.60s data-deadline>{!! \App\Domain\Policy\CancellationPolicy::emph(__($offHours ? 'ui.night_notice' : 'ui.deadline_notice', ['start' => $responseStart, 'deadline' => $deadline]), $deadline) !!}</div>@endif
+            <div class="notice info">{!! \App\Domain\Policy\CancellationPolicy::emphLead(($spa->isReferenced() ? __('ui.no_payment_referenced', ['hours' => $spa->waitingTtlHours(), 'open' => config('hl.admin_hours')[0], 'close' => config('hl.admin_hours')[1]]) : __('ui.no_payment', ['hours' => $spa->waitingTtlHours(), 'open' => config('hl.admin_hours')[0], 'close' => config('hl.admin_hours')[1]]))) !!}<span class="pol-p">{{ __('ui.no_account') }}</span></div>
             @endif
         @endif
         <div x-ref="fail" x-show="failed" x-cloak class="offline-note" role="alert">{{ __('ui.send_failed') }}</div>

@@ -452,8 +452,12 @@ class BookingFlow extends Component
             return null;
         }
 
-        // De nuit, l'échéance tombe le lendemain : la date est indiquée avec l'heure.
-        return BookingService::outsideServiceHours() ? Presentation::dateTime($until) : Presentation::clock($until);
+        // Hors horaires communs, l'échéance tombe un autre jour : la date est indiquée avec l'heure.
+        if (BookingService::outsideServiceHours(null, $this->spa)) {
+            return Presentation::dateTime($until);
+        }
+
+        return Presentation::clock($until).($until->isSameDay(now()) ? '' : ' ('.Presentation::date($until).')');
     }
 
     public function render(): View
@@ -463,8 +467,10 @@ class BookingFlow extends Component
             'quote' => $this->quote(),
             'calendar' => $this->step === 2 ? $this->calendar() : [],
             'lastMinuteUntil' => $this->lastMinuteUntil(),
-            'offHours' => BookingService::outsideServiceHours(),
-            'nightDeadline' => $this->step === 3 && BookingService::outsideServiceHours() ? Presentation::dateTime(app(BookingService::class)->waitingDeadline(null, $this->spa)) : null,
+            'offHours' => BookingService::outsideServiceHours(null, $this->spa),
+            'responseStart' => Presentation::dateTime(BookingService::responseOpensAt(null, $this->spa), true),
+            // Heure exacte d'expiration, toujours annoncée avant l'envoi de la demande.
+            'deadline' => $this->step === 3 && ! $this->spa->instantBookingActive() ? Presentation::dateTime(app(BookingService::class)->waitingDeadline(null, $this->spa), true) : null,
         ])->title(__('ui.book').' · '.$this->spa->name);
     }
 }

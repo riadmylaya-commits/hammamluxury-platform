@@ -7,7 +7,7 @@ return array_replace_recursive(require __DIR__.'/../en/emails.php', [
     'rows' => ['initial' => 'Importe inicial', 'due' => 'Importe debido', 'payment' => 'Pago', 'pay_direct' => 'Directamente en el establecimiento, in situ. HammamLuxury no cobra ningún pago.', 'pay_direct_partner' => 'El cliente paga directamente en su establecimiento. HammamLuxury no cobra ningún pago.', 'time' => 'Horario', 'services' => 'Servicios', 'total' => 'Importe total', 'cancellation_terms' => 'Condiciones de cancelación'],
     'created' => [
         'client_deadline' => 'Recibirá una respuesta a más tardar el :until (hora de Marruecos). Pasado ese plazo, la solicitud caduca automáticamente, sin ningún gasto, y se lo comunicamos por correo electrónico.',
-        'client_last_minute_night' => 'Solicitud de última hora enviada fuera del horario de servicio: el establecimiento le responde a partir de las :open h, en los primeros :minutes minutos. Su reserva solo es válida después de su confirmación.',
+        'client_last_minute_night' => 'Solicitud de última hora enviada fuera del horario de respuesta: el establecimiento le responde a partir del :start, en los primeros :minutes minutos. Su reserva solo es válida después de su confirmación.',
         'client_last_minute' => 'Solicitud de última hora: el establecimiento debe responderle en :minutes minutos. Su reserva solo es válida después de su confirmación.',
         'last_minute_subject' => 'Última hora — ',
         'client_referenced' => ['subject' => 'Solicitud de reserva :ref — :spa', 'title' => 'Su solicitud :ref está registrada', 'intro' => 'Gracias, :name. HammamLuxury comprueba la disponibilidad con :spa y le responde por correo electrónico. No se debe ningún importe antes de la confirmación.'],
@@ -82,20 +82,20 @@ return array_replace_recursive(require __DIR__.'/../en/emails.php', [
 ], [
     // Espaces partenaire et administrateur
     'created' => [
-        'partner_last_minute_night' => 'ÚLTIMA HORA: solicitud recibida fuera del horario de servicio. Responda a partir de las :open h, en los primeros :minutes minutos. Sin respuesta, la solicitud caduca y el horario queda libre; nada se confirma automáticamente.',
+        'partner_last_minute_night' => 'ÚLTIMA HORA: solicitud recibida fuera del horario de respuesta. Responda a partir del :start, en los primeros :minutes minutos. Sin respuesta, la solicitud caduca y el horario queda libre; nada se confirma automáticamente.',
         'partner_last_minute' => 'ÚLTIMA HORA: el tratamiento empieza pronto. Responda en un plazo de :minutes minutos. Sin respuesta, la solicitud caduca y el horario queda libre; nada se confirma automáticamente.',
-        'partner_last_minute_deadline' => 'Sin respuesta antes del :until (plazo de :minutes minutos, contado entre las :open h y las :close h, hora de Marruecos), la solicitud caducará automáticamente y el horario quedará libre.',
+        'partner_last_minute_deadline' => 'Sin respuesta antes del :until (plazo de :minutes minutos, contado cuando HammamLuxury, de :open h a :close h, y el establecimiento están abiertos a la vez, hora de Marruecos), la solicitud caducará automáticamente y el horario quedará libre.',
         'admin' => [
             'subject' => 'Nueva solicitud :ref por verificar',
             'title' => 'Nueva solicitud :ref por verificar con :spa',
             'intro' => 'Acaba de llegar una nueva solicitud para :spa (ficha gestionada por HammamLuxury). Llame al establecimiento (:phone · WhatsApp :whatsapp) para verificar la disponibilidad, el tratamiento y la tarifa, y después acepte o rechace la solicitud en la administración.',
-            'deadline' => 'Sin decisión antes del :until (plazo de :hours h en horario de servicio), la solicitud caducará automáticamente y se informará al cliente.',
+            'deadline' => 'Sin decisión antes del :until (plazo de :hours h, contado cuando HammamLuxury y el establecimiento están abiertos a la vez), la solicitud caducará automáticamente y se informará al cliente.',
         ],
         'partner' => [
             'subject' => 'Nueva solicitud :ref',
             'title' => 'Nueva solicitud de reserva :ref',
             'intro' => 'Acaba de llegar una nueva solicitud para :spa. Acceda a su espacio de socio para aceptarla o rechazarla.',
-            'deadline' => 'Sin respuesta antes del :until (plazo de :hours h, contado entre las :open h y las :close h, hora de Marruecos), la solicitud caducará automáticamente y el horario quedará libre.',
+            'deadline' => 'Sin respuesta antes del :until (plazo de :hours h, contado cuando HammamLuxury, de :open h a :close h, y el establecimiento están abiertos a la vez, hora de Marruecos), la solicitud caducará automáticamente y el horario quedará libre.',
         ],
     ],
     'confirmed' => [

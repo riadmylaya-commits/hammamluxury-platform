@@ -3,6 +3,7 @@
 namespace Tests\Engine;
 
 use App\Domain\Booking\BookingException;
+use App\Domain\Catalogue\Presentation;
 use App\Events\BookingExpired;
 use App\Mail\BookingMail;
 use App\Models\Allocation;
@@ -20,7 +21,7 @@ class ExpirationTest extends BookingFlowTestCase
         $b = $this->submit($this->intent('17:00', ['treatment' => $this->h->id, 'party' => 1]))['booking'];
         $this->assertSame($night->addDay()->setTime(11, 0)->format('Y-m-d H:i'), $b->expires_at->format('Y-m-d H:i'), 'Demande de nuit : échéance à l’ouverture + 2 h');
 
-        $this->get(route('booking.show', ['locale' => 'fr', 'token' => $b->manage_token]))->assertOk()->assertSee('traitée à partir de 9 h');
+        $this->get(route('booking.show', ['locale' => 'fr', 'token' => $b->manage_token]))->assertOk()->assertSee('traitée à partir du '.Presentation::dateTime($night->addDay()->setTime(9, 0), true));
         $this->travelTo($night->addDay()->setTime(8, 59));
         $this->assertSame([], $this->bookings->expireWaiting(), 'Rien n’expire pendant la nuit');
         $this->travelTo($night->addDay()->setTime(12, 0));
