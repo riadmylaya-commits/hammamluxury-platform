@@ -29,7 +29,8 @@ class TreatmentStep extends Model
     /** Libellé affiché au client : texte libre du partenaire, sinon nom du type de ressource. */
     public function displayLabel(): string
     {
-        $label = app()->getLocale() === 'en' && filled($this->label_en) ? $this->label_en : $this->label;
+        $translated = in_array(app()->getLocale(), ['en', 'es'], true) ? $this->getAttribute('label_'.app()->getLocale()) : null;
+        $label = filled($translated) ? $translated : $this->label;
 
         return filled($label) ? $label : (string) $this->resourceType?->tr('name');
     }

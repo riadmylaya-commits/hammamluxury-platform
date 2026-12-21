@@ -25,6 +25,7 @@ class ExtrasRelationManager extends RelationManager
         return $form->schema([
             Forms\Components\TextInput::make('name_fr')->label(__('partner.name_fr'))->required()->maxLength(190),
             Forms\Components\TextInput::make('name_en')->label(__('partner.name_en'))->maxLength(190),
+            Forms\Components\TextInput::make('name_es')->label(__('partner.name_es'))->maxLength(190),
             Forms\Components\TextInput::make('price')->label(__('partner.extra_price'))->numeric()->minValue(0)->suffix(config('hl.currency'))->required()->default(0),
             Forms\Components\TextInput::make('extra_min')->label(__('partner.extra_min'))->numeric()->minValue(0)->step(5)->suffix(__('ui.min'))->default(0)->helperText(__('partner.extra_min_help')),
             Forms\Components\Select::make('applies_to')->label(__('partner.extra_applies_to'))->options(fn () => collect(OnboardingService::RESOURCE_TYPES)->except('praticien')->mapWithKeys(fn ($d, $k) => [$k => $d[1]])->all())

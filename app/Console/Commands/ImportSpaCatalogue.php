@@ -3,6 +3,7 @@
 namespace App\Console\Commands;
 
 use App\Domain\Booking\BookingMutation;
+use App\Domain\Catalogue\CatalogueSpanish;
 use App\Domain\Catalogue\PublicationChecklist;
 use App\Domain\Media\PhotoProcessor;
 use App\Domain\Partner\OnboardingService;
@@ -63,6 +64,8 @@ class ImportSpaCatalogue extends Command
             $extras = collect($spec['extras'] ?? [])->keyBy('code');
             $counts = $mutations->forSpa($spa, fn (Spa $current) => $this->catalogue($current, $spec['treatments'], $extras));
             $photos = $this->photos($spa, $spec['photos'] ?? []);
+            // Les étapes et suppléments sont recréés à chaque import : leurs intitulés espagnols sont reposés depuis le dictionnaire.
+            CatalogueSpanish::fill($spa->id);
         } catch (InvalidArgumentException $e) {
             $this->error($e->getMessage());
 
@@ -259,7 +262,7 @@ class ImportSpaCatalogue extends Command
                 'conditions_en' => $toConfirm ? self::DURATION_TO_CONFIRM_EN : ($row['conditions_en'] ?? null),
                 'sort_order' => $i,
                 'status' => $toConfirm ? 'inactive' : 'active',
-            ]);
+            ] + array_intersect_key($row, array_flip(['name_es', 'description_es', 'conditions_es'])));
             $t->steps()->delete();
             $offset = 0;
             foreach (array_values($toConfirm ? [] : $row['steps']) as $k => $step) {
@@ -267,6 +270,7 @@ class ImportSpaCatalogue extends Command
                     'resource_type_id' => $this->resourceType($spa, $step['kind'])->id,
                     'label' => $step['label_fr'] ?? null,
                     'label_en' => $step['label_en'] ?? null,
+                    'label_es' => $step['label_es'] ?? null,
                     'duration_min' => (int) $step['duration_min'],
                     'offset_min' => $offset,
                     'staff_per_person' => OnboardingService::staffFor($step['kind'], $step['staff'] ?? null),
@@ -281,6 +285,7 @@ class ImportSpaCatalogue extends Command
                     'spa_id' => $spa->id,
                     'name_fr' => $e['name_fr'],
                     'name_en' => $e['name_en'] ?? null,
+                    'name_es' => $e['name_es'] ?? null,
                     'price' => $e['price'],
                     'extra_min' => (int) ($e['extra_min'] ?? 0),
                     'applies_to' => $e['applies_to'] ?? null,
