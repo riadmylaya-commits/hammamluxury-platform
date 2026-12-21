@@ -6,6 +6,7 @@ use App\Domain\Booking\BookingService;
 use App\Domain\Catalogue\Presentation;
 use App\Livewire\Site\BookingFlow;
 use App\Mail\BookingMail;
+use App\Models\Booking;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\URL;
@@ -104,11 +105,50 @@ class JointHoursDeadlineTest extends BookingFlowTestCase
         $this->assertSame('2026-06-02 19:00', $this->until('2026-06-02 01:00'), 'Service continu : 1 h jusqu’à 2 h, puis 1 h dès 18 h');
     }
 
-    public function test_a_request_always_expires_even_if_the_venue_never_opens(): void
+    public function test_without_common_hours_no_deadline_exists_and_no_slot_is_offered(): void
     {
+        // Fermeture exceptionnelle de quatre mois : aucune exception, le délai ne court qu'à la réouverture.
         $this->close('2026-05-01 00:00:00', '2026-09-01 00:00:00');
-        $this->assertSame('2026-06-02 10:00', $this->until('2026-06-01 23:00'), 'Établissement fermé tout le mois : heures de service seules');
-        $this->assertSame('2026-06-02 09:59', $this->until('2026-06-01 20:59:30'), 'Dernière minute avant la fermeture : pas de boucle');
+        $this->assertSame('2026-09-01 11:00', $this->until('2026-06-01 23:00'), 'Le délai reprend à la réouverture (mardi 1er septembre, 9 h)');
+        $this->assertSame('2026-09-01 09:00', BookingService::responseOpensAt(CarbonImmutable::parse('2026-06-01 23:00'), $this->reload())->format('Y-m-d H:i'));
+        // 30 minutes comptées le lundi soir, le reste à la réouverture : jamais pendant la fermeture.
+        DB::table('blocks')->delete();
+        $this->close('2026-06-01 20:30:00', '2026-09-01 00:00:00');
+        $this->assertSame('2026-09-01 10:30', $this->until('2026-06-01 20:00'));
+        $spa = $this->reload();
+        $earliest = $this->bookings->earliestRequestStart($spa, CarbonImmutable::parse('2026-06-01 20:00'));
+        $this->assertTrue($earliest->gte(CarbonImmutable::parse('2026-09-01 11:00')), 'Aucun soin proposable avant l’échéance et sa marge');
+
+        // Établissement fermé sans fin connue : aucune échéance calculable, aucun créneau sur toute la période examinée.
+        DB::table('blocks')->delete();
+        $this->close('2026-05-01 00:00:00', '2030-01-01 00:00:00');
+        $from = CarbonImmutable::parse('2026-06-01 20:59:30');
+        $none = BookingService::noResponseBefore($from);
+        $this->assertTrue($this->bookings->waitingDeadline($from, $this->reload())->equalTo($none), 'Pas de boucle, pas d’échéance pendant la fermeture');
+        $this->assertTrue($this->bookings->earliestRequestStart($this->reload(), $from)->gt($from->addDays(BookingService::RESPONSE_HORIZON_DAYS)));
+        $this->assertTrue(BookingService::outsideServiceHours($from, $this->reload()));
+    }
+
+    public function test_moroccan_clock_changes_do_not_shift_the_deadline(): void
+    {
+        // Africa/Casablanca : 15/02/2026 à 3 h → 2 h (UTC+0), 22/03/2026 à 2 h → 3 h (UTC+1), 20/09/2026 à 2 h → 1 h (UTC+0).
+        $this->assertSame('Africa/Casablanca', config('app.timezone'));
+        $this->hours(10 * 60, 20 * 60, [0, 1, 2, 3, 4, 5, 6]);
+        foreach (['2026-02-14' => '2026-02-15', '2026-03-21' => '2026-03-22', '2026-09-19' => '2026-09-20'] as $eve => $day) {
+            $this->assertSame("$day 12:00", $this->until("$eve 23:00"), "Nuit du changement d’heure ($day) : ouverture à 10 h, échéance à 12 h");
+            $this->assertSame("$day 11:30", $this->until("$eve 19:30"), '30 min la veille, 1 h 30 le lendemain');
+            $this->assertSame("$day 10:00", BookingService::responseOpensAt(CarbonImmutable::parse("$day 01:30"), $this->reload())->format('Y-m-d H:i'));
+        }
+        // Établissement et service ouverts en continu : deux heures réelles s'écoulent, l'heure affichée suit l'horloge marocaine.
+        config(['hl.admin_hours' => [0, 24]]);
+        $this->hours(0, 1440, [0, 1, 2, 3, 4, 5, 6]);
+        $spa = $this->reload();
+        foreach (['2026-03-22 01:30' => '2026-03-22 04:30', '2026-02-15 01:30' => '2026-02-15 02:30', '2026-09-20 00:30' => '2026-09-20 01:30', '2026-06-10 01:30' => '2026-06-10 03:30'] as $at => $expected) {
+            $from = CarbonImmutable::parse($at);
+            $until = $this->bookings->waitingDeadline($from, $spa);
+            $this->assertSame($expected, $until->format('Y-m-d H:i'), "Demande à $at");
+            $this->assertSame(7200, $until->getTimestamp() - $from->getTimestamp(), 'Deux heures réelles exactement');
+        }
     }
 
     public function test_it_tells_whether_the_delay_is_running_and_when_it_resumes(): void
@@ -181,6 +221,57 @@ class JointHoursDeadlineTest extends BookingFlowTestCase
             $this->assertSame($deadline->format('Y-m-d H:i'), $b->expires_at->format('Y-m-d H:i'), 'Échéance enregistrée = échéance annoncée');
             $this->assertStringContainsString($shown, html_entity_decode((new BookingMail($b, 'created', 'partner'))->render()), 'E-mail de l’établissement');
         }
+        $this->travelBack();
+    }
+
+    public function test_last_minute_requests_show_thirty_minutes_and_the_exact_time(): void
+    {
+        $this->hours(10 * 60, 20 * 60, [0, 1, 2, 3, 4, 5, 6]);
+        $this->spa->update(['last_minute_enabled' => true]);
+        $day = CarbonImmutable::parse($this->day);
+        // Pendant les horaires communs : 30 minutes, heure exacte.
+        $this->travelTo($day->setTime(13, 0));
+        Livewire::test(BookingFlow::class, ['spa' => $this->reload()])
+            ->call('selectTreatment', $this->h->id)->call('next')->call('pickDate', $this->day)->call('pickTime', '15:00')->call('next')
+            ->assertSet('step', 3)->assertSee('Dernière minute')->assertSee('sous 30 minutes')->assertSee('13h30')->assertSet('shownDeadline', $day->format('Y-m-d').' 13:30');
+        $b = $this->submit($this->intent('15:00', ['treatment' => $this->h->id, 'party' => 1], ['email' => 'lm@example.test']))['booking'];
+        $this->assertSame('13:30', $b->expires_at->format('H:i'));
+        // Avant l'ouverture de l'établissement : les 30 minutes partent de 10 h.
+        $this->travelTo($day->setTime(8, 30));
+        Livewire::test(BookingFlow::class, ['spa' => $this->reload()])
+            ->call('selectTreatment', $this->h->id)->call('next')->call('pickDate', $this->day)->call('pickTime', '11:30')->call('next')
+            ->assertSet('step', 3)->assertSee('Dernière minute')->assertSee(Presentation::dateTime($day->setTime(10, 30)))->assertSet('shownDeadline', $day->format('Y-m-d').' 10:30');
+        $this->travelBack();
+    }
+
+    public function test_the_deadline_is_recomputed_when_the_page_stayed_open_before_sending(): void
+    {
+        $this->hours(10 * 60, 20 * 60, [0, 1, 2, 3, 4, 5, 6]);
+        $day = CarbonImmutable::parse($this->day);
+        $this->travelTo($day->subDays(2)->setTime(14, 0));
+        $c = Livewire::test(BookingFlow::class, ['spa' => $this->reload()])
+            ->call('selectTreatment', $this->h->id)->call('next')->call('pickDate', $this->day)->call('pickTime', '16:00')->call('next')
+            ->assertSet('step', 3)->assertSet('shownDeadline', $day->subDays(2)->format('Y-m-d').' 16:00')
+            ->set('first_name', 'Lina')->set('last_name', 'Test')->set('email', 'lina@example.test')->set('phoneCountry', 'MA')->set('phone', '0612345678')->set('terms', true);
+        $n = Booking::count();
+
+        // Sept minutes plus tard, sans rafraîchissement : l'envoi est retenu et la nouvelle échéance annoncée.
+        $this->travelTo($day->subDays(2)->setTime(14, 7));
+        $c->call('submit')->assertNoRedirect()->assertSee('a changé pendant que la page était ouverte')
+            ->assertSee(Presentation::dateTime($day->subDays(2)->setTime(16, 7), true))->assertSet('shownDeadline', $day->subDays(2)->format('Y-m-d').' 16:07');
+        $this->assertSame($n, Booking::count(), 'Aucune demande enregistrée avec une échéance non annoncée');
+
+        // Le client renvoie : la demande part avec l'échéance désormais affichée.
+        $c->call('submit')->assertRedirect();
+        $this->assertSame('16:07', Booking::latest('id')->first()->expires_at->format('H:i'));
+
+        // Rafraîchissement automatique (toutes les 60 s) : l'échéance affichée suit l'heure, l'envoi passe du premier coup.
+        $this->travelTo($day->subDays(2)->setTime(14, 20));
+        $c = Livewire::test(BookingFlow::class, ['spa' => $this->reload()])
+            ->call('selectTreatment', $this->h->id)->call('next')->call('pickDate', $this->day)->call('pickTime', '12:00')->call('next')
+            ->set('first_name', 'Lina')->set('last_name', 'Test')->set('email', 'lina2@example.test')->set('phoneCountry', 'MA')->set('phone', '0612345678')->set('terms', true);
+        $this->travelTo($day->subDays(2)->setTime(14, 25));
+        $c->call('$refresh')->assertSet('shownDeadline', $day->subDays(2)->format('Y-m-d').' 16:25')->call('submit')->assertRedirect();
         $this->travelBack();
     }
 }

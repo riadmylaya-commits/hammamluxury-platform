@@ -89,7 +89,7 @@ class CancellationPolicy
         $open = ($now ?? now())->lt($until);
         if ($pending) {
             // Demande pas encore confirmée : aucuns frais ; les conditions s'appliqueront une fois la réservation confirmée.
-            return __('ui.policy.pending_free').' '.($open
+            return __('ui.policy.pending_free').' '.__('ui.policy.once_confirmed').' '.($open
                 ? __('ui.policy.free_until', ['date' => $formattedDate])
                 : __('ui.policy.late_once_confirmed', ['amount' => $amount]));
         }

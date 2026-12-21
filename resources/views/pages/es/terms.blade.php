@@ -23,7 +23,7 @@
 <h2>5. Cancelación y ausencia</h2>
 <ul>
     <li>Puede cancelar gratuitamente desde su enlace de seguimiento hasta el plazo indicado en la ficha del Establecimiento (expresado en horas antes de la cita). Pasado ese plazo, la cancelación sigue siendo posible, pero <b>el 100 % del importe de la reserva se sigue debiendo al Establecimiento</b>.@if (config('hl.features.non_refundable')) Con la tarifa «No reembolsable», el 100 % del importe se debe al Establecimiento sea cual sea la fecha de cancelación.@endif</li>
-    <li>Mientras el Establecimiento no haya confirmado su solicitud, puede cancelarla sin gastos.</li>
+    <li>No se debe ningún gasto mientras el Establecimiento no haya confirmado su solicitud: hasta entonces, puede cancelarla libremente. Las condiciones de cancelación solo se aplican a una reserva confirmada.</li>
     <li>Los gastos de cancelación se deben <b>directamente al Establecimiento</b>, que se encarga él solo de su cobro y puede renunciar a ellos. HammamLuxury no cobra ningún importe al cliente. Las condiciones mostradas y aceptadas en el momento de su solicitud (plazo, tarifa, importe) permanecen vinculadas a su reserva.</li>
     <li>Cuando la ficha indica «Condiciones de cancelación por confirmar», el Establecimiento aún no ha indicado su plazo en HammamLuxury: sus condiciones se le precisan previa solicitud, HammamLuxury no aplica ningún gasto de cancelación y puede cancelar en cualquier momento desde su enlace de seguimiento.</li>
     <li>Un Establecimiento no puede cancelar por sí solo una reserva confirmada: debe presentar una solicitud motivada, se le informa a usted y puede dar su opinión, y después HammamLuxury decide. En caso de cancelación por iniciativa del Establecimiento, no se le cobra ningún gasto.</li>

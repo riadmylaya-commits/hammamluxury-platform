@@ -30,25 +30,25 @@ class CancellationNoticeTest extends BookingFlowTestCase
         $this->travelTo($this->on('20:00', -1));
         Livewire::test(BookingFlow::class, ['spa' => $this->spa])
             ->call('selectTreatment', $this->h->id)->call('next')->call('pickDate', $this->day)->call('pickTime', '17:00')->call('next')
-            ->assertSet('step', 3)->assertSee('vous pouvez l’annuler sans frais', false)->assertSee('Délai d’annulation gratuite dépassé', false)->assertSee('reste dû à l’établissement', false)->assertDontSee('Annulation gratuite jusqu’au', false);
+            ->assertSet('step', 3)->assertSee('Aucun frais tant que votre demande n’est pas confirmée', false)->assertSee('Délai d’annulation gratuite dépassé', false)->assertSee('reste dû à l’établissement', false)->assertDontSee('Annulation gratuite jusqu’au', false);
 
         $b = $this->submit($this->intent('17:00', ['treatment' => $this->h->id, 'party' => 1]))['booking'];
         foreach (['client', 'partner'] as $audience) {
             $mail = html_entity_decode((new BookingMail($b, 'created', $audience))->render());
             $this->assertStringNotContainsString('Annulation gratuite jusqu’au', $mail, "E-mail $audience : aucune date limite passée");
-            $this->assertStringContainsString('vous pouvez l’annuler sans frais', $mail, 'Demande en attente : aucuns frais avant confirmation');
+            $this->assertStringContainsString('Aucun frais tant que votre demande n’est pas confirmée', $mail, 'Demande en attente : aucuns frais avant confirmation');
             $this->assertStringContainsString('une fois la réservation confirmée, 100 %', $mail);
             $this->assertStringContainsString('jusqu’à 24 h avant le rendez-vous', $mail, 'La règle de l’établissement reste rappelée telle quelle');
         }
         Livewire::test(BookingShow::class, ['token' => $b->manage_token])
-            ->assertSee('vous pouvez l’annuler sans frais', false)->assertDontSee('Annulation gratuite jusqu’au', false);
+            ->assertSee('Aucun frais tant que votre demande n’est pas confirmée', false)->assertDontSee('Annulation gratuite jusqu’au', false);
         $this->assertSame(0.0, $b->cancelFeeNow(), 'Demande pas encore confirmée : aucuns frais');
 
         // Une fois confirmée par l'établissement, la règle existante s'applique : passé le délai, 100 % reste dû.
         $confirmed = $this->bookings->accept($b->fresh());
         $this->assertSame((float) $b->total, $confirmed->cancelFeeNow(), 'Réservation confirmée : règle de l’établissement inchangée');
         Livewire::test(BookingShow::class, ['token' => $b->manage_token])
-            ->assertSee('délai d’annulation gratuite est dépassé', false)->assertDontSee('sans frais');
+            ->assertSee('délai d’annulation gratuite est dépassé', false)->assertDontSee("Aucun frais tant que");
         $b = $confirmed;
 
         $b->update(['locale' => 'en']);

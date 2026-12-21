@@ -27,7 +27,7 @@
 @if(in_array($event, ['declined', 'expired'], true))
 {{ __('emails.fee.none_due') }}
 @elseif($event !== 'cancelled' || $feeDue)
-@if($booking->isNonRefundable()){{ __('ui.policy.nr_booking', ['pct' => $booking->nr_discount_pct, 'amount' => $money($booking->total)]) }}@if($booking->status === 'waiting') {{ __('ui.policy.pending_free') }}@endif @elseif($booking->cancellationToConfirm()){{ __('ui.policy.standard_desc_to_confirm') }}@else{{ __('ui.policy.standard_desc', ['label' => \App\Domain\Policy\CancellationPolicy::label($booking->cancellationHours())]) }}@if($booking->isActive()) {{ \App\Domain\Policy\CancellationPolicy::deadlineNotice($booking->freeCancellationUntil(), \App\Domain\Catalogue\Presentation::dateTime($booking->freeCancellationUntil(), true), $money($booking->total), null, $booking->status === 'waiting') }}@endif @endif
+@if($booking->isNonRefundable())@if($booking->status === 'waiting'){{ __('ui.policy.pending_free') }} {{ __('ui.policy.once_confirmed') }} @endif{{ __('ui.policy.nr_booking', ['pct' => $booking->nr_discount_pct, 'amount' => $money($booking->total)]) }} @elseif($booking->cancellationToConfirm()){{ __('ui.policy.standard_desc_to_confirm') }}@else{{ __('ui.policy.standard_desc', ['label' => \App\Domain\Policy\CancellationPolicy::label($booking->cancellationHours())]) }}@if($booking->isActive()) {{ \App\Domain\Policy\CancellationPolicy::deadlineNotice($booking->freeCancellationUntil(), \App\Domain\Catalogue\Presentation::dateTime($booking->freeCancellationUntil(), true), $money($booking->total), null, $booking->status === 'waiting') }}@endif @endif
 
 @endif
 @if($event === 'cancelled')

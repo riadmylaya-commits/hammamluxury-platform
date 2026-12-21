@@ -66,6 +66,9 @@ class BookingFlow extends Component
 
     public string $intentToken = '';
 
+    /** Échéance affichée au client lors du dernier rendu (Y-m-d H:i). */
+    public string $shownDeadline = '';
+
     public string $endAt = '';
 
     public string $first_name = '';
@@ -338,6 +341,13 @@ class BookingFlow extends Component
             return;
         }
         RateLimiter::hit($key, 60);
+        // Page restée ouverte : si l'échéance affichée n'est plus celle qui serait enregistrée, elle est réaffichée et le client confirme à nouveau.
+        $deadline = $this->currentDeadline();
+        if ($deadline && $this->shownDeadline !== '' && $deadline->format('Y-m-d H:i') !== $this->shownDeadline) {
+            $this->error = __('ui.deadline_updated', ['deadline' => Presentation::dateTime($deadline, true)]);
+
+            return;
+        }
         $customer = [
             'first_name' => $this->first_name, 'last_name' => $this->last_name, 'email' => $this->email,
             'phone' => PhoneNumber::normalize($this->phone, $this->phoneCountry), 'hotel' => $this->hotel ?: null, 'note' => $this->note ?: null,
@@ -460,8 +470,23 @@ class BookingFlow extends Component
         return Presentation::clock($until).($until->isSameDay(now()) ? '' : ' ('.Presentation::date($until).')');
     }
 
+    /** Échéance exacte qu'aurait la demande envoyée à cet instant (identique à celle enregistrée à l'envoi), ou null hors étape 3 / confirmation immédiate. */
+    private function currentDeadline(): ?CarbonImmutable
+    {
+        if ($this->step !== 3 || ! $this->date || ! $this->time || $this->spa->instantBookingActive()) {
+            return null;
+        }
+        $bookings = app(BookingService::class);
+
+        return $bookings->requestDeadline($this->spa, $bookings->parseStart($this->date, $this->time))[0];
+    }
+
     public function render(): View
     {
+        // Mémorisée à chaque affichage (toutes les 60 s) : l'envoi est refusé si l'échéance a changé depuis.
+        $deadline = $this->currentDeadline();
+        $this->shownDeadline = $deadline?->format('Y-m-d H:i') ?? '';
+
         return view('livewire.site.booking-flow', [
             'treatments' => $this->catalogue(),
             'quote' => $this->quote(),
@@ -470,7 +495,7 @@ class BookingFlow extends Component
             'offHours' => BookingService::outsideServiceHours(null, $this->spa),
             'responseStart' => Presentation::dateTime(BookingService::responseOpensAt(null, $this->spa), true),
             // Heure exacte d'expiration, toujours annoncée avant l'envoi de la demande.
-            'deadline' => $this->step === 3 && ! $this->spa->instantBookingActive() ? Presentation::dateTime(app(BookingService::class)->waitingDeadline(null, $this->spa), true) : null,
+            'deadline' => $deadline ? Presentation::dateTime($deadline, true) : null,
         ])->title(__('ui.book').' · '.$this->spa->name);
     }
 }

@@ -99,12 +99,12 @@ class RequestBookingWordingAndContactTest extends BookingFlowTestCase
         $this->assertSame('Demande en attente de confirmation', $b->statusLabel());
         $this->assertSame('Demande créée', $b->events()->where('type', 'created')->first()->label());
         $this->get('/fr/reservation/'.$b->manage_token)
-            ->assertSee('Tant que votre demande n’est pas confirmée par l’établissement, vous pouvez l’annuler sans frais.')
+            ->assertSee('Aucun frais tant que votre demande n’est pas confirmée par l’établissement : jusque-là, vous pouvez l’annuler librement.')
             ->assertSee('au sujet de cette demande')->assertDontSee('au sujet de cette réservation')
             ->assertSee('heure du Maroc')->assertSee('Heure du Maroc')
             ->assertSee('class="navmenu"', false)->assertDontSee('class="pro"', false);
         $this->get('/en/reservation/'.$b->manage_token)->assertSee('Morocco local time')->assertSee('about this request')
-            ->assertSee('Until your request is confirmed by the venue, you can cancel it free of charge.');
+            ->assertSee('No fee as long as your request has not been confirmed by the venue: until then, you can cancel it freely.');
         $this->get('/fr')->assertSee('class="pro"', false)->assertDontSee('class="navmenu"', false);
 
         $msg = $b->messages()->create(['spa_id' => $b->spa_id, 'sender' => 'client', 'body' => 'Bonjour']);

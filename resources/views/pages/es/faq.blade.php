@@ -10,7 +10,7 @@
 <details><summary>¿Puede cambiar el precio después de la confirmación?</summary><p>No. El precio fijado en su confirmación es el que debe pagar (sin contar los posibles extras añadidos en el establecimiento a petición suya).</p></details>
 
 <h2>Cancelación y modificación</h2>
-<details><summary>¿Cómo cancelar?</summary><p>Desde su enlace de seguimiento, con el botón «Cancelar mi solicitud» mientras el establecimiento no haya confirmado, y después «Cancelar mi reserva». La cancelación es gratuita hasta el plazo indicado en la ficha del establecimiento; pasado ese plazo, el 100 % del importe se sigue debiendo directamente al establecimiento.</p></details>
+<details><summary>¿Cómo cancelar?</summary><p>Desde su enlace de seguimiento, con el botón «Cancelar mi solicitud» mientras el establecimiento no haya confirmado, y después «Cancelar mi reserva». No se le cobra ningún gasto mientras el establecimiento no haya confirmado su solicitud. Una vez confirmada la reserva, la cancelación es gratuita hasta el plazo indicado en la ficha del establecimiento; pasado ese plazo, el 100 % del importe se sigue debiendo directamente al establecimiento.</p></details>
 <details><summary>¿Cómo cambiar la fecha o la hora?</summary><p>Desde su página de seguimiento, solicite la modificación directamente al establecimiento mediante la mensajería: es él quien le responde. También puede cancelar y reservar un nuevo horario si el plazo lo permite.</p></details>
 <details><summary>¿Puede el establecimiento cancelar mi reserva?</summary><p>No por sí solo. Debe presentar una solicitud motivada; se le informa y puede dar su opinión, y después HammamLuxury decide. En ese caso no se le cobra ningún gasto.</p></details>
 

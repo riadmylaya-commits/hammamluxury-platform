@@ -876,7 +876,8 @@ class BookingService
             $minutes -= $use;
         }
 
-        return $t;
+        // Aucune plage commune suffisante sur l'horizon : pas d'échéance valable, donc aucun créneau proposable avant cette date.
+        return $minutes > 0 ? self::noResponseBefore($from) : $t;
     }
 
     /** Premier instant, à partir de $at, où le délai de réponse court : $at lui-même pendant les horaires communs, sinon la prochaine ouverture commune. */
@@ -889,7 +890,16 @@ class BookingService
             }
         }
 
-        return $at;
+        return self::noResponseBefore($at);
+    }
+
+    /** Nombre de jours examinés pour trouver des horaires communs ; au-delà, aucune échéance n'est calculable. */
+    public const RESPONSE_HORIZON_DAYS = 366;
+
+    /** Borne renvoyée quand l'établissement reste fermé sur tout l'horizon : aucune réponse possible avant cette date. */
+    public static function noResponseBefore(CarbonImmutable $from): CarbonImmutable
+    {
+        return $from->startOfDay()->addDays(self::RESPONSE_HORIZON_DAYS + 1);
     }
 
     /** Vrai lorsque le délai de réponse ne court pas à cet instant : service HammamLuxury fermé, ou établissement fermé. */
@@ -903,7 +913,8 @@ class BookingService
     /**
      * Plages successives pendant lesquelles le délai de réponse court, à partir de $from : heures de service HammamLuxury,
      * réduites aux horaires d'ouverture de l'établissement et privées de ses fermetures exceptionnelles (blocages de tout l'établissement).
-     * Sans horaires enregistrés, ou si l'établissement reste fermé tout le mois, seules les heures de service comptent : une demande finit toujours par expirer.
+     * Sans horaires enregistrés pour l'établissement, seules les heures de service comptent. Avec des horaires, aucune exception :
+     * tant que l'établissement est fermé, rien ne court (la suite s'arrête à l'horizon RESPONSE_HORIZON_DAYS).
      *
      * @return iterable<array{0: CarbonImmutable, 1: CarbonImmutable}>
      */
@@ -911,14 +922,15 @@ class BookingService
     {
         [$open, $close] = config('hl.admin_hours');
         $followSpa = $spa && config('hl.response_follows_spa_hours', true) && $spa->hours->isNotEmpty();
-        $horizon = 31;
+        $horizon = self::RESPONSE_HORIZON_DAYS;
         $closures = $followSpa
             ? Block::where('spa_id', $spa->id)->where('scope', 'spa')->where('end_at', '>', $from)->where('start_at', '<', $from->addDays($horizon + 1))
                 ->orderBy('start_at')->get(['start_at', 'end_at'])->map(fn ($b) => [$b->start_at->toImmutable(), $b->end_at->toImmutable()])->all()
             : [];
         $at = fn (CarbonImmutable $day, int $min) => $day->addDays(intdiv($min, 1440))->setTime(intdiv($min % 1440, 60), $min % 60);
 
-        for ($pass = $followSpa ? 0 : 1; $pass < 2; $pass++) {
+        // $pass = 1 : heures de service seules (aucun horaire d'établissement à croiser), sans limite de jours.
+        foreach ([$followSpa ? 0 : 1] as $pass) {
             for ($d = 0; $d <= ($pass ? PHP_INT_MAX : $horizon); $d++) {
                 $day = $from->startOfDay()->addDays($d);
                 $service = [$day->setTime($open, 0), $close >= 24 ? $day->addDay() : $day->setTime($close, 0)];

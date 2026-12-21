@@ -150,7 +150,7 @@ class CancellationPolicyTest extends BookingFlowTestCase
         $this->get('/fr/reservation/'.$b->manage_token)->assertOk()->assertSee('Non remboursable · −10 %')->assertSee('Ces conditions ont été acceptées');
         // Avant confirmation : aucuns frais, même au tarif non remboursable ; les conditions s'appliquent une fois la réservation confirmée.
         $this->assertSame(0.0, $b->cancelFeeNow());
-        Livewire::test(BookingShow::class, ['token' => $b->manage_token])->assertSee('vous pouvez l’annuler sans frais', false)->assertSee('Annulation gratuite — confirmer ?');
+        Livewire::test(BookingShow::class, ['token' => $b->manage_token])->assertSee('Aucun frais tant que votre demande n’est pas confirmée', false)->assertSee('Annulation gratuite — confirmer ?');
         $this->bookings->accept($b->fresh());
         Livewire::test(BookingShow::class, ['token' => $b->manage_token])->assertSee('100 % du montant (360 MAD) restera dû')->call('cancel');
         $b->refresh();
