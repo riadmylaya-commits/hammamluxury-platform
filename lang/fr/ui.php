@@ -125,7 +125,7 @@ return [
     'last_minute_slot' => 'Ce créneau est proche : l’établissement vous répond sous :minutes minutes.',
     'last_minute_slot_night' => 'Ce créneau est proche. Votre demande part en dehors des horaires de réponse : l’établissement vous répond à partir du :start, dans les :minutes premières minutes.',
     'last_minute_notice_night' => 'Aucun paiement en ligne : vous réglez sur place. Votre demande part en dehors des horaires de réponse : l’établissement y répond à partir du :start, au plus tard le :until (heure du Maroc). Sans réponse, la demande expire automatiquement : votre réservation n’est valable qu’après sa confirmation.',
-    'night_notice' => 'Demande envoyée en dehors des horaires de réponse : elle sera traitée à partir du :start, avec une réponse au plus tard le :deadline (heure du Maroc).',
+    'night_notice' => 'Nous sommes en dehors des horaires de réponse : si vous envoyez votre demande maintenant, elle sera traitée à partir du :start, avec une réponse au plus tard le :deadline (heure du Maroc).',
     'deadline_notice' => 'Réponse au plus tard le :deadline (heure du Maroc). Sans réponse à cette heure, la demande expire automatiquement.',
     'deadline_updated' => 'L’heure limite de réponse a changé pendant que la page était ouverte : réponse au plus tard le :deadline (heure du Maroc). Vérifiez-la puis envoyez à nouveau votre demande.',
     'night_hint' => 'Demande envoyée en dehors des horaires de réponse : elle est traitée à partir du :start.',

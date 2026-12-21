@@ -124,7 +124,7 @@ return [
     'last_minute_slot' => 'This slot is soon: the venue replies within :minutes minutes.',
     'last_minute_slot_night' => 'This slot is soon. Your request is sent outside reply hours: the venue replies from :start, within the first :minutes minutes.',
     'last_minute_notice_night' => 'No online payment: you pay at the venue. Your request is sent outside reply hours: the venue replies from :start, no later than :until (Morocco local time). Without a reply, the request expires automatically: your booking is only valid once confirmed.',
-    'night_notice' => 'Request sent outside reply hours: it will be handled from :start, with a reply no later than :deadline (Morocco local time).',
+    'night_notice' => 'We are currently outside reply hours: if you send your request now, it will be handled from :start, with a reply no later than :deadline (Morocco local time).',
     'deadline_notice' => 'Reply no later than :deadline (Morocco local time). Without a reply by then, the request expires automatically.',
     'deadline_updated' => 'The reply deadline changed while this page was open: reply no later than :deadline (Morocco local time). Please check it and send your request again.',
     'night_hint' => 'Request sent outside reply hours: it is handled from :start.',

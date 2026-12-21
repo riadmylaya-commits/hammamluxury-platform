@@ -126,7 +126,7 @@ return [
     'last_minute_slot' => 'Este horario está próximo: el establecimiento le responde en :minutes minutos.',
     'last_minute_slot_night' => 'Este horario está próximo. Su solicitud se envía fuera del horario de respuesta: el establecimiento le responde a partir del :start, en los primeros :minutes minutos.',
     'last_minute_notice_night' => 'Ningún pago en línea: usted paga en el establecimiento. Su solicitud se envía fuera del horario de respuesta: el establecimiento responde a partir del :start, a más tardar el :until (hora de Marruecos). Sin respuesta, la solicitud caduca automáticamente: su reserva solo es válida tras su confirmación.',
-    'night_notice' => 'Solicitud enviada fuera del horario de respuesta: se tramitará a partir del :start, con respuesta a más tardar el :deadline (hora de Marruecos).',
+    'night_notice' => 'Estamos fuera del horario de respuesta: si envía su solicitud ahora, se tramitará a partir del :start, con respuesta a más tardar el :deadline (hora de Marruecos).',
     'deadline_notice' => 'Respuesta a más tardar el :deadline (hora de Marruecos). Sin respuesta a esa hora, la solicitud caduca automáticamente.',
     'deadline_updated' => 'La hora límite de respuesta ha cambiado mientras la página estaba abierta: respuesta a más tardar el :deadline (hora de Marruecos). Compruébela y envíe de nuevo su solicitud.',
     'night_hint' => 'Solicitud enviada fuera del horario de respuesta: se tramita a partir del :start.',
