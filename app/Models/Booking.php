@@ -367,7 +367,7 @@ class Booking extends Model
             if ($saved !== null) {
                 return $saved[$locale] ?? $recorded;
             }
-            if (! $model || $model->getAttribute('name_'.$own) !== $recorded) {
+            if (! $model || $model->tr('name', $own) !== $recorded) {
                 return $recorded;
             }
 

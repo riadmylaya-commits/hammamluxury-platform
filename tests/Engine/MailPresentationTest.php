@@ -71,6 +71,12 @@ class MailPresentationTest extends BookingFlowTestCase
         $this->assertSame('Hammam y masaje', $old->fresh()->localizedLines('fr')[0]['treatment_name'], 'Soin renommé depuis : intitulé enregistré');
         $this->h->forceFill(['name_fr' => 'Hammam et massage', 'name_en' => 'Hammam and massage', 'name_es' => 'Hammam y masaje'])->saveQuietly();
         $this->assertSame('Hammam et massage', $old->fresh()->localizedLines('fr')[0]['treatment_name']);
+
+        // Ancienne réservation faite dans une langue sans traduction : l'intitulé de repli enregistré n'est pas pris pour un renommage.
+        $this->h->forceFill(['name_es' => ''])->saveQuietly();
+        $quote['lines'][0]['treatment_name'] = 'Hammam et massage';
+        $old->forceFill(['quote' => $quote])->saveQuietly();
+        $this->assertSame('Hammam and massage', $old->fresh()->localizedLines('en')[0]['treatment_name']);
     }
 
     public function test_a_closed_request_shows_the_original_amount_and_zero_due_and_a_confirmation_says_payment_goes_to_the_venue(): void
