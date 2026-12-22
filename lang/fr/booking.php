@@ -12,6 +12,7 @@ return [
     'capacity_insufficient' => 'Capacité insuffisante pour « :type » (:treatment) à :time : :party personne(s) demandée(s), :missing place(s) manquante(s).',
     'first_checked' => 'Premier horaire contrôlé : :errors',
     'no_slot_today' => 'Aucun horaire ne permet de terminer cette prestation pendant les heures d’ouverture ce jour-là. Choisissez une autre date, moins de personnes ou une prestation plus courte.',
+    'no_common_hours' => 'Aucun créneau ne peut être proposé pour cette date, car les horaires de réponse de l’établissement et de HammamLuxury ne se chevauchent pas. Veuillez choisir une autre date.',
     'busy' => 'L’établissement traite une autre demande, merci de réessayer dans quelques secondes.',
     'spa_check_required' => 'Indiquez la vérification faite auprès de l’établissement (interlocuteur, heure) avant de confirmer une demande sur une fiche référencée.',
     'too_soon' => 'Ce créneau est trop proche : réservez au moins :minutes minutes à l’avance.',

@@ -420,6 +420,7 @@ class CapacityEngine
     public function availability(Spa $spa, string $day, array $items, ?int $step = null, ?CarbonImmutable $notBefore = null): array
     {
         $step = $step ?: $spa->slotStep();
+        $forRequest = $notBefore === null;
         $notBefore ??= CarbonImmutable::now()->addMinutes($spa->minLead())->floorMinute();
         $d0 = CarbonImmutable::parse($day)->startOfDay();
         if ($spa->hours->isEmpty()) {
@@ -447,6 +448,12 @@ class CapacityEngine
             } elseif ($reason === '') {
                 $reason = __('booking.first_checked', ['errors' => implode(' ', $plan['errors'])]);
             }
+        }
+
+        if (! $times && $forRequest && ! $spa->instantBookingActive() && $spa->openingRanges($d0->dayOfWeekIso - 1)
+            && BookingService::responseOpensAt(null, $spa) >= $d0->addDay()) {
+            // Jour ouvert, mais aucune plage commune de réponse d'ici la fin de ce jour : le motif n'est pas la disponibilité.
+            $reason = __('booking.no_common_hours');
         }
 
         return ['times' => $times, 'reason' => $times ? '' : ($reason ?: __('booking.no_slot_today'))];

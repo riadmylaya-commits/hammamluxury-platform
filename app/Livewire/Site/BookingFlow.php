@@ -66,6 +66,9 @@ class BookingFlow extends Component
 
     public string $intentToken = '';
 
+    /** Échéance affichée au client lors du dernier rendu (Y-m-d H:i). */
+    public string $shownDeadline = '';
+
     public string $endAt = '';
 
     public string $first_name = '';
@@ -343,10 +346,17 @@ class BookingFlow extends Component
             'phone' => PhoneNumber::normalize($this->phone, $this->phoneCountry), 'hotel' => $this->hotel ?: null, 'note' => $this->note ?: null,
         ];
         try {
-            $booking = app(BookingService::class)->confirmIntent($this->spa, $this->intentToken, $customer);
+            $booking = app(BookingService::class)->confirmIntent($this->spa, $this->intentToken, $customer, $this->shownDeadline);
         } catch (BookingException $e) {
-            if (in_array($e->reason, ['unavailable', 'intent_expired', 'intent_replayed', 'price_changed', 'busy'], true)) {
-                $this->error = $e->reason === 'unavailable' ? __('ui.slot_gone') : $e->getMessage();
+            // Page restée ouverte : l'échéance qui allait être enregistrée n'est plus celle affichée ; elle est réaffichée et le client envoie à nouveau.
+            if ($e->reason === 'deadline_changed') {
+                $this->error = __('ui.deadline_updated', ['deadline' => Presentation::dateTime(CarbonImmutable::parse($e->getMessage()), true)]);
+
+                return;
+            }
+            // « too_soon » : horaires ou fermeture modifiés pendant que la page était ouverte, la réponse ne peut plus précéder le rendez-vous.
+            if (in_array($e->reason, ['unavailable', 'too_soon', 'intent_expired', 'intent_replayed', 'price_changed', 'busy'], true)) {
+                $this->error = in_array($e->reason, ['unavailable', 'too_soon'], true) ? __('ui.slot_gone') : $e->getMessage();
                 $this->step = 2;
                 $this->time = '';
                 $this->intentToken = '';
@@ -452,19 +462,40 @@ class BookingFlow extends Component
             return null;
         }
 
-        // De nuit, l'échéance tombe le lendemain : la date est indiquée avec l'heure.
-        return BookingService::outsideServiceHours() ? Presentation::dateTime($until) : Presentation::clock($until);
+        // Hors horaires communs, l'échéance tombe un autre jour : la date est indiquée avec l'heure.
+        if (BookingService::outsideServiceHours(null, $this->spa)) {
+            return Presentation::dateTime($until);
+        }
+
+        return Presentation::clock($until).($until->isSameDay(now()) ? '' : ' ('.Presentation::date($until).')');
+    }
+
+    /** Échéance exacte qu'aurait la demande envoyée à cet instant (identique à celle enregistrée à l'envoi), ou null hors étape 3 / confirmation immédiate. */
+    private function currentDeadline(): ?CarbonImmutable
+    {
+        if ($this->step !== 3 || ! $this->date || ! $this->time || $this->spa->instantBookingActive()) {
+            return null;
+        }
+        $bookings = app(BookingService::class);
+
+        return $bookings->requestDeadline($this->spa, $bookings->parseStart($this->date, $this->time))[0];
     }
 
     public function render(): View
     {
+        // Mémorisée à chaque affichage (toutes les 60 s) : l'envoi est refusé si l'échéance a changé depuis.
+        $deadline = $this->currentDeadline();
+        $this->shownDeadline = $deadline?->format('Y-m-d H:i') ?? '';
+
         return view('livewire.site.booking-flow', [
             'treatments' => $this->catalogue(),
             'quote' => $this->quote(),
             'calendar' => $this->step === 2 ? $this->calendar() : [],
             'lastMinuteUntil' => $this->lastMinuteUntil(),
-            'offHours' => BookingService::outsideServiceHours(),
-            'nightDeadline' => $this->step === 3 && BookingService::outsideServiceHours() ? Presentation::dateTime(app(BookingService::class)->waitingDeadline(null, $this->spa)) : null,
+            'offHours' => BookingService::outsideServiceHours(null, $this->spa),
+            'responseStart' => Presentation::dateTime(BookingService::responseOpensAt(null, $this->spa), true),
+            // Heure exacte d'expiration, toujours annoncée avant l'envoi de la demande.
+            'deadline' => $deadline ? Presentation::dateTime($deadline, true) : null,
         ])->title(__('ui.book').' · '.$this->spa->name);
     }
 }

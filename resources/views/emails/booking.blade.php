@@ -27,7 +27,7 @@
 @if(in_array($event, ['declined', 'expired'], true))
 {{ __('emails.fee.none_due') }}
 @elseif($event !== 'cancelled' || $feeDue)
-@if($booking->isNonRefundable()){{ __('ui.policy.nr_booking', ['pct' => $booking->nr_discount_pct, 'amount' => $money($booking->total)]) }}@if($booking->status === 'waiting') {{ __('ui.policy.pending_free') }}@endif @elseif($booking->cancellationToConfirm()){{ __('ui.policy.standard_desc_to_confirm') }}@else{{ __('ui.policy.standard_desc', ['label' => \App\Domain\Policy\CancellationPolicy::label($booking->cancellationHours())]) }}@if($booking->isActive()) {{ \App\Domain\Policy\CancellationPolicy::deadlineNotice($booking->freeCancellationUntil(), \App\Domain\Catalogue\Presentation::dateTime($booking->freeCancellationUntil(), true), $money($booking->total), null, $booking->status === 'waiting') }}@endif @endif
+@if($booking->isNonRefundable())@if($booking->status === 'waiting'){{ __($audience === 'partner' ? 'ui.policy.pending_free_partner' : 'ui.policy.pending_free') }} {{ __('ui.policy.once_confirmed') }} @endif{{ __('ui.policy.nr_booking', ['pct' => $booking->nr_discount_pct, 'amount' => $money($booking->total)]) }} @elseif($booking->cancellationToConfirm()){{ __('ui.policy.standard_desc_to_confirm') }}@else @if($booking->status === 'waiting'){{ __($audience === 'partner' ? 'ui.policy.pending_free_partner' : 'ui.policy.pending_free') }} {{ __('ui.policy.once_confirmed') }} @endif{{ __('ui.policy.standard_desc', ['label' => \App\Domain\Policy\CancellationPolicy::label($booking->cancellationHours())]) }}@if($booking->isActive()) {{ \App\Domain\Policy\CancellationPolicy::deadlineNotice($booking->freeCancellationUntil(), \App\Domain\Catalogue\Presentation::dateTime($booking->freeCancellationUntil(), true), $money($booking->total), null, $booking->status === 'waiting') }}@endif @endif
 
 @endif
 @if($event === 'cancelled')
@@ -46,7 +46,7 @@
 @endif
 @if($audience === 'client' && $event === 'created' && $booking->status === 'waiting' && $booking->expires_at)
 @if($booking->last_minute)
-{{ __('emails.created.client_last_minute'.(\App\Domain\Booking\BookingService::outsideServiceHours($booking->created_at->toImmutable()) ? '_night' : ''), ['minutes' => config('hl.last_minute.response_minutes'), 'open' => config('hl.admin_hours')[0]]) }}
+{{ __('emails.created.client_last_minute'.(\App\Domain\Booking\BookingService::outsideServiceHours($booking->created_at->toImmutable(), $booking->spa) ? '_night' : ''), ['minutes' => config('hl.last_minute.response_minutes'), 'start' => \App\Domain\Catalogue\Presentation::dateTime(\App\Domain\Booking\BookingService::responseOpensAt($booking->created_at->toImmutable(), $booking->spa), true)]) }}
 
 @endif
 {{ __('emails.created.client_deadline', ['until' => $booking->expires_at->locale(app()->getLocale())->translatedFormat(__('emails.deadline_format'))]) }}
@@ -58,7 +58,7 @@
 @endif
 @if($audience === 'partner' && $event === 'created')
 @if($booking->last_minute)
-**{{ __('emails.created.partner_last_minute'.(\App\Domain\Booking\BookingService::outsideServiceHours($booking->created_at->toImmutable()) ? '_night' : ''), ['minutes' => config('hl.last_minute.response_minutes'), 'open' => config('hl.admin_hours')[0]]) }}**
+**{{ __('emails.created.partner_last_minute'.(\App\Domain\Booking\BookingService::outsideServiceHours($booking->created_at->toImmutable(), $booking->spa) ? '_night' : ''), ['minutes' => config('hl.last_minute.response_minutes'), 'start' => \App\Domain\Catalogue\Presentation::dateTime(\App\Domain\Booking\BookingService::responseOpensAt($booking->created_at->toImmutable(), $booking->spa), true)]) }}**
 
 @endif
 @if($booking->last_minute)

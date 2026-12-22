@@ -12,6 +12,7 @@ return array_replace_recursive(require __DIR__.'/../en/booking.php', [
     'capacity_insufficient' => 'Capacidad insuficiente para «:type» (:treatment) a las :time: :party persona(s) solicitada(s), faltan :missing plaza(s).',
     'first_checked' => 'Primer horario comprobado: :errors',
     'no_slot_today' => 'Ningún horario permite terminar este tratamiento dentro del horario de apertura ese día. Elija otra fecha, menos personas o un tratamiento más corto.',
+    'no_common_hours' => 'No se puede ofrecer ningún horario para esta fecha, porque los horarios de respuesta del establecimiento y de HammamLuxury no coinciden. Elija otra fecha.',
     'busy' => 'El establecimiento está tramitando otra solicitud; vuelva a intentarlo en unos segundos.',
     'too_soon' => 'Este horario está demasiado cerca: reserve con al menos :minutes minutos de antelación.',
     'invalid_datetime' => 'Fecha u hora no válida.',

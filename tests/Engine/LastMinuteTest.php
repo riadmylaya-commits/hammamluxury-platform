@@ -3,6 +3,7 @@
 namespace Tests\Engine;
 
 use App\Domain\Booking\BookingException;
+use App\Domain\Catalogue\Presentation;
 use App\Filament\Partner\Pages\EditSpaProfile;
 use App\Filament\Partner\Widgets\PendingBookings;
 use App\Filament\Partner\Widgets\StatsOverview;
@@ -129,8 +130,9 @@ class LastMinuteTest extends BookingFlowTestCase
         $this->assertStringContainsString('dernière minute', $client);
         $this->assertStringNotContainsString('en dehors des horaires de service', $client);
         $b->created_at = $b->created_at->setTime(23, 0);
-        $this->assertStringContainsString('vous répond à partir de 8 h', (new BookingMail($b, 'created', 'client'))->render(), 'Demande de nuit : reprise à 8 h annoncée');
-        $this->assertStringContainsString('répondre dès 8 h', (new BookingMail($b, 'created', 'partner'))->render());
+        $resume = Presentation::dateTime($b->created_at->addDay()->setTime(8, 0), true);
+        $this->assertStringContainsString('minutes commence le '.$resume.'. L’établissement peut répondre plus tôt', (new BookingMail($b, 'created', 'client'))->render(), 'Demande de nuit : reprise à 8 h annoncée');
+        $this->assertStringContainsString('répondre dès le '.$resume, (new BookingMail($b, 'created', 'partner'))->render());
         $b->refresh();
 
         $this->travelTo($this->t('10:29'));
