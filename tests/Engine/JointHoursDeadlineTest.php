@@ -144,7 +144,7 @@ class JointHoursDeadlineTest extends BookingFlowTestCase
             app()->setLocale($locale);
             Livewire::test(BookingFlow::class, ['spa' => $this->reload()])
                 ->call('selectTreatment', $this->h->id)->call('next')->call('pickDate', $this->day)
-                ->assertSet('slots', [])->assertSee($message)->assertDontSee(__('booking.no_slot_today'));
+                ->assertSet('slots', [])->assertSee($message)->assertDontSee(__('booking.no_slot_today'))->assertDontSee(__('ui.try_other'));
         }
         app()->setLocale('fr');
         // Horaires communs rétablis : le motif habituel reste celui des heures d'ouverture.

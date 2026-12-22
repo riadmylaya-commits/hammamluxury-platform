@@ -183,7 +183,7 @@
             @if ($lastMinuteUntil)<div class="notice warn" style="margin-top:8px"><b>{{ __('ui.last_minute_title') }}</b> {{ __($offHours ? 'ui.last_minute_slot_night' : 'ui.last_minute_slot', ['start' => $responseStart, 'minutes' => config('hl.last_minute.response_minutes')]) }}</div>@endif
             @if ($time)<div class="muted small" style="margin-top:8px">{{ __('ui.ends_at', ['time' => \Carbon\CarbonImmutable::parse("$date $time")->addMinutes($quote['duration_min'])->format('H:i')]) }} · {{ $quote['duration_min'] }}&nbsp;{{ __('ui.min') }}</div>@endif
         @else
-            <div class="notice"><b>{{ __('ui.no_slots') }}</b><br>{{ $slotsReason }}<br><span class="muted">{{ __('ui.try_other') }}</span></div>
+            <div class="notice"><b>{{ __('ui.no_slots') }}</b><br>{{ $slotsReason }}@if ($slotsReason !== __('booking.no_common_hours'))<br><span class="muted">{{ __('ui.try_other') }}</span>@endif</div>
         @endif
         </div>
     @endif
