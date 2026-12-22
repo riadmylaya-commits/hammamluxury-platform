@@ -450,7 +450,7 @@ class CapacityEngine
             }
         }
 
-        if (! $times && $forRequest && ! $spa->instantBookingActive() && $spa->openingRanges($d0->dayOfWeek)
+        if (! $times && $forRequest && ! $spa->instantBookingActive() && $spa->openingRanges($d0->dayOfWeekIso - 1)
             && BookingService::responseOpensAt(null, $spa) >= $d0->addDay()) {
             // Jour ouvert, mais aucune plage commune de réponse d'ici la fin de ce jour : le motif n'est pas la disponibilité.
             $reason = __('booking.no_common_hours');

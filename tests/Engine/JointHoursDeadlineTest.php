@@ -133,7 +133,8 @@ class JointHoursDeadlineTest extends BookingFlowTestCase
     public function test_without_common_hours_the_client_is_told_why_no_slot_is_offered(): void
     {
         // Établissement ouvert de 21 h 30 à 23 h 30 : jamais en même temps que le service HammamLuxury (8 h à 21 h).
-        $this->hours(21 * 60 + 30, 23 * 60 + 30, [0, 1, 2, 3, 4, 5, 6]);
+        // Ouvert le seul jour demandé : le motif dépend bien des horaires de ce jour-là, pas du lendemain.
+        $this->hours(21 * 60 + 30, 23 * 60 + 30, [CarbonImmutable::parse($this->day)->dayOfWeekIso - 1]);
         $this->travelTo(CarbonImmutable::parse($this->day)->subDays(5)->setTime(14, 0));
         foreach ([
             'fr' => 'Aucun créneau ne peut être proposé pour cette date, car les horaires de réponse de l’établissement et de HammamLuxury ne se chevauchent pas. Veuillez choisir une autre date.',
