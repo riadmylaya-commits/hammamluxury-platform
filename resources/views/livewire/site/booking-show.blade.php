@@ -20,7 +20,7 @@
 <div>
     <div class="card" style="padding:16px">
         <div class="row"><span class="chip {{ $tone }}">{{ $b->spa->isReferenced() && in_array($b->status, ['waiting', 'declined'], true) ? __('ui.status_referenced.'.$b->status) : $b->statusLabel() }}</span><span class="sp"></span><span class="muted small">{{ $b->reference }}</span></div>
-        <p class="small" style="margin:10px 0 0">{{ __($b->status === 'cancelled' && ! $b->confirmed_at ? 'ui.request_cancelled_hint' : ($b->spa->isReferenced() && in_array($b->status, ['waiting', 'declined'], true) ? 'ui.status_hint_referenced.' : 'ui.status_hint.').$b->status, ['deadline' => \App\Domain\Catalogue\Presentation::dateTime($b->expires_at)]) }}@if ($b->isWaiting() && \App\Domain\Booking\BookingService::outsideServiceHours($b->created_at->toImmutable())) {{ __('ui.night_hint', ['open' => config('hl.admin_hours')[0], 'close' => config('hl.admin_hours')[1]]) }}@endif</p>
+        <p class="small" style="margin:10px 0 0">{{ __($b->status === 'cancelled' && ! $b->confirmed_at ? 'ui.request_cancelled_hint' : ($b->spa->isReferenced() && in_array($b->status, ['waiting', 'declined'], true) ? 'ui.status_hint_referenced.' : 'ui.status_hint.').$b->status, ['deadline' => \App\Domain\Catalogue\Presentation::dateTime($b->expires_at)]) }}@if ($b->isWaiting() && \App\Domain\Booking\BookingService::outsideServiceHours($b->created_at->toImmutable(), $b->spa)) {{ __('ui.night_hint', ['start' => \App\Domain\Catalogue\Presentation::dateTime(\App\Domain\Booking\BookingService::responseOpensAt($b->created_at->toImmutable(), $b->spa), true)]) }}@endif</p>
         @if ($b->isWaiting())<p class="notice ok small" style="margin:10px 0 0" data-pending-free>{{ __('ui.policy.pending_free') }}</p>@endif
         @if ($b->isWaiting() || $b->isConfirmed())
         <ul class="tl">
@@ -65,9 +65,9 @@
             <b class="small">{{ __($b->status === 'cancelled' && $b->isRequest() ? 'partner.cancellation' : 'ui.policy.title') }}</b>
             @if (! ($b->status === 'cancelled' && $b->isRequest()))
             <p class="small" style="margin:6px 0">
-                @if ($b->isNonRefundable())<span class="chip acc xs">{{ __('ui.policy.summary_nr', ['pct' => $b->nr_discount_pct]) }}</span> {{ $b->status === 'cancelled' && ! $b->cancel_fee ? __('ui.policy.nr_booking_waived') : __('ui.policy.nr_booking', ['pct' => $b->nr_discount_pct, 'amount' => $fmt($b->total)]) }}@if ($b->isWaiting()) {{ __('ui.policy.pending_free') }}@endif
+                @if ($b->isNonRefundable())<span class="chip acc xs">{{ __('ui.policy.summary_nr', ['pct' => $b->nr_discount_pct]) }}</span> @if ($b->isWaiting()){{ __('ui.policy.once_confirmed') }} @endif{{ $b->status === 'cancelled' && ! $b->cancel_fee ? __('ui.policy.nr_booking_waived') : __('ui.policy.nr_booking', ['pct' => $b->nr_discount_pct, 'amount' => $fmt($b->total)]) }}
                 @elseif ($b->cancellationToConfirm()){{ __('ui.policy.standard_desc_to_confirm') }}
-                @else{{ __('ui.policy.standard_desc', ['label' => \App\Domain\Policy\CancellationPolicy::label($b->cancellationHours())]) }} @if ($b->isActive()){{ \App\Domain\Policy\CancellationPolicy::deadlineNotice($b->freeCancellationUntil(), \App\Domain\Catalogue\Presentation::dateTime($b->freeCancellationUntil()), $fmt($b->total), null, $b->isWaiting()) }}@endif
+                @else @if ($b->isWaiting()){{ __('ui.policy.once_confirmed') }} @endif{{ __('ui.policy.standard_desc', ['label' => \App\Domain\Policy\CancellationPolicy::label($b->cancellationHours())]) }} @if ($b->isActive()){{ \App\Domain\Policy\CancellationPolicy::deadlineNotice($b->freeCancellationUntil(), \App\Domain\Catalogue\Presentation::dateTime($b->freeCancellationUntil()), $fmt($b->total), null, $b->isWaiting()) }}@endif
                 @endif
             </p>
             @endif

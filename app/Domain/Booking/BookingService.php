@@ -11,6 +11,7 @@ use App\Events\CancellationArbitrationRequired;
 use App\Mail\RefundRequestMail;
 use App\Models\ActivityLog;
 use App\Models\Allocation;
+use App\Models\Block;
 use App\Models\Booking;
 use App\Models\BookingDecline;
 use App\Models\BookingRefund;
@@ -52,7 +53,7 @@ class BookingService
         }
         $start = $this->parseStart($req['date'] ?? '', $req['time'] ?? '');
         if ($start < CarbonImmutable::now()->addMinutes($spa->minLead())->floorMinute()) {
-            throw BookingException::make('too_soon', 'too_soon', ['minutes' => $spa->minLead()]);
+            throw $this->tooSoon($spa, 422);
         }
         $plan = $this->engine->check($spa, $start, $quote['items']);
         if (! $plan['ok']) {
@@ -77,9 +78,9 @@ class BookingService
      * à l'intention (prix ou durée modifiés entre-temps → refus), puis la capacité est
      * re-planifiée avant insertion atomique de la réservation, des participants et des allocations.
      */
-    public function confirmIntent(Spa $spa, string $token, array $customer): Booking
+    public function confirmIntent(Spa $spa, string $token, array $customer, ?string $shownDeadline = null): Booking
     {
-        return $this->mutations->forSpa($spa, function (Spa $current) use ($token, $customer): Booking {
+        return $this->mutations->forSpa($spa, function (Spa $current) use ($token, $customer, $shownDeadline): Booking {
             $intentId = explode('.', $token, 2)[0];
             $existing = Booking::query()->where('intent_id', $intentId)->lockForUpdate()->first();
             if ($existing && $existing->intent_token_hash !== null) {
@@ -126,10 +127,15 @@ class BookingService
             }
 
             $status = $current->instantBookingActive() ? 'confirmed' : 'waiting';
+            // L'échéance est calculée une seule fois : celle comparée à l'échéance affichée au client est celle qui est enregistrée.
+            $deadline = $this->requestDeadline($current, $start);
+            if ($status === 'waiting' && $shownDeadline !== null && $shownDeadline !== '' && $deadline[0]->format('Y-m-d H:i') !== $shownDeadline) {
+                throw new BookingException('deadline_changed', $deadline[0]->format('Y-m-d H:i'), 409);
+            }
             $booking = $this->insert($current, $start, $quote, $customer, $status, $payload['id'], $payload['locale'] ?? app()->getLocale(), meta: [
                 'intent_token_hash' => hash('sha256', $token),
                 'intent_expires_at' => CarbonImmutable::createFromTimestamp($payload['expires_at'], config('app.timezone')),
-            ]);
+            ], deadline: $deadline);
             DB::afterCommit(fn () => $this->intents->consume($payload['id'], $booking->id));
 
             return $booking;
@@ -184,7 +190,7 @@ class BookingService
         return $this->book($spa, $start, $items, $customer, 'confirmed', meta: ['source' => 'partner', 'channel' => $channel, 'created_by_user_id' => $userId], actor: 'partner');
     }
 
-    private function insert(Spa $spa, CarbonImmutable $start, array $quote, array $customer, string $status, ?string $intentId = null, ?string $locale = null, array $meta = [], string $actor = 'client'): Booking
+    private function insert(Spa $spa, CarbonImmutable $start, array $quote, array $customer, string $status, ?string $intentId = null, ?string $locale = null, array $meta = [], string $actor = 'client', ?array $deadline = null): Booking
     {
         $plan = $this->engine->plan($spa, $this->needsForQuote($spa, $start, $quote));
         if (! $plan['ok']) {
@@ -195,7 +201,7 @@ class BookingService
         $pct = $offline || $spa->isReferenced() || config('hl.launch_commission_free') ? 0.0 : $spa->partner->commissionPct();
         $commissionable = $offline ? 0.0 : round((float) ($quote['commissionable'] ?? $quote['total']), 2);
 
-        $deadline = $this->requestDeadline($spa, $start);
+        $deadline ??= $this->requestDeadline($spa, $start);
         $booking = DB::transaction(function () use ($spa, $start, $quote, $customer, $status, $intentId, $locale, $plan, $pct, $commissionable, $meta, $actor, $deadline) {
             $booking = Booking::create($meta + [
                 'spa_id' => $spa->id,
@@ -851,41 +857,115 @@ class BookingService
 
     /* ------------------------------------------------------------------ Expiration */
 
+    /**
+     * Échéance d'une demande reçue à $from : le délai ne court que lorsque le service HammamLuxury (config hl.admin_hours)
+     * et l'établissement sont ouverts en même temps. Rien n'expire la nuit, un jour de fermeture ni avant l'ouverture.
+     */
     public function waitingDeadline(?CarbonImmutable $from = null, ?Spa $spa = null, ?int $minutes = null): CarbonImmutable
     {
         $hours = $spa?->waitingTtlHours() ?? (float) config('hl.waiting_ttl_hours');
         $from ??= CarbonImmutable::now();
         $minutes ??= (int) round(60 * $hours);
-        // Pour tous les établissements, le délai ne court que pendant les heures de service (config hl.admin_hours) : rien n'expire la nuit.
-        [$open, $close] = config('hl.admin_hours');
         $t = $from;
-        while ($minutes > 0) {
-            $dayOpen = $t->setTime($open, 0);
-            $dayClose = $t->setTime($close, 0);
-            if ($t < $dayOpen) {
-                $t = $dayOpen;
-            } elseif ($t >= $dayClose) {
-                $t = $t->addDay()->setTime($open, 0);
-
+        foreach (self::responseWindows($from, $spa) as [$start, $end]) {
+            if ($minutes <= 0) {
+                break;
+            }
+            if ($end <= $t) {
                 continue;
             }
-            // Carbon renvoie une durée fractionnaire : arrondir au supérieur, sinon la dernière minute avant la fermeture donne 0 et la boucle ne progresse plus.
-            $avail = max(1, (int) ceil($t->diffInMinutes($dayClose, false)));
-            $use = min($avail, $minutes);
+            $t = max($t, $start);
+            // Carbon renvoie une durée fractionnaire : arrondir au supérieur, sinon la dernière minute avant la fermeture donne 0.
+            $use = min(max(1, (int) ceil($t->diffInMinutes($end, false))), $minutes);
             $t = $t->addMinutes($use);
             $minutes -= $use;
         }
 
-        return $t;
+        // Aucune plage commune suffisante sur l'horizon : pas d'échéance valable, donc aucun créneau proposable avant cette date.
+        return $minutes > 0 ? self::noResponseBefore($from) : $t;
     }
 
-    /** Vrai en dehors des heures de service (config hl.admin_hours) : le délai de réponse ne court pas. */
-    public static function outsideServiceHours(?CarbonImmutable $at = null): bool
+    /** Premier instant, à partir de $at, où le délai de réponse court : $at lui-même pendant les horaires communs, sinon la prochaine ouverture commune. */
+    public static function responseOpensAt(?CarbonImmutable $at = null, ?Spa $spa = null): CarbonImmutable
     {
         $at ??= CarbonImmutable::now();
-        [$open, $close] = config('hl.admin_hours');
+        foreach (self::responseWindows($at, $spa) as [$start, $end]) {
+            if ($end > $at) {
+                return max($at, $start);
+            }
+        }
 
-        return $at->hour < $open || $at->hour >= $close;
+        return self::noResponseBefore($at);
+    }
+
+    /** Nombre de jours examinés pour trouver des horaires communs ; au-delà, aucune échéance n'est calculable. */
+    public const RESPONSE_HORIZON_DAYS = 366;
+
+    /** Valeur renvoyée quand aucune plage commune ne permet de répondre sur tout l'horizon : il n'existe pas d'échéance. */
+    public static function noResponseBefore(CarbonImmutable $from): CarbonImmutable
+    {
+        // Date hors de toute réservation possible : aucun rendez-vous, même lointain, ne peut être proposé ni accepté.
+        return $from->startOfDay()->setDate(9999, 12, 31);
+    }
+
+    /** Vrai lorsque le délai de réponse ne court pas à cet instant : service HammamLuxury fermé, ou établissement fermé. */
+    public static function outsideServiceHours(?CarbonImmutable $at = null, ?Spa $spa = null): bool
+    {
+        $at ??= CarbonImmutable::now();
+
+        return self::responseOpensAt($at, $spa) > $at;
+    }
+
+    /**
+     * Plages successives pendant lesquelles le délai de réponse court, à partir de $from : heures de service HammamLuxury,
+     * réduites aux horaires d'ouverture de l'établissement et privées de ses fermetures exceptionnelles (blocages de tout l'établissement).
+     * Sans horaires enregistrés pour l'établissement, seules les heures de service comptent. Avec des horaires, aucune exception :
+     * tant que l'établissement est fermé, rien ne court (la suite s'arrête à l'horizon RESPONSE_HORIZON_DAYS).
+     *
+     * @return iterable<array{0: CarbonImmutable, 1: CarbonImmutable}>
+     */
+    private static function responseWindows(CarbonImmutable $from, ?Spa $spa): iterable
+    {
+        [$open, $close] = config('hl.admin_hours');
+        $followSpa = $spa && config('hl.response_follows_spa_hours', true) && $spa->hours->isNotEmpty();
+        $horizon = self::RESPONSE_HORIZON_DAYS;
+        $closures = $followSpa
+            ? Block::where('spa_id', $spa->id)->where('scope', 'spa')->where('end_at', '>', $from)->where('start_at', '<', $from->addDays($horizon + 1))
+                ->orderBy('start_at')->get(['start_at', 'end_at'])->map(fn ($b) => [$b->start_at->toImmutable(), $b->end_at->toImmutable()])->all()
+            : [];
+        $at = fn (CarbonImmutable $day, int $min) => $day->addDays(intdiv($min, 1440))->setTime(intdiv($min % 1440, 60), $min % 60);
+
+        // $pass = 1 : heures de service seules (aucun horaire d'établissement à croiser), sans limite de jours.
+        foreach ([$followSpa ? 0 : 1] as $pass) {
+            for ($d = 0; $d <= ($pass ? PHP_INT_MAX : $horizon); $d++) {
+                $day = $from->startOfDay()->addDays($d);
+                $service = [$day->setTime($open, 0), $close >= 24 ? $day->addDay() : $day->setTime($close, 0)];
+                if ($pass) {
+                    yield $service;
+
+                    continue;
+                }
+                // Horaires du jour, et fin de ceux de la veille quand l'établissement ferme après minuit (weekday : 0 = lundi).
+                $ranges = [];
+                foreach ([$day->subDay(), $day] as $base) {
+                    foreach ($spa->openingRanges($base->dayOfWeekIso - 1) as [$o, $c]) {
+                        $ranges[] = [max($service[0], $at($base, $o)), min($service[1], $at($base, $c))];
+                    }
+                }
+                foreach ($closures as [$bs, $be]) {
+                    $cut = [];
+                    foreach ($ranges as [$s, $e]) {
+                        $cut[] = [$s, min($e, $bs)];
+                        $cut[] = [max($s, $be), $e];
+                    }
+                    // Les fragments vides sont écartés à chaque fermeture : la liste ne grossit pas avec le nombre de fermetures.
+                    $ranges = array_filter($cut, fn ($r) => $r[0] < $r[1]);
+                }
+                $ranges = array_filter($ranges, fn ($r) => $r[0] < $r[1]);
+                usort($ranges, fn ($a, $b) => $a[0] <=> $b[0]);
+                yield from $ranges;
+            }
+        }
     }
 
     /** Échéance « dernière minute » d'une demande reçue à $now, ou null si l'établissement n'y a pas droit à cet instant. */
@@ -898,7 +978,7 @@ class BookingService
         $deadline = $this->waitingDeadline($now, $spa, (int) config('hl.last_minute.response_minutes'));
         // Réglage strict : la demande doit arriver pendant les heures de service et recevoir sa réponse le jour même.
         if (! config('hl.last_minute.night_requests')
-            && ($now->hour < config('hl.admin_hours')[0] || ! $deadline->isSameDay($now))) {
+            && (self::outsideServiceHours($now, $spa) || ! $deadline->isSameDay($now))) {
             return null;
         }
 
@@ -980,8 +1060,18 @@ class BookingService
             throw BookingException::make('too_soon', 'start_passed', [], 409);
         }
         if ($enforceLead && $start < $now->addMinutes($spa->minLead())->floorMinute()) {
-            throw BookingException::make('too_soon', 'too_soon', ['minutes' => $spa->minLead()], 409);
+            throw $this->tooSoon($spa, 409);
         }
+    }
+
+    /** Sans aucune heure commune de réponse, le délai minimal n'a pas de valeur réelle : le créneau est indisponible, sans durée annoncée. */
+    private function tooSoon(Spa $spa, int $status): BookingException
+    {
+        $lead = $spa->minLead();
+
+        return $lead > self::RESPONSE_HORIZON_DAYS * 1440
+            ? new BookingException('unavailable', __('booking.no_common_hours'), 409)
+            : BookingException::make('too_soon', 'too_soon', ['minutes' => $lead], $status);
     }
 
     /** Les besoins figés évitent qu'un changement de catalogue raccourcisse une prestation vendue. */
