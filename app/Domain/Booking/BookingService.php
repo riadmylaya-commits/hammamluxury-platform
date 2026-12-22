@@ -1070,7 +1070,7 @@ class BookingService
         $lead = $spa->minLead();
 
         return $lead > self::RESPONSE_HORIZON_DAYS * 1440
-            ? new BookingException('unavailable', __('booking.no_common_hours'), $status)
+            ? new BookingException('unavailable', __('booking.no_common_hours'), 409)
             : BookingException::make('too_soon', 'too_soon', ['minutes' => $lead], $status);
     }
 

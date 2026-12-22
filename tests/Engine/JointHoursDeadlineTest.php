@@ -2,6 +2,7 @@
 
 namespace Tests\Engine;
 
+use App\Domain\Booking\BookingException;
 use App\Domain\Booking\BookingService;
 use App\Domain\Catalogue\Presentation;
 use App\Livewire\Site\BookingFlow;
@@ -339,6 +340,13 @@ class JointHoursDeadlineTest extends BookingFlowTestCase
         $this->close($day->subDays(2)->format('Y-m-d').' 14:01:00', '2030-01-01 00:00:00');
         $this->travelTo($day->subDays(2)->setTime(14, 3));
         $refused($c);
+        // Nouvelle intention sur la même fiche : indisponibilité (409), sans durée annoncée.
+        try {
+            $this->bookings->prepare($this->reload(), ['treatment' => $this->h->id, 'party' => 1, 'date' => $this->day, 'time' => '16:00']);
+            $this->fail('Intention acceptée sans heures communes');
+        } catch (BookingException $e) {
+            $this->assertSame(['unavailable', 409, __('booking.no_common_hours')], [$e->reason, $e->status, $e->getMessage()]);
+        }
         $this->travelBack();
     }
 }
