@@ -21,12 +21,12 @@ class ExpirationTest extends BookingFlowTestCase
         $b = $this->submit($this->intent('17:00', ['treatment' => $this->h->id, 'party' => 1]))['booking'];
         $this->assertSame($night->addDay()->setTime(11, 0)->format('Y-m-d H:i'), $b->expires_at->format('Y-m-d H:i'), 'Demande de nuit : échéance à l’ouverture + 2 h');
 
-        $this->get(route('booking.show', ['locale' => 'fr', 'token' => $b->manage_token]))->assertOk()->assertSee('traitée à partir du '.Presentation::dateTime($night->addDay()->setTime(9, 0), true));
+        $this->get(route('booking.show', ['locale' => 'fr', 'token' => $b->manage_token]))->assertOk()->assertSee('le délai de réponse commence le '.Presentation::dateTime($night->addDay()->setTime(9, 0), true));
         $this->travelTo($night->addDay()->setTime(8, 59));
         $this->assertSame([], $this->bookings->expireWaiting(), 'Rien n’expire pendant la nuit');
         $this->travelTo($night->addDay()->setTime(12, 0));
         $day = $this->submit($this->intent('18:00', ['treatment' => $this->h->id, 'party' => 1]))['booking'];
-        $this->get(route('booking.show', ['locale' => 'fr', 'token' => $day->manage_token]))->assertOk()->assertDontSee('traitée à partir de');
+        $this->get(route('booking.show', ['locale' => 'fr', 'token' => $day->manage_token]))->assertOk()->assertDontSee('le délai de réponse commence le');
         $this->travelTo($night->addDay()->setTime(8, 59));
 
         $client = (new BookingMail($b, 'created', 'client'))->render();

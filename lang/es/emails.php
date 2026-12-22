@@ -7,7 +7,7 @@ return array_replace_recursive(require __DIR__.'/../en/emails.php', [
     'rows' => ['initial' => 'Importe inicial', 'due' => 'Importe debido', 'payment' => 'Pago', 'pay_direct' => 'Directamente en el establecimiento, in situ. HammamLuxury no cobra ningún pago.', 'pay_direct_partner' => 'El cliente paga directamente en su establecimiento. HammamLuxury no cobra ningún pago.', 'time' => 'Horario', 'services' => 'Servicios', 'total' => 'Importe total', 'cancellation_terms' => 'Condiciones de cancelación'],
     'created' => [
         'client_deadline' => 'Recibirá una respuesta a más tardar el :until (hora de Marruecos). Pasado ese plazo, la solicitud caduca automáticamente, sin ningún gasto, y se lo comunicamos por correo electrónico.',
-        'client_last_minute_night' => 'Solicitud de última hora enviada fuera del horario de respuesta: el establecimiento le responde a partir del :start, en los primeros :minutes minutos. Su reserva solo es válida después de su confirmación.',
+        'client_last_minute_night' => 'Solicitud de última hora enviada fuera del horario de respuesta: el plazo de respuesta de :minutes minutos empieza el :start. El establecimiento puede responder antes. Su reserva solo es válida después de su confirmación.',
         'client_last_minute' => 'Solicitud de última hora: el establecimiento debe responderle en :minutes minutos. Su reserva solo es válida después de su confirmación.',
         'last_minute_subject' => 'Última hora — ',
         'client_referenced' => ['subject' => 'Solicitud de reserva :ref — :spa', 'title' => 'Su solicitud :ref está registrada', 'intro' => 'Gracias, :name. HammamLuxury comprueba la disponibilidad con :spa y le responde por correo electrónico. No se debe ningún importe antes de la confirmación.'],

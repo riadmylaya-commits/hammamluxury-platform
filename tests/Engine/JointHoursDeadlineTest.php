@@ -130,6 +130,30 @@ class JointHoursDeadlineTest extends BookingFlowTestCase
         $this->assertTrue(BookingService::outsideServiceHours($from, $this->reload()));
     }
 
+    public function test_without_common_hours_the_client_is_told_why_no_slot_is_offered(): void
+    {
+        // Établissement ouvert de 21 h 30 à 23 h 30 : jamais en même temps que le service HammamLuxury (8 h à 21 h).
+        $this->hours(21 * 60 + 30, 23 * 60 + 30, [0, 1, 2, 3, 4, 5, 6]);
+        $this->travelTo(CarbonImmutable::parse($this->day)->subDays(5)->setTime(14, 0));
+        foreach ([
+            'fr' => 'Aucun créneau ne peut être proposé pour cette date, car les horaires de réponse de l’établissement et de HammamLuxury ne se chevauchent pas. Veuillez choisir une autre date.',
+            'en' => 'No time slot can be offered for this date, because the reply hours of the venue and of HammamLuxury do not overlap. Please choose another date.',
+            'es' => 'No se puede ofrecer ningún horario para esta fecha, porque los horarios de respuesta del establecimiento y de HammamLuxury no coinciden. Elija otra fecha.',
+        ] as $locale => $message) {
+            app()->setLocale($locale);
+            Livewire::test(BookingFlow::class, ['spa' => $this->reload()])
+                ->call('selectTreatment', $this->h->id)->call('next')->call('pickDate', $this->day)
+                ->assertSet('slots', [])->assertSee($message)->assertDontSee(__('booking.no_slot_today'));
+        }
+        app()->setLocale('fr');
+        // Horaires communs rétablis : le motif habituel reste celui des heures d'ouverture.
+        $this->hours(9 * 60, 9 * 60 + 10, [0, 1, 2, 3, 4, 5, 6]);
+        Livewire::test(BookingFlow::class, ['spa' => $this->reload()])
+            ->call('selectTreatment', $this->h->id)->call('next')->call('pickDate', $this->day)
+            ->assertSet('slots', [])->assertDontSee('ne se chevauchent pas');
+        $this->travelBack();
+    }
+
     public function test_moroccan_clock_changes_do_not_shift_the_deadline(): void
     {
         // Africa/Casablanca : 15/02/2026 à 3 h → 2 h (UTC+0), 22/03/2026 à 2 h → 3 h (UTC+1), 20/09/2026 à 2 h → 1 h (UTC+0).

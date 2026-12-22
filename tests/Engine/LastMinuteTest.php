@@ -131,7 +131,7 @@ class LastMinuteTest extends BookingFlowTestCase
         $this->assertStringNotContainsString('en dehors des horaires de service', $client);
         $b->created_at = $b->created_at->setTime(23, 0);
         $resume = Presentation::dateTime($b->created_at->addDay()->setTime(8, 0), true);
-        $this->assertStringContainsString('vous répond à partir du '.$resume, (new BookingMail($b, 'created', 'client'))->render(), 'Demande de nuit : reprise à 8 h annoncée');
+        $this->assertStringContainsString('minutes commence le '.$resume.'. L’établissement peut répondre plus tôt', (new BookingMail($b, 'created', 'client'))->render(), 'Demande de nuit : reprise à 8 h annoncée');
         $this->assertStringContainsString('répondre dès le '.$resume, (new BookingMail($b, 'created', 'partner'))->render());
         $b->refresh();
 

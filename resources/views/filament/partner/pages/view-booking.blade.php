@@ -188,7 +188,7 @@
             @if ($b->is_test)<p class="hl-muted" style="margin-bottom:.4rem"><span class="hl-badge hl-badge-muted">{{ __('partner.test_booking') }}</span> {{ __('partner.test_booking_help') }}</p>@endif
             <h3 style="display:flex;align-items:center;justify-content:space-between;gap:.5rem">{{ __('partner.pricing') }}
                 @if ($financeState === 'forecast')<span class="hl-badge hl-badge-muted">{{ __('partner.finance_forecast') }}</span>
-                @elseif ($financeState === 'accrued')<span class="hl-badge hl-badge-success">{{ __('partner.finance_accrued') }}</span>
+                @elseif ($financeState === 'accrued')<span class="hl-badge hl-badge-muted">{{ __('partner.finance_accrued') }}</span>
                 @elseif ($financeState === 'none')<span class="hl-badge hl-badge-muted">{{ __('partner.finance_none') }}</span>@endif
             </h3>
             <div class="hl-row"><span class="hl-k">{{ __($b->isRequest() ? 'partner.customer_total_request' : 'partner.customer_total') }}</span><span class="hl-v">{{ $money($b->total) }}</span></div>
@@ -211,6 +211,8 @@
                 <div class="hl-total"><span>{{ __('partner.net_partner') }}</span><span class="hl-net">{{ $money($net) }}</span></div>
                 @if ($financeState === 'forecast')
                     <p class="hl-muted">{{ __('partner.finance_forecast_note') }}</p>
+                @else
+                    <p class="hl-muted">{{ __('partner.finance_accrued_note') }}</p>
                 @endif
             @endif
             <div class="hl-row" style="margin-top:.6rem;border-top:1px solid #e5e7eb;border-bottom:0">
