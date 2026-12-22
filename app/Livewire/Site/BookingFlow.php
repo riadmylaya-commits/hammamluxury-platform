@@ -354,8 +354,9 @@ class BookingFlow extends Component
 
                 return;
             }
-            if (in_array($e->reason, ['unavailable', 'intent_expired', 'intent_replayed', 'price_changed', 'busy'], true)) {
-                $this->error = $e->reason === 'unavailable' ? __('ui.slot_gone') : $e->getMessage();
+            // « too_soon » : horaires ou fermeture modifiés pendant que la page était ouverte, la réponse ne peut plus précéder le rendez-vous.
+            if (in_array($e->reason, ['unavailable', 'too_soon', 'intent_expired', 'intent_replayed', 'price_changed', 'busy'], true)) {
+                $this->error = in_array($e->reason, ['unavailable', 'too_soon'], true) ? __('ui.slot_gone') : $e->getMessage();
                 $this->step = 2;
                 $this->time = '';
                 $this->intentToken = '';

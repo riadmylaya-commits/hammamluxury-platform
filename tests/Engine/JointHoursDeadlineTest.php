@@ -300,4 +300,45 @@ class JointHoursDeadlineTest extends BookingFlowTestCase
         $c->call('$refresh')->assertSet('shownDeadline', $day->subDays(2)->format('Y-m-d').' 16:25')->call('submit')->assertRedirect();
         $this->travelBack();
     }
+
+    public function test_a_request_made_impossible_while_the_form_is_open_is_refused_without_any_date_or_booking(): void
+    {
+        $day = CarbonImmutable::parse($this->day);
+        $fill = fn ($c, string $mail) => $c->set('first_name', 'Lina')->set('last_name', 'Test')->set('email', $mail)->set('phoneCountry', 'MA')->set('phone', '0612345678')->set('terms', true);
+        $open = function (string $mail) use ($day, $fill) {
+            DB::table('blocks')->delete();
+            $this->hours(10 * 60, 20 * 60, [0, 1, 2, 3, 4, 5, 6]);
+            $this->travelTo($day->subDays(2)->setTime(14, 0));
+
+            return $fill(Livewire::test(BookingFlow::class, ['spa' => $this->reload()])
+                ->call('selectTreatment', $this->h->id)->call('next')->call('pickDate', $this->day)->call('pickTime', '16:00')->call('next')
+                ->assertSet('step', 3)->assertSet('shownDeadline', $day->subDays(2)->format('Y-m-d').' 16:00'), $mail);
+        };
+        $n = Booking::count();
+        $refused = function ($c) use ($n): void {
+            $c->call('submit')->assertNoRedirect()->assertSet('step', 2)->assertSet('time', '')->assertSee(__('ui.slot_gone'))
+                ->assertDontSee('9999')->assertDontSee('a changé pendant que la page était ouverte')->assertDontSee('au plus tard');
+            $this->assertSame($n, Booking::count(), 'Aucune réservation créée');
+            $this->assertSame(0, DB::table('allocations')->where('status', 'held')->count());
+        };
+
+        // 1. Fermeture exceptionnelle ajoutée : la réponse ne pourrait plus arriver avant le rendez-vous.
+        $c = $open('a@example.test');
+        $this->close($day->subDays(2)->format('Y-m-d').' 14:01:00', $day->format('Y-m-d').' 15:00:00');
+        $this->travelTo($day->subDays(2)->setTime(14, 3));
+        $refused($c);
+
+        // 2. Horaires modifiés : plus aucune heure commune avec HammamLuxury.
+        $c = $open('b@example.test');
+        $this->hours(21 * 60 + 30, 23 * 60 + 30, [0, 1, 2, 3, 4, 5, 6]);
+        $this->travelTo($day->subDays(2)->setTime(14, 3));
+        $refused($c);
+
+        // 3. Établissement fermé sans fin connue.
+        $c = $open('c@example.test');
+        $this->close($day->subDays(2)->format('Y-m-d').' 14:01:00', '2030-01-01 00:00:00');
+        $this->travelTo($day->subDays(2)->setTime(14, 3));
+        $refused($c);
+        $this->travelBack();
+    }
 }

@@ -53,7 +53,7 @@ class BookingService
         }
         $start = $this->parseStart($req['date'] ?? '', $req['time'] ?? '');
         if ($start < CarbonImmutable::now()->addMinutes($spa->minLead())->floorMinute()) {
-            throw BookingException::make('too_soon', 'too_soon', ['minutes' => $spa->minLead()]);
+            throw $this->tooSoon($spa, 422);
         }
         $plan = $this->engine->check($spa, $start, $quote['items']);
         if (! $plan['ok']) {
@@ -1060,8 +1060,18 @@ class BookingService
             throw BookingException::make('too_soon', 'start_passed', [], 409);
         }
         if ($enforceLead && $start < $now->addMinutes($spa->minLead())->floorMinute()) {
-            throw BookingException::make('too_soon', 'too_soon', ['minutes' => $spa->minLead()], 409);
+            throw $this->tooSoon($spa, 409);
         }
+    }
+
+    /** Sans aucune heure commune de réponse, le délai minimal n'a pas de valeur réelle : le créneau est indisponible, sans durée annoncée. */
+    private function tooSoon(Spa $spa, int $status): BookingException
+    {
+        $lead = $spa->minLead();
+
+        return $lead > self::RESPONSE_HORIZON_DAYS * 1440
+            ? new BookingException('unavailable', __('booking.no_common_hours'), $status)
+            : BookingException::make('too_soon', 'too_soon', ['minutes' => $lead], $status);
     }
 
     /** Les besoins figés évitent qu'un changement de catalogue raccourcisse une prestation vendue. */
