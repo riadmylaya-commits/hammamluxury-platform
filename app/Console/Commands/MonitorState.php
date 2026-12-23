@@ -25,7 +25,9 @@ class MonitorState extends Command
         $billingOn = $billing->enabled();
         $count = fn (callable $scope) => BookingNotification::where($scope)->count() + ($billingOn ? BillingNotification::where($scope)->count() : 0);
         // Retenu volontairement par la réserve du plafond d'envoi : repris seul, ce n'est pas une panne.
-        $held = fn ($q) => $q->where('status', 'planned')->where('error', SendBookingNotification::DEFERRED);
+        // Au-delà du nombre maximal de tentatives, la reprise automatique ne le relance plus : il compte alors comme bloqué.
+        $held = fn ($q) => $q->where('status', 'planned')->where('error', SendBookingNotification::DEFERRED)
+            ->where('attempts', '<', BookingNotification::MAX_ATTEMPTS);
         $stuck = $count(fn ($q) => $q->whereIn('status', ['planned', 'queued'])->where('created_at', '<', now()->subMinutes(15))
             ->whereNot(fn ($q) => $held($q->whereNotNull('error'))));
         $failed = $count(fn ($q) => $q->where('status', 'failed')->whereNull('alerted_at'));

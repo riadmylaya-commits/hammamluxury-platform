@@ -223,6 +223,11 @@ class V58CorrectionsTest extends BookingFlowTestCase
         $this->assertSame(['1', '0', '1'], [$s['notifications_stuck'], $s['notifications_failed'], $s['notifications_held']]);
         $all[1]->forceFill(['status' => 'planned', 'error' => 'Connexion refusée'])->save();
         $this->assertSame('1', $state()['notifications_stuck']);
+
+        // Retenu par le plafond après le nombre maximal de tentatives : la reprise ne le relance plus, il est bloqué et non retenu.
+        $all[0]->forceFill(['attempts' => BookingNotification::MAX_ATTEMPTS])->save();
+        $s = $state();
+        $this->assertSame(['2', '0'], [$s['notifications_stuck'], $s['notifications_held']]);
     }
 
     public function test_partner_sheet_words_a_request_and_never_shows_a_stale_free_cancellation_date(): void
