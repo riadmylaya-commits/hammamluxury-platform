@@ -20,8 +20,12 @@ use App\Models\BookingRefundRequest;
 use App\Models\CancellationRequest;
 use App\Models\Spa;
 use App\Models\User;
+use App\Support\PlatformSettings;
 use Carbon\CarbonImmutable;
+use Illuminate\Contracts\Cache\LockTimeoutException;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
 
@@ -81,6 +85,17 @@ class BookingService
      */
     public function confirmIntent(Spa $spa, string $token, array $customer, ?string $shownDeadline = null): Booking
     {
+        // Le plafond porte sur toutes les fiches : un verrou par client empêche deux envois simultanés de le dépasser.
+        try {
+            return Cache::lock('hl:client-requests:'.sha1($this->clientKey($customer)), 20)
+                ->block(5, fn () => $this->confirmIntentLocked($spa, $token, $customer, $shownDeadline));
+        } catch (LockTimeoutException) {
+            throw BookingException::make('lock', 'busy', [], 409);
+        }
+    }
+
+    private function confirmIntentLocked(Spa $spa, string $token, array $customer, ?string $shownDeadline): Booking
+    {
         return $this->mutations->forSpa($spa, function (Spa $current) use ($token, $customer, $shownDeadline): Booking {
             $intentId = explode('.', $token, 2)[0];
             $existing = Booking::query()->where('intent_id', $intentId)->lockForUpdate()->first();
@@ -128,6 +143,7 @@ class BookingService
             }
 
             $status = $current->instantBookingActive() ? 'confirmed' : 'waiting';
+            $this->assertClientMayRequest($current, $start, $quote, $customer, $status);
             // L'échéance est calculée une seule fois : celle comparée à l'échéance affichée au client est celle qui est enregistrée.
             $deadline = $this->requestDeadline($current, $start);
             if ($status === 'waiting' && $shownDeadline !== null && $shownDeadline !== '' && $deadline[0]->format('Y-m-d H:i') !== $shownDeadline) {
@@ -136,6 +152,7 @@ class BookingService
             $booking = $this->insert($current, $start, $quote, $customer, $status, $payload['id'], $payload['locale'] ?? app()->getLocale(), meta: [
                 'intent_token_hash' => hash('sha256', $token),
                 'intent_expires_at' => CarbonImmutable::createFromTimestamp($payload['expires_at'], config('app.timezone')),
+                'origin_hash' => self::originHash($customer['origin'] ?? null),
             ], deadline: $deadline);
             DB::afterCommit(fn () => $this->intents->consume($payload['id'], $booking->id));
 
@@ -332,6 +349,18 @@ class BookingService
     }
 
     /** Réservations déjà confirmées du même établissement qui chevauchent celle-ci (fiche référencée : à vérifier avec le spa). */
+    /** Autres demandes en attente et réservations confirmées du même établissement dont l'horaire recoupe celui-ci. */
+    public function slotOverlaps(Booking $booking): Collection
+    {
+        return Booking::where('spa_id', $booking->spa_id)
+            ->where('id', '!=', $booking->id)
+            ->where(fn ($q) => $q->where('status', 'confirmed')->orWhere(fn ($q) => $q->where('status', 'waiting')->where('expires_at', '>', now())))
+            ->where('start_at', '<', $booking->end_at)
+            ->where('end_at', '>', $booking->start_at)
+            ->orderBy('start_at')->orderBy('id')
+            ->get();
+    }
+
     public function confirmedOverlaps(Booking $booking): Collection
     {
         return Booking::where('spa_id', $booking->spa_id)->where('id', '!=', $booking->id)->where('status', 'confirmed')
@@ -1146,6 +1175,49 @@ class BookingService
             && $text($booking->email) === $text($customer['email'] ?? '')
             && $booking->phone === $phone
             && (int) ($booking->user_id ?? 0) === (int) ($customer['user_id'] ?? 0);
+    }
+
+    /** Empreinte non réversible de la connexion d'origine d'une demande. */
+    public static function originHash(?string $ip): ?string
+    {
+        return $ip === null || $ip === '' ? null : substr(hash_hmac('sha256', $ip, (string) config('app.key')), 0, 32);
+    }
+
+    private function clientKey(array $customer): string
+    {
+        return mb_strtolower(trim((string) ($customer['email'] ?? ''))).'|'.self::originHash($customer['origin'] ?? null);
+    }
+
+    /**
+     * Demandes d'un même client : même adresse e-mail ET même connexion d'origine. L'adresse seule ne suffit pas,
+     * sinon un tiers qui la saisirait pourrait épuiser le plafond de son titulaire.
+     */
+    private function clientRequests(array $customer): Builder
+    {
+        $origin = self::originHash($customer['origin'] ?? null);
+
+        return Booking::query()->where('source', 'online')
+            ->whereRaw('lower(email) = ?', [mb_strtolower(trim((string) ($customer['email'] ?? '')))])
+            ->when($origin === null, fn ($q) => $q->whereNull('origin_hash'), fn ($q) => $q->where('origin_hash', $origin));
+    }
+
+    /** Refuse la demande identique déjà en cours, puis la demande au-delà du plafond de demandes en attente. Une demande expirée, annulée, refusée ou confirmée ne compte plus. */
+    private function assertClientMayRequest(Spa $spa, CarbonImmutable $start, array $quote, array $customer, string $status): void
+    {
+        $duplicate = $this->clientRequests($customer)->where('spa_id', $spa->id)->where('start_at', $start)
+            ->whereIn('status', ['waiting', 'confirmed'])
+            ->where(fn ($q) => $q->where('status', 'confirmed')->orWhere('expires_at', '>', now()))
+            ->get()->first(fn (Booking $b) => ($b->quote['fingerprint'] ?? null) === $quote['fingerprint']);
+        if ($duplicate) {
+            throw BookingException::make('duplicate_request', 'duplicate_request', ['reference' => $duplicate->reference], 409);
+        }
+        if ($status !== 'waiting') {
+            return;
+        }
+        $max = PlatformSettings::maxPendingRequests();
+        if ($this->clientRequests($customer)->where('status', 'waiting')->where('expires_at', '>', now())->count() >= $max) {
+            throw BookingException::make('pending_limit', 'pending_limit', ['max' => $max], 429);
+        }
     }
 
     public function assertBookable(Spa $spa): void

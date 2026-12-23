@@ -20,6 +20,8 @@ return [
     'intent_expired' => 'Votre sélection a expiré, merci de choisir à nouveau votre créneau.',
     'intent_invalid' => 'Demande de réservation invalide.',
     'intent_replayed' => 'Cette demande de réservation a déjà été enregistrée.',
+    'pending_limit' => 'Vous avez déjà :max demandes en attente de réponse. Attendez la réponse à l’une d’elles, ou annulez-en une depuis son lien de suivi, avant d’en envoyer une nouvelle.',
+    'duplicate_request' => 'Vous avez déjà envoyé cette demande (référence :reference). Il est inutile de l’envoyer à nouveau : la réponse vous parviendra par e-mail.',
     'price_changed' => 'Le tarif ou la durée de cette prestation a changé, merci de vérifier à nouveau votre sélection.',
     'catalogue_changed' => 'Une prestation ou une option sélectionnée a changé ou n’est plus disponible. Merci de refaire votre sélection.',
     'managed_by_admin' => 'Cet établissement est actuellement géré par HammamLuxury : les demandes sont traitées par l’administrateur.',

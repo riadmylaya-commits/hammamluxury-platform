@@ -51,6 +51,15 @@ class ReferencedListingTest extends BookingFlowTestCase
         $this->assertSame(1, $b->fresh()->events()->where('type', 'spa:verified')->count(), 'Vérification journalisée');
         $this->assertSame([$b->reference], $svc->confirmedOverlaps($b2->fresh())->pluck('reference')->all(), 'La 2e demande voit la 1re déjà confirmée sur le créneau');
         $this->assertStringContainsString($b->reference, BookingActions::acceptHelp($b2->fresh()), 'Avertissement double confirmation dans l’Admin');
+        // Fenêtre de confirmation : réservation confirmée et autre demande en attente qui chevauche, chacune sous son statut.
+        $b3 = $this->book('référencé 3', '10:30', [[$this->hm->slug, 2]], true, 'waiting');
+        $this->assertSame([$b->reference.':confirmed', $b3->reference.':waiting'], $svc->slotOverlaps($b2->fresh())->map(fn ($o) => $o->reference.':'.$o->status)->all());
+        $help = BookingActions::acceptHelp($b2->fresh());
+        $this->assertMatchesRegularExpression('/1 '.preg_quote(__('partner.accept_slot_confirmed')).' : '.$b->reference.' \(10:00.*1 '.preg_quote(__('partner.accept_slot_waiting')).' : '.$b3->reference.' \(10:30/u', $help);
+        $far = $this->book('référencé 4', '18:00', [[$this->hm->slug, 2]], true, 'waiting');
+        $this->assertStringNotContainsString($far->reference, $help.BookingActions::acceptHelp($b2->fresh()), 'Une demande sans chevauchement n’est pas citée');
+        $b3->forceFill(['expires_at' => now()->subMinute()])->save();
+        $this->assertStringNotContainsString($b3->reference, BookingActions::acceptHelp($b2->fresh()), 'Une demande échue n’est plus citée');
         $this->assertSame('declined', $svc->decline($b2->fresh(), 'admin', 'treatment_unavailable')->status, 'Refus Admin sans ressources modélisées');
     }
 

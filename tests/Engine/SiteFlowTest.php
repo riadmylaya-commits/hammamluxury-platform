@@ -57,6 +57,8 @@ class SiteFlowTest extends BookingFlowTestCase
             ->call('submit')->assertHasNoErrors();
         $b = Booking::latest('id')->first();
         $this->assertNotNull($b, 'Réservation créée depuis le parcours Livewire');
+        $this->assertSame(BookingService::originHash(request()->ip()), $b->origin_hash, 'Connexion d’origine enregistrée sous forme d’empreinte');
+        $this->assertNotNull($b->origin_hash);
         $c->assertRedirect(route('booking.show', ['locale' => 'fr', 'token' => $b->manage_token, 'new' => 1]));
         $this->assertTrue((float) $b->total === 1350.0 && $b->party === 2 && $b->end_at->format('H:i') === '12:15' && $b->hotel === 'Riad Test', 'Prix/durée/fin recalculés côté serveur');
         $this->assertStringNotContainsString('11 22 33 44', (string) $b->note, 'Coordonnées masquées dans le message client');

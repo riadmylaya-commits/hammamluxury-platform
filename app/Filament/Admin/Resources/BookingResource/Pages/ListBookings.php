@@ -3,8 +3,10 @@
 namespace App\Filament\Admin\Resources\BookingResource\Pages;
 
 use App\Filament\Admin\Resources\BookingResource;
+use App\Support\PlatformSettings;
 use App\Support\TestMode;
 use Filament\Actions\Action;
+use Filament\Forms\Components\TextInput;
 use Filament\Notifications\Notification;
 use Filament\Resources\Pages\ListRecords;
 
@@ -24,6 +26,15 @@ class ListBookings extends ListRecords
                 Notification::make()->title(__($on ? 'partner.test_mode_enabled' : 'partner.test_mode_disabled'))->success()->send();
             });
 
-        return [$toggle(true), $toggle(false)];
+        $limit = Action::make('pendingLimit')->label(__('partner.pending_limit_action'))->icon('heroicon-o-hand-raised')->color('gray')
+            ->modalDescription(fn () => __('partner.pending_limit_help', ['max' => PlatformSettings::maxPendingRequests()]))
+            ->form([TextInput::make('max')->label(__('partner.pending_limit_label'))->integer()->minValue(1)->maxValue(PlatformSettings::MAX_PENDING_LIMIT)->required()
+                ->default(fn () => PlatformSettings::maxPendingRequests())])
+            ->action(function (array $data): void {
+                PlatformSettings::setMaxPendingRequests((int) $data['max']);
+                Notification::make()->title(__('partner.pending_limit_saved'))->success()->send();
+            });
+
+        return [$limit, $toggle(true), $toggle(false)];
     }
 }

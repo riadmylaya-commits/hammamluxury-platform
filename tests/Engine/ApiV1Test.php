@@ -54,6 +54,7 @@ class ApiV1Test extends BookingFlowTestCase
         $this->postJson("/api/v1/spas/{$this->spa->slug}/bookings", ['intent' => $intent['intent']['token']] + ['terms' => false] + $this->customer)->assertStatus(422)->assertJsonValidationErrors(['terms']);
         $this->assertSame(0, Booking::count(), 'API : aucune demande sans acceptation des conditions générales');
         $res = $this->postJson("/api/v1/spas/{$this->spa->slug}/bookings", ['intent' => $intent['intent']['token']] + $this->customer + ['terms' => true])->assertCreated()->json('data');
+        $this->assertNotNull(Booking::where('reference', $res['reference'])->value('origin_hash'), 'Connexion d’origine enregistrée sous forme d’empreinte');
         $this->assertSame('waiting', $res['status']);
         $created = Booking::first()->events()->where('type', 'created')->first();
         $this->assertSame(config('hl.legal_updated_at'), $created->payload['terms_version'] ?? null, 'Version des conditions acceptées conservée avec la demande');
