@@ -1,7 +1,7 @@
 <x-mail::message>
 # {{ __("emails.cancellation.$event.$audience.title", ['ref' => $booking->reference, 'spa' => $booking->spa->name]) }}
 
-{{ __("emails.cancellation.$event.$audience.intro", ['spa' => $booking->spa->name, 'name' => $booking->customerName(), 'response' => __('emails.cancellation.response.'.($request->client_response ?? 'none'))]) }}
+{{ __("emails.cancellation.$event.$audience.intro", ['ref' => $booking->reference, 'spa' => $booking->spa->name, 'name' => $booking->customerName(), 'response' => __('emails.cancellation.response.'.($request->client_response ?? 'none'))]) }}
 
 <x-mail::details :rows="[
     'reference' => [__('booking.reference'), $booking->reference],
