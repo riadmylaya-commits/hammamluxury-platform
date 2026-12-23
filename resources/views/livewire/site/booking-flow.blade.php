@@ -9,6 +9,7 @@
         <span @if ($step === $n) data-on @elseif ($step > $n) data-done @endif><i>{{ $step > $n ? '✓' : $n }}</i><span class="desk-only" style="display:inline">{{ __('ui.'.$label) }}</span></span>@if ($n < 3)<hr>@endif
     @endforeach
 </div>
+@if (\App\Support\TestMode::active())<div class="notice small" style="margin-bottom:12px" role="status">{{ __('partner.test_mode_banner') }}</div>@endif
 @if ($error)<div class="notice bad" style="margin-bottom:12px" role="alert">{{ $error }}</div>@endif
 
 <div class="book-layout">

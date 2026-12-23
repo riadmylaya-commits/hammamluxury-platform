@@ -18,7 +18,7 @@ class InvoiceSpecimenPdf
         $period = $now->subMonthNoOverflow()->startOfMonth();
         $base = 18400.00;
         $rate = (float) config('hl.default_commission_pct', 15);
-        $commission = round($base * $rate / 100, 2);
+        $commission = CommissionCalculator::commission($base, $rate);
 
         return [
             'issuer' => array_map(fn ($v) => filled($v) ? $v : null, $this->settings->issuer()),

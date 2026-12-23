@@ -2,6 +2,7 @@
 
 namespace App\Domain\Booking;
 
+use App\Domain\Billing\CommissionCalculator;
 use App\Domain\Phone\PhoneNumber;
 use App\Domain\Privacy\ContactMasker;
 use App\Events\BookingCreated;
@@ -218,7 +219,7 @@ class BookingService
                 'nr_discount_pct' => $quote['nr_discount_pct'] ?? null,
                 'commissionable_amount' => $commissionable,
                 'commission_pct' => $pct,
-                'commission_amount' => round($commissionable * $pct / 100, 2),
+                'commission_amount' => CommissionCalculator::commission($commissionable, $pct),
                 'currency' => $quote['currency'],
                 'payment_status' => 'on_site',
                 'first_name' => $customer['first_name'] ?? '',

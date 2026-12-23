@@ -4,6 +4,7 @@ namespace Tests\Engine;
 
 use App\Domain\Billing\BillingGate;
 use App\Domain\Billing\BillingSettings;
+use App\Domain\Billing\CommissionCalculator;
 use App\Domain\Billing\CreditNoteService;
 use App\Domain\Billing\InvoiceDrafter;
 use App\Domain\Billing\InvoiceIssuer;
@@ -195,6 +196,50 @@ class BillingVatModesTest extends BookingFlowTestCase
         $invoice = app(InvoiceIssuer::class)->issue(app(InvoiceDrafter::class)->draft($this->partner(), $this->period), $this->admin);
         $this->assertSame($expected, [(float) $invoice->subtotal_ht, (float) $invoice->vat_amount, (float) $invoice->total_ttc]);
         $this->assertSame([false, 'pending_validation', null], [config('hl.billing.enabled'), config('hl.billing.vat_mode'), config('hl.billing.vat_rate')], 'réglages par défaut : rien d’activé');
+    }
+
+    public function test_one_calculator_gives_the_three_rates_with_twenty_percent_vat(): void
+    {
+        $expected = [0 => [0.0, 0.0, 0.0], 10 => [200.0, 40.0, 240.0], 15 => [300.0, 60.0, 360.0]];
+        foreach ($expected as $pct => $amounts) {
+            $t = CommissionCalculator::totals(CommissionCalculator::commission(2000, $pct), 'ht_plus_vat', 20.0);
+            $this->assertSame($amounts, [$t['subtotal_ht'], $t['vat_amount'], $t['total_ttc']], $pct.' %');
+        }
+        $this->assertSame([49.99, 10.0, 59.99], array_values(array_intersect_key(CommissionCalculator::totals(CommissionCalculator::commission(333.25, 15), 'ht_plus_vat', 20.0), ['subtotal_ht' => 0, 'vat_amount' => 0, 'total_ttc' => 0])));
+    }
+
+    public function test_zero_rate_booking_owes_no_commission_and_writes_no_ledger_entry(): void
+    {
+        $this->m->update(['price_solo' => 2000]);
+        $this->spa->partner->update(['commission_pct' => 0]);
+        $this->reload();
+        $booking = $this->completed();
+        $this->assertSame([0.0, 0.0, 0.0, 2000.0], [(float) $booking->commission_pct, (float) $booking->commission_amount, $booking->commissionDue(), $booking->netDue()]);
+        $this->assertSame(0, LedgerEntry::where('booking_id', $booking->id)->count());
+    }
+
+    public function test_later_rate_and_vat_changes_leave_past_bookings_and_issued_invoices_untouched(): void
+    {
+        $this->m->update(['price_solo' => 2000]);
+        $this->spa->partner->update(['commission_pct' => 15]);
+        $this->reload();
+        $booking = $this->completed();
+        $this->unlock('ht_plus_vat', 20.0);
+        $this->travelTo($this->periodStart->addMonth()->day(6)->setTime(10, 0)->toMutable());
+        Queue::fake([GenerateInvoicePdf::class, GenerateReceiptPdf::class, GenerateCreditNotePdf::class]);
+        $invoice = app(InvoiceIssuer::class)->issue(app(InvoiceDrafter::class)->draft($this->partner(), $this->period), $this->admin);
+        $ledger = LedgerEntry::where('booking_id', $booking->id)->get(['id', 'amount'])->toArray();
+
+        $this->spa->partner->update(['commission_pct' => 10]);
+        config(['hl.launch_commission_free' => true, 'hl.default_commission_pct' => 5]);
+        app(BillingSettings::class)->set('vat_rate', 10.0);
+        $this->artisan('hl:reconcile-commissions');
+
+        $this->assertSame([15.0, 300.0, 300.0], [(float) $booking->fresh()->commission_pct, (float) $booking->fresh()->commission_amount, $booking->fresh()->commissionDue()]);
+        $this->assertSame($ledger, LedgerEntry::where('booking_id', $booking->id)->get(['id', 'amount'])->toArray());
+        $invoice->refresh();
+        $this->assertSame([300.0, 20.0, 60.0, 360.0], [(float) $invoice->subtotal_ht, (float) $invoice->vat_rate, (float) $invoice->vat_amount, (float) $invoice->total_ttc]);
+        $this->assertSame(15.0, (float) $invoice->lines->first()->commission_pct);
     }
 
     private function assertReversedCreditShowsNothingAvailable(string $html): void
