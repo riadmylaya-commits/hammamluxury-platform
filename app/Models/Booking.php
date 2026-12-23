@@ -355,6 +355,43 @@ class Booking extends Model
         return __('partner.payment_statuses')[$this->payment_status] ?? (string) $this->payment_status;
     }
 
+    /**
+     * Lignes de la réservation avec les intitulés dans la langue d'affichage en cours.
+     * La prestation réservée est figée : les intitulés viennent de ceux enregistrés à la demande, dans chaque langue.
+     * Réservation antérieure à cet enregistrement : le catalogue n'est relu que si son intitulé, dans la langue de la
+     * réservation, est resté celui enregistré ; sinon l'intitulé enregistré est conservé.
+     */
+    public function localizedLines(?string $locale = null): array
+    {
+        $locale = substr($locale ?: app()->getLocale(), 0, 2);
+        $own = substr((string) $this->locale, 0, 2);
+        $lines = $this->quote['lines'] ?? [];
+        if ($lines === [] || $locale === $own) {
+            return $lines;
+        }
+        $treatments = Treatment::whereIn('id', array_column($lines, 'treatment_id'))->get()->keyBy('id');
+        $extras = Extra::whereIn('id', array_merge([], ...array_map(fn ($l) => array_column($l['extras'] ?? [], 'id'), $lines)))->get()->keyBy('id');
+        $name = function (?array $saved, $model, string $recorded) use ($locale, $own): string {
+            if ($saved !== null) {
+                return $saved[$locale] ?? $recorded;
+            }
+            if (! $model || $model->tr('name', $own) !== $recorded) {
+                return $recorded;
+            }
+
+            return $model->getAttribute('name_'.$locale) ?: $recorded;
+        };
+        foreach ($lines as &$line) {
+            $line['treatment_name'] = $name($line['treatment_names'] ?? null, $treatments->get($line['treatment_id'] ?? null), $line['treatment_name']);
+            foreach ($line['extras'] as &$extra) {
+                $extra['name'] = $name($extra['names'] ?? null, $extras->get($extra['id'] ?? null), $extra['name']);
+            }
+            unset($extra);
+        }
+
+        return $lines;
+    }
+
     /** Montant acquis par réalisation ou frais d'absence ; distinct d'un paiement déclaré sur place. */
     public function amountDue(): float
     {

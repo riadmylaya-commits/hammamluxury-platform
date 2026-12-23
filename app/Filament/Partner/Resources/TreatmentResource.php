@@ -46,11 +46,13 @@ class TreatmentResource extends Resource
                     ->live(onBlur: true)
                     ->afterStateUpdated(fn (Forms\Set $set, ?string $state, ?Model $record) => $record ?: $set('slug', Str::slug((string) $state))),
                 Forms\Components\TextInput::make('name_en')->label(__('partner.name_en'))->maxLength(190),
+                Forms\Components\TextInput::make('name_es')->label(__('partner.name_es'))->maxLength(190),
                 Forms\Components\Hidden::make('slug'),
                 Forms\Components\Select::make('category')->label(__('partner.category'))->options(__('ui.cat'))->required()->default('hammam'),
                 Forms\Components\Select::make('status')->label(__('partner.status'))->options(['active' => __('partner.active'), 'inactive' => __('partner.inactive')])->default('active')->required(),
                 Forms\Components\Textarea::make('description_fr')->label(__('partner.description_fr'))->rows(3)->maxLength(2000),
                 Forms\Components\Textarea::make('description_en')->label(__('partner.description_en'))->rows(3)->maxLength(2000),
+                Forms\Components\Textarea::make('description_es')->label(__('partner.description_es'))->rows(3)->maxLength(2000),
             ])->columns(2),
 
             Forms\Components\Section::make(__('partner.included'))
@@ -97,6 +99,7 @@ class TreatmentResource extends Resource
                             Forms\Components\TextInput::make('duration_min')->label(__('partner.duration'))->numeric()->minValue(5)->step(5)->suffix(__('ui.min'))->required()->default(60),
                             Forms\Components\TextInput::make('label')->label(__('partner.step_label'))->maxLength(120)->placeholder(__('partner.component_label_help')),
                             Forms\Components\TextInput::make('label_en')->label(__('partner.step_label_en'))->maxLength(190),
+                            Forms\Components\TextInput::make('label_es')->label(__('partner.step_label_es'))->maxLength(190),
                             Forms\Components\Select::make('staff_per_person')->label(__('partner.staff_per_person'))->options(__('partner.staff_options_all'))->default(0)->native(false)->dehydrateStateUsing(fn ($state) => (int) $state)
                                 ->helperText(__('partner.staff_per_person_help')),
                             Forms\Components\Toggle::make('parallel_with_previous')->label(__('partner.component_parallel'))->helperText(__('partner.component_parallel_help'))->inline(false)->default(false)->dehydrateStateUsing(fn ($state) => (bool) $state),

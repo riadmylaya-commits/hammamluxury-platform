@@ -26,7 +26,7 @@ class ApplySpaCorrections extends Command
     private const SPA_FIELDS = ['phone', 'whatsapp', 'email', 'website', 'address', 'area', 'google_maps_url', 'google_place_id', 'cancellation_hours'];
 
     /** Champs modifiables d'un soin (jamais `status`, ni les étapes). */
-    private const TREATMENT_FIELDS = ['duration_min', 'price_solo', 'price_couple', 'price_group', 'party_min', 'party_max', 'name_fr', 'name_en', 'description_fr', 'description_en'];
+    private const TREATMENT_FIELDS = ['duration_min', 'price_solo', 'price_couple', 'price_group', 'party_min', 'party_max', 'name_fr', 'name_en', 'name_es', 'description_fr', 'description_en', 'description_es'];
 
     public function handle(): int
     {

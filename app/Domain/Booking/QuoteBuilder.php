@@ -7,6 +7,7 @@ use App\Domain\Policy\CancellationPolicy;
 use App\Models\Spa;
 use App\Models\Treatment;
 use Carbon\CarbonImmutable;
+use Illuminate\Database\Eloquent\Model;
 
 /**
  * Devis serveur : prix par formule (solo / couple / groupe), extras (par personne ou non),
@@ -190,7 +191,7 @@ class QuoteBuilder
                 }
                 $extraMin += $e->extra_min * $qty;
                 $exLines[] = [
-                    'id' => $eid, 'name' => $e->tr('name'), 'qty' => $qty, 'per_person' => (int) $e->per_person,
+                    'id' => $eid, 'name' => $e->tr('name'), 'names' => self::names($e), 'qty' => $qty, 'per_person' => (int) $e->per_person,
                     'unit_price' => $e->price, 'price' => $sub, 'extra_min' => $e->extra_min * $qty,
                     'commissionable' => (int) $e->commissionable,
                 ];
@@ -201,6 +202,7 @@ class QuoteBuilder
                 'participant_no' => (int) $p['participant_no'],
                 'treatment_id' => $t->id,
                 'treatment_name' => $t->tr('name'),
+                'treatment_names' => self::names($t),
                 'party' => $party,
                 'formula' => $price['formula'],
                 'unit_price' => round($price['unit'], 2),
@@ -286,5 +288,11 @@ class QuoteBuilder
         }
 
         return implode(' ; ', $parts);
+    }
+
+    /** Intitulés dans chaque langue au moment de la demande : la prestation réservée ne suit pas les modifications ultérieures du catalogue. */
+    private static function names(Model $m): array
+    {
+        return array_filter(array_map(fn ($l) => (string) $m->getAttribute('name_'.$l), array_combine(config('hl.prepared_locales'), config('hl.prepared_locales'))));
     }
 }

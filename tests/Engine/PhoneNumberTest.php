@@ -40,5 +40,9 @@ class PhoneNumberTest extends TestCase
         $this->assertSame('https://wa.me/212661351989', PhoneNumber::whatsappUrl('+212661351989'));
         $this->assertArrayHasKey('MA', PhoneNumber::options('fr'));
         $this->assertSame(['MA', 'FR', 'ES', 'GB'], array_slice(array_keys(PhoneNumber::options('fr')), 0, 4));
+        $this->assertStringContainsString('Maroc', PhoneNumber::options('fr')['MA']);
+        $this->assertStringContainsString('Morocco', PhoneNumber::options('en')['MA']);
+        $this->assertStringContainsString('Marruecos', PhoneNumber::options('es')['MA']);
+        $this->assertStringContainsString('Maroc', PhoneNumber::options('de')['MA'], 'Langue sans liste : français');
     }
 }
