@@ -82,9 +82,9 @@ check logins $([ "${fails:-0}" -lt "$LOGIN_MAX" ] && echo 0 || echo 1) "$fails c
 errs=$(find "$APP/storage/logs" -name 'laravel*.log' -mmin -15 -exec grep -hE "^\[[^]]+\] \w+\.(ERROR|CRITICAL|ALERT|EMERGENCY)" {} + 2>/dev/null | awk -v s="$(date -u -d '-15 min' '+%Y-%m-%d %H:%M')" '{ if (substr($1,2,16) >= s) n++ } END{print n+0}')
 check apperrors $([ "${errs:-0}" -lt "$ERR_MAX" ] && echo 0 || echo 1) "$errs erreurs applicatives en 15 min" "Voir $APP/storage/logs/laravel-$(date +%F).log"
 
-# 6 ter. Droits d'écriture : un fichier créé par un autre compte (root, www-data) dans storage ou bootstrap/cache empêche l'application
-# d'écrire son journal ; ses erreurs deviennent alors invisibles du contrôle 6. Signalé dès qu'un seul fichier n'est pas inscriptible par deploy.
-nowrite=$(sudo -u deploy find "$APP/storage" "$APP/bootstrap/cache" ! -type l ! -writable 2>/dev/null | head -20)
+# 6 ter. Droits d'écriture : un fichier créé par un autre compte (root, www-data) dans les journaux ou les caches empêche l'application
+# d'écrire son journal ; ses erreurs deviennent alors invisibles du contrôle 6. Les fichiers publiés (photographies) ne sont pas concernés.
+nowrite=$(sudo -u deploy find "$APP/storage/logs" "$APP/storage/framework" "$APP/bootstrap/cache" ! -type l ! -writable 2>/dev/null | head -20)
 check writable $([ -z "$nowrite" ] && echo 0 || echo 1) "fichier(s) non inscriptible(s) par l'application" "Le compte deploy ne peut pas écrire :"$'\n'"$nowrite"$'\n\n'"Lancer les commandes artisan avec « sudo -u deploy -H », puis : chown deploy:deploy <fichier>."
 
 # 6 bis. Application : tâche d'expiration, demandes en retard, file d'envoi, notifications, facturation / commissions / paiement.
