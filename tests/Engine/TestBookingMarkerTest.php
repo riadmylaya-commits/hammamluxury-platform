@@ -51,6 +51,21 @@ class TestBookingMarkerTest extends EngineTestCase
         $this->assertSame(0.0, (float) $stats['commission_accrued']);
     }
 
+    public function test_booking_on_a_demo_listing_is_a_test_from_the_start(): void
+    {
+        $real = $this->book('réelle', '09:00', [['massage', 1]], true);
+        $this->assertFalse((bool) $real->fresh()->is_test);
+
+        $this->spa->update(['is_demo' => true]);
+        $b = $this->book('fictive', '10:00', [['massage', 1]], true);
+        $this->assertTrue((bool) $b->fresh()->is_test);
+        $this->assertFalse((bool) $real->fresh()->is_test);
+        $this->assertNotNull($this->book('même créneau', '10:00', [['massage', 1]], true));
+
+        $b->forceFill(['status' => 'completed', 'commission_pct' => 15, 'commission_amount' => 60])->save();
+        $this->assertSame(0.0, $b->fresh()->commissionDue());
+    }
+
     public function test_launch_commission_is_zero_and_future_rate_is_kept(): void
     {
         config(['hl.launch_commission_free' => true]);

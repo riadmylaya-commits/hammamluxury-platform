@@ -10,11 +10,13 @@ use App\Domain\Billing\InvoiceReminders;
 use App\Domain\Billing\PaymentException;
 use App\Domain\Billing\PaymentRecorder;
 use App\Domain\Billing\ReceiptPdf;
+use App\Events\BookingCreated;
 use App\Filament\Admin\Pages\OverpaymentsPage;
 use App\Filament\Admin\Resources\InvoiceResource\Pages\ListInvoices;
 use App\Filament\Admin\Resources\InvoiceResource\Pages\ViewInvoice;
 use App\Filament\Admin\Widgets\UnpaidInvoices;
 use App\Filament\Partner\Pages\Invoices;
+use App\Filament\Shared\FinanceStats;
 use App\Jobs\GenerateInvoicePdf;
 use App\Jobs\GenerateReceiptPdf;
 use App\Models\ActivityLog;
@@ -30,6 +32,7 @@ use App\Models\User;
 use Carbon\CarbonImmutable;
 use Filament\Facades\Filament;
 use Illuminate\Console\Scheduling\Schedule;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
@@ -282,6 +285,83 @@ class BillingF3Test extends BookingFlowTestCase
         $this->assertSame(Invoice::STATUS_ISSUED, $invoice->status);
         $this->assertNull($invoice->paid_at);
         $this->assertEqualsWithDelta($total, $invoice->balance, 0.001);
+    }
+
+    public function test_demo_listing_booking_is_a_test_before_any_notification_or_commission(): void
+    {
+        $seen = [];
+        Event::listen(BookingCreated::class, function (BookingCreated $e) use (&$seen): void {
+            $seen[$e->booking->id] = (bool) $e->booking->is_test;
+        });
+
+        $real = $this->completed();
+        $this->assertFalse($real->is_test);
+        $this->assertGreaterThan(0, LedgerEntry::where('booking_id', $real->id)->count());
+
+        $this->spa->update(['is_demo' => true]);
+        $demo = $this->completed('11:30');
+        $this->assertTrue($demo->is_test);
+        $this->assertSame([$real->id => false, $demo->id => true], $seen);
+        $this->assertSame(0, LedgerEntry::where('booking_id', $demo->id)->count());
+        $this->assertSame(0.0, $demo->commissionDue());
+
+        // Essai volontaire sur une fiche réelle : marquage et retrait à la main inchangés.
+        $this->spa->update(['is_demo' => false]);
+        $manual = $this->completed('13:00');
+        $this->assertFalse($manual->is_test);
+        $manual->markTest(true, 'admin');
+        $manual->markTest(false, 'admin');
+        $this->assertFalse($manual->fresh()->is_test);
+        $this->assertFalse($real->fresh()->is_test);
+    }
+
+    public function test_test_lines_and_their_payments_are_kept_but_left_out_of_totals(): void
+    {
+        $this->completed('11:30');
+        $invoice = $this->issued();
+        $total = (float) $invoice->total_ttc;
+        $this->pay($invoice, $total);
+        $period = now()->format('Y-m');
+        $lines = $invoice->lines()->with('booking')->get();
+        $this->assertSame(2, $lines->pluck('booking_id')->unique()->count());
+        $totals = function () use ($invoice, $period): float {
+            $out = [];
+            foreach ([null, $invoice->partner_id] as $partner) {
+                $stats = FinanceStats::month(Booking::query(), $partner, $period);
+                $this->assertSame($stats['commission_invoiced'], $stats['commission_paid']);
+                $out[] = $stats['commission_invoiced'];
+            }
+            $this->assertSame($out[0], $out[1]);
+
+            return $out[0];
+        };
+        $this->assertSame($total, $totals());
+
+        // Facture mixte interdite : après l'émission, la marque ne change plus, dans aucun sens.
+        $first = $lines->first()->booking;
+        try {
+            $first->markTest(true, 'admin');
+            $this->fail('Une réservation facturée ne doit pas pouvoir être marquée « essai »');
+        } catch (LogicException $e) {
+            $this->assertSame(__('partner.test_invoiced_conflict'), $e->getMessage());
+        }
+        $this->assertFalse($first->fresh()->is_test);
+        $this->assertSame($total, $totals());
+
+        // Facture d'essai héritée (toutes ses lignes sur des réservations d'essai) : hors totaux, quel que soit le propriétaire de la fiche.
+        Booking::whereIn('id', $lines->pluck('booking_id'))->update(['is_test' => true]);
+        $this->assertSame(0.0, $totals());
+        try {
+            $first->fresh()->markTest(false, 'admin');
+            $this->fail('La marque ne doit pas pouvoir être retirée après l\'émission');
+        } catch (LogicException) {
+            $this->assertTrue($first->fresh()->is_test);
+        }
+
+        $this->assertSame(1, Invoice::whereKey($invoice->id)->count());
+        $this->assertSame($lines->count(), $invoice->lines()->count());
+        $this->assertSame(1, InvoicePayment::where('invoice_id', $invoice->id)->count());
+        $this->assertSame($total, (float) $invoice->fresh()->total_ttc);
     }
 
     public function test_overpayment_marks_the_invoice_paid_flags_the_excess_and_never_allocates_it(): void
