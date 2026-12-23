@@ -70,8 +70,6 @@ return [
     'alert_email' => env('HL_ALERT_EMAIL', 'admin@hammamluxury.com'),
     // Reprise automatique des e-mails échoués : uniquement ceux créés depuis moins de N heures ; les plus anciens restent en historique.
     'notification_retry_hours' => (int) env('HL_NOTIFICATION_RETRY_HOURS', 48),
-    // Essais autorisés sur les fiches réelles : une réservation créée avec l'une de ces adresses (ou « @domaine ») est marquée « essai » dès sa création.
-    'test_booking_emails' => array_values(array_filter(array_map(fn ($a) => mb_strtolower(trim($a)), explode(',', (string) env('HL_TEST_BOOKING_EMAILS', ''))))),
     // Hors production : seuls ces destinataires peuvent recevoir un e-mail réel (séparés par des virgules). Vide : aucun envoi réel.
     'mail_allowlist' => array_values(array_filter(array_map(fn ($a) => mb_strtolower(trim($a)), explode(',', (string) env('HL_MAIL_ALLOWLIST', ''))))),
     // Plafonds du service d'envoi (0 = non suivi ; offre gratuite Brevo : 300 par jour). Alertes à chaque seuil de warn_percents.

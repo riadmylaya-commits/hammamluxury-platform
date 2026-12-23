@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Domain\Policy\CancellationPolicy;
+use App\Support\TestMode;
 use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
@@ -54,8 +55,8 @@ class Booking extends Model
             $b->reference ??= self::newReference();
             $b->manage_token ??= Str::random(48);
             // Fiche fictive : toute réservation y est un essai, sans marquage à la main.
-            // Essai autorisé sur une fiche réelle : adresse du client inscrite dans la liste des adresses d'essai.
-            if ($b->spa?->is_demo || self::isTestEmail($b->email)) {
+            // Fiche réelle : seulement pendant le mode essai ouvert par un administrateur connecté.
+            if ($b->spa?->is_demo || TestMode::active()) {
                 $b->is_test = true;
             }
         });
@@ -65,18 +66,6 @@ class Booking extends Model
     public function scopeReal(Builder $q): Builder
     {
         return $q->where($q->qualifyColumn('is_test'), false);
-    }
-
-    /** Adresse d'essai : adresse exacte, ou domaine entier noté « @domaine ». */
-    public static function isTestEmail(?string $email): bool
-    {
-        $email = mb_strtolower(trim((string) $email));
-        if ($email === '') {
-            return false;
-        }
-
-        return collect((array) config('hl.test_booking_emails'))
-            ->contains(fn (string $entry) => str_starts_with($entry, '@') ? str_ends_with($email, $entry) : $email === $entry);
     }
 
     /** Marque ou démarque une réservation d'essai ; rien n'est supprimé, l'historique garde la trace. */
