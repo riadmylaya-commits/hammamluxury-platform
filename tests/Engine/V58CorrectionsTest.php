@@ -9,6 +9,7 @@ use App\Filament\Admin\Resources\BookingResource as AdminBookings;
 use App\Filament\Partner\Resources\BookingResource as PartnerBookings;
 use App\Filament\Partner\Resources\BookingResource\Pages\ViewBooking;
 use App\Jobs\SendBillingNotification;
+use App\Jobs\SendBookingNotification;
 use App\Mail\BookingMail;
 use App\Models\BillingNotification;
 use App\Models\BillingSetting;
@@ -189,6 +190,44 @@ class V58CorrectionsTest extends BookingFlowTestCase
         $this->assertSame('1', $s['notifications_unsent']);
         $this->assertSame('1', $s['billing_enabled']);
         $this->assertSame('0', $s['commission_on_fees']);
+    }
+
+    public function test_monitor_state_separates_mail_held_by_the_quota_from_stuck_and_failed_mail(): void
+    {
+        $this->billing(false);
+        $state = function (): array {
+            Artisan::call('hl:monitor-state');
+            parse_str(str_replace("\n", '&', trim(Artisan::output())), $out);
+
+            return array_intersect_key($out, array_flip(['notifications_stuck', 'notifications_failed', 'notifications_held', 'notifications_unsent']));
+        };
+        $all = BookingNotification::where('booking_id', $this->request('10:00')->id)->orderBy('id')->get();
+        $this->assertGreaterThanOrEqual(2, $all->count());
+        BookingNotification::query()->update(['status' => 'sent', 'error' => null]);
+        $none = ['notifications_stuck' => '0', 'notifications_failed' => '0', 'notifications_held' => '0', 'notifications_unsent' => '0'];
+        $this->assertSame($none, $state());
+
+        // Retenu par le plafond depuis une heure : ni bloqué ni en échec.
+        $all[0]->forceFill(['status' => 'planned', 'error' => SendBookingNotification::DEFERRED, 'created_at' => now()->subHour()])->save();
+        $this->assertEquals(['notifications_held' => '1'] + $none, $state());
+        $this->assertSame('0', $state()['notifications_unsent']);
+
+        // Un échec survenu pendant qu'un e-mail est retenu est compté à part.
+        $all[1]->forceFill(['status' => 'failed', 'error' => '550 No Such User Here', 'alerted_at' => null])->save();
+        $s = $state();
+        $this->assertSame(['0', '1', '1', '1'], [$s['notifications_stuck'], $s['notifications_failed'], $s['notifications_held'], $s['notifications_unsent']]);
+
+        // Resté en file sans motif (ou avec un autre motif) : bloqué.
+        $all[1]->forceFill(['status' => 'queued', 'error' => null, 'created_at' => now()->subMinutes(20)])->save();
+        $s = $state();
+        $this->assertSame(['1', '0', '1'], [$s['notifications_stuck'], $s['notifications_failed'], $s['notifications_held']]);
+        $all[1]->forceFill(['status' => 'planned', 'error' => 'Connexion refusée'])->save();
+        $this->assertSame('1', $state()['notifications_stuck']);
+
+        // Retenu par le plafond après le nombre maximal de tentatives : la reprise ne le relance plus, il est bloqué et non retenu.
+        $all[0]->forceFill(['attempts' => BookingNotification::MAX_ATTEMPTS])->save();
+        $s = $state();
+        $this->assertSame(['2', '0'], [$s['notifications_stuck'], $s['notifications_held']]);
     }
 
     public function test_partner_sheet_words_a_request_and_never_shows_a_stale_free_cancellation_date(): void

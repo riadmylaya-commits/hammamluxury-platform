@@ -3,6 +3,7 @@
 namespace App\Console\Commands;
 
 use App\Domain\Billing\BillingSettings;
+use App\Jobs\SendBookingNotification;
 use App\Models\BillingNotification;
 use App\Models\Booking;
 use App\Models\BookingNotification;
@@ -21,16 +22,25 @@ class MonitorState extends Command
     public function handle(BillingSettings $billing): int
     {
         $heartbeat = storage_path(self::HEARTBEAT);
-        $unsent = fn (string $model) => $model::where(fn ($q) => $q
-            ->where(fn ($q) => $q->whereIn('status', ['planned', 'queued'])->where('created_at', '<', now()->subMinutes(15)))
-            ->orWhere(fn ($q) => $q->where('status', 'failed')->whereNull('alerted_at')))->count();
+        $billingOn = $billing->enabled();
+        $count = fn (callable $scope) => BookingNotification::where($scope)->count() + ($billingOn ? BillingNotification::where($scope)->count() : 0);
+        // Retenu volontairement par la réserve du plafond d'envoi : repris seul, ce n'est pas une panne.
+        // Au-delà du nombre maximal de tentatives, la reprise automatique ne le relance plus : il compte alors comme bloqué.
+        $held = fn ($q) => $q->where('status', 'planned')->where('error', SendBookingNotification::DEFERRED)
+            ->where('attempts', '<', BookingNotification::MAX_ATTEMPTS);
+        $stuck = $count(fn ($q) => $q->whereIn('status', ['planned', 'queued'])->where('created_at', '<', now()->subMinutes(15))
+            ->whereNot(fn ($q) => $held($q->whereNotNull('error'))));
+        $failed = $count(fn ($q) => $q->where('status', 'failed')->whereNull('alerted_at'));
 
         foreach ([
             'scheduler_age_sec' => is_file($heartbeat) ? time() - filemtime($heartbeat) : -1,
             'waiting_overdue' => Booking::where('status', 'waiting')->where('expires_at', '<', now()->subMinutes(5))->count(),
             'queue_size' => Queue::size(),
-            'notifications_unsent' => $unsent(BookingNotification::class) + ($billing->enabled() ? $unsent(BillingNotification::class) : 0),
-            'billing_enabled' => (int) $billing->enabled(),
+            'notifications_stuck' => $stuck,
+            'notifications_failed' => $failed,
+            'notifications_held' => BookingNotification::where($held)->count(),
+            'notifications_unsent' => $stuck + $failed, // lu par les versions antérieures de hl-monitor.sh
+            'billing_enabled' => (int) $billingOn,
             'commission_on_fees' => (int) config('hl.commission_on_fees'),
             'commission_bookings_24h' => Booking::whereBetween('created_at', [now()->subDay(), now()])->where('commission_amount', '>', 0)->count(),
         ] as $key => $value) {
