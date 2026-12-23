@@ -137,6 +137,13 @@ class Invoice extends Model
         return $q->where('status', self::STATUS_DRAFT);
     }
 
+    /** Hors factures d'essai : celles dont toutes les lignes portent sur des réservations d'essai. Conservées, jamais comptées dans les totaux. */
+    public function scopeNotTest(Builder $q): Builder
+    {
+        return $q->where(fn (Builder $q) => $q->doesntHave('lines')
+            ->orWhereHas('lines', fn (Builder $l) => $l->whereNull('booking_id')->orWhereHas('booking', fn (Builder $b) => $b->where('is_test', false))));
+    }
+
     public function scopeIssued(Builder $q): Builder
     {
         return $q->where('status', '!=', self::STATUS_DRAFT)->whereNotNull('issued_at');

@@ -29,8 +29,6 @@ class FinanceStats
         $confirmed = $month->where('status', 'confirmed');
         $performed = $month->where('status', 'completed');
         $fees = $month->whereIn('status', ['no_show', 'cancelled']);
-        // Factures et règlements d'essai d'un partenaire à fiche fictive : conservés, hors totaux.
-        $notDemo = fn (Builder $q) => $q->whereDoesntHave('partner.spas', fn (Builder $s) => $s->where('is_demo', true));
 
         return [
             'confirmed_count' => $confirmed->count(),
@@ -40,10 +38,10 @@ class FinanceStats
             'fees_total' => (float) $fees->sum(fn (Booking $b) => $b->amountDue()),
             'commission_forecast' => (float) $confirmed->sum(fn (Booking $b) => $b->source === 'partner' ? 0.0 : (float) $b->commission_amount),
             'commission_accrued' => (float) $month->sum(fn (Booking $b) => $b->commissionDue()),
-            'commission_invoiced' => (float) Invoice::query()->issued()->where('status', '!=', Invoice::STATUS_CANCELLED)->whereBetween('issued_at', $range)->where($notDemo)
+            'commission_invoiced' => (float) Invoice::query()->issued()->where('status', '!=', Invoice::STATUS_CANCELLED)->whereBetween('issued_at', $range)->notTest()
                 ->when($partnerId, fn (Builder $q) => $q->where('partner_id', $partnerId))->sum('total_ttc'),
             'commission_paid' => (float) InvoicePayment::query()->whereBetween('paid_on', [$range[0]->toDateString(), $range[1]->toDateString()])
-                ->where('method', '!=', InvoicePayment::METHOD_CREDIT)->where($notDemo)
+                ->where('method', '!=', InvoicePayment::METHOD_CREDIT)->whereHas('invoice', fn (Builder $q) => $q->notTest())
                 ->when($partnerId, fn (Builder $q) => $q->where('partner_id', $partnerId))->sum('amount'),
         ];
     }

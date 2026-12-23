@@ -15,6 +15,7 @@ use App\Filament\Admin\Resources\InvoiceResource\Pages\ListInvoices;
 use App\Filament\Admin\Resources\InvoiceResource\Pages\ViewInvoice;
 use App\Filament\Admin\Widgets\UnpaidInvoices;
 use App\Filament\Partner\Pages\Invoices;
+use App\Filament\Shared\FinanceStats;
 use App\Jobs\GenerateInvoicePdf;
 use App\Jobs\GenerateReceiptPdf;
 use App\Models\ActivityLog;
@@ -282,6 +283,29 @@ class BillingF3Test extends BookingFlowTestCase
         $this->assertSame(Invoice::STATUS_ISSUED, $invoice->status);
         $this->assertNull($invoice->paid_at);
         $this->assertEqualsWithDelta($total, $invoice->balance, 0.001);
+    }
+
+    public function test_test_invoices_and_their_payments_are_kept_but_left_out_of_totals(): void
+    {
+        $invoice = $this->issued();
+        $total = (float) $invoice->total_ttc;
+        $this->pay($invoice, $total);
+        $period = now()->format('Y-m');
+
+        foreach ([null, $invoice->partner_id] as $partner) {
+            $stats = FinanceStats::month(Booking::query(), $partner, $period);
+            $this->assertSame($total, $stats['commission_invoiced']);
+            $this->assertSame($total, $stats['commission_paid']);
+        }
+
+        Booking::whereIn('id', $invoice->lines()->pluck('booking_id'))->get()->each->markTest(true, 'admin');
+        foreach ([null, $invoice->partner_id] as $partner) {
+            $stats = FinanceStats::month(Booking::query(), $partner, $period);
+            $this->assertSame(0.0, $stats['commission_invoiced']);
+            $this->assertSame(0.0, $stats['commission_paid']);
+        }
+        $this->assertSame(1, Invoice::whereKey($invoice->id)->count());
+        $this->assertSame(1, InvoicePayment::where('invoice_id', $invoice->id)->count());
     }
 
     public function test_overpayment_marks_the_invoice_paid_flags_the_excess_and_never_allocates_it(): void
