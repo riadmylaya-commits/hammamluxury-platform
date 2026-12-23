@@ -611,4 +611,27 @@ class BillingF3Test extends BookingFlowTestCase
         auth()->logout();
         $this->assertContains($this->get('/storage/'.$payment->receipt_path)->getStatusCode(), [403, 404]);
     }
+
+    public function test_authorised_test_address_marks_a_real_listing_booking_before_any_notification_or_commission(): void
+    {
+        config(['hl.test_booking_emails' => ['essai@hammamluxury.test', '@essais.test']]);
+        $seen = [];
+        Event::listen(BookingCreated::class, function (BookingCreated $e) use (&$seen): void {
+            $seen[$e->booking->email] = (bool) $e->booking->is_test;
+        });
+
+        $this->customer['email'] = 'Essai@HammamLuxury.test';
+        $exact = $this->completed();
+        $this->customer['email'] = 'ali@essais.test';
+        $domain = $this->completed('11:30');
+        $this->customer['email'] = 'cliente@example.test';
+        $real = $this->completed('13:00');
+
+        $this->assertSame([true, true, false], [$exact->is_test, $domain->is_test, $real->is_test]);
+        $this->assertSame(['Essai@HammamLuxury.test' => true, 'ali@essais.test' => true, 'cliente@example.test' => false], $seen);
+        $this->assertSame(0, LedgerEntry::whereIn('booking_id', [$exact->id, $domain->id])->count());
+        $this->assertSame(0.0, $exact->commissionDue());
+        $this->assertGreaterThan(0, LedgerEntry::where('booking_id', $real->id)->count());
+        $this->assertFalse($this->spa->fresh()->is_demo);
+    }
 }

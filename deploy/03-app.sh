@@ -40,7 +40,8 @@ EOS
 
 chown -R deploy:deploy $APP
 chmod -R ug+rwX $APP/storage $APP/bootstrap/cache
-setfacl -R -m u:www-data:rwX -m d:u:www-data:rwX $APP/storage $APP/bootstrap/cache
+# deploy garde l'écriture sur tout fichier créé plus tard par un autre compte (root, www-data) : le journal du jour reste inscriptible.
+setfacl -R -m u:www-data:rwX -m d:u:www-data:rwX -m u:deploy:rwX -m d:u:deploy:rwX $APP/storage $APP/bootstrap/cache
 
 # Cron (scheduler)
 echo "* * * * * cd $APP && php artisan schedule:run >> /dev/null 2>&1" | crontab -u deploy -

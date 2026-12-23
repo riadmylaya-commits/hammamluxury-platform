@@ -36,12 +36,28 @@ check() { # check <clé> <condition_ok:0|1> <sujet> <corps>
 
 # 1. Services
 down=(); for s in nginx php8.3-fpm mariadb redis-server supervisor fail2ban cron; do systemctl is-active --quiet "$s" || down+=("$s"); done
-supervisorctl status hl-queue 2>/dev/null | grep -q RUNNING || down+=("hl-queue")
+# hl-queue se relance seul toutes les heures (--max-time) : un état transitoire (STARTING) n'est pas une panne. Second contrôle après 20 s avant d'alerter.
+queue_ok() { supervisorctl status hl-queue 2>/dev/null | grep -q RUNNING; }
+queue_ok || { sleep 20; queue_ok; } || down+=("hl-queue")
 check services $([ ${#down[@]} -eq 0 ] && echo 0 || echo 1) "service(s) arrêté(s) : ${down[*]:-}" "Services non actifs : ${down[*]:-}"
 
 # 2. Site et base joignables
+# Maintenance volontaire (« artisan down ») : le 503 et l'arrêt des tâches programmées sont attendus. Ils sont signalés une seule fois
+# sous la clé « maintenance », jamais sous les clés « http » ou « scheduler » : un vrai incident garde ainsi sa propre alerte.
+# Tous les autres contrôles restent actifs pendant la maintenance.
+MAINT_MAX="${HL_MAINT_MAX_MIN:-180}"      # au-delà, la maintenance elle-même devient une anomalie
+maint=0; [ -f "$APP/storage/framework/down" ] && maint=1
+if [ $maint = 1 ]; then
+  [ -f "$STATE/maint.start" ] || date +%s > "$STATE/maint.start"; rm -f "$STATE/maint.end"
+  mmin=$(( ( $(date +%s) - $(cat "$STATE/maint.start") ) / 60 ))
+  alert maintenance "site en maintenance" "Mode maintenance actif : réponse 503 et tâches programmées suspendues, attendu pendant un déploiement. Les autres contrôles restent actifs."
+  check maintenance_long $([ "$mmin" -le "$MAINT_MAX" ] && echo 0 || echo 1) "maintenance active depuis $mmin min" "Le mode maintenance dure depuis plus de ${MAINT_MAX} min."
+else
+  if [ -f "$STATE/maint.start" ]; then rm -f "$STATE/maint.start"; date +%s > "$STATE/maint.end"; fi
+  resolve maintenance; resolve maintenance_long
+fi
 code=$(curl -s -o /dev/null -m 15 -w '%{http_code}' "$URL/up" || echo 000)
-check http $([ "$code" = 200 ] && echo 0 || echo 1) "site injoignable (HTTP $code)" "$URL/up a répondu $code."
+check http $({ [ "$code" = 200 ] || { [ $maint = 1 ] && [ "$code" = 503 ]; }; } && echo 0 || echo 1) "site injoignable (HTTP $code)" "$URL/up a répondu $code."
 mariadb -N -e "SELECT 1" >/dev/null 2>&1; check db $? "base MariaDB injoignable" "SELECT 1 a échoué."
 
 # 3. Disque
@@ -66,8 +82,43 @@ check logins $([ "${fails:-0}" -lt "$LOGIN_MAX" ] && echo 0 || echo 1) "$fails c
 errs=$(find "$APP/storage/logs" -name 'laravel*.log' -mmin -15 -exec grep -hE "^\[[^]]+\] \w+\.(ERROR|CRITICAL|ALERT|EMERGENCY)" {} + 2>/dev/null | awk -v s="$(date -u -d '-15 min' '+%Y-%m-%d %H:%M')" '{ if (substr($1,2,16) >= s) n++ } END{print n+0}')
 check apperrors $([ "${errs:-0}" -lt "$ERR_MAX" ] && echo 0 || echo 1) "$errs erreurs applicatives en 15 min" "Voir $APP/storage/logs/laravel-$(date +%F).log"
 
+# 6 ter. Droits d'écriture : un fichier créé par un autre compte (root, www-data) dans storage ou bootstrap/cache empêche l'application
+# d'écrire son journal ; ses erreurs deviennent alors invisibles du contrôle 6. Signalé dès qu'un seul fichier n'est pas inscriptible par deploy.
+nowrite=$(sudo -u deploy find "$APP/storage" "$APP/bootstrap/cache" ! -type l ! -writable 2>/dev/null | head -20)
+check writable $([ -z "$nowrite" ] && echo 0 || echo 1) "fichier(s) non inscriptible(s) par l'application" "Le compte deploy ne peut pas écrire :"$'\n'"$nowrite"$'\n\n'"Lancer les commandes artisan avec « sudo -u deploy -H », puis : chown deploy:deploy <fichier>."
+
+# 6 bis. Application : tâche d'expiration, demandes en retard, file d'envoi, notifications, facturation / commissions / paiement.
+# hl:monitor-state (lecture seule) fournit les indicateurs ; chaque incident n'est signalé qu'une fois, puis son retour à la normale.
+SCHED_MAX="${HL_SCHED_MAX_SEC:-300}"      # la tâche d'expiration passe chaque minute : au-delà de 5 min elle est bloquée
+QUEUE_MAX="${HL_QUEUE_MAX:-50}"           # envois en file d'attente
+BILLING_EXPECTED="${HL_BILLING_EXPECTED:-0}"  # 0 : facturation, commissions et paiement en ligne doivent rester désactivés
+state=$(sudo -u deploy -H php "$APP/artisan" hl:monitor-state 2>/dev/null)
+st() { echo "$state" | awk -F= -v k="$1" '$1==k{print $2}'; }
+if [ -z "$(st scheduler_age_sec)" ]; then
+  check appstate 1 "indicateurs de l'application illisibles" "php artisan hl:monitor-state n'a rien renvoyé."
+else
+  resolve appstate
+  age=$(st scheduler_age_sec)
+  # Pendant la maintenance et dans les minutes qui suivent sa fin, l'ancienneté de la tâche n'est pas jugée (ni alerte, ni retour à la normale).
+  grace=0; [ -f "$STATE/maint.end" ] && [ $(( $(date +%s) - $(cat "$STATE/maint.end") )) -le "$SCHED_MAX" ] && grace=1
+  [ $maint = 1 ] || [ $grace = 1 ] || check scheduler $([ "$age" -ge 0 ] && [ "$age" -le "$SCHED_MAX" ] && echo 0 || echo 1) "tâche programmée bloquée" "La tâche d'expiration des demandes (chaque minute) n'a pas abouti depuis ${age} s (seuil ${SCHED_MAX} s ; -1 : jamais). Vérifier cron, « php artisan schedule:list » et les verrous."
+  n=$(st waiting_overdue)
+  check overdue $([ "$n" -eq 0 ] && echo 0 || echo 1) "$n demande(s) en attente après leur échéance" "Des demandes restent « en attente » plus de 5 min après leur heure limite : l'expiration automatique ne fonctionne pas."
+  n=$(st queue_size)
+  check queuelen $([ "$n" -le "$QUEUE_MAX" ] && echo 0 || echo 1) "file d'attente anormalement longue ($n)" "$n envois en attente (seuil ${QUEUE_MAX}). Vérifier hl-queue."
+  n=$(st notifications_unsent)
+  check unsent $([ "$n" -eq 0 ] && echo 0 || echo 1) "$n notification(s) non envoyée(s)" "Notifications restées en file plus de 15 min ou en échec. Voir booking_notifications (status planned / queued / failed)."
+  if [ "$BILLING_EXPECTED" = 0 ]; then
+    check billing $([ "$(st billing_enabled)" = 0 ] && echo 0 || echo 1) "facturation ACTIVÉE alors qu'elle doit rester désactivée" "billing_settings.enabled = 1. Aucune activation n'est autorisée sans accord écrit."
+    c=$(st commission_bookings_24h); f=$(st commission_on_fees)
+    check commissions $([ "$c" -eq 0 ] && [ "$f" = 0 ] && echo 0 || echo 1) "commissions actives ($c demande(s) en 24 h, frais : $f)" "Des demandes récentes portent une commission non nulle, ou la commission sur frais d'annulation est activée."
+    pay=$(grep -ciE '^(STRIPE|PAYPAL|CMI|PAYZONE|PAYMENT|CHECKOUT|HL_ONLINE_PAYMENT)[A-Z_]*=.+' "$APP/.env" 2>/dev/null)
+    check payments $([ "${pay:-0}" -eq 0 ] && echo 0 || echo 1) "paiement en ligne : $pay réglage(s) présent(s)" "Le fichier .env contient des réglages de prestataire de paiement. HammamLuxury n'encaisse aucun paiement."
+  fi
+fi
+
 # 7. Redémarrage requis (mises à jour noyau) — information, une fois
 [ -f /var/run/reboot-required ] && check reboot 1 "redémarrage requis (mise à jour noyau)" "Appliqué automatiquement à 04:30 UTC." || resolve reboot
 
 # 8. Bannissements fail2ban (information dans le log uniquement)
-log "ok services=${#down[@]} http=$code disk=${use}% cert=${days}j logins15=$fails errs15=$errs f2b=$(fail2ban-client status sshd 2>/dev/null | grep -oP 'Currently banned:\s*\K\d+')"
+log "ok services=${#down[@]} http=$code disk=${use}% cert=${days}j logins15=$fails errs15=$errs sched=${age:-?}s retard=$(st waiting_overdue) file=$(st queue_size) notif=$(st notifications_unsent) fact=$(st billing_enabled) f2b=$(fail2ban-client status sshd 2>/dev/null | grep -oP 'Currently banned:\s*\K\d+')"

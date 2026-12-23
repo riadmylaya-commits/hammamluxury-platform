@@ -296,18 +296,6 @@ class CreditNoteService
     /** Mêmes règles de TVA et d'arrondi que la facture d'origine (mode et taux figés sur celle-ci). @return array<string, mixed> */
     private function totals(Invoice $invoice, float $subtotal): array
     {
-        $mode = (string) $invoice->vat_mode;
-        $rate = $invoice->vat_rate === null ? null : (float) $invoice->vat_rate;
-        $vat = 0.0;
-        $ttc = $subtotal;
-        if ($mode === 'ht_plus_vat' && $rate !== null) {
-            $vat = round($subtotal * $rate / 100, 2);
-            $ttc = round($subtotal + $vat, 2);
-        } elseif ($mode === 'ttc_included' && $rate !== null) {
-            $ht = round($subtotal / (1 + $rate / 100), 2);
-            $vat = round($subtotal - $ht, 2);
-        }
-
-        return ['subtotal_ht' => $ht ?? round($subtotal, 2), 'vat_mode' => $mode, 'vat_rate' => $rate, 'vat_amount' => $vat, 'total_ttc' => $ttc];
+        return CommissionCalculator::totals($subtotal, (string) $invoice->vat_mode, $invoice->vat_rate === null ? null : (float) $invoice->vat_rate);
     }
 }
