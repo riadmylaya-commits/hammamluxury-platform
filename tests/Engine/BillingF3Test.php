@@ -337,17 +337,26 @@ class BillingF3Test extends BookingFlowTestCase
         };
         $this->assertSame($total, $totals());
 
-        // Facture mixte : seule la part des réservations réelles reste comptée.
+        // Facture mixte interdite : après l'émission, la marque ne change plus, dans aucun sens.
         $first = $lines->first()->booking;
-        $first->markTest(true, 'admin');
-        $real = round((float) $lines->where('booking_id', '!=', $first->id)->sum('amount'), 2);
-        $this->assertGreaterThan(0, $real);
-        $this->assertLessThan($total, $real);
-        $this->assertSame($real, $totals());
+        try {
+            $first->markTest(true, 'admin');
+            $this->fail('Une réservation facturée ne doit pas pouvoir être marquée « essai »');
+        } catch (LogicException $e) {
+            $this->assertSame(__('partner.test_invoiced_conflict'), $e->getMessage());
+        }
+        $this->assertFalse($first->fresh()->is_test);
+        $this->assertSame($total, $totals());
 
-        // Facture entièrement d'essai : hors totaux, quel que soit le propriétaire actuel de la fiche.
-        $lines->each(fn ($l) => $l->booking->markTest(true, 'admin'));
+        // Facture d'essai héritée (toutes ses lignes sur des réservations d'essai) : hors totaux, quel que soit le propriétaire de la fiche.
+        Booking::whereIn('id', $lines->pluck('booking_id'))->update(['is_test' => true]);
         $this->assertSame(0.0, $totals());
+        try {
+            $first->fresh()->markTest(false, 'admin');
+            $this->fail('La marque ne doit pas pouvoir être retirée après l\'émission');
+        } catch (LogicException) {
+            $this->assertTrue($first->fresh()->is_test);
+        }
 
         $this->assertSame(1, Invoice::whereKey($invoice->id)->count());
         $this->assertSame($lines->count(), $invoice->lines()->count());

@@ -70,6 +70,10 @@ class Booking extends Model
     public function markTest(bool $test, string $actor): void
     {
         if ((bool) $this->is_test !== $test) {
+            // Une facture émise ne mêle jamais lignes réelles et lignes d'essai : la marque ne change plus après l'émission.
+            if (InvoiceLine::where('booking_id', $this->id)->whereHas('invoice', fn (Builder $q) => $q->issued()->where('status', '!=', Invoice::STATUS_CANCELLED))->exists()) {
+                throw new \LogicException(__('partner.test_invoiced_conflict'));
+            }
             // Démarquer une réservation encore active la ferait recompter : refusé si une autre réservation occupe depuis les mêmes ressources.
             if (! $test && ! in_array($this->status, self::INACTIVE_STATUSES, true) && $this->testSlotTaken()) {
                 throw new \LogicException(__('partner.test_unmark_conflict'));
