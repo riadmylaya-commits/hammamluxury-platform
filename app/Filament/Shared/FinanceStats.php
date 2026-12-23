@@ -38,11 +38,13 @@ class FinanceStats
             'fees_total' => (float) $fees->sum(fn (Booking $b) => $b->amountDue()),
             'commission_forecast' => (float) $confirmed->sum(fn (Booking $b) => $b->source === 'partner' ? 0.0 : (float) $b->commission_amount),
             'commission_accrued' => (float) $month->sum(fn (Booking $b) => $b->commissionDue()),
-            'commission_invoiced' => (float) Invoice::query()->issued()->where('status', '!=', Invoice::STATUS_CANCELLED)->whereBetween('issued_at', $range)->notTest()
-                ->when($partnerId, fn (Builder $q) => $q->where('partner_id', $partnerId))->sum('total_ttc'),
-            'commission_paid' => (float) InvoicePayment::query()->whereBetween('paid_on', [$range[0]->toDateString(), $range[1]->toDateString()])
-                ->where('method', '!=', InvoicePayment::METHOD_CREDIT)->whereHas('invoice', fn (Builder $q) => $q->notTest())
-                ->when($partnerId, fn (Builder $q) => $q->where('partner_id', $partnerId))->sum('amount'),
+            'commission_invoiced' => round((float) Invoice::query()->issued()->where('status', '!=', Invoice::STATUS_CANCELLED)->whereBetween('issued_at', $range)
+                ->when($partnerId, fn (Builder $q) => $q->where('partner_id', $partnerId))->with('lines.booking')->get()
+                ->sum(fn (Invoice $i) => (float) $i->total_ttc * $i->realShare()), 2),
+            'commission_paid' => round((float) InvoicePayment::query()->whereBetween('paid_on', [$range[0]->toDateString(), $range[1]->toDateString()])
+                ->where('method', '!=', InvoicePayment::METHOD_CREDIT)
+                ->when($partnerId, fn (Builder $q) => $q->where('partner_id', $partnerId))->with('invoice.lines.booking')->get()
+                ->sum(fn (InvoicePayment $p) => (float) $p->amount * ($p->invoice?->realShare() ?? 1.0)), 2),
         ];
     }
 

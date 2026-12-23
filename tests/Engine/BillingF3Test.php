@@ -10,6 +10,7 @@ use App\Domain\Billing\InvoiceReminders;
 use App\Domain\Billing\PaymentException;
 use App\Domain\Billing\PaymentRecorder;
 use App\Domain\Billing\ReceiptPdf;
+use App\Events\BookingCreated;
 use App\Filament\Admin\Pages\OverpaymentsPage;
 use App\Filament\Admin\Resources\InvoiceResource\Pages\ListInvoices;
 use App\Filament\Admin\Resources\InvoiceResource\Pages\ViewInvoice;
@@ -31,6 +32,7 @@ use App\Models\User;
 use Carbon\CarbonImmutable;
 use Filament\Facades\Filament;
 use Illuminate\Console\Scheduling\Schedule;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
@@ -285,27 +287,72 @@ class BillingF3Test extends BookingFlowTestCase
         $this->assertEqualsWithDelta($total, $invoice->balance, 0.001);
     }
 
-    public function test_test_invoices_and_their_payments_are_kept_but_left_out_of_totals(): void
+    public function test_demo_listing_booking_is_a_test_before_any_notification_or_commission(): void
     {
+        $seen = [];
+        Event::listen(BookingCreated::class, function (BookingCreated $e) use (&$seen): void {
+            $seen[$e->booking->id] = (bool) $e->booking->is_test;
+        });
+
+        $real = $this->completed();
+        $this->assertFalse($real->is_test);
+        $this->assertGreaterThan(0, LedgerEntry::where('booking_id', $real->id)->count());
+
+        $this->spa->update(['is_demo' => true]);
+        $demo = $this->completed('11:30');
+        $this->assertTrue($demo->is_test);
+        $this->assertSame([$real->id => false, $demo->id => true], $seen);
+        $this->assertSame(0, LedgerEntry::where('booking_id', $demo->id)->count());
+        $this->assertSame(0.0, $demo->commissionDue());
+
+        // Essai volontaire sur une fiche réelle : marquage et retrait à la main inchangés.
+        $this->spa->update(['is_demo' => false]);
+        $manual = $this->completed('13:00');
+        $this->assertFalse($manual->is_test);
+        $manual->markTest(true, 'admin');
+        $manual->markTest(false, 'admin');
+        $this->assertFalse($manual->fresh()->is_test);
+        $this->assertFalse($real->fresh()->is_test);
+    }
+
+    public function test_test_lines_and_their_payments_are_kept_but_left_out_of_totals(): void
+    {
+        $this->completed('11:30');
         $invoice = $this->issued();
         $total = (float) $invoice->total_ttc;
         $this->pay($invoice, $total);
         $period = now()->format('Y-m');
+        $lines = $invoice->lines()->with('booking')->get();
+        $this->assertSame(2, $lines->pluck('booking_id')->unique()->count());
+        $totals = function () use ($invoice, $period): float {
+            $out = [];
+            foreach ([null, $invoice->partner_id] as $partner) {
+                $stats = FinanceStats::month(Booking::query(), $partner, $period);
+                $this->assertSame($stats['commission_invoiced'], $stats['commission_paid']);
+                $out[] = $stats['commission_invoiced'];
+            }
+            $this->assertSame($out[0], $out[1]);
 
-        foreach ([null, $invoice->partner_id] as $partner) {
-            $stats = FinanceStats::month(Booking::query(), $partner, $period);
-            $this->assertSame($total, $stats['commission_invoiced']);
-            $this->assertSame($total, $stats['commission_paid']);
-        }
+            return $out[0];
+        };
+        $this->assertSame($total, $totals());
 
-        Booking::whereIn('id', $invoice->lines()->pluck('booking_id'))->get()->each->markTest(true, 'admin');
-        foreach ([null, $invoice->partner_id] as $partner) {
-            $stats = FinanceStats::month(Booking::query(), $partner, $period);
-            $this->assertSame(0.0, $stats['commission_invoiced']);
-            $this->assertSame(0.0, $stats['commission_paid']);
-        }
+        // Facture mixte : seule la part des réservations réelles reste comptée.
+        $first = $lines->first()->booking;
+        $first->markTest(true, 'admin');
+        $real = round((float) $lines->where('booking_id', '!=', $first->id)->sum('amount'), 2);
+        $this->assertGreaterThan(0, $real);
+        $this->assertLessThan($total, $real);
+        $this->assertSame($real, $totals());
+
+        // Facture entièrement d'essai : hors totaux, quel que soit le propriétaire actuel de la fiche.
+        $lines->each(fn ($l) => $l->booking->markTest(true, 'admin'));
+        $this->assertSame(0.0, $totals());
+
         $this->assertSame(1, Invoice::whereKey($invoice->id)->count());
+        $this->assertSame($lines->count(), $invoice->lines()->count());
         $this->assertSame(1, InvoicePayment::where('invoice_id', $invoice->id)->count());
+        $this->assertSame($total, (float) $invoice->fresh()->total_ttc);
     }
 
     public function test_overpayment_marks_the_invoice_paid_flags_the_excess_and_never_allocates_it(): void

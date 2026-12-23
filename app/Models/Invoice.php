@@ -76,6 +76,21 @@ class Invoice extends Model
         return $this->belongsTo(User::class, 'issued_by');
     }
 
+    /**
+     * Part réelle de la facture : ses lignes portant sur des réservations d'essai sont conservées mais sorties des
+     * totaux. 0 pour une facture entièrement d'essai, 1 sans ligne d'essai, au prorata des montants pour une facture mixte.
+     */
+    public function realShare(): float
+    {
+        $real = $this->lines->reject(fn (InvoiceLine $l) => (bool) $l->booking?->is_test);
+        if ($real->count() === $this->lines->count()) {
+            return 1.0;
+        }
+        $all = (float) $this->lines->sum('amount');
+
+        return $all > 0 ? max(0.0, min(1.0, (float) $real->sum('amount') / $all)) : ($real->isEmpty() ? 0.0 : 1.0);
+    }
+
     public function lines(): HasMany
     {
         return $this->hasMany(InvoiceLine::class)->orderBy('position');
@@ -135,13 +150,6 @@ class Invoice extends Model
     public function scopeDraft(Builder $q): Builder
     {
         return $q->where('status', self::STATUS_DRAFT);
-    }
-
-    /** Hors factures d'essai : celles dont toutes les lignes portent sur des réservations d'essai. Conservées, jamais comptées dans les totaux. */
-    public function scopeNotTest(Builder $q): Builder
-    {
-        return $q->where(fn (Builder $q) => $q->doesntHave('lines')
-            ->orWhereHas('lines', fn (Builder $l) => $l->whereNull('booking_id')->orWhereHas('booking', fn (Builder $b) => $b->where('is_test', false))));
     }
 
     public function scopeIssued(Builder $q): Builder
