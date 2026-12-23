@@ -106,8 +106,13 @@ else
   check overdue $([ "$n" -eq 0 ] && echo 0 || echo 1) "$n demande(s) en attente après leur échéance" "Des demandes restent « en attente » plus de 5 min après leur heure limite : l'expiration automatique ne fonctionne pas."
   n=$(st queue_size)
   check queuelen $([ "$n" -le "$QUEUE_MAX" ] && echo 0 || echo 1) "file d'attente anormalement longue ($n)" "$n envois en attente (seuil ${QUEUE_MAX}). Vérifier hl-queue."
-  n=$(st notifications_unsent)
-  check unsent $([ "$n" -eq 0 ] && echo 0 || echo 1) "$n notification(s) non envoyée(s)" "Notifications restées en file plus de 15 min ou en échec. Voir booking_notifications (status planned / queued / failed)."
+  # Trois états distincts : un envoi retenu par le plafond ne masque ni un envoi bloqué ni un échec.
+  n=$(st notifications_stuck); n=${n:-0}
+  check unsent $([ "$n" -eq 0 ] && echo 0 || echo 1) "$n notification(s) bloquée(s) en file" "Notifications restées en file plus de 15 min sans être retenues par le plafond d'envoi. Vérifier hl-queue et booking_notifications (status planned / queued)."
+  n=$(st notifications_failed); n=${n:-0}
+  check mailfailed $([ "$n" -eq 0 ] && echo 0 || echo 1) "$n notification(s) en échec d'envoi" "Envois refusés ou en erreur, non encore signalés. Voir « E-mails non distribués » et booking_notifications (status failed)."
+  n=$(st notifications_held); n=${n:-0}
+  check mailheld $([ "$n" -eq 0 ] && echo 0 || echo 1) "$n e-mail(s) retenu(s) par le plafond d'envoi" "Information : la réserve du plafond d'envoi est entamée ; ces e-mails non prioritaires attendent et repartiront seuls. Ce n'est pas un échec."
   if [ "$BILLING_EXPECTED" = 0 ]; then
     check billing $([ "$(st billing_enabled)" = 0 ] && echo 0 || echo 1) "facturation ACTIVÉE alors qu'elle doit rester désactivée" "billing_settings.enabled = 1. Aucune activation n'est autorisée sans accord écrit."
     c=$(st commission_bookings_24h); f=$(st commission_on_fees)
@@ -121,4 +126,4 @@ fi
 [ -f /var/run/reboot-required ] && check reboot 1 "redémarrage requis (mise à jour noyau)" "Appliqué automatiquement à 04:30 UTC." || resolve reboot
 
 # 8. Bannissements fail2ban (information dans le log uniquement)
-log "ok services=${#down[@]} http=$code disk=${use}% cert=${days}j logins15=$fails errs15=$errs sched=${age:-?}s retard=$(st waiting_overdue) file=$(st queue_size) notif=$(st notifications_unsent) fact=$(st billing_enabled) f2b=$(fail2ban-client status sshd 2>/dev/null | grep -oP 'Currently banned:\s*\K\d+')"
+log "ok services=${#down[@]} http=$code disk=${use}% cert=${days}j logins15=$fails errs15=$errs sched=${age:-?}s retard=$(st waiting_overdue) file=$(st queue_size) notif=$(st notifications_stuck)/$(st notifications_failed)/$(st notifications_held) fact=$(st billing_enabled) f2b=$(fail2ban-client status sshd 2>/dev/null | grep -oP 'Currently banned:\s*\K\d+')"
