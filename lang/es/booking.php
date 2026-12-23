@@ -20,7 +20,7 @@ return array_replace_recursive(require __DIR__.'/../en/booking.php', [
     'intent_invalid' => 'Solicitud de reserva no válida.',
     'intent_replayed' => 'Esta solicitud de reserva ya se ha registrado.',
     'pending_limit' => 'Ya tiene :max solicitudes pendientes de respuesta. Espere la respuesta a una de ellas, o cancele una desde su enlace de seguimiento, antes de enviar otra.',
-    'duplicate_request' => 'Ya ha enviado esta solicitud (referencia :reference). No es necesario enviarla de nuevo: recibirá la respuesta por correo electrónico.',
+    'duplicate_request' => 'Ya ha enviado esta solicitud. No es necesario enviarla de nuevo: recibirá la respuesta por correo electrónico.',
     'price_changed' => 'El precio o la duración de este tratamiento ha cambiado; compruebe de nuevo su selección.',
     'catalogue_changed' => 'Un tratamiento o una opción seleccionada ha cambiado o ya no está disponible. Vuelva a hacer su selección.',
     'start_passed' => 'La hora de la cita ha llegado o ha pasado. Elija un nuevo horario.',

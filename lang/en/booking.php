@@ -21,7 +21,7 @@ return [
     'intent_invalid' => 'Invalid booking request.',
     'intent_replayed' => 'This booking request has already been recorded.',
     'pending_limit' => 'You already have :max requests awaiting a reply. Please wait for a reply to one of them, or cancel one from its tracking link, before sending a new one.',
-    'duplicate_request' => 'You have already sent this request (reference :reference). There is no need to send it again: the reply will reach you by email.',
+    'duplicate_request' => 'You have already sent this request. There is no need to send it again: the reply will reach you by email.',
     'price_changed' => 'The price or duration of this treatment has changed, please review your selection.',
     'catalogue_changed' => 'A selected treatment or extra has changed or is no longer available. Please make a new selection.',
     'managed_by_admin' => 'This venue is currently managed by HammamLuxury: requests are handled by the administrator.',

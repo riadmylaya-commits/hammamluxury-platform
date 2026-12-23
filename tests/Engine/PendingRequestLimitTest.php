@@ -63,7 +63,7 @@ class PendingRequestLimitTest extends BookingFlowTestCase
         $first = $this->hammam('10:00');
         $again = $this->hammam('10:00');
         $this->assertSame([false, 'duplicate_request'], [$again['ok'], $again['reason']]);
-        $this->assertStringContainsString($first['booking']->reference, $again['error']);
+        $this->assertStringNotContainsString($first['booking']->reference, $again['error'], 'La référence n’est pas divulguée : l’adresse saisie n’est pas vérifiée');
         // Même créneau, autre composition : ce n'est pas la même demande.
         $this->assertTrue($this->hammam('10:00', party: 2)['ok']);
 
@@ -100,6 +100,8 @@ class PendingRequestLimitTest extends BookingFlowTestCase
             $this->assertTrue($this->hammam($time)['ok']);
         }
         $this->assertTrue($this->hammam('12:00', email: 'autre@example.test')['ok']);
+        // Adresse qui ne diffère que par un accent : c'est un autre client, même si la base les compare comme égales.
+        $this->assertTrue($this->hammam('12:00', email: 'cliént@example.test')['ok']);
         // Saisie de l'établissement avec la même adresse : confirmée d'emblée, hors plafond.
         $offline = $this->bookings->bookOffline($this->spa, $this->at('13:00'), [['treatment' => $this->h->slug, 'party' => 1]], $this->customer, 'phone');
         $this->assertSame('confirmed', $offline->status);
@@ -132,7 +134,7 @@ class PendingRequestLimitTest extends BookingFlowTestCase
     {
         foreach (['fr' => 'demandes en attente', 'en' => 'requests awaiting', 'es' => 'solicitudes pendientes'] as $locale => $needle) {
             $this->assertStringContainsString($needle, __('booking.pending_limit', ['max' => 3], $locale));
-            $this->assertStringContainsString('HLTEST', __('booking.duplicate_request', ['reference' => 'HLTEST'], $locale));
+            $this->assertNotSame('booking.duplicate_request', __('booking.duplicate_request', [], $locale));
         }
     }
 }

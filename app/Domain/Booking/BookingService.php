@@ -23,7 +23,6 @@ use App\Models\User;
 use App\Support\PlatformSettings;
 use Carbon\CarbonImmutable;
 use Illuminate\Contracts\Cache\LockTimeoutException;
-use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
@@ -1189,33 +1188,36 @@ class BookingService
     }
 
     /**
-     * Demandes d'un même client : même adresse e-mail ET même connexion d'origine. L'adresse seule ne suffit pas,
-     * sinon un tiers qui la saisirait pourrait épuiser le plafond de son titulaire.
+     * Demandes en cours d'un même client : même adresse e-mail ET même connexion d'origine. L'adresse seule ne suffit pas,
+     * sinon un tiers qui la saisirait pourrait épuiser le plafond de son titulaire. Une demande dont l'échéance est passée ne compte plus.
+     *
+     * @return Collection<int, Booking>
      */
-    private function clientRequests(array $customer): Builder
+    private function clientRequests(array $customer, array $statuses): Collection
     {
         $origin = self::originHash($customer['origin'] ?? null);
+        $email = mb_strtolower(trim((string) ($customer['email'] ?? '')));
 
-        return Booking::query()->where('source', 'online')
-            ->whereRaw('lower(email) = ?', [mb_strtolower(trim((string) ($customer['email'] ?? '')))])
-            ->when($origin === null, fn ($q) => $q->whereNull('origin_hash'), fn ($q) => $q->where('origin_hash', $origin));
+        return Booking::query()->where('source', 'online')->where('email', $email)->whereIn('status', $statuses)
+            ->when($origin === null, fn ($q) => $q->whereNull('origin_hash'), fn ($q) => $q->where('origin_hash', $origin))
+            ->where(fn ($q) => $q->where('status', '!=', 'waiting')->orWhere('expires_at', '>', now()))
+            ->get()
+            // La base compare sans tenir compte des accents ni de la casse : deux adresses distinctes ne sont jamais confondues.
+            ->filter(fn (Booking $b) => mb_strtolower(trim((string) $b->email)) === $email)->values();
     }
 
     /** Refuse la demande identique déjà en cours, puis la demande au-delà du plafond de demandes en attente. Une demande expirée, annulée, refusée ou confirmée ne compte plus. */
     private function assertClientMayRequest(Spa $spa, CarbonImmutable $start, array $quote, array $customer, string $status): void
     {
-        $duplicate = $this->clientRequests($customer)->where('spa_id', $spa->id)->where('start_at', $start)
-            ->whereIn('status', ['waiting', 'confirmed'])
-            ->where(fn ($q) => $q->where('status', 'confirmed')->orWhere('expires_at', '>', now()))
-            ->get()->first(fn (Booking $b) => ($b->quote['fingerprint'] ?? null) === $quote['fingerprint']);
-        if ($duplicate) {
-            throw BookingException::make('duplicate_request', 'duplicate_request', ['reference' => $duplicate->reference], 409);
+        $same = fn (Booking $b) => (int) $b->spa_id === (int) $spa->id && $b->start_at->equalTo($start) && ($b->quote['fingerprint'] ?? null) === $quote['fingerprint'];
+        if ($this->clientRequests($customer, ['waiting', 'confirmed'])->contains($same)) {
+            throw BookingException::make('duplicate_request', 'duplicate_request', [], 409);
         }
         if ($status !== 'waiting') {
             return;
         }
         $max = PlatformSettings::maxPendingRequests();
-        if ($this->clientRequests($customer)->where('status', 'waiting')->where('expires_at', '>', now())->count() >= $max) {
+        if ($this->clientRequests($customer, ['waiting'])->count() >= $max) {
             throw BookingException::make('pending_limit', 'pending_limit', ['max' => $max], 429);
         }
     }
