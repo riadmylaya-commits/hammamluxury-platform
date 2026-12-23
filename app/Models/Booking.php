@@ -53,6 +53,10 @@ class Booking extends Model
         static::creating(function (Booking $b) {
             $b->reference ??= self::newReference();
             $b->manage_token ??= Str::random(48);
+            // Fiche fictive : toute réservation y est un essai, sans marquage à la main.
+            if ($b->spa?->is_demo) {
+                $b->is_test = true;
+            }
         });
     }
 

@@ -4,6 +4,9 @@ namespace Tests\Engine;
 
 use App\Filament\Shared\FinanceStats;
 use App\Models\Booking;
+use App\Models\Invoice;
+use App\Models\InvoicePayment;
+use App\Models\User;
 
 /** Réservation d'essai marquée une à une : conservée, mais hors disponibilités, statistiques et commissions. Commission de lancement à 0 %. */
 class TestBookingMarkerTest extends EngineTestCase
@@ -49,6 +52,43 @@ class TestBookingMarkerTest extends EngineTestCase
         $this->assertSame(0.0, $b->fresh()->commissionDue());
         $stats = FinanceStats::month(Booking::query(), null, $b->start_at->format('Y-m'));
         $this->assertSame(0.0, (float) $stats['commission_accrued']);
+    }
+
+    public function test_booking_on_a_demo_listing_is_a_test_from_the_start(): void
+    {
+        $real = $this->book('réelle', '09:00', [['massage', 1]], true);
+        $this->assertFalse((bool) $real->fresh()->is_test);
+
+        $this->spa->update(['is_demo' => true]);
+        $b = $this->book('fictive', '10:00', [['massage', 1]], true);
+        $this->assertTrue((bool) $b->fresh()->is_test);
+        $this->assertFalse((bool) $real->fresh()->is_test);
+        $this->assertNotNull($this->book('même créneau', '10:00', [['massage', 1]], true));
+
+        $b->forceFill(['status' => 'completed', 'commission_pct' => 15, 'commission_amount' => 60])->save();
+        $this->assertSame(0.0, $b->fresh()->commissionDue());
+    }
+
+    public function test_invoices_and_payments_of_a_demo_partner_are_kept_out_of_totals(): void
+    {
+        $invoice = Invoice::create(['partner_id' => $this->spa->partner_id, 'period' => now()->format('Y-m'), 'status' => 'paid', 'currency' => 'MAD', 'number' => 'HL-TEST-00001',
+            'issued_at' => now(), 'due_at' => now()->addDays(30), 'subtotal_ht' => 100, 'vat_mode' => 'none', 'vat_rate' => 0, 'vat_amount' => 0, 'total_ttc' => 100, 'balance' => 0,
+            'partner_snapshot' => [], 'issuer_snapshot' => [], 'lines_count' => 0]);
+        InvoicePayment::create(['invoice_id' => $invoice->id, 'partner_id' => $invoice->partner_id, 'amount' => 100, 'paid_on' => now()->toDateString(), 'method' => 'transfer', 'currency' => 'MAD', 'idempotency_key' => 'essai-1', 'confirmed_by' => User::factory()->create()->id, 'confirmed_at' => now(), 'balance_after' => 0]);
+
+        foreach ([null, $this->spa->partner_id] as $partner) {
+            $stats = FinanceStats::month(Booking::query(), $partner);
+            $this->assertSame(100.0, $stats['commission_invoiced']);
+            $this->assertSame(100.0, $stats['commission_paid']);
+        }
+
+        $this->spa->update(['is_demo' => true]);
+        foreach ([null, $this->spa->partner_id] as $partner) {
+            $stats = FinanceStats::month(Booking::query(), $partner);
+            $this->assertSame(0.0, $stats['commission_invoiced']);
+            $this->assertSame(0.0, $stats['commission_paid']);
+        }
+        $this->assertTrue($invoice->fresh()->exists);
     }
 
     public function test_launch_commission_is_zero_and_future_rate_is_kept(): void
