@@ -119,6 +119,11 @@ class TestModeFullSlotTest extends BookingFlowTestCase
         $this->assertSame(0.0, $test['booking']->fresh()->commissionDue());
         $this->assertSame(0, $this->held('11:30'));
 
+        // Mode essai ouvert : une réservation saisie pour l'établissement (téléphone, sur place) reste réelle et retient sa cabine.
+        $offline = $this->bookings->bookOffline($this->spa, $this->at('11:30'), [['treatment' => $this->m->id, 'party' => 1]], $this->customer, 'phone', $this->admin->id);
+        $this->assertFalse($offline->fresh()->is_test);
+        $this->assertSame(1, $this->held('11:30'));
+
         // Mode essai fermé, puis déconnexion : les réservations redeviennent réelles et le créneau se remplit normalement.
         TestMode::set(false);
         $real = $this->massage('11:30', 'admin-after@example.test');
@@ -126,8 +131,7 @@ class TestModeFullSlotTest extends BookingFlowTestCase
         TestMode::set(true);
         auth()->logout();
         $this->assertFalse(TestMode::active());
-        $this->assertFalse($this->massage('11:30', 'visitor@example.test')['booking']->fresh()->is_test);
-        $this->assertFalse($this->massage('11:30', 'full@example.test')['ok']);
+        $this->assertFalse($this->massage('11:30', 'visitor@example.test')['ok']);
         $this->assertSame(2, $this->held('11:30'));
         $this->assertSame(['essai@example.test'], array_keys(array_filter($seen)));
     }

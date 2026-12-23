@@ -55,8 +55,9 @@ class Booking extends Model
             $b->reference ??= self::newReference();
             $b->manage_token ??= Str::random(48);
             // Fiche fictive : toute réservation y est un essai, sans marquage à la main.
-            // Fiche réelle : seulement pendant le mode essai ouvert par un administrateur connecté.
-            if ($b->spa?->is_demo || TestMode::active()) {
+            // Fiche réelle : seulement pendant le mode essai ouvert par un administrateur connecté, et pour une demande du parcours client.
+            // Une réservation saisie par l'établissement (téléphone, sur place) reste réelle et retient son créneau.
+            if ($b->spa?->is_demo || (TestMode::active() && $b->source !== 'partner')) {
                 $b->is_test = true;
             }
         });
