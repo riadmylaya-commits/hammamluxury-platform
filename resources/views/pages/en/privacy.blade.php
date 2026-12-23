@@ -7,6 +7,7 @@
     <li><b>Messaging</b>: content of messages exchanged with the Venue through the Platform.</li>
     <li><b>Contact</b>: name, e-mail and content of your request.</li>
     <li><b>Technical data</b>: IP address, timestamps and security logs required for proper operation and fraud prevention.</li>
+    <li><b>Connection fingerprint</b>: when you send a booking request, the Platform stores with it an encrypted, non-reversible fingerprint of your connection address (IP address). The address itself is not included and cannot be recovered from it.</li>
 </ul>
 <p>No payment card data is collected by the Platform: payment is made to the Venue.</p>
 
@@ -32,6 +33,7 @@
     <li>Booking and messaging data: as long as needed for follow-up, then limited archiving for accounting and evidence obligations ({!! $legal['retention'] !!}).</li>
     <li>Contact requests: 12 months after the last reply.</li>
     <li>Technical logs: 12 months maximum.</li>
+    <li>Connection fingerprint: it is used only to limit the number of pending requests from the same customer and to prevent the same request from being sent repeatedly, without allowing a third party to block a customer by entering their email address. It is not used for tracking or advertising and is not shared with the venue or any third party. It is erased as soon as the request is declined, cancelled or expired and, for a confirmed booking, as soon as the booking is completed or cancelled.</li>
 </ul>
 
 <h2>6. Your rights</h2>

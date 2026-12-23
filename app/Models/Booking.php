@@ -61,6 +61,12 @@ class Booking extends Model
                 $b->is_test = true;
             }
         });
+        // L'empreinte de connexion ne sert qu'au plafond de demandes et au refus des doublons : elle est effacée dès que la demande est close.
+        static::saving(function (Booking $b) {
+            if (! in_array($b->status, ['waiting', 'confirmed'], true)) {
+                $b->origin_hash = null;
+            }
+        });
     }
 
     /** Hors réservations d'essai marquées une à une (statistiques, disponibilités, finances). */

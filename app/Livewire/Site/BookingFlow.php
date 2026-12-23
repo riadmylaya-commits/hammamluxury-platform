@@ -343,7 +343,7 @@ class BookingFlow extends Component
         RateLimiter::hit($key, 60);
         $customer = [
             'first_name' => $this->first_name, 'last_name' => $this->last_name, 'email' => $this->email,
-            'phone' => PhoneNumber::normalize($this->phone, $this->phoneCountry), 'hotel' => $this->hotel ?: null, 'note' => $this->note ?: null,
+            'phone' => PhoneNumber::normalize($this->phone, $this->phoneCountry), 'hotel' => $this->hotel ?: null, 'note' => $this->note ?: null, 'origin' => request()->ip(),
         ];
         try {
             $booking = app(BookingService::class)->confirmIntent($this->spa, $this->intentToken, $customer, $this->shownDeadline);

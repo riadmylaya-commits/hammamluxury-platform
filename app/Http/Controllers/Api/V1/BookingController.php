@@ -76,7 +76,7 @@ class BookingController extends Controller
         unset($data['terms']);
 
         return $this->guard(function () use ($spa, $data) {
-            $booking = $this->bookings->confirmIntent($spa, $data['intent'], collect($data)->except(['intent', 'phone_country'])->put('phone', PhoneNumber::normalize($data['phone'], $data['phone_country'] ?? null))->all());
+            $booking = $this->bookings->confirmIntent($spa, $data['intent'], collect($data)->except(['intent', 'phone_country'])->put('phone', PhoneNumber::normalize($data['phone'], $data['phone_country'] ?? null))->put('origin', request()->ip())->all());
 
             return response()->json(['data' => $this->serialize($booking)], 201);
         });

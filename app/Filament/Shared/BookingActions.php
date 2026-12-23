@@ -51,19 +51,24 @@ class BookingActions
             ->helperText(__('partner.evidence_help'));
     }
 
-    /** Aide de l'action Accepter ; fiche référencée : rappel de la vérification et des réservations déjà confirmées sur le créneau. */
+    /** Aide de l'action Accepter ; fiche référencée : rappel de la vérification, des réservations confirmées et des autres demandes en attente qui recoupent le créneau. */
     public static function acceptHelp(Booking $b): string
     {
         if (! $b->spa->isReferenced()) {
             return __('partner.accept_help');
         }
-        $overlaps = app(BookingService::class)->confirmedOverlaps($b);
         $text = __('partner.accept_help_referenced');
-        if ($overlaps->isNotEmpty()) {
-            $text .= ' '.__('partner.accept_overlap_warning', [
-                'count' => $overlaps->count(),
-                'refs' => $overlaps->map(fn (Booking $o) => $o->reference.' ('.$o->start_at->format('H:i').'–'.$o->end_at->format('H:i').')')->implode(', '),
-            ]);
+        // Statuts séparés : d'abord les réservations confirmées, puis les autres demandes encore en attente.
+        $groups = app(BookingService::class)->slotOverlaps($b)->groupBy('status');
+        $parts = [];
+        foreach (['confirmed', 'waiting'] as $status) {
+            if ($rows = $groups->get($status)) {
+                $parts[] = $rows->count().' '.__('partner.accept_slot_'.$status).' : '
+                    .$rows->map(fn (Booking $o) => $o->reference.' ('.$o->start_at->format('H:i').'–'.$o->end_at->format('H:i').')')->implode(', ');
+            }
+        }
+        if ($parts !== []) {
+            $text .= ' '.__('partner.accept_slot_overlaps', ['groups' => implode(' ; ', $parts)]);
         }
 
         return $text;

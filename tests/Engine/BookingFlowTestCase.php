@@ -61,8 +61,10 @@ abstract class BookingFlowTestCase extends EngineTestCase
     /** @return array{ok: bool, booking: ?Booking, error: string, reason: string} */
     protected function submit(array $prepared, array $customer = []): array
     {
+        // Sans connexion d'origine précisée, chaque envoi d'un autre formulaire vient d'un client distinct : le plafond par client ne s'applique pas.
+        $customer = ($customer ?: $this->customer) + ['origin' => '10.9.'.intdiv(crc32($prepared['intent']['token']), 256) % 256 .'.'.crc32($prepared['intent']['token']) % 256];
         try {
-            $b = $this->bookings->confirmIntent($this->spa, $prepared['intent']['token'], $customer ?: $this->customer);
+            $b = $this->bookings->confirmIntent($this->spa, $prepared['intent']['token'], $customer);
 
             return ['ok' => true, 'booking' => $b, 'error' => '', 'reason' => ''];
         } catch (BookingException $e) {

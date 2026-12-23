@@ -48,6 +48,8 @@ return [
         'night_requests' => (bool) env('HL_LAST_MINUTE_NIGHT_REQUESTS', true),
     ],
 
+    // Demandes simultanément en attente pour un même client (réglable dans l'Admin, page des réservations).
+    'max_pending_requests' => (int) env('HL_MAX_PENDING_REQUESTS', 3),
     // Nombre maximal de participants par réservation.
     'max_participants' => 20,
     'min_photos' => (int) env('HL_MIN_PHOTOS', 10),
