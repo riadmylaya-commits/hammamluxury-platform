@@ -189,4 +189,17 @@ class CancellationArbitrationTest extends BookingFlowTestCase
         $this->assertSame('completed', $b->fresh()->status);
         $this->assertNull($b->fresh()->arbitration_required_at);
     }
+
+    public function test_internal_reminder_and_arbitration_emails_show_the_booking_reference(): void
+    {
+        [$b, $r] = $this->openRequestPastAppointment();
+
+        foreach (['reminder', 'arbitration'] as $event) {
+            foreach (['fr', 'en', 'es', 'ar'] as $locale) {
+                $html = (new CancellationRequestMail($r, $event, 'admin'))->locale($locale)->render();
+                $this->assertStringNotContainsString(':ref', $html, "$event/$locale");
+                $this->assertGreaterThanOrEqual(2, substr_count($html, $b->reference), "$event/$locale : référence dans l'introduction et le tableau");
+            }
+        }
+    }
 }
