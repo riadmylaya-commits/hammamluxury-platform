@@ -7,6 +7,7 @@
     <li><b>Messagerie</b> : contenu des messages échangés avec l’Établissement via la Plateforme.</li>
     <li><b>Contact</b> : nom, e-mail et contenu de votre demande.</li>
     <li><b>Données techniques</b> : adresse IP, horodatage et journaux de sécurité nécessaires au bon fonctionnement et à la lutte contre la fraude.</li>
+    <li><b>Empreinte de connexion</b> : lorsque vous envoyez une demande de réservation, la Plateforme enregistre avec celle-ci une empreinte chiffrée et non réversible de votre adresse de connexion (adresse IP). L’adresse elle-même n’y figure pas et ne peut pas en être retrouvée.</li>
 </ul>
 <p>Aucune donnée bancaire n’est collectée par la Plateforme : le paiement s’effectue auprès de l’Établissement.</p>
 
@@ -32,6 +33,7 @@
     <li>Données de réservation et de messagerie : durée nécessaire au suivi, puis archivage limité aux obligations comptables et de preuve ({!! $legal['retention'] !!}).</li>
     <li>Demandes de contact : 12 mois après la dernière réponse.</li>
     <li>Journaux techniques : 12 mois maximum.</li>
+    <li>Empreinte de connexion : elle sert uniquement à limiter le nombre de demandes en attente d’un même client et à éviter l’envoi répété d’une demande identique, sans qu’un tiers puisse bloquer un client en saisissant son adresse e-mail. Elle n’est ni utilisée à des fins de suivi ou de publicité, ni communiquée à l’établissement ou à des tiers. Elle est effacée dès que la demande est refusée, annulée ou expirée et, pour une réservation confirmée, dès que celle-ci est terminée ou annulée.</li>
 </ul>
 
 <h2>6. Vos droits</h2>

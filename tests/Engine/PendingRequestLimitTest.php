@@ -2,12 +2,14 @@
 
 namespace Tests\Engine;
 
+use App\Domain\Booking\BookingService;
 use App\Filament\Admin\Resources\BookingResource\Pages\ListBookings;
 use App\Models\ActivityLog;
 use App\Models\Booking;
 use App\Models\User;
 use App\Support\PlatformSettings;
 use Filament\Facades\Filament;
+use Illuminate\Support\Facades\Cache;
 use Livewire\Livewire;
 use Symfony\Component\HttpKernel\Exception\HttpException;
 
@@ -92,6 +94,79 @@ class PendingRequestLimitTest extends BookingFlowTestCase
         $this->assertSame('pending_limit', $this->hammam('16:00')['reason']);
         // L'empreinte enregistrée ne contient pas l'adresse de connexion.
         $this->assertSame(0, Booking::where('origin_hash', 'like', '%196.12%')->orWhereNull('origin_hash')->count());
+    }
+
+    public function test_two_customers_on_a_shared_connection_request_the_same_treatment_at_the_same_time(): void
+    {
+        // Même Wi-Fi (hôtel, riad), même soin, même horaire : deux clients distincts, aucune demande n'est un doublon de l'autre.
+        $a = $this->hammam('10:00', email: 'a@example.test');
+        $b = $this->hammam('10:00', email: 'b@example.test');
+        $this->assertTrue($a['ok']);
+        $this->assertTrue($b['ok'], $b['error']);
+        $this->assertSame($a['booking']->origin_hash, $b['booking']->origin_hash);
+        // Chacun garde son propre plafond de trois demandes sur cette connexion partagée.
+        foreach (['a', 'b'] as $who) {
+            $this->assertTrue($this->hammam('11:00', email: "$who@example.test")['ok']);
+            $this->assertTrue($this->hammam('12:00', email: "$who@example.test")['ok']);
+            $this->assertSame('pending_limit', $this->hammam('13:00', email: "$who@example.test")['reason']);
+        }
+    }
+
+    public function test_identical_request_sent_by_someone_else_does_not_block_the_owner(): void
+    {
+        // Un tiers envoie, avec l'adresse du client, exactement la demande que celui-ci veut faire.
+        $this->assertTrue($this->hammam('10:00', '41.250.9.9')['ok']);
+        $own = $this->hammam('10:00');
+        $this->assertTrue($own['ok'], $own['error']);
+        // La protection reste active pour chacun depuis sa propre connexion.
+        $this->assertSame('duplicate_request', $this->hammam('10:00')['reason']);
+        $this->assertSame('duplicate_request', $this->hammam('10:00', '41.250.9.9')['reason']);
+    }
+
+    public function test_limit_holds_when_several_forms_are_sent_at_once(): void
+    {
+        // Cinq formulaires ouverts en même temps, sur des horaires différents, puis envoyés ensemble : trois aboutissent.
+        $open = array_map(fn (string $t) => $this->intent($t, ['treatment' => $this->h->id, 'party' => 1]), ['09:00', '10:00', '11:00', '12:00', '13:00']);
+        $results = array_map(fn (array $i) => $this->submit($i, ['email' => 'client@example.test', 'origin' => self::HOME] + $this->customer), $open);
+        $this->assertSame([true, true, true, false, false], array_column($results, 'ok'));
+        $this->assertSame(3, Booking::where('email', 'client@example.test')->where('status', 'waiting')->count());
+
+        // Pendant qu'un envoi du même client est en cours de traitement, un second envoi attend puis est refusé : il ne passe jamais en parallèle.
+        $this->bookings->decline($results[0]['booking'], 'partner', 'treatment_unavailable');
+        $key = mb_strtolower('client@example.test').'|'.BookingService::originHash(self::HOME);
+        $lock = Cache::lock('hl:client-requests:'.sha1($key), 20);
+        $this->assertTrue($lock->get());
+        try {
+            $during = $this->hammam('16:00');
+        } finally {
+            $lock->release();
+        }
+        $this->assertFalse($during['ok']);
+        $this->assertSame('lock', $during['reason']);
+        $this->assertSame(2, Booking::where('email', 'client@example.test')->where('status', 'waiting')->count());
+        $this->assertTrue($this->hammam('16:00')['ok']);
+    }
+
+    public function test_connection_fingerprint_is_erased_once_the_request_is_closed(): void
+    {
+        $kept = $this->hammam('09:00')['booking'];
+        $declined = $this->hammam('10:00')['booking'];
+        $cancelled = $this->hammam('11:00')['booking'];
+        $this->bookings->decline($declined, 'partner', 'treatment_unavailable');
+        $this->bookings->cancel($cancelled, 'client');
+        $this->assertNotNull($kept->fresh()->origin_hash);
+        $this->assertNull($declined->fresh()->origin_hash);
+        $this->assertNull($cancelled->fresh()->origin_hash);
+
+        $expiring = $this->hammam('12:00')['booking'];
+        Booking::whereKey($expiring->id)->update(['expires_at' => now()->subMinute()]);
+        $this->bookings->expireWaiting();
+        $this->assertSame('expired', $expiring->fresh()->status);
+        $this->assertNull($expiring->fresh()->origin_hash);
+
+        // Tant que la réservation est confirmée, l'empreinte reste : elle sert encore à refuser la demande identique.
+        $this->bookings->accept($kept);
+        $this->assertNotNull($kept->fresh()->origin_hash);
     }
 
     public function test_other_customers_and_partner_entries_are_not_limited(): void

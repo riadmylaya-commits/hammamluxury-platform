@@ -7,6 +7,7 @@
     <li><b>Mensajería</b>: contenido de los mensajes intercambiados con el Establecimiento a través de la Plataforma.</li>
     <li><b>Contacto</b>: nombre, correo electrónico y contenido de su solicitud.</li>
     <li><b>Datos técnicos</b>: dirección IP, fecha y hora y registros de seguridad necesarios para el buen funcionamiento y la lucha contra el fraude.</li>
+    <li><b>Huella de conexión</b>: cuando envía una solicitud de reserva, la Plataforma registra junto a ella una huella cifrada y no reversible de su dirección de conexión (dirección IP). La dirección en sí no figura en ella y no puede recuperarse a partir de ella.</li>
 </ul>
 <p>La Plataforma no recoge ningún dato bancario: el pago se efectúa en el Establecimiento.</p>
 
@@ -32,6 +33,7 @@
     <li>Datos de reserva y de mensajería: el tiempo necesario para el seguimiento, y después archivo limitado a las obligaciones contables y de prueba ({!! $legal['retention'] !!}).</li>
     <li>Solicitudes de contacto: 12 meses después de la última respuesta.</li>
     <li>Registros técnicos: 12 meses como máximo.</li>
+    <li>Huella de conexión: se utiliza únicamente para limitar el número de solicitudes pendientes de un mismo cliente y evitar el envío repetido de una solicitud idéntica, sin que un tercero pueda bloquear a un cliente introduciendo su dirección de correo electrónico. No se utiliza con fines de seguimiento ni de publicidad, ni se comunica al establecimiento ni a terceros. Se borra en cuanto la solicitud es rechazada, cancelada o caduca y, en el caso de una reserva confirmada, en cuanto esta finaliza o se cancela.</li>
 </ul>
 
 <h2>6. Sus derechos</h2>
