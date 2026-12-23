@@ -84,7 +84,7 @@ check apperrors $([ "${errs:-0}" -lt "$ERR_MAX" ] && echo 0 || echo 1) "$errs er
 
 # 6 ter. Droits d'écriture : un fichier créé par un autre compte (root, www-data) dans les journaux ou les caches empêche l'application
 # d'écrire son journal ; ses erreurs deviennent alors invisibles du contrôle 6. Les fichiers publiés (photographies) ne sont pas concernés.
-nowrite=$(sudo -u deploy find "$APP/storage/logs" "$APP/storage/framework" "$APP/bootstrap/cache" ! -type l ! -writable 2>/dev/null | head -20)
+nowrite=$(sudo -u deploy find "$APP/storage/logs" "$APP/storage/framework" "$APP/bootstrap/cache" ! -type l ! -writable 2>&1 | head -20)
 check writable $([ -z "$nowrite" ] && echo 0 || echo 1) "fichier(s) non inscriptible(s) par l'application" "Le compte deploy ne peut pas écrire :"$'\n'"$nowrite"$'\n\n'"Lancer les commandes artisan avec « sudo -u deploy -H », puis : chown deploy:deploy <fichier>."
 
 # 6 bis. Application : tâche d'expiration, demandes en retard, file d'envoi, notifications, facturation / commissions / paiement.
