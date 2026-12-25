@@ -9,6 +9,7 @@ use App\Models\ActivityLog;
 use App\Models\User;
 use Filament\Facades\Filament;
 use Filament\Pages\Auth\Login;
+use Illuminate\Support\Facades\Hash;
 use Livewire\Livewire;
 use PragmaRX\Google2FA\Google2FA;
 
@@ -143,6 +144,117 @@ class TwoFactorTest extends BookingFlowTestCase
         $this->actingAs($this->admin);
         app(TwoFactor::class)->markPassed($this->admin);
         Livewire::test(TwoFactorSetup::class)->assertActionHidden('disable');
+    }
+
+    public function test_admin_changes_own_password_with_current_password_and_code_keeping_2fa(): void
+    {
+        [$secret] = $this->enableFor($this->admin);
+        $this->admin->forceFill(['remember_token' => 'ancien-jeton'])->save();
+        Filament::setCurrentPanel(Filament::getPanel('admin'));
+        $this->actingAs($this->admin);
+        app(TwoFactor::class)->markPassed($this->admin);
+        // Un mot de passe qui ressemble à une empreinte bcrypt doit être haché comme les autres, et non enregistré tel quel.
+        $new = '$2y$12$'.str_repeat('Ab1', 17).'Ab';
+
+        // Mauvais mot de passe actuel, nouveau trop faible, confirmation différente, nouveau identique à l'ancien : refusés.
+        Livewire::test(TwoFactorSetup::class)
+            ->callAction('changePassword', ['password' => 'faux', 'new_password' => $new, 'new_password_confirmation' => $new, 'code' => $this->totp($secret)]);
+        $this->assertTrue(Hash::check('secret-test', $this->admin->fresh()->password));
+        $this->assertSame(1, ActivityLog::where('action', 'auth.password_change_failed')->where('user_id', $this->admin->id)->count());
+        $long = str_repeat('Aa1é', 20);
+        Livewire::test(TwoFactorSetup::class)
+            ->callAction('changePassword', ['password' => 'secret-test', 'new_password' => $long, 'new_password_confirmation' => $long, 'code' => $this->totp($secret)])
+            ->assertHasActionErrors(['new_password']);
+        Livewire::test(TwoFactorSetup::class)
+            ->callAction('changePassword', ['password' => 'secret-test', 'new_password' => 'court', 'new_password_confirmation' => 'court', 'code' => $this->totp($secret)])
+            ->assertHasActionErrors(['new_password']);
+        Livewire::test(TwoFactorSetup::class)
+            ->callAction('changePassword', ['password' => 'secret-test', 'new_password' => $new, 'new_password_confirmation' => $new.'x', 'code' => $this->totp($secret)])
+            ->assertHasActionErrors(['new_password_confirmation']);
+        // Code de double authentification faux : refusé, rien ne change.
+        Livewire::test(TwoFactorSetup::class)
+            ->callAction('changePassword', ['password' => 'secret-test', 'new_password' => $new, 'new_password_confirmation' => $new, 'code' => '000000']);
+        $this->assertTrue(Hash::check('secret-test', $this->admin->fresh()->password));
+        $this->assertDatabaseHas('activity_logs', ['action' => 'auth.password_change_failed', 'user_id' => $this->admin->id]);
+
+        session()->put('password_hash_web', 'empreinte-de-l-ancien-mot-de-passe');
+        Livewire::test(TwoFactorSetup::class)
+            ->callAction('changePassword', ['password' => 'secret-test', 'new_password' => $new, 'new_password_confirmation' => $new, 'code' => $this->totp($secret)])
+            ->assertHasNoActionErrors();
+
+        $admin = $this->admin->fresh();
+        $this->assertTrue(Hash::check($new, $admin->password));
+        $this->assertFalse(Hash::check('secret-test', $admin->password));
+        $this->assertTrue($admin->hasTwoFactor());
+        $this->assertSame($secret, $admin->two_factor_secret);
+        $this->assertNotSame('ancien-jeton', $admin->remember_token);
+        $this->assertFalse(session()->has('password_hash_web'));
+        $this->assertDatabaseHas('activity_logs', ['action' => 'auth.password_changed', 'user_id' => $this->admin->id]);
+        $this->assertStringNotContainsString($new, (string) ActivityLog::where('user_id', $this->admin->id)->get()->toJson());
+    }
+
+    public function test_a_session_opened_with_the_old_password_is_closed_after_the_change(): void
+    {
+        $this->actingAs($this->owner)->get('/partenaire/securite')->assertOk();
+        $this->owner->forceFill(['password' => 'Nouveau-Secret-2026'])->save();
+        $this->get('/partenaire/securite')->assertRedirect();
+        $this->assertGuest();
+    }
+
+    public function test_a_livewire_request_from_a_session_opened_with_the_old_password_is_refused(): void
+    {
+        $html = $this->actingAs($this->owner)->get('/partenaire/securite')->assertOk()->getContent();
+        preg_match('/wire:snapshot="([^"]+)"[^>]*wire:id="[^"]+"[^>]*>\s*<div class="fi-simple-page/', $html, $m) ?: preg_match('/wire:snapshot="([^"]+)"/', $html, $m);
+        $post = fn () => $this->withHeader('X-Livewire', 'true')->postJson('/livewire/update', [
+            '_token' => csrf_token(),
+            'components' => [['snapshot' => html_entity_decode($m[1]), 'updates' => [], 'calls' => []]],
+        ]);
+        $post()->assertOk();
+
+        $this->owner->forceFill(['password' => 'Nouveau-Secret-2026'])->save();
+        $this->assertNotSame(200, $post()->getStatusCode());
+        $this->assertGuest();
+    }
+
+    public function test_new_password_limit_is_counted_in_bytes_so_accented_characters_are_never_cut(): void
+    {
+        $this->owner->forceFill(['password' => 'secret-test'])->save();
+        Filament::setCurrentPanel(Filament::getPanel('partner'));
+        $this->actingAs($this->owner);
+        $change = fn (string $new) => Livewire::test(TwoFactorSetup::class)
+            ->callAction('changePassword', ['password' => 'secret-test', 'new_password' => $new, 'new_password_confirmation' => $new]);
+
+        // 70 caractères dont 3 accentués : 73 octets, refusé alors que le nombre de caractères est sous 72.
+        $tooLong = 'Aa1'.str_repeat('é', 3).str_repeat('x', 64);
+        $this->assertSame([70, 73], [mb_strlen($tooLong), strlen($tooLong)]);
+        $change($tooLong)->assertHasActionErrors(['new_password']);
+        $this->assertTrue(Hash::check('secret-test', $this->owner->fresh()->password));
+
+        // 69 caractères dont 3 accentués : 72 octets exactement, accepté et retenu en entier, dernier caractère compris.
+        $limit = 'Aa1'.str_repeat('x', 63).str_repeat('é', 3);
+        $this->assertSame([69, 72], [mb_strlen($limit), strlen($limit)]);
+        $change($limit)->assertHasNoActionErrors();
+        $stored = $this->owner->fresh()->password;
+        $this->assertTrue(Hash::check($limit, $stored));
+        $this->assertFalse(Hash::check(mb_substr($limit, 0, -1).'e', $stored));
+        $this->assertFalse(Hash::check(mb_substr($limit, 0, -1), $stored));
+    }
+
+    public function test_password_change_is_rate_limited(): void
+    {
+        Filament::setCurrentPanel(Filament::getPanel('partner'));
+        $this->owner->forceFill(['password' => 'secret-test'])->save();
+        $this->actingAs($this->owner);
+        [$secret] = $this->enableFor($this->owner);
+        $this->actingAs($this->owner);
+        app(TwoFactor::class)->markPassed($this->owner);
+        // Les essais avec un mauvais mot de passe actuel comptent aussi dans la limite.
+        $data = ['password' => 'devine', 'new_password' => 'Nouveau-Secret-2026', 'new_password_confirmation' => 'Nouveau-Secret-2026', 'code' => '000000'];
+        for ($i = 0; $i < 5; $i++) {
+            Livewire::test(TwoFactorSetup::class)->callAction('changePassword', $data);
+        }
+        Livewire::test(TwoFactorSetup::class)->callAction('changePassword', ['password' => 'secret-test', 'code' => $this->totp($secret)] + $data);
+        $this->assertTrue(Hash::check('secret-test', $this->owner->fresh()->password));
     }
 
     public function test_login_attempts_are_journaled(): void

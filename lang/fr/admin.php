@@ -177,6 +177,8 @@ return [
         'auth.login_failed' => 'Échec de connexion',
         'auth.2fa_enabled' => 'Double authentification activée',
         'auth.2fa_disabled' => 'Double authentification désactivée',
+        'auth.password_changed' => 'Mot de passe modifié',
+        'auth.password_change_failed' => 'Changement de mot de passe refusé',
         'auth.2fa_failed' => 'Code de double authentification refusé',
         'auth.2fa_passed' => 'Double authentification validée',
         'auth.2fa_recovery_regenerated' => 'Codes de secours régénérés',

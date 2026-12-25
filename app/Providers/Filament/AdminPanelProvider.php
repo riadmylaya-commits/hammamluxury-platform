@@ -61,7 +61,8 @@ class AdminPanelProvider extends PanelProvider
                 DisableBladeIconComponents::class,
                 DispatchServingFilamentEvent::class,
             ])
-            ->middleware([PanelLocale::class], isPersistent: true)
+            // Persistant : une session ouverte avec un ancien mot de passe est aussi fermée sur les requêtes Livewire, pas seulement au chargement d'une page.
+            ->middleware([AuthenticateSession::class, PanelLocale::class], isPersistent: true)
             ->authenticatedRoutes(function () {
                 Route::get('/securite', TwoFactorSetup::class)->name('two-factor.setup');
                 Route::get('/securite/verification', TwoFactorChallenge::class)->name('two-factor.challenge');
