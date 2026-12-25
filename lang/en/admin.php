@@ -177,6 +177,8 @@ return [
         'auth.login_failed' => 'Login failed',
         'auth.2fa_enabled' => '2fa enabled',
         'auth.2fa_disabled' => '2fa disabled',
+        'auth.password_changed' => 'Password changed',
+        'auth.password_change_failed' => 'Password change refused',
         'auth.2fa_failed' => '2fa failed',
         'auth.2fa_passed' => '2fa passed',
         'auth.2fa_recovery_regenerated' => '2fa recovery regenerated',

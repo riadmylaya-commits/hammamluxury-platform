@@ -178,6 +178,8 @@ return array_replace_recursive(require __DIR__.'/../en/admin.php', [
         'auth.login_failed' => 'فشل تسجيل الدخول',
         'auth.2fa_enabled' => 'تفعيل المصادقة الثنائية',
         'auth.2fa_disabled' => 'تعطيل المصادقة الثنائية',
+        'auth.password_changed' => 'تغيير كلمة المرور',
+        'auth.password_change_failed' => 'رفض تغيير كلمة المرور',
         'auth.2fa_failed' => 'رفض رمز المصادقة الثنائية',
         'auth.2fa_passed' => 'نجاح المصادقة الثنائية',
         'auth.2fa_recovery_regenerated' => 'إعادة إنشاء رموز الاسترداد',

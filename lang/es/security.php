@@ -32,4 +32,12 @@ return [
     'disable_confirm' => 'Su cuenta quedará menos protegida. Confirme con su contraseña y un código.',
     'disabled' => 'Autenticación en dos pasos desactivada.',
     'continue' => 'Continuar',
+    'password_title' => 'Contraseña',
+    'password_intro' => 'Cambie su contraseña aquí. Sus otras sesiones se cerrarán; la autenticación en dos pasos no se modifica.',
+    'change_password' => 'Cambiar mi contraseña',
+    'change_password_help' => 'Introduzca su contraseña actual y luego la nueva. Si la autenticación en dos pasos está activa, se le pedirá un código.',
+    'new_password' => 'Nueva contraseña',
+    'new_password_help' => '12 caracteres como mínimo, con mayúsculas, minúsculas y cifras.',
+    'new_password_confirmation' => 'Confirme la nueva contraseña',
+    'password_changed' => 'Contraseña modificada. Sus otras sesiones están cerradas.',
 ];

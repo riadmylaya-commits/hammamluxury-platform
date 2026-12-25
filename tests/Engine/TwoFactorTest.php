@@ -9,6 +9,7 @@ use App\Models\ActivityLog;
 use App\Models\User;
 use Filament\Facades\Filament;
 use Filament\Pages\Auth\Login;
+use Illuminate\Support\Facades\Hash;
 use Livewire\Livewire;
 use PragmaRX\Google2FA\Google2FA;
 
@@ -143,6 +144,71 @@ class TwoFactorTest extends BookingFlowTestCase
         $this->actingAs($this->admin);
         app(TwoFactor::class)->markPassed($this->admin);
         Livewire::test(TwoFactorSetup::class)->assertActionHidden('disable');
+    }
+
+    public function test_admin_changes_own_password_with_current_password_and_code_keeping_2fa(): void
+    {
+        [$secret] = $this->enableFor($this->admin);
+        $this->admin->forceFill(['remember_token' => 'ancien-jeton'])->save();
+        Filament::setCurrentPanel(Filament::getPanel('admin'));
+        $this->actingAs($this->admin);
+        app(TwoFactor::class)->markPassed($this->admin);
+        $new = 'Nouveau-Secret-2026';
+
+        // Mauvais mot de passe actuel, nouveau trop faible, confirmation différente, nouveau identique à l'ancien : refusés.
+        Livewire::test(TwoFactorSetup::class)
+            ->callAction('changePassword', ['password' => 'faux', 'new_password' => $new, 'new_password_confirmation' => $new, 'code' => $this->totp($secret)])
+            ->assertHasActionErrors(['password']);
+        Livewire::test(TwoFactorSetup::class)
+            ->callAction('changePassword', ['password' => 'secret-test', 'new_password' => 'court', 'new_password_confirmation' => 'court', 'code' => $this->totp($secret)])
+            ->assertHasActionErrors(['new_password']);
+        Livewire::test(TwoFactorSetup::class)
+            ->callAction('changePassword', ['password' => 'secret-test', 'new_password' => $new, 'new_password_confirmation' => $new.'x', 'code' => $this->totp($secret)])
+            ->assertHasActionErrors(['new_password_confirmation']);
+        // Code de double authentification faux : refusé, rien ne change.
+        Livewire::test(TwoFactorSetup::class)
+            ->callAction('changePassword', ['password' => 'secret-test', 'new_password' => $new, 'new_password_confirmation' => $new, 'code' => '000000']);
+        $this->assertTrue(Hash::check('secret-test', $this->admin->fresh()->password));
+        $this->assertDatabaseHas('activity_logs', ['action' => 'auth.password_change_failed', 'user_id' => $this->admin->id]);
+
+        session()->put('password_hash_web', 'empreinte-de-l-ancien-mot-de-passe');
+        Livewire::test(TwoFactorSetup::class)
+            ->callAction('changePassword', ['password' => 'secret-test', 'new_password' => $new, 'new_password_confirmation' => $new, 'code' => $this->totp($secret)])
+            ->assertHasNoActionErrors();
+
+        $admin = $this->admin->fresh();
+        $this->assertTrue(Hash::check($new, $admin->password));
+        $this->assertFalse(Hash::check('secret-test', $admin->password));
+        $this->assertTrue($admin->hasTwoFactor());
+        $this->assertSame($secret, $admin->two_factor_secret);
+        $this->assertNotSame('ancien-jeton', $admin->remember_token);
+        $this->assertFalse(session()->has('password_hash_web'));
+        $this->assertDatabaseHas('activity_logs', ['action' => 'auth.password_changed', 'user_id' => $this->admin->id]);
+        $this->assertStringNotContainsString($new, (string) ActivityLog::where('user_id', $this->admin->id)->get()->toJson());
+    }
+
+    public function test_a_session_opened_with_the_old_password_is_closed_after_the_change(): void
+    {
+        $this->actingAs($this->owner)->get('/partenaire/securite')->assertOk();
+        $this->owner->forceFill(['password' => 'Nouveau-Secret-2026'])->save();
+        $this->get('/partenaire/securite')->assertRedirect();
+        $this->assertGuest();
+    }
+
+    public function test_password_change_is_rate_limited(): void
+    {
+        Filament::setCurrentPanel(Filament::getPanel('partner'));
+        $this->owner->forceFill(['password' => 'secret-test'])->save();
+        $this->actingAs($this->owner);
+        [$secret] = $this->enableFor($this->owner);
+        $this->actingAs($this->owner);
+        app(TwoFactor::class)->markPassed($this->owner);
+        $data = ['password' => 'secret-test', 'new_password' => 'Nouveau-Secret-2026', 'new_password_confirmation' => 'Nouveau-Secret-2026', 'code' => '000000'];
+        for ($i = 0; $i < 5; $i++) {
+            Livewire::test(TwoFactorSetup::class)->callAction('changePassword', $data);
+        }
+        Livewire::test(TwoFactorSetup::class)->callAction('changePassword', ['code' => $this->totp($secret)] + $data);
+        $this->assertTrue(Hash::check('secret-test', $this->owner->fresh()->password));
     }
 
     public function test_login_attempts_are_journaled(): void

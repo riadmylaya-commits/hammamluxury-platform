@@ -178,6 +178,8 @@ return array_replace_recursive(require __DIR__.'/../en/admin.php', [
         'auth.login_failed' => 'Inicio de sesión fallido',
         'auth.2fa_enabled' => 'Autenticación en dos pasos activada',
         'auth.2fa_disabled' => 'Autenticación en dos pasos desactivada',
+        'auth.password_changed' => 'Contraseña modificada',
+        'auth.password_change_failed' => 'Cambio de contraseña rechazado',
         'auth.2fa_failed' => 'Código de autenticación en dos pasos rechazado',
         'auth.2fa_passed' => 'Autenticación en dos pasos validada',
         'auth.2fa_recovery_regenerated' => 'Códigos de recuperación regenerados',

@@ -56,5 +56,11 @@
         @endunless
     @endif
 
+    <div class="border-t border-gray-200 pt-4 text-sm dark:border-gray-700">
+        <p class="font-semibold">{{ __('security.password_title') }}</p>
+        <p class="mt-1 text-gray-600 dark:text-gray-400">{{ __('security.password_intro') }}</p>
+        <div class="mt-3">{{ $this->changePasswordAction }}</div>
+    </div>
+
     <x-filament-actions::modals />
 </x-filament-panels::page.simple>

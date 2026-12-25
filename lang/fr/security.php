@@ -31,4 +31,12 @@ return [
     'disable_confirm' => 'Votre compte sera moins protégé. Confirmez avec votre mot de passe et un code.',
     'disabled' => 'Double authentification désactivée.',
     'continue' => 'Continuer',
+    'password_title' => 'Mot de passe',
+    'password_intro' => 'Changez votre mot de passe ici. Vos autres sessions seront fermées ; la double authentification n’est pas modifiée.',
+    'change_password' => 'Changer mon mot de passe',
+    'change_password_help' => 'Saisissez votre mot de passe actuel, puis le nouveau. Si la double authentification est active, un code vous est demandé.',
+    'new_password' => 'Nouveau mot de passe',
+    'new_password_help' => '12 caractères au minimum, avec majuscules, minuscules et chiffres.',
+    'new_password_confirmation' => 'Confirmez le nouveau mot de passe',
+    'password_changed' => 'Mot de passe modifié. Vos autres sessions sont fermées.',
 ];

@@ -31,4 +31,12 @@ return [
     'disable_confirm' => 'Your account will be less protected. Confirm with your password and a code.',
     'disabled' => 'Two-factor authentication disabled.',
     'continue' => 'Continue',
+    'password_title' => 'Password',
+    'password_intro' => 'Change your password here. Your other sessions will be closed; two-factor authentication is not changed.',
+    'change_password' => 'Change my password',
+    'change_password_help' => 'Enter your current password, then the new one. If two-factor authentication is active, a code is required.',
+    'new_password' => 'New password',
+    'new_password_help' => 'At least 12 characters, with upper-case letters, lower-case letters and digits.',
+    'new_password_confirmation' => 'Confirm the new password',
+    'password_changed' => 'Password changed. Your other sessions are closed.',
 ];
