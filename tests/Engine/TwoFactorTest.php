@@ -216,6 +216,30 @@ class TwoFactorTest extends BookingFlowTestCase
         $this->assertGuest();
     }
 
+    public function test_new_password_limit_is_counted_in_bytes_so_accented_characters_are_never_cut(): void
+    {
+        $this->owner->forceFill(['password' => 'secret-test'])->save();
+        Filament::setCurrentPanel(Filament::getPanel('partner'));
+        $this->actingAs($this->owner);
+        $change = fn (string $new) => Livewire::test(TwoFactorSetup::class)
+            ->callAction('changePassword', ['password' => 'secret-test', 'new_password' => $new, 'new_password_confirmation' => $new]);
+
+        // 70 caractères dont 3 accentués : 73 octets, refusé alors que le nombre de caractères est sous 72.
+        $tooLong = 'Aa1'.str_repeat('é', 3).str_repeat('x', 64);
+        $this->assertSame([70, 73], [mb_strlen($tooLong), strlen($tooLong)]);
+        $change($tooLong)->assertHasActionErrors(['new_password']);
+        $this->assertTrue(Hash::check('secret-test', $this->owner->fresh()->password));
+
+        // 69 caractères dont 3 accentués : 72 octets exactement, accepté et retenu en entier, dernier caractère compris.
+        $limit = 'Aa1'.str_repeat('x', 63).str_repeat('é', 3);
+        $this->assertSame([69, 72], [mb_strlen($limit), strlen($limit)]);
+        $change($limit)->assertHasNoActionErrors();
+        $stored = $this->owner->fresh()->password;
+        $this->assertTrue(Hash::check($limit, $stored));
+        $this->assertFalse(Hash::check(mb_substr($limit, 0, -1).'e', $stored));
+        $this->assertFalse(Hash::check(mb_substr($limit, 0, -1), $stored));
+    }
+
     public function test_password_change_is_rate_limited(): void
     {
         Filament::setCurrentPanel(Filament::getPanel('partner'));
