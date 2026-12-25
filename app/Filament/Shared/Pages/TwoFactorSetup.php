@@ -129,9 +129,15 @@ class TwoFactorSetup extends SimplePage implements HasForms
         return Action::make('changePassword')->label(__('security.change_password'))->color('gray')->icon('heroicon-o-key')
             ->modalDescription(__('security.change_password_help'))
             ->form([
-                TextInput::make('password')->label(__('security.current_password'))->password()->required()->currentPassword(),
+                TextInput::make('password')->label(__('security.current_password'))->password()->required(),
                 TextInput::make('new_password')->label(__('security.new_password'))->password()->revealable()->required()
-                    ->rule(Password::min(12)->letters()->mixedCase()->numbers())->maxLength(128)->different('password')
+                    ->rule(Password::min(12)->letters()->mixedCase()->numbers())->different('password')
+                    // bcrypt ne retient que 72 octets : au-delà, la fin du mot de passe serait ignorée sans avertissement.
+                    ->rule(fn () => function (string $attribute, mixed $value, \Closure $fail) {
+                        if (strlen((string) $value) > 72) {
+                            $fail(__('security.new_password_too_long'));
+                        }
+                    })
                     ->autocomplete('new-password')->helperText(__('security.new_password_help')),
                 TextInput::make('new_password_confirmation')->label(__('security.new_password_confirmation'))->password()->revealable()->required()
                     ->same('new_password')->autocomplete('new-password'),
@@ -148,10 +154,10 @@ class TwoFactorSetup extends SimplePage implements HasForms
                 RateLimiter::hit($key, 600);
                 if (! Hash::check($data['password'], $user->password) || ($user->hasTwoFactor() && ! $twoFactor->challenge($user, (string) ($data['code'] ?? '')))) {
                     ActivityLog::record('auth.password_change_failed', $user);
-                    Notification::make()->title(__('security.invalid_code'))->danger()->send();
+                    Notification::make()->title(__('security.password_change_refused'))->danger()->send();
                     $action->halt();
                 }
-                $user->forceFill(['password' => $data['new_password'], 'remember_token' => Str::random(60)])->save();
+                $user->forceFill(['password' => Hash::make($data['new_password']), 'remember_token' => Str::random(60)])->save();
                 // La session en cours reprend l'empreinte du nouveau mot de passe ; toutes les autres sont fermées à leur prochaine page.
                 session()->forget('password_hash_'.auth()->getDefaultDriver());
                 RateLimiter::clear($key);

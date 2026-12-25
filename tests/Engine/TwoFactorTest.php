@@ -153,12 +153,18 @@ class TwoFactorTest extends BookingFlowTestCase
         Filament::setCurrentPanel(Filament::getPanel('admin'));
         $this->actingAs($this->admin);
         app(TwoFactor::class)->markPassed($this->admin);
-        $new = 'Nouveau-Secret-2026';
+        // Un mot de passe qui ressemble à une empreinte bcrypt doit être haché comme les autres, et non enregistré tel quel.
+        $new = '$2y$12$'.str_repeat('Ab1', 17).'Ab';
 
         // Mauvais mot de passe actuel, nouveau trop faible, confirmation différente, nouveau identique à l'ancien : refusés.
         Livewire::test(TwoFactorSetup::class)
-            ->callAction('changePassword', ['password' => 'faux', 'new_password' => $new, 'new_password_confirmation' => $new, 'code' => $this->totp($secret)])
-            ->assertHasActionErrors(['password']);
+            ->callAction('changePassword', ['password' => 'faux', 'new_password' => $new, 'new_password_confirmation' => $new, 'code' => $this->totp($secret)]);
+        $this->assertTrue(Hash::check('secret-test', $this->admin->fresh()->password));
+        $this->assertSame(1, ActivityLog::where('action', 'auth.password_change_failed')->where('user_id', $this->admin->id)->count());
+        $long = str_repeat('Aa1é', 20);
+        Livewire::test(TwoFactorSetup::class)
+            ->callAction('changePassword', ['password' => 'secret-test', 'new_password' => $long, 'new_password_confirmation' => $long, 'code' => $this->totp($secret)])
+            ->assertHasActionErrors(['new_password']);
         Livewire::test(TwoFactorSetup::class)
             ->callAction('changePassword', ['password' => 'secret-test', 'new_password' => 'court', 'new_password_confirmation' => 'court', 'code' => $this->totp($secret)])
             ->assertHasActionErrors(['new_password']);
@@ -195,6 +201,21 @@ class TwoFactorTest extends BookingFlowTestCase
         $this->assertGuest();
     }
 
+    public function test_a_livewire_request_from_a_session_opened_with_the_old_password_is_refused(): void
+    {
+        $html = $this->actingAs($this->owner)->get('/partenaire/securite')->assertOk()->getContent();
+        preg_match('/wire:snapshot="([^"]+)"[^>]*wire:id="[^"]+"[^>]*>\s*<div class="fi-simple-page/', $html, $m) ?: preg_match('/wire:snapshot="([^"]+)"/', $html, $m);
+        $post = fn () => $this->withHeader('X-Livewire', 'true')->postJson('/livewire/update', [
+            '_token' => csrf_token(),
+            'components' => [['snapshot' => html_entity_decode($m[1]), 'updates' => [], 'calls' => []]],
+        ]);
+        $post()->assertOk();
+
+        $this->owner->forceFill(['password' => 'Nouveau-Secret-2026'])->save();
+        $this->assertNotSame(200, $post()->getStatusCode());
+        $this->assertGuest();
+    }
+
     public function test_password_change_is_rate_limited(): void
     {
         Filament::setCurrentPanel(Filament::getPanel('partner'));
@@ -203,11 +224,12 @@ class TwoFactorTest extends BookingFlowTestCase
         [$secret] = $this->enableFor($this->owner);
         $this->actingAs($this->owner);
         app(TwoFactor::class)->markPassed($this->owner);
-        $data = ['password' => 'secret-test', 'new_password' => 'Nouveau-Secret-2026', 'new_password_confirmation' => 'Nouveau-Secret-2026', 'code' => '000000'];
+        // Les essais avec un mauvais mot de passe actuel comptent aussi dans la limite.
+        $data = ['password' => 'devine', 'new_password' => 'Nouveau-Secret-2026', 'new_password_confirmation' => 'Nouveau-Secret-2026', 'code' => '000000'];
         for ($i = 0; $i < 5; $i++) {
             Livewire::test(TwoFactorSetup::class)->callAction('changePassword', $data);
         }
-        Livewire::test(TwoFactorSetup::class)->callAction('changePassword', ['code' => $this->totp($secret)] + $data);
+        Livewire::test(TwoFactorSetup::class)->callAction('changePassword', ['password' => 'secret-test', 'code' => $this->totp($secret)] + $data);
         $this->assertTrue(Hash::check('secret-test', $this->owner->fresh()->password));
     }
 

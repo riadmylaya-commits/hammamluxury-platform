@@ -40,4 +40,6 @@ return [
     'new_password_help' => '12 حرفًا على الأقل، مع أحرف كبيرة وصغيرة وأرقام.',
     'new_password_confirmation' => 'تأكيد كلمة المرور الجديدة',
     'password_changed' => 'تم تغيير كلمة المرور. أُغلقت جلساتك الأخرى.',
+    'new_password_too_long' => '72 حرفًا على الأكثر.',
+    'password_change_refused' => 'كلمة المرور الحالية أو الرمز غير صحيح.',
 ];

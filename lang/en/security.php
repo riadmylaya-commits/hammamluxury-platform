@@ -39,4 +39,6 @@ return [
     'new_password_help' => 'At least 12 characters, with upper-case letters, lower-case letters and digits.',
     'new_password_confirmation' => 'Confirm the new password',
     'password_changed' => 'Password changed. Your other sessions are closed.',
+    'new_password_too_long' => '72 characters at most (fewer with accented characters).',
+    'password_change_refused' => 'Current password or code incorrect.',
 ];

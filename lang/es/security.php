@@ -40,4 +40,6 @@ return [
     'new_password_help' => '12 caracteres como mínimo, con mayúsculas, minúsculas y cifras.',
     'new_password_confirmation' => 'Confirme la nueva contraseña',
     'password_changed' => 'Contraseña modificada. Sus otras sesiones están cerradas.',
+    'new_password_too_long' => '72 caracteres como máximo (menos con caracteres acentuados).',
+    'password_change_refused' => 'Contraseña actual o código incorrecto.',
 ];
