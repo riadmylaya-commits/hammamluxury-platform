@@ -8,8 +8,8 @@ use Symfony\Component\HttpFoundation\Response;
 
 /**
  * En-têtes de sécurité HTTP (HSTS, CSP, Referrer-Policy, Permissions-Policy…).
- * La CSP est en mode « rapport » par défaut (config hl.csp_mode) : les violations
- * sont envoyées à /csp-report et journalisées sans bloquer la page.
+ * La CSP bloque par défaut (config hl.csp_mode) : les violations sont refusées par le
+ * navigateur, envoyées à /csp-report et journalisées. Le mode « report » journalise sans bloquer.
  */
 class SecurityHeaders
 {
@@ -37,7 +37,7 @@ class SecurityHeaders
             $h->set('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
         }
 
-        $mode = config('hl.csp_mode', 'report');
+        $mode = config('hl.csp_mode', 'enforce');
         if ($mode !== 'off') {
             $name = $mode === 'enforce' ? 'Content-Security-Policy' : 'Content-Security-Policy-Report-Only';
             $h->set($name, self::policy());

@@ -10,7 +10,7 @@
 | `X-Frame-Options` / `X-Content-Type-Options` | `SAMEORIGIN` / `nosniff` |
 | `Cross-Origin-Opener-Policy` | `same-origin` |
 
-`HL_CSP_MODE` : `report` (défaut — les violations sont journalisées dans `storage/logs/csp-*.log` sans bloquer), `enforce` (blocage), `off`. `HL_CSP_EXTRA` ajoute des directives (nouveau CDN…). Passage en `enforce` après au moins une semaine sans violation légitime dans `csp-*.log`. Nginx : `server_tokens off`, `X-Powered-By` masqué.
+`HL_CSP_MODE` : `enforce` (défaut — blocage ; les violations restent journalisées dans `storage/logs/csp-*.log`), `report` (journalisation sans blocage), `off`. `HL_CSP_EXTRA` ajoute des directives (nouveau CDN…). Passage en `enforce` après au moins une semaine sans violation légitime dans `csp-*.log`. Nginx : `server_tokens off`, `X-Powered-By` masqué.
 
 ## Surveillance (`deploy/monitor/`, `install.sh` → `/usr/local/sbin/hl-monitor.sh`, cron toutes les 15 min)
 Contrôles : services (nginx, php-fpm, MariaDB, Redis, supervisor/queue, fail2ban, cron), `/up` en HTTPS, base joignable, disque (> 85 %), certificat TLS (< 14 j), **intégrité** des fichiers critiques (`.env`, `public/index.php`, config Nginx/SSH/fail2ban/cron/sudoers, `authorized_keys`, scripts `/usr/local/sbin`), connexions refusées sur les pages de connexion (≥ 30 en 15 min), erreurs applicatives (≥ 5 en 15 min), redémarrage requis.

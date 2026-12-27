@@ -60,7 +60,7 @@ return [
 
     // Formulaire Contact public : adresse de réception.
     // Sécurité HTTP : csp_mode = report | enforce | off ; csp_extra = directives supplémentaires
-    'csp_mode' => env('HL_CSP_MODE', 'report'),
+    'csp_mode' => env('HL_CSP_MODE', 'enforce'),
     'csp_extra' => env('HL_CSP_EXTRA', ''),
     'hsts' => env('HL_HSTS', true),
 
