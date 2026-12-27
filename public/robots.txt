@@ -2,7 +2,11 @@ User-agent: *
 Disallow: /reservation/
 Disallow: /fr/reservation/
 Disallow: /en/reservation/
+Disallow: /es/reservation/
 Disallow: /*/reservation/
+Disallow: /*/retrouver-ma-reservation
+Disallow: /*/avis/
+Disallow: /*/reserver
 Disallow: /admin
 Disallow: /partner
 Disallow: /partenaire

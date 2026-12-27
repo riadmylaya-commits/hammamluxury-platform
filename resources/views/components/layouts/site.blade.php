@@ -5,12 +5,15 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <title>{{ isset($title) ? $title.' · ' : '' }}{{ config('app.name') }}</title>
     <meta name="description" content="{{ $description ?? __('ui.hero_sub') }}">
-    @if (config('hl.noindex'))
+    @if (config('hl.noindex') || \App\Http\Middleware\SecurityHeaders::isPrivatePage(request()))
         <meta name="robots" content="noindex, nofollow">
+    @else
+        <link rel="canonical" href="{{ url()->current() }}">
     @endif
     @foreach (config('hl.locales') as $l)
-        <link rel="alternate" hreflang="{{ $l }}" href="{{ url()->current() === url('/') ? url('/'.$l) : preg_replace('#^'.preg_quote(url('/'), '#').'/[a-z]{2}#', url('/'.$l), url()->current()) }}">
+        <link rel="alternate" hreflang="{{ $l }}" href="{{ \App\Support\Seo::localized($l) }}">
     @endforeach
+    <link rel="alternate" hreflang="x-default" href="{{ \App\Support\Seo::localized(config('hl.locales')[0]) }}">
     @if ($favicon = \App\Support\DocumentLogo::url(\App\Support\DocumentLogo::FAVICON))
         <link rel="icon" type="image/svg+xml" href="{{ $favicon }}">
     @endif

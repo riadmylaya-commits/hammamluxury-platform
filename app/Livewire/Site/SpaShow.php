@@ -4,6 +4,7 @@ namespace App\Livewire\Site;
 
 use App\Domain\Catalogue\CatalogueService;
 use App\Models\Spa;
+use App\Support\Seo;
 use Illuminate\Contracts\View\View;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Url;
@@ -25,8 +26,8 @@ class SpaShow extends Component
         $public = $catalogue->bookableSpas()->whereKey($spa->id)->exists();
         $this->preview = ! $public && (bool) auth()->user()?->isAdmin();
         abort_unless($public || $this->preview, 404);
-        if ($this->preview) {
-            // Brouillon privé : ni balise ni en-tête ne laissent la page être indexée ou gardée en cache.
+        if ($this->preview || $spa->isDemo()) {
+            // Brouillon privé ou fiche fictive : ni balise ni en-tête ne laissent la page être indexée.
             config(['hl.noindex' => true]);
         }
         $this->spa = $spa->load(['photos', 'hours', 'categories', 'amenities']);
@@ -42,6 +43,6 @@ class SpaShow extends Component
         return view('livewire.site.spa-show', [
             'preview' => $this->preview, 'card' => $card, 'treatments' => $treatments, 'reviews' => $reviews, 'bookParams' => array_filter(['date' => $this->date]),
             'galleryI18n' => ['of' => __('ui.photo_of'), 'close' => __('ui.close'), 'prev' => __('ui.prev'), 'next' => __('ui.next')]])
-            ->title($this->spa->name.' · '.$this->spa->city);
+            ->title(Seo::spaTitle($card))->layoutData(['description' => Seo::spaDescription($card)]);
     }
 }
