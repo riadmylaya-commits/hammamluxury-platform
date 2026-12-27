@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Domain\Media\PhotoPathPolicy;
+use App\Domain\Media\PhotoProcessor;
 use App\Models\Concerns\Translatable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
@@ -59,6 +60,21 @@ class SpaPhoto extends Model
         }
 
         return PhotoPathPolicy::isExternal($this->path) ? $this->path : route('spa.photo', $this);
+    }
+
+    /** Largeurs réduites proposées au navigateur ; l'original (1 600 px au plus) reste la plus grande. */
+    public const WIDTHS = [480, 800, 1000, 1200];
+
+    /** Liste « srcset » : le navigateur choisit la largeur adaptée à l'écran. Vide pour une photo externe ou non sûre. */
+    public function srcset(): string
+    {
+        $url = $this->url();
+        if ($url === '' || PhotoPathPolicy::isExternal((string) $this->path)) {
+            return '';
+        }
+
+        return collect(self::WIDTHS)->map(fn (int $w) => route('spa.photo', [$this, 'w' => $w]).' '.$w.'w')
+            ->push($url.' '.PhotoProcessor::MAX_EDGE.'w')->implode(', ');
     }
 
     /** Visible de tous dès que la fiche est publiée (partenaire approuvé) ; sinon réservée à l'Admin et au propriétaire. */

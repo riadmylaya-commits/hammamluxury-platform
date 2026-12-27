@@ -71,6 +71,52 @@ final class PhotoProcessor
         return $path;
     }
 
+    public const VARIANT_QUALITY = 80;
+
+    /**
+     * Copie réduite en WebP d'une photographie déjà enregistrée, gardée dans un dossier régénérable (hors sauvegardes).
+     * Retourne son chemin, ou null quand l'original doit être servi tel quel (déjà assez petit, illisible, WebP indisponible).
+     */
+    public static function variant(string $disk, string $path, int $width): ?string
+    {
+        if (! function_exists('imagewebp')) {
+            return null;
+        }
+        $bytes = Storage::disk($disk)->get($path);
+        if (! is_string($bytes) || $bytes === '') {
+            return null;
+        }
+        $file = storage_path('framework/cache/photos/'.$width.'/'.sha1($disk.'|'.$path.'|'.sha1($bytes)).'.webp');
+        if (is_file($file)) {
+            return $file;
+        }
+        $info = @getimagesizefromstring($bytes);
+        if (! $info || $info[0] <= $width || $info[0] > self::MAX_INPUT_EDGE || $info[1] > self::MAX_INPUT_EDGE) {
+            return null;
+        }
+        $src = @imagecreatefromstring($bytes);
+        if (! $src) {
+            return null;
+        }
+        $dst = imagescale($src, $width, -1, IMG_BICUBIC);
+        imagedestroy($src);
+        if (! $dst) {
+            return null;
+        }
+        @mkdir(dirname($file), 0775, true);
+        // Écriture puis renommage : une lecture simultanée ne voit jamais un fichier incomplet.
+        $tmp = $file.'.'.bin2hex(random_bytes(4));
+        $ok = imagewebp($dst, $tmp, self::VARIANT_QUALITY) && rename($tmp, $file);
+        imagedestroy($dst);
+        if (! $ok) {
+            @unlink($tmp);
+
+            return null;
+        }
+
+        return $file;
+    }
+
     /** Retourne le JPEG traité (binaire). Lève InvalidArgumentException si le fichier n'est pas une image acceptable. */
     public static function process(string $realPath): string
     {

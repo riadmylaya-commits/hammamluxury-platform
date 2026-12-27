@@ -146,7 +146,7 @@ class CatalogueService
             'rating' => $spa->rating !== null ? (float) $spa->rating : null,
             'reviews_count' => (int) $spa->reviews_count,
             'price_from' => $spa->price_from !== null ? (float) $spa->price_from : null,
-            'photos' => $spa->visiblePhotos()->map(fn ($p) => ['url' => $p->url(), 'caption' => $p->tr('caption')])->values()->all(),
+            'photos' => $spa->visiblePhotos()->map(fn ($p) => ['url' => $p->url(), 'srcset' => $p->srcset(), 'caption' => $p->tr('caption')])->values()->all(),
             'features' => $spa->featureLabels(),
             'practical' => Presentation::practicalRows($spa->practical_info),
             'hours' => $spa->hours->groupBy('weekday')->map(fn ($rows) => $rows->map(fn ($h) => SpaHour::toHhmm($h->opens_min).'–'.SpaHour::toHhmm($h->closes_min))->values()->all())->all(),

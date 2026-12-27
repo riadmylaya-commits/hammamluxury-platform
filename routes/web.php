@@ -1,5 +1,6 @@
 <?php
 
+use App\Domain\Media\PhotoProcessor;
 use App\Http\Controllers\CspReportController;
 use App\Http\Controllers\MailWebhookController;
 use App\Http\Middleware\SetLocale;
@@ -68,10 +69,19 @@ Route::get('/photos/{photo}', function (SpaPhoto $photo, Request $request) {
     $disk = $photo->storedDisk();
     abort_unless($disk !== null, 404);
 
-    return Storage::disk($disk)->response($photo->path, null, [
-        // Une heure au plus dans les caches : une photographie retirée, isolée ou dépubliée cesse d'être servie dans l'heure.
-        'Cache-Control' => $public ? 'public, max-age='.(int) config('hl.photo_cache_seconds') : 'private, no-store',
-    ]);
+    // Une heure au plus dans les caches : une photographie retirée, isolée ou dépubliée cesse d'être servie dans l'heure.
+    $headers = ['Cache-Control' => $public ? 'public, max-age='.(int) config('hl.photo_cache_seconds') : 'private, no-store'];
+    // ?w= : copie réduite pour les petits écrans, parmi des largeurs fixes ; toute autre valeur sert l'original.
+    $width = (int) $request->query('w');
+    if (in_array($width, SpaPhoto::WIDTHS, true) && ($variant = PhotoProcessor::variant($disk, $photo->path, $width))) {
+        $response = response()->file($variant, ['Content-Type' => 'image/webp']);
+        // Une réponse « fichier » est publique par défaut : la règle de cache de la photo est réappliquée explicitement.
+        $response->headers->set('Cache-Control', $headers['Cache-Control']);
+
+        return $response;
+    }
+
+    return Storage::disk($disk)->response($photo->path, null, $headers);
 })->middleware('web')->name('spa.photo');
 
 // Photo d'avis encore privée (avant publication) : administration, ou partenaire de l'établissement concerné.

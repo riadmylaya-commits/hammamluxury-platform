@@ -43,6 +43,70 @@ class SpaPhotoAccessTest extends EngineTestCase
         $this->get('/fr/spa/'.$this->spa->slug)->assertOk()->assertSee($photo->url(), false);
     }
 
+    private function realPhoto(Spa $spa, int $w = 1600, int $h = 1067): SpaPhoto
+    {
+        $img = imagecreatetruecolor($w, $h);
+        imagefill($img, 0, 0, imagecolorallocate($img, 180, 120, 80));
+        ob_start();
+        imagejpeg($img, null, 82);
+        $path = 'spas/'.$spa->id.'/'.fake()->uuid().'.jpg';
+        Storage::disk('local')->put($path, (string) ob_get_clean());
+        DB::table('spa_photo_uploads')->insert(['spa_id' => $spa->id, 'uploader_id' => null, 'path' => $path, 'created_at' => now(), 'updated_at' => now()]);
+
+        return $spa->photos()->create(['path' => $path, 'sort_order' => 1]);
+    }
+
+    public function test_reduced_copies_are_offered_to_small_screens_and_the_original_stays_untouched(): void
+    {
+        $photo = $this->realPhoto($this->spa);
+        $original = Storage::disk('local')->get($photo->path);
+
+        $small = $this->get($photo->url().'?w=480')->assertOk()
+            ->assertHeader('Content-Type', 'image/webp')->assertHeader('Cache-Control', 'max-age=3600, public');
+        $info = getimagesize($small->baseResponse->getFile()->getPathname());
+        $this->assertSame([480, 320, 'image/webp'], [$info[0], $info[1], $info['mime']]);
+        $this->assertLessThan(strlen($original), $small->baseResponse->getFile()->getSize());
+
+        // Largeur hors liste, ou photo déjà plus petite : l'original, jamais d'agrandissement ni de fichier créé à la demande.
+        $this->get($photo->url().'?w=481')->assertOk()->assertHeader('Content-Type', 'image/jpeg');
+        $tiny = $this->realPhoto($this->spa, 400, 300);
+        $this->get($tiny->url().'?w=480')->assertOk()->assertHeader('Content-Type', 'image/jpeg');
+        // Fichier illisible : l'original est servi tel quel.
+        $this->get($this->photo($this->spa)->url().'?w=480')->assertOk()->assertHeader('Content-Type', 'image/jpeg');
+        $this->assertSame($original, Storage::disk('local')->get($photo->path));
+
+        $this->assertSame(
+            collect([480, 800, 1000, 1200])->map(fn ($w) => $photo->url().'?w='.$w.' '.$w.'w')->push($photo->url().' 1600w')->implode(', '),
+            $photo->srcset(),
+        );
+    }
+
+    public function test_reduced_copy_of_an_unpublished_photo_stays_private(): void
+    {
+        $admin = User::create(['name' => 'Admin', 'email' => 'admin2@example.test', 'password' => 'secret-test', 'role' => 'admin', 'email_verified_at' => now()]);
+        $draft = app(OwnerAssignmentService::class)->createSpa($admin, ['name' => 'Fiche privée 2', 'category' => 'hammam', 'city_id' => City::first()->id]);
+        $photo = $this->realPhoto($draft);
+
+        $this->get($photo->url().'?w=480')->assertNotFound();
+        $this->actingAs($admin)->get($photo->url().'?w=480')->assertOk()->assertHeader('Cache-Control', 'no-store, private');
+    }
+
+    public function test_first_photo_is_prioritised_and_the_others_wait(): void
+    {
+        $photo = $this->realPhoto($this->spa);
+        $second = $this->realPhoto($this->spa);
+
+        $html = $this->get('/fr/spa/'.$this->spa->slug)->assertOk()->getContent();
+        $this->assertSame(1, substr_count($html, 'fetchpriority="high"'));
+        $this->assertMatchesRegularExpression('#<img src="[^"]+"\s+srcset="[^"]*\?w=480 480w[^"]*" sizes="[^"]+"\s+alt="[^"]*" decoding="async"\s+fetchpriority="high"\s*>#', $html);
+        $this->assertMatchesRegularExpression('#<img src="[^"]+"\s+srcset="[^"]+" sizes="[^"]+"\s+alt="[^"]*" decoding="async"\s+loading="lazy"\s*>#', $html);
+
+        $list = $this->get('/fr/recherche')->assertOk()->getContent();
+        $this->assertSame(1, substr_count($list, 'fetchpriority="high"'));
+        $this->assertStringContainsString('?w=480 480w', $list);
+        $this->assertSame(0, substr_count($this->get('/fr')->assertOk()->getContent(), 'fetchpriority="high"'));
+    }
+
     public function test_unpublished_spa_photo_is_404_except_for_admin_and_owner(): void
     {
         $admin = User::create(['name' => 'Admin', 'email' => 'admin@example.test', 'password' => 'secret-test', 'role' => 'admin', 'email_verified_at' => now()]);
