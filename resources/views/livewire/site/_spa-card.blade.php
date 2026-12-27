@@ -1,5 +1,5 @@
 <a class="res card" href="{{ route('spa.show', [$s['slug']] + array_filter(['date' => $searchDate ?? null])) }}">
-    <div class="ph {{ ['', 'green', 'sand', 'blue'][$s['id'] % 4] }}">@if ($s['photos'])<img src="{{ $s['photos'][0]['url'] }}" alt="{{ $s['photos'][0]['caption'] ?? $s['name'] }}" @if ($loop->index > 2) loading="lazy" @endif>@endif</div>
+    <div class="ph {{ ['', 'green', 'sand', 'blue'][$s['id'] % 4] }}">@if ($s['photos'])<img src="{{ $s['photos'][0]['url'] }}" @if ($s['photos'][0]['srcset'] ?? '') srcset="{{ $s['photos'][0]['srcset'] }}" sizes="(min-width: 900px) 260px, (min-width: 600px) 50vw, calc(100vw - 32px)" @endif alt="{{ $s['photos'][0]['caption'] ?? $s['name'] }}" decoding="async" @if ($loop->first && ($priority ?? false)) fetchpriority="high" @elseif ($loop->index > 2) loading="lazy" @endif>@endif</div>
     <div class="body">
         <div class="row" style="align-items:flex-start">
             <div class="sp">

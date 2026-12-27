@@ -26,7 +26,7 @@
         </div>
         @if ($searchDate)<div class="notice ok small" style="margin-bottom:12px">{{ __('ui.open_on_date', ['date' => \App\Domain\Catalogue\Presentation::date(\Carbon\CarbonImmutable::parse($searchDate))]) }} <a href="{{ route('search', array_filter(['q' => $q, 'category' => $category, 'sort' => $sort !== 'recommended' ? $sort : null])) }}" data-date-clear>{{ __('ui.clear_date') }}</a></div>@endif
         @if ($spas->isEmpty())<div class="notice">{{ $searchDate ? __('ui.no_results_date') : __('ui.no_results') }}</div>@endif
-        <div class="rescards">@foreach ($spas as $s)@include('livewire.site._spa-card', ['s' => $s, 'searchDate' => $searchDate])@endforeach</div>
+        <div class="rescards">@foreach ($spas as $s)@include('livewire.site._spa-card', ['s' => $s, 'priority' => true, 'searchDate' => $searchDate])@endforeach</div>
     </div>
 </div>
 </div>

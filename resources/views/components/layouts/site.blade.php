@@ -86,6 +86,10 @@ document.addEventListener('livewire:init', function () {
 (function () {
     var el = document.getElementById('spa-map');
     if (!el) return;
+    // La carte est sous la première photo : elle ne se charge qu'à l'approche de l'écran, pour ne pas ralentir la photo.
+    var started = false;
+    function start() {
+    if (started) return; started = true;
     var css = document.createElement('link'); css.rel = 'stylesheet'; css.href = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css'; document.head.appendChild(css);
     var js = document.createElement('script'); js.src = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js';
     js.onload = function () {
@@ -96,6 +100,12 @@ document.addEventListener('livewire:init', function () {
         L.circle(ll, { radius: parseFloat(el.dataset.radius) || 400, color: '#8a6d3b', weight: 1, fillOpacity: 0.18 }).addTo(map);
     };
     document.head.appendChild(js);
+    }
+    if (!('IntersectionObserver' in window)) { start(); return; }
+    var io = new IntersectionObserver(function (entries) {
+        if (entries.some(function (e) { return e.isIntersecting; })) { io.disconnect(); start(); }
+    }, { rootMargin: '600px 0px' });
+    io.observe(el);
 })();
 </script>
 </body>

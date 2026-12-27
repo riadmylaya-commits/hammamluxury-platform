@@ -13,7 +13,7 @@
 @php($photos = $card['photos'])
 <div class="gallery" style="margin-top:6px" @if ($photos) id="hl-gallery" data-photos='@json($photos)' data-i18n='@json($galleryI18n)' @endif>
     @forelse (array_slice($photos, 0, 5) as $i => $p)
-        <button type="button" class="ph {{ ['', 'green', 'sand', 'blue', ''][$i] }}" data-index="{{ $i }}" aria-label="{{ __('ui.photo_of', ['n' => $i + 1, 'total' => count($photos)]) }}"><img src="{{ $p['url'] }}" alt="{{ $p['caption'] ?? $spa->name }}" @if ($i) loading="lazy" @endif></button>
+        <button type="button" class="ph {{ ['', 'green', 'sand', 'blue', ''][$i] }}" data-index="{{ $i }}" aria-label="{{ __('ui.photo_of', ['n' => $i + 1, 'total' => count($photos)]) }}"><img src="{{ $p['url'] }}" @if ($p['srcset'] ?? '') srcset="{{ $p['srcset'] }}" sizes="(min-width: 1120px) {{ $i ? '272px' : '544px' }}, (min-width: 900px) {{ $i ? '25vw' : '50vw' }}, calc(100vw - 32px)" @endif alt="{{ $p['caption'] ?? $spa->name }}" decoding="async" @if ($i) loading="lazy" @else fetchpriority="high" @endif></button>
     @empty
         @foreach (['', 'green', 'sand', 'blue', ''] as $c)<div class="ph {{ $c }}"><span>{{ $spa->name }}</span></div>@endforeach
     @endforelse
