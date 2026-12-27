@@ -43,7 +43,8 @@ class BookingNotification extends Model
     public function scopeUndelivered(Builder $q): Builder
     {
         return $q->where(fn ($q) => $q->whereIn('status', ['bounced', 'uncertain'])
-            ->orWhere(fn ($q) => $q->where('status', 'failed')->where('attempts', '>=', self::MAX_ATTEMPTS)));
+            ->orWhere(fn ($q) => $q->where('status', 'failed')
+                ->where(fn ($q) => $q->where('attempts', '>=', self::MAX_ATTEMPTS)->orWhereNotNull('resend_blocked_at'))));
     }
 
     /** Événements dont l'e-mail attend lorsque la réserve du plafond d'envoi est entamée (hl.mail_quota.reserve_percent). */

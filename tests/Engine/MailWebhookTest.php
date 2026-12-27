@@ -210,6 +210,7 @@ class MailWebhookTest extends BookingFlowTestCase
         // Reprise automatique, même avec des tentatives restantes, et appel direct de l'envoi : rien ne part.
         $n->update(['attempts' => 0]);
         $this->assertSame(0, SendBookingNotifications::retry());
+        $this->assertTrue(BookingNotification::undelivered()->whereKey($n->id)->exists(), 'reste visible : plus aucune reprise ne le fera aboutir');
         $n->update(['status' => 'queued']);
         (new SendBookingNotification($n->id))->handle();
 
