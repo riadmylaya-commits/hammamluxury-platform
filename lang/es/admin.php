@@ -464,6 +464,7 @@ return array_replace_recursive(require __DIR__.'/../en/admin.php', [
     'mail_quota_warn' => 'límite a punto de alcanzarse',
     'mail_quota_reserved' => 'envíos no prioritarios aplazados',
     'mail_quota_reached' => 'límite alcanzado',
+    'undelivered_resend_blocked' => 'Reenvío bloqueado: antiguo correo de prueba',
     'undelivered_resend' => 'Autorizar un reenvío',
     'undelivered_resend_help' => 'El correo se reenvía una sola vez a la misma dirección. Compruebe antes con el destinatario que no lo ha recibido ya: de lo contrario lo recibiría dos veces.',
     'undelivered_resend_done' => 'Reenvío autorizado: el correo vuelve a la cola de envío.',

@@ -76,7 +76,8 @@ class UndeliveredEmailResource extends Resource
                     ->description(fn (BookingNotification $n) => __('admin.undelivered_audiences')[$n->audience] ?? $n->audience),
                 Tables\Columns\TextColumn::make('event')->label(__('admin.undelivered_event')),
                 Tables\Columns\TextColumn::make('status')->label(__('admin.undelivered_status'))->badge()->color(fn ($state) => $state === 'uncertain' ? 'warning' : 'danger')
-                    ->formatStateUsing(fn ($state) => __('admin.undelivered_statuses')[$state] ?? $state),
+                    ->formatStateUsing(fn ($state) => __('admin.undelivered_statuses')[$state] ?? $state)
+                    ->description(fn (BookingNotification $n) => $n->resend_blocked_at ? __('admin.undelivered_resend_blocked') : null),
                 Tables\Columns\TextColumn::make('error')->label(__('admin.undelivered_error'))->limit(60)->tooltip(fn ($state) => $state)->placeholder('—'),
                 Tables\Columns\TextColumn::make('resent_at')->label(__('admin.undelivered_resent_at'))->dateTime('d/m/Y H:i')->placeholder('—'),
                 Tables\Columns\IconColumn::make('handled_at')->label(__('admin.undelivered_handled'))->boolean()

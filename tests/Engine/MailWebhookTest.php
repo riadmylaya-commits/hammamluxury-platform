@@ -190,6 +190,37 @@ class MailWebhookTest extends BookingFlowTestCase
         $this->assertFalse($n->fresh()->authorizeResend($admin));
     }
 
+    public function test_blocked_former_test_email_is_never_resent_by_hand_by_retry_or_by_the_job(): void
+    {
+        $admin = User::factory()->create(['role' => 'admin']);
+        $n = $this->sentNotification();
+        $before = $this->alerts();
+        $n->update(['status' => 'failed', 'sent_at' => null, 'attempts' => BookingNotification::MAX_ATTEMPTS, 'failed_at' => now(), 'error' => '550']);
+        $this->assertTrue($n->fresh()->canBeResent());
+        $n->forceFill(['resend_blocked_at' => now()])->save();
+
+        // Administration : l'e-mail reste listé avec son motif, sans bouton de renvoi ; le serveur refuse aussi.
+        $this->actingAs($admin);
+        Filament::setCurrentPanel(Filament::getPanel('admin'));
+        Livewire::test(ListUndeliveredEmails::class)->assertCanSeeTableRecords([$n])->assertTableActionHidden('resend', $n)
+            ->assertSee(__('admin.undelivered_resend_blocked'));
+        $this->assertFalse($n->fresh()->canBeResent());
+        $this->assertFalse($n->fresh()->authorizeResend($admin));
+
+        // Reprise automatique, même avec des tentatives restantes, et appel direct de l'envoi : rien ne part.
+        $n->update(['attempts' => 0]);
+        $this->assertSame(0, SendBookingNotifications::retry());
+        $n->update(['status' => 'queued']);
+        (new SendBookingNotification($n->id))->handle();
+
+        $n->refresh();
+        $this->assertSame('queued', $n->status, 'l’envoi n’a pas eu lieu');
+        $this->assertNull($n->sent_at);
+        $this->assertNull($n->resent_at);
+        $this->assertSame('550', $n->error, 'l’historique est conservé');
+        $this->assertSame($before, $this->alerts(), 'aucun e-mail');
+    }
+
     public function test_uncertain_email_is_not_resent_once_bounced_or_superseded(): void
     {
         $admin = User::factory()->create(['role' => 'admin']);

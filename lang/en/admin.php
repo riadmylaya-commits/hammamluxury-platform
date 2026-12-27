@@ -627,6 +627,7 @@ return [
     'mail_quota_warn' => 'limit almost reached',
     'mail_quota_reserved' => 'non-priority emails deferred',
     'mail_quota_reached' => 'limit reached',
+    'undelivered_resend_blocked' => 'Resend blocked: former test email',
     'undelivered_resend' => 'Authorise a resend',
     'undelivered_resend_help' => 'The email is sent again once, to the same address. First check with the recipient that they have not already received it: otherwise they would get it twice.',
     'undelivered_resend_done' => 'Resend authorised: the email is back in the sending queue.',

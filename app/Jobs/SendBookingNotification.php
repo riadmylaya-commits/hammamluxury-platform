@@ -38,7 +38,8 @@ class SendBookingNotification implements ShouldQueue
     public function handle(): void
     {
         $n = BookingNotification::with('booking.spa.partner.user', 'booking.review')->find($this->notificationId);
-        if (! $n || in_array($n->status, ['sent', 'bounced', 'uncertain'], true)) {
+        // Renvoi bloqué (ancien e-mail d'essai) : la trace reste, rien ne repart, quel que soit le chemin d'appel.
+        if (! $n || $n->resend_blocked_at !== null || in_array($n->status, ['sent', 'bounced', 'uncertain'], true)) {
             return;
         }
         // Réserve du plafond entamée : les e-mails non prioritaires attendent, la marge restante sert aux e-mails de réservation.
