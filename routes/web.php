@@ -15,6 +15,7 @@ use App\Livewire\Site\SpaShow;
 use App\Livewire\Site\StaticPage;
 use App\Models\ReviewPhoto;
 use App\Models\SpaPhoto;
+use App\Support\Seo;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Storage;
@@ -24,6 +25,13 @@ Route::post('/csp-report', CspReportController::class)->name('csp.report');
 
 // Retours du service d'envoi (rejets, signalements) : répond 404 tant que HL_MAIL_WEBHOOK_SECRET est vide.
 Route::post('/webhooks/mail/{provider}', MailWebhookController::class)->whereIn('provider', ['resend', 'brevo'])->name('webhooks.mail');
+
+// Plan du site : pages indexables dans chaque langue active ; absent là où rien ne doit être indexé (staging).
+Route::get('/sitemap.xml', function () {
+    abort_if(config('hl.noindex'), 404);
+
+    return response()->view('seo.sitemap', ['pages' => Seo::sitemap()])->header('Content-Type', 'application/xml; charset=UTF-8');
+})->name('sitemap');
 
 Route::get('/', function (Request $request) {
     $locale = $request->getPreferredLanguage(config('hl.locales')) ?: config('app.locale');
