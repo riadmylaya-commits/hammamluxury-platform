@@ -16,6 +16,7 @@ use Filament\Facades\Filament;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
 use Livewire\Livewire;
+use Symfony\Component\Mailer\Exception\TransportException;
 
 /**
  * Onglet Admin « Invitations aux avis » (lecture seule) : statut dérivé par réservation terminée — pas encore due,
@@ -97,6 +98,34 @@ class ReviewInvitationsAdminTest extends BookingFlowTestCase
         $this->assertSame('send_failed', $row->invitation_status);
         $this->assertSame('SMTP 550 mailbox unavailable', $row->notif_error);
         $this->assertSame('invited', $row->review->status, 'L’avis reste « invité » : le lien d’avis est valable si le client le reçoit par un autre canal');
+    }
+
+    public function test_refused_invitation_keeps_the_real_reason_and_is_written_in_the_booking_history(): void
+    {
+        $b = $this->completed('10:00');
+        Mail::fake();
+        CarbonImmutable::setTestNow($b->end_at->addDay()->setTime(10, 0));
+        $this->reviews->inviteDue();
+        $n = BookingNotification::where('booking_id', $b->id)->where('event', SendBookingNotification::REVIEW_INVITE)->firstOrFail();
+        $b->events()->where('type', 'like', 'notif%')->delete();
+
+        // Refus réel du serveur d'envoi (injoignable) pendant le rejeu de l'invitation.
+        app()->forgetInstance('mail.manager');
+        Mail::clearResolvedInstances();
+        config(['mail.default' => 'smtp', 'mail.mailers.smtp' => ['transport' => 'smtp', 'host' => '127.0.0.1', 'port' => 1, 'timeout' => 1], 'hl.mail_allowlist' => [mb_strtolower($b->email)]]);
+        $n->update(['status' => 'queued', 'sending_at' => null]);
+        try {
+            (new SendBookingNotification($n->id))->handle();
+            $this->fail('L’échec doit remonter à la file');
+        } catch (TransportException $e) {
+            (new SendBookingNotification($n->id))->failed($e);
+        }
+
+        $n->refresh();
+        $this->assertSame('failed', $n->status);
+        $this->assertStringNotContainsString('SQLSTATE', (string) $n->error, 'Le motif affiché est celui du serveur d’envoi');
+        $this->assertSame(1, $b->events()->where('type', 'notification_failed:review_invite')->count());
+        $this->assertSame('send_failed', $this->statusOf($b));
     }
 
     public function test_every_derived_status_is_classified(): void
