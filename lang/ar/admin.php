@@ -464,6 +464,7 @@ return array_replace_recursive(require __DIR__.'/../en/admin.php', [
     'mail_quota_warn' => 'السقف على وشك البلوغ',
     'mail_quota_reserved' => 'تأجيل الرسائل غير ذات الأولوية',
     'mail_quota_reached' => 'تم بلوغ السقف',
+    'undelivered_resend_blocked' => 'إعادة الإرسال محظورة: بريد تجريبي قديم',
     'undelivered_resend' => 'الإذن بإعادة الإرسال',
     'undelivered_resend_help' => 'يُعاد إرسال البريد مرة واحدة فقط إلى العنوان نفسه. تحقّقوا أولاً من المرسَل إليه أنه لم يتوصل به من قبل، وإلا توصل به مرتين.',
     'undelivered_resend_done' => 'تم الإذن بإعادة الإرسال: عاد البريد إلى قائمة الإرسال.',

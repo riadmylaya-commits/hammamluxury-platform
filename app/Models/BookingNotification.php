@@ -28,6 +28,7 @@ class BookingNotification extends Model
         'handled_at' => 'datetime',
         'sending_at' => 'datetime',
         'resent_at' => 'datetime',
+        'resend_blocked_at' => 'datetime',
     ];
 
     /** Nombre de tentatives au-delà duquel un échec est définitif (voir hl:notifications-retry). */
@@ -42,7 +43,8 @@ class BookingNotification extends Model
     public function scopeUndelivered(Builder $q): Builder
     {
         return $q->where(fn ($q) => $q->whereIn('status', ['bounced', 'uncertain'])
-            ->orWhere(fn ($q) => $q->where('status', 'failed')->where('attempts', '>=', self::MAX_ATTEMPTS)));
+            ->orWhere(fn ($q) => $q->where('status', 'failed')
+                ->where(fn ($q) => $q->where('attempts', '>=', self::MAX_ATTEMPTS)->orWhereNotNull('resend_blocked_at'))));
     }
 
     /** Événements dont l'e-mail attend lorsque la réserve du plafond d'envoi est entamée (hl.mail_quota.reserve_percent). */
@@ -51,7 +53,7 @@ class BookingNotification extends Model
     /** Un renvoi manuel n'est possible qu'une fois, et jamais pour une adresse rejetée par la messagerie du destinataire. */
     public function canBeResent(): bool
     {
-        return $this->resent_at === null && ! $this->superseded()
+        return $this->resent_at === null && $this->resend_blocked_at === null && ! $this->superseded()
             && ($this->status === 'uncertain' || ($this->status === 'failed' && $this->attempts >= self::MAX_ATTEMPTS));
     }
 
@@ -67,10 +69,10 @@ class BookingNotification extends Model
      */
     public function authorizeResend(User $admin): bool
     {
-        if ($this->superseded()) {
+        if ($this->resend_blocked_at !== null || $this->superseded()) {
             return false;
         }
-        $claimed = static::whereKey($this->id)->whereNull('resent_at')
+        $claimed = static::whereKey($this->id)->whereNull('resent_at')->whereNull('resend_blocked_at')
             ->where(fn ($q) => $q->where('status', 'uncertain')->orWhere(fn ($q) => $q->where('status', 'failed')->where('attempts', '>=', self::MAX_ATTEMPTS)))
             ->update([
                 'status' => 'queued', 'queued_at' => now(), 'resent_at' => now(), 'resent_by' => $admin->id, 'uid' => (string) Str::uuid(),

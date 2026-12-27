@@ -463,6 +463,7 @@ return [
     'mail_quota_warn' => 'plafond bientôt atteint',
     'mail_quota_reserved' => 'envois non prioritaires différés',
     'mail_quota_reached' => 'plafond atteint',
+    'undelivered_resend_blocked' => 'Renvoi bloqué : ancien e-mail d’essai',
     'undelivered_resend' => 'Autoriser un renvoi',
     'undelivered_resend_help' => 'L’e-mail est renvoyé une seule fois à la même adresse. Vérifiez d’abord auprès du destinataire qu’il ne l’a pas déjà reçu : sinon il le recevrait deux fois.',
     'undelivered_resend_done' => 'Renvoi autorisé : l’e-mail est remis en file d’envoi.',
