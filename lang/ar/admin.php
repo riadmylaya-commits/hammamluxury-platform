@@ -173,6 +173,7 @@ return array_replace_recursive(require __DIR__.'/../en/admin.php', [
         'spa.owner_updated' => 'تعديل معلومات الاتصال بالمالك',
         'spa.instant_booking_on' => 'تفعيل الحجز الفوري',
         'spa.instant_booking_off' => 'تعطيل الحجز الفوري',
+        'spa.descriptions_updated' => 'تعديل نصوص التقديم',
         'auth.login' => 'تسجيل الدخول',
         'auth.logout' => 'تسجيل الخروج',
         'auth.login_failed' => 'فشل تسجيل الدخول',
@@ -333,6 +334,8 @@ return array_replace_recursive(require __DIR__.'/../en/admin.php', [
     'review_rejection_reasons' => ['insults' => 'شتائم / خطاب كراهية', 'fraud_offtopic' => 'محتوى احتيالي أو خارج الموضوع', 'personal_data' => 'معطيات شخصية', 'inappropriate_photo' => 'صورة غير لائقة', 'other' => 'غير ذلك (يُحدَّد)'],
     // الإعداد الكامل والحجز الفوري
     'readiness' => 'إعداد الطاقة الاستيعابية والحجز الفوري',
+    'descriptions' => 'تقديم المؤسسة',
+    'descriptions_help' => 'النصوص نفسها الموجودة في فضاء الشريك. الحفظ لا ينشر البطاقة. إذا كان النص الإسباني فارغًا تعرض الصفحة الإسبانية النص الفرنسي.',
     'readiness_help' => 'لا يمكن تفعيل الحجز الفوري إلا إذا كان الإعداد مكتملاً. وإذا صار غير مكتمل من جديد، تعود الحجوزات تلقائياً إلى تأكيد الشريك.',
     'ready_hours' => 'أوقات العمل مُدخلة',
     'ready_treatments' => 'لكل خدمة مفعّلة سعر ومدة ومراحل صالحة',

@@ -172,6 +172,7 @@ return [
         'spa.owner_updated' => 'Coordonnées du propriétaire modifiées',
         'spa.instant_booking_on' => 'Réservation instantanée activée',
         'spa.instant_booking_off' => 'Réservation instantanée désactivée',
+        'spa.descriptions_updated' => 'Présentations modifiées',
         'auth.login' => 'Connexion',
         'auth.logout' => 'Déconnexion',
         'auth.login_failed' => 'Échec de connexion',
@@ -332,6 +333,8 @@ return [
     'review_rejection_reasons' => ['insults' => 'Insultes / propos haineux', 'fraud_offtopic' => 'Contenu frauduleux ou hors sujet', 'personal_data' => 'Données personnelles', 'inappropriate_photo' => 'Photo inappropriée', 'other' => 'Autre (préciser)'],
     // Lot 3 — configuration complète et réservation instantanée
     'readiness' => 'Configuration de la capacité et réservation instantanée',
+    'descriptions' => "Présentations de l'établissement",
+    'descriptions_help' => "Mêmes textes que dans l'espace partenaire. L'enregistrement ne publie pas la fiche. Espagnol vide : la fiche espagnole affiche le texte français.",
     'readiness_help' => 'La réservation instantanée ne peut être activée que si la configuration est complète. Si elle redevient incomplète, les réservations repassent automatiquement par la confirmation du partenaire.',
     'ready_hours' => 'Horaires d’ouverture renseignés',
     'ready_treatments' => 'Chaque soin actif a un tarif, une durée et des étapes valides',

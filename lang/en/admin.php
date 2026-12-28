@@ -172,6 +172,7 @@ return [
         'spa.owner_updated' => 'Owner updated (spa)',
         'spa.instant_booking_on' => 'Instant booking on (spa)',
         'spa.instant_booking_off' => 'Instant booking off (spa)',
+        'spa.descriptions_updated' => 'Descriptions updated',
         'auth.login' => 'Login',
         'auth.logout' => 'Logout',
         'auth.login_failed' => 'Login failed',
@@ -496,6 +497,8 @@ return [
     'review_rejection_reasons' => ['insults' => 'Insults / hate speech', 'fraud_offtopic' => 'Fraudulent or off-topic content', 'personal_data' => 'Personal data', 'inappropriate_photo' => 'Inappropriate photo', 'other' => 'Other (specify)'],
     // Lot 3 — complete configuration and instant booking
     'readiness' => 'Capacity configuration and instant booking',
+    'descriptions' => 'Venue descriptions',
+    'descriptions_help' => 'Same texts as in the partner area. Saving does not publish the listing. Empty Spanish: the Spanish page shows the French text.',
     'readiness_help' => 'Instant booking can only be enabled when the configuration is complete. If it becomes incomplete again, bookings automatically go back through partner confirmation.',
     'ready_hours' => 'Opening hours set',
     'ready_treatments' => 'Every active treatment has a price, a duration and valid steps',
