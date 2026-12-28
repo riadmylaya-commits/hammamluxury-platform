@@ -227,6 +227,45 @@ class PanelsTest extends BookingFlowTestCase
         Livewire::test(EditSpa::class, ['record' => $spa->getRouteKey()])->assertFormSet(['description_es' => 'Texto del socio']);
     }
 
+    public function test_admin_form_keeps_newer_partner_text_and_checks_submitted_status_and_text(): void
+    {
+        $this->actingAs($this->admin);
+        Filament::setTenant(null);
+        Filament::setCurrentPanel(Filament::getPanel('admin'));
+        $spa = $this->spa;
+        $spa->update(['description_fr' => 'Présentation publiée', 'description_es' => 'Texto inicial']);
+
+        // Formulaire ouvert par l'administrateur, puis texte modifié par le partenaire : un enregistrement sans retouche ne l'écrase pas.
+        $form = Livewire::test(EditSpa::class, ['record' => $spa->getRouteKey()]);
+        $spa->update(['description_es' => 'Texto más reciente del socio']);
+        $form->fillForm(['status_note' => 'Note'])->call('save')->assertHasNoFormErrors();
+        $this->assertSame('Texto más reciente del socio', $spa->refresh()->description_es);
+        $this->assertSame(0, ActivityLog::where('action', 'spa.descriptions_updated')->count());
+        // Le même formulaire, resté ouvert, enregistre bien une vraie modification, puis ne la réécrit plus.
+        $form->fillForm(['description_en' => 'New English text'])->call('save')->assertHasNoFormErrors();
+        $this->assertSame('New English text', $spa->refresh()->description_en);
+        $spa->update(['description_en' => 'Partner English text']);
+        $form->fillForm(['status_note' => 'Autre note'])->call('save')->assertHasNoFormErrors();
+        $this->assertSame('Partner English text', $spa->refresh()->description_en);
+
+        // Suspension d'une fiche publiée sans présentation française : jamais bloquée par ce champ.
+        $spa->update(['description_fr' => null]);
+        Livewire::test(EditSpa::class, ['record' => $spa->getRouteKey()])
+            ->fillForm(['status' => 'suspended'])->call('save')->assertHasNoFormErrors();
+        $this->assertSame('suspended', $spa->refresh()->status);
+
+        // Publication : la présentation française saisie dans le même enregistrement compte ; son absence bloque.
+        $spa->update(['status' => 'draft', 'published_at' => null, 'description_fr' => 'Ancien texte']);
+        Livewire::test(EditSpa::class, ['record' => $spa->getRouteKey()])
+            ->fillForm(['status' => 'published', 'description_fr' => ''])->call('save')->assertHasFormErrors(['description_fr']);
+        $this->assertSame('draft', $spa->refresh()->status);
+        config(['hl.min_photos' => 0]);
+        $spa->update(['description_fr' => null, 'address' => '1 rue Fictive', 'phone' => '0600000000', 'written_agreement_at' => now(), 'written_agreement_ref' => 'Accord de test', 'photo_rights_verified_at' => now()]);
+        Livewire::test(EditSpa::class, ['record' => $spa->getRouteKey()])
+            ->fillForm(['status' => 'published', 'description_fr' => 'Nouvelle présentation'])->call('save')->assertHasNoFormErrors();
+        $this->assertSame(['published', 'Nouvelle présentation'], [$spa->refresh()->status, $spa->description_fr]);
+    }
+
     public function test_partner_sees_only_own_treatments_and_can_create_package(): void
     {
         $this->otherSpa->treatments()->create(['slug' => 'secret', 'name_fr' => 'Soin secret', 'category' => 'massage', 'price_solo' => 100, 'duration_min' => 30]);
