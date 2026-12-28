@@ -122,6 +122,7 @@ class RegisterSpa extends RegisterTenant
                 SpaForm::map()->columnSpanFull(),
                 Textarea::make('description_fr')->label(__('partner.description_fr'))->rows(4)->required()->minLength(40)->maxLength(4000)->helperText(__('partner.description_help')),
                 Textarea::make('description_en')->label(__('partner.description_en'))->rows(4)->maxLength(4000),
+                Textarea::make('description_es')->label(__('partner.description_es'))->rows(4)->maxLength(4000),
                 PhoneField::make('spa_phone', __('partner.spa_phone'), required: true)->columnSpanFull(),
                 PhoneField::make('spa_whatsapp', __('partner.spa_whatsapp'))->columnSpanFull(),
                 TextInput::make('email')->label(__('partner.spa_email'))->email()->maxLength(190),
@@ -382,7 +383,7 @@ class RegisterSpa extends RegisterTenant
 
         return [
             'name' => $spa->name, 'category' => $spa->category, 'city_id' => $spa->city_id, 'area' => $spa->area, 'address' => $spa->address,
-            'description_fr' => $spa->description_fr, 'description_en' => $spa->description_en,
+            'description_fr' => $spa->description_fr, 'description_en' => $spa->description_en, 'description_es' => $spa->description_es,
             'spa_phone' => $spa->phone, 'spa_whatsapp' => $spa->whatsapp, 'email' => $spa->email, 'website' => $spa->website, 'location' => $spa->location,
             'photos' => $spa->photos->sortBy('sort_order')->pluck('path')->values()->all(),
             'categories' => $spa->categories->pluck('id')->all(),
