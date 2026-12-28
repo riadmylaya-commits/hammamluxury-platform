@@ -70,7 +70,8 @@ class SpaResource extends Resource
             ])->columns(2),
             Forms\Components\Section::make(__('admin.descriptions'))->description(__('admin.descriptions_help'))->schema([
                 Forms\Components\Textarea::make('description_fr')->label(__('partner.description_fr'))->rows(6)->maxLength(4000)
-                    ->required(fn (Forms\Get $get) => $get('status') === 'published'),
+                    // Règle côté serveur seulement : l'attribut « required » du navigateur resterait figé sur l'ancien statut.
+                    ->rule(fn (Forms\Get $get) => $get('status') === 'published' ? 'required' : 'nullable'),
                 Forms\Components\Textarea::make('description_en')->label(__('partner.description_en'))->rows(6)->maxLength(4000),
                 Forms\Components\Textarea::make('description_es')->label(__('partner.description_es'))->rows(6)->maxLength(4000),
             ]),
