@@ -68,6 +68,12 @@ class SpaResource extends Resource
                 Forms\Components\TextInput::make('slug')->label(__('partner.resource_slug'))->required()->maxLength(120)->unique(ignoreRecord: true),
                 Forms\Components\Textarea::make('status_note')->label(__('admin.status_note'))->rows(3)->helperText(__('admin.status_note_help'))->columnSpanFull(),
             ])->columns(2),
+            Forms\Components\Section::make(__('admin.descriptions'))->description(__('admin.descriptions_help'))->schema([
+                Forms\Components\Textarea::make('description_fr')->label(__('partner.description_fr'))->rows(6)->maxLength(4000)
+                    ->required(fn (?Spa $record) => $record?->status === 'published'),
+                Forms\Components\Textarea::make('description_en')->label(__('partner.description_en'))->rows(6)->maxLength(4000),
+                Forms\Components\Textarea::make('description_es')->label(__('partner.description_es'))->rows(6)->maxLength(4000),
+            ]),
             Forms\Components\Section::make(__('partner.license_section'))->description(__('admin.license_admin_help'))->schema([
                 Forms\Components\TextInput::make('license_number')->label(__('partner.license_number'))->maxLength(60),
                 Forms\Components\Select::make('license_authority')->label(__('partner.license_authority'))->options(SpaForm::licenseAuthorities())->native(false)->placeholder('—')->live(),

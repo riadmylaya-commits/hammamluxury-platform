@@ -173,6 +173,7 @@ return array_replace_recursive(require __DIR__.'/../en/admin.php', [
         'spa.owner_updated' => 'Datos de contacto del propietario modificados',
         'spa.instant_booking_on' => 'Reserva instantánea activada',
         'spa.instant_booking_off' => 'Reserva instantánea desactivada',
+        'spa.descriptions_updated' => 'Presentaciones modificadas',
         'auth.login' => 'Inicio de sesión',
         'auth.logout' => 'Cierre de sesión',
         'auth.login_failed' => 'Inicio de sesión fallido',
@@ -333,6 +334,8 @@ return array_replace_recursive(require __DIR__.'/../en/admin.php', [
     'review_rejection_reasons' => ['insults' => 'Insultos / expresiones de odio', 'fraud_offtopic' => 'Contenido fraudulento o ajeno al tema', 'personal_data' => 'Datos personales', 'inappropriate_photo' => 'Foto inapropiada', 'other' => 'Otro (precisar)'],
     // Configuración completa y reserva instantánea
     'readiness' => 'Configuración de la capacidad y reserva instantánea',
+    'descriptions' => 'Presentaciones del establecimiento',
+    'descriptions_help' => 'Los mismos textos que en el espacio del socio. Guardar no publica la ficha. Español vacío: la ficha española muestra el texto francés.',
     'readiness_help' => 'La reserva instantánea solo puede activarse si la configuración está completa. Si vuelve a estar incompleta, las reservas pasan de nuevo automáticamente por la confirmación del socio.',
     'ready_hours' => 'Horario de apertura indicado',
     'ready_treatments' => 'Cada tratamiento activo tiene tarifa, duración y etapas válidas',

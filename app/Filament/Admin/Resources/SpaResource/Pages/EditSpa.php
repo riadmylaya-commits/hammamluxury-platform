@@ -17,6 +17,9 @@ class EditSpa extends EditRecord
 
     private ?string $statusBefore = null;
 
+    /** @var array<string, array{before: int, after: int}> */
+    private array $descriptionsChanged = [];
+
     protected function mutateFormDataBeforeSave(array $data): array
     {
         /** @var Spa $spa */
@@ -31,6 +34,17 @@ class EditSpa extends EditRecord
         }
         if (($data['status'] ?? null) === 'published') {
             $data['published_at'] = $spa->published_at ?? now();
+        }
+        // Présentations : mêmes champs que l'espace partenaire ; seules les langues modifiées sont inscrites au journal.
+        $this->descriptionsChanged = [];
+        foreach (['fr', 'en', 'es'] as $lang) {
+            if (! array_key_exists("description_$lang", $data)) {
+                continue;
+            }
+            $data["description_$lang"] = filled($data["description_$lang"]) ? trim($data["description_$lang"]) : null;
+            if ($data["description_$lang"] !== (filled($spa->{"description_$lang"}) ? $spa->{"description_$lang"} : null)) {
+                $this->descriptionsChanged[$lang] = ['before' => mb_strlen((string) $spa->{"description_$lang"}), 'after' => mb_strlen((string) $data["description_$lang"])];
+            }
         }
         $wantsInstant = (bool) ($data['instant_booking'] ?? false);
         if ($wantsInstant && ! $spa->instant_booking && ! CapacityReadiness::passes($spa)) {
@@ -50,6 +64,10 @@ class EditSpa extends EditRecord
         /** @var Spa $spa */
         $spa = $this->record;
         $before = $this->statusBefore;
+        if ($this->descriptionsChanged) {
+            ActivityLog::record('spa.descriptions_updated', $spa, ['languages' => array_keys($this->descriptionsChanged), 'lengths' => $this->descriptionsChanged]);
+            $this->descriptionsChanged = [];
+        }
         if ($before !== $spa->status && $spa->status === 'published') {
             OnboardingService::notifyDecision($spa, 'published');
         } elseif ($before === 'pending' && $spa->status === 'draft') {

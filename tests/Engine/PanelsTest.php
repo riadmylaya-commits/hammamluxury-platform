@@ -12,6 +12,7 @@ use App\Filament\Partner\Resources\BookingResource\Pages\ListBookings;
 use App\Filament\Partner\Resources\BookingResource\Pages\ViewBooking;
 use App\Filament\Partner\Resources\TreatmentResource\Pages\CreateTreatment;
 use App\Filament\Partner\Resources\TreatmentResource\Pages\ListTreatments;
+use App\Models\ActivityLog;
 use App\Models\City;
 use App\Models\Partner;
 use App\Models\Spa;
@@ -182,6 +183,48 @@ class PanelsTest extends BookingFlowTestCase
             ->resetTableFilters()->filterTable('hammam_without_license')->assertCanNotSeeTableRecords([$spa, $this->otherSpa]);
         $this->assertStringContainsString(__('admin.license_missing_warning'), (string) SpaResource::checklist($this->otherSpa->fresh()->fill(['category' => 'hammam'])));
         $this->assertStringNotContainsString(__('admin.license_missing_warning'), (string) SpaResource::checklist($spa));
+    }
+
+    public function test_admin_edits_descriptions_shared_with_partner_logged_and_without_publication(): void
+    {
+        $spa = $this->otherSpa;
+        $spa->update(['status' => 'draft', 'published_at' => null, 'city_id' => City::first()?->id ?? City::create(['slug' => 'marrakech', 'name_fr' => 'Marrakech', 'name_en' => 'Marrakech'])->id, 'description_fr' => 'Texte français', 'description_en' => 'English text', 'description_es' => null]);
+        $this->actingAs($this->admin);
+        Filament::setTenant(null);
+        Filament::setCurrentPanel(Filament::getPanel('admin'));
+
+        Livewire::test(EditSpa::class, ['record' => $spa->getRouteKey()])
+            ->assertFormSet(['description_fr' => 'Texte français', 'description_en' => 'English text', 'description_es' => null])
+            ->fillForm(['description_es' => ' Texto español ', 'description_en' => 'English text'])->call('save')->assertHasNoFormErrors();
+        $spa->refresh();
+        $this->assertSame(['Texte français', 'English text', 'Texto español'], [$spa->description_fr, $spa->description_en, $spa->description_es]);
+        $this->assertSame('draft', $spa->status, 'Enregistrer une présentation ne publie pas la fiche');
+        $this->assertNull($spa->published_at);
+        $log = ActivityLog::where('action', 'spa.descriptions_updated')->where('subject_id', $spa->id)->get();
+        $this->assertCount(1, $log);
+        $this->assertSame(['es'], $log[0]->properties['languages']);
+        $this->assertSame($this->admin->id, $log[0]->user_id);
+
+        // Sans modification des présentations : aucune nouvelle ligne au journal.
+        Livewire::test(EditSpa::class, ['record' => $spa->getRouteKey()])->fillForm(['status_note' => 'Note'])->call('save')->assertHasNoFormErrors();
+        $this->assertSame(1, ActivityLog::where('action', 'spa.descriptions_updated')->count());
+
+        // Fiche publiée : la présentation française ne peut pas être vidée.
+        $this->spa->update(['description_fr' => 'Présentation publiée']);
+        Livewire::test(EditSpa::class, ['record' => $this->spa->getRouteKey()])->fillForm(['description_fr' => ''])->call('save')->assertHasFormErrors(['description_fr']);
+        $this->assertSame('Présentation publiée', $this->spa->refresh()->description_fr);
+
+        // Espace partenaire : mêmes valeurs, et la saisie du partenaire revient dans l'administration.
+        $other = $spa->partner->user;
+        $this->actingAs($other);
+        Filament::setCurrentPanel(Filament::getPanel('partner'));
+        Filament::setTenant($spa, true);
+        Livewire::test(EditSpaProfile::class)->assertFormSet(['description_es' => 'Texto español'])
+            ->fillForm(['description_es' => 'Texto del socio'])->call('save')->assertHasNoFormErrors();
+        $this->actingAs($this->admin);
+        Filament::setTenant(null);
+        Filament::setCurrentPanel(Filament::getPanel('admin'));
+        Livewire::test(EditSpa::class, ['record' => $spa->getRouteKey()])->assertFormSet(['description_es' => 'Texto del socio']);
     }
 
     public function test_partner_sees_only_own_treatments_and_can_create_package(): void
