@@ -29,9 +29,10 @@ class SecurityHeadersTest extends TestCase
         $this->assertStringContainsString('geolocation=()', $r->headers->get('Permissions-Policy'));
     }
 
-    public function test_csp_enforce_mode_and_no_hsts_over_http(): void
+    public function test_csp_blocks_by_default_and_no_hsts_over_http(): void
     {
-        config(['hl.csp_mode' => 'enforce']);
+        // Aucun réglage imposé : le blocage est le comportement par défaut.
+        $this->assertSame('enforce', config('hl.csp_mode'));
 
         $r = $this->get('http://localhost/fr/recherche');
 
