@@ -2,9 +2,11 @@
 
 namespace Tests\Engine;
 
+use App\Domain\Catalogue\CatalogueService;
 use App\Domain\Partner\OwnerAssignmentService;
 use App\Models\City;
 use App\Models\User;
+use App\Support\Seo;
 
 /** Référencement : adresse canonique et langues de chaque page, titre et description propres à la fiche, plan du site sans fiche fictive, brouillon ni page privée. */
 class SeoTest extends EngineTestCase
@@ -35,7 +37,21 @@ class SeoTest extends EngineTestCase
         $this->assertStringContainsString('<meta name="description" content="'.e('Hammam traditionnel au cœur de la médina. Massages à l’huile d’argan.').'">', $fr);
         $this->get('/en/spa/'.$spa->slug)->assertSee('<meta name="description" content="Traditional hammam in the heart of the medina.">', false);
 
-        $spa->update(['description_fr' => null, 'description_en' => null]);
+        // Espagnol : repli sur le français tant que la présentation espagnole n'est pas saisie, puis texte espagnol sur la fiche et dans la description.
+        $card = fn (string $locale) => (function () use ($spa, $locale) {
+            app()->setLocale($locale);
+
+            return app(CatalogueService::class)->spaCard($spa->fresh());
+        })();
+        $this->assertSame('Hammam traditionnel au cœur de la médina. Massages à l’huile d’argan.', Seo::spaDescription($card('es')));
+        $spa->update(['description_es' => "Hammam tradicional en el corazón de la medina.\nMasajes con aceite de argán."]);
+        $this->assertSame("Hammam tradicional en el corazón de la medina.\nMasajes con aceite de argán.", $card('es')['description']);
+        $this->assertSame('Hammam tradicional en el corazón de la medina. Masajes con aceite de argán.', Seo::spaDescription($card('es')));
+        $this->assertStringContainsString('Hammam traditionnel', $card('fr')['description']);
+        $this->assertSame('Traditional hammam in the heart of the medina.', $card('en')['description']);
+        app()->setLocale('fr');
+
+        $spa->update(['description_fr' => null, 'description_en' => null, 'description_es' => null]);
         $this->get('/fr/spa/'.$spa->slug)->assertSee('<meta name="description" content="'.e($spa->name), false)->assertDontSee('<meta name="description" content="'.e(__('ui.hero_sub', [], 'fr')).'">', false);
     }
 

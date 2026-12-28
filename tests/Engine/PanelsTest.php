@@ -101,12 +101,13 @@ class PanelsTest extends BookingFlowTestCase
         Filament::setTenant($this->spa, true);
 
         Livewire::test(EditSpaProfile::class)
-            ->fillForm(['practical_info.notes' => 'Arrivez 15 minutes avant', 'practical_info.gender' => 'mixed'])
+            ->fillForm(['practical_info.notes' => 'Arrivez 15 minutes avant', 'practical_info.gender' => 'mixed', 'description_es' => 'Un hammam tradicional.'])
             ->call('save')->assertHasNoFormErrors();
 
         $spa = $this->spa->fresh();
         $this->assertSame('Arrivez 15 minutes avant', $spa->practical_info['notes']);
         $this->assertSame('mixed', $spa->practical_info['gender']);
+        $this->assertSame('Un hammam tradicional.', $spa->description_es);
         $this->assertSame(1, $spa->photos()->count(), 'photos existantes (URL) conservées');
         $this->get('/fr/spa/'.$spa->slug)->assertSee('Arrivez 15 minutes avant');
     }

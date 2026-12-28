@@ -186,6 +186,7 @@ class SpaForm
                 ...self::identity(),
                 Textarea::make('description_fr')->label(__('partner.description_fr'))->rows(4)->maxLength(4000),
                 Textarea::make('description_en')->label(__('partner.description_en'))->rows(4)->maxLength(4000),
+                Textarea::make('description_es')->label(__('partner.description_es'))->rows(4)->maxLength(4000),
             ])->columns(2),
 
             Section::make(__('partner.section_services'))->schema(self::services())->columns(2),
