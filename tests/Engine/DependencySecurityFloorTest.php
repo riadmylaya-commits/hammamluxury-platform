@@ -4,7 +4,7 @@ namespace Tests\Engine;
 
 use Tests\TestCase;
 
-/** Versions minimales issues de l'audit du 17/12/2026 (docs/securite) : empêche un retour à une version concernée par un avis. */
+/** Versions minimales issues des audits du 17/12/2026 et du 02/01/2027 (docs/securite) : empêche un retour à une version concernée par un avis. */
 class DependencySecurityFloorTest extends TestCase
 {
     private const FLOOR = [
@@ -15,11 +15,14 @@ class DependencySecurityFloorTest extends TestCase
         'guzzlehttp/guzzle' => '7.19.1',
         'guzzlehttp/psr7' => '2.13.4',
         'laravel/framework' => '12.77.0',
-        'league/commonmark' => '2.10.9',
+        'egulias/email-validator' => '4.0.6',
+        'league/commonmark' => '2.12.0',
         'league/csv' => '9.28.1',
         'livewire/livewire' => '3.8.12',
-        'masterminds/html5' => '2.11.1',
+        'masterminds/html5' => '2.13.1',
+        'mpdf/mpdf' => '8.4.0',
         'nesbot/carbon' => '3.15.2',
+        'nette/utils' => '4.1.7',
         'symfony/http-foundation' => '7.4.27',
         'symfony/http-kernel' => '7.4.27',
         'symfony/mailer' => '7.4.27',
